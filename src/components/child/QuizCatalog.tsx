@@ -10,7 +10,7 @@ import { Play, CheckCircle, XCircle, ArrowLeft, Lock } from "lucide-react";
 import Image from "next/image";
 import { useSubscription } from "@/lib/useSubscription";
 import { isDifficultyAllowed } from "@/lib/difficultyAccess";
-import { DIFFICULTY_LABELS, normalizeDifficulty } from "@/lib/difficultyLevels";
+import { DIFFICULTY_LABELS, DIFFICULTY_TONES, normalizeDifficulty } from "@/lib/difficultyLevels";
 import GlassButton from "@/components/ui/GlassButton";
 import { isFolderInLevelScope } from "@/lib/childCatalog";
 import FolderLevelBadge from "@/components/ui/FolderLevelBadge";
@@ -100,7 +100,7 @@ export default function QuizCatalog({
     return (
       <div
         key={quiz.id}
-        className={`group bg-white rounded-[20px] shadow-sm border-2 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full animate-fade-bounce ${isLocked ? "opacity-75" : ""} ${isPassed ? "border-green-400" : isFailed ? "border-red-400" : "border-[rgba(197,161,72,0.25)]"}`}
+        className={`group bg-white rounded-[20px] shadow-sm border-2 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full animate-fade-bounce ${isLocked ? "opacity-75" : ""} ${DIFFICULTY_TONES[difficulty].border}`}
         style={{ animationDelay: `${Math.min(indexOffset + index, 6) * 30}ms` }}
       >
         <div className="relative h-40 bg-[var(--greek-blue)]/10 overflow-hidden flex items-center justify-center">
@@ -118,15 +118,7 @@ export default function QuizCatalog({
             </div>
           )}
           <div
-            className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold shadow-sm ${
-              difficulty === "facile"
-                ? "bg-green-100 text-green-700"
-                : difficulty === "moyen"
-                ? "bg-yellow-100 text-yellow-700"
-                : difficulty === "avance"
-                ? "bg-orange-100 text-orange-700"
-                : "bg-red-100 text-red-700"
-            }`}
+            className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold shadow-sm ${DIFFICULTY_TONES[difficulty].pill}`}
           >
             {DIFFICULTY_LABELS[difficulty]}
           </div>

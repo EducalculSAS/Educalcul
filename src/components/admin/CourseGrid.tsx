@@ -1,5 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import DifficultyBadge from "@/components/DifficultyBadge";
+import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import FolderEmblem from "@/components/child/FolderEmblem";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
@@ -193,10 +195,10 @@ export default function CourseGrid(props: CourseGridProps) {
           draggable
           onDragStart={(e) => handleDragStart(e, course.id)}
           onDragEnd={() => setDraggedCourseId(null)}
-          className={`bg-white rounded-xl shadow-sm border overflow-hidden transition-shadow group flex flex-col h-full cursor-move ${
+          className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden transition-shadow group flex flex-col h-full cursor-move ${
             draggedCourseId === course.id
-              ? "border-[var(--greek-blue)] opacity-50 border-2 border-dashed"
-              : "border-[rgba(197,161,72,0.25)] hover:shadow-md"
+              ? "border-[var(--greek-blue)] opacity-50 border-dashed"
+              : `${difficultyBorderClass(course.difficulty_level)} hover:shadow-md`
           }`}
         >
           <div className="relative h-40 bg-gray-100 flex-shrink-0">
@@ -241,10 +243,11 @@ export default function CourseGrid(props: CourseGridProps) {
           </div>
   
           <div className="p-4 flex-1 flex flex-col">
-            <div className="mb-2">
+            <div className="mb-2 flex items-center gap-2">
               <span className="text-xs font-bold text-[var(--greek-gold)] uppercase tracking-wide">
                 {course.subject || "Algèbre"}
               </span>
+              <DifficultyBadge level={course.difficulty_level} />
             </div>
             <h3
               className="font-bold text-lg text-[var(--greek-blue)] mb-2 line-clamp-1"

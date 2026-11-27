@@ -166,7 +166,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
                   onChange={(e) => setQuizEstimatedTime(parseInt(e.target.value))}
                   className="w-full px-4 py-2.5 border-2 border-[var(--greek-blue)]/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20 focus:border-[var(--greek-blue)] bg-white font-semibold"
                 >
-                  {[5, 10, 15, 20, 30, 45, 60, 90].map((m) => (<option key={m} value={m}>{m} min</option>))}
+                  {[...new Set([5, 10, 15, 20, 30, 45, 60, 90, quizEstimatedTime])].sort((a, b) => a - b).map((m) => (<option key={m} value={m}>{m} min</option>))}
                 </select>
               </div>
               <div>
@@ -279,6 +279,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
                 course_id: formData.course_id,
                 folder_id: typeof formData.folder_id === "number" ? formData.folder_id : null,
                 time_limit_minutes: formData.time_limit_minutes,
+                estimated_time: quizEstimatedTime,
                 min_score_percent: formData.min_score_percent,
                 status: formData.status as "published" | "draft" | "archived",
                 type: formData.type,

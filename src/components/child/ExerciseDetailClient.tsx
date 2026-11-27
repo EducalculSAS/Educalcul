@@ -12,7 +12,8 @@ import { useState, useEffect, useRef } from "react";
 import { ArrowLeft, Play, Clock, CheckCircle, HelpCircle, Eye } from "lucide-react";
 import ExerciseViewer, { type ExerciseViewerProps } from "@/components/viewers/ExerciseViewer";
 import AppLoader from "@/components/AppLoader";
-import { DIFFICULTY_LABELS, normalizeDifficulty } from "@/lib/difficultyLevels";
+import { difficultyBorderClass } from "@/lib/difficultyLevels";
+import DifficultyBadge from "@/components/DifficultyBadge";
 import { passThreshold } from "@/lib/scorePercent";
 import { useRouter } from "next/navigation";
 import { useAITutor } from "@/contexts/AITutorContext";
@@ -177,7 +178,7 @@ export default function ExerciseDetailClient({
 
       <div
         ref={contentRef}
-        className={`bg-white rounded-[20px] shadow-lg border-2 border-[rgba(197,161,72,0.25)] overflow-hidden`}
+        className={`bg-white rounded-[20px] shadow-lg border-2 ${difficultyBorderClass(exercise.difficulty_level)} overflow-hidden`}
       >
         <div className="relative h-64 md:h-80 bg-[var(--greek-cream)] relative overflow-hidden flex items-center justify-center">
           <div className="absolute inset-0 opacity-20 pattern-grid-lg"></div>
@@ -263,18 +264,22 @@ export default function ExerciseDetailClient({
                 {!exercise.max_attempts && <div className="mb-4" />}
 
                 <div className="space-y-4 text-sm text-gray-600">
-                  <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
-                    <span className="flex items-center gap-2">
-                      <Clock className="w-4 h-4" /> Durée estimée
-                    </span>
-                    <span className="font-bold">{exercise.estimated_time || 15} min</span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
-                    <span className="flex items-center gap-2">
-                      <HelpCircle className="w-4 h-4" /> Difficulté
-                    </span>
-                    <span className="font-bold text-[var(--greek-blue)]">{DIFFICULTY_LABELS[normalizeDifficulty(exercise.difficulty_level)].toUpperCase()}</span>
-                  </div>
+                  {!!exercise.estimated_time && (
+                    <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
+                      <span className="flex items-center gap-2">
+                        <Clock className="w-4 h-4" /> Durée estimée
+                      </span>
+                      <span className="font-bold">{exercise.estimated_time} min</span>
+                    </div>
+                  )}
+                  {!!exercise.difficulty_level && (
+                    <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
+                      <span className="flex items-center gap-2">
+                        <HelpCircle className="w-4 h-4" /> Difficulté
+                      </span>
+                      <DifficultyBadge level={exercise.difficulty_level} />
+                    </div>
+                  )}
                 </div>
 
                 {attemptsHistory.length > 0 && (

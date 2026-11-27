@@ -6,6 +6,9 @@ import { requireRole } from "@/lib/apiAuth";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { invalidateCatalog } from "@/lib/catalogCache";
 
+/** Valeurs de difficulté acceptées pour un cours (les mêmes que pour les exercices et les quiz). */
+const COURSE_DIFFICULTIES = ["easy", "medium", "hard"];
+
 export async function GET(request: Request) {
   try {
     // Défense en profondeur (le proxy l'exige déjà) : cette lecture n'avait
@@ -41,7 +44,7 @@ export async function GET(request: Request) {
     for (let from = 0; ; from += pageSize) {
       let query = supabaseAdmin
         .from("courses")
-        .select("id, title, description, subject, level, thumbnail_url, status, folder_id, estimated_time, chapter_order, created_at, updated_at")
+        .select("id, title, description, subject, level, thumbnail_url, status, folder_id, estimated_time, difficulty_level, chapter_order, created_at, updated_at")
         .order("created_at", { ascending: false })
         .range(from, from + pageSize - 1);
 
@@ -84,6 +87,7 @@ export async function POST(request: Request) {
       folder_id,
       content_json,
       estimated_time,
+      difficulty_level,
     } = body;
 
     const { data, error } = await supabaseAdmin
@@ -98,6 +102,7 @@ export async function POST(request: Request) {
         folder_id: folder_id || null,
         content_json: content_json || [],
         estimated_time: estimated_time ?? 15,
+        difficulty_level: COURSE_DIFFICULTIES.includes(difficulty_level) ? difficulty_level : "medium",
         is_published: status === "published",
       })
       .select()
@@ -165,6 +170,7 @@ export async function PUT(request: Request) {
     if (has("thumbnail_url")) updatePayload.thumbnail_url = thumbnail_url;
     if (has("folder_id")) updatePayload.folder_id = folder_id || null;
     if (has("estimated_time")) updatePayload.estimated_time = body.estimated_time ?? 15;
+    if (has("difficulty_level") && COURSE_DIFFICULTIES.includes(body.difficulty_level)) updatePayload.difficulty_level = body.difficulty_level;
     if (has("content_json")) updatePayload.content_json = content_json || [];
 
     const { data, error } = await supabaseAdmin

@@ -56,6 +56,8 @@ export interface Course {
   status: "published" | "draft" | "archived";
   folder_id: number | null;
   estimated_time: number | null;
+  /** Difficulté (easy / medium / hard), saisie dans l'éditeur ; affichée dans l'aperçu et sur la carte. */
+  difficulty_level?: string | null;
   /** Rang d'affichage dans le dossier (voir src/lib/courseOrder.ts). */
   chapter_order?: number | null;
   content_json: Chapter[] | null;
@@ -134,6 +136,7 @@ export default function AdminCoursesClient({
     level: "6eme",
     status: "draft",
     thumbnail_url: "",
+    difficulty_level: "medium",
     folder_id: null as number | null,
     content_json: [] as Chapter[],
   });
@@ -171,6 +174,7 @@ export default function AdminCoursesClient({
         level: data.level || "6eme",
         status: data.status || "draft",
         thumbnail_url: data.thumbnail_url || "",
+        difficulty_level: ["easy", "medium", "hard"].includes(String(data.difficulty_level)) ? String(data.difficulty_level) : "medium",
         folder_id: data.folder_id === undefined ? currentFolderId : Number(data.folder_id),
         content_json: compiledContent,
       });
@@ -390,6 +394,8 @@ export default function AdminCoursesClient({
       description: course.description || "",
       subject: course.subject || "Algèbre",
       level: course.level || "6eme",
+      estimated_time: course.estimated_time,
+      difficulty_level: course.difficulty_level ?? null,
       content_json: course.content_json || [],
     };
 
@@ -426,6 +432,7 @@ export default function AdminCoursesClient({
         level: course.level || "6eme",
         status: course.status as string,
         thumbnail_url: course.thumbnail_url || "",
+        difficulty_level: course.difficulty_level || "medium",
         folder_id: course.folder_id || null,
         content_json: course.content_json || [],
       });
@@ -440,6 +447,7 @@ export default function AdminCoursesClient({
         level: currentFolderLevel || "6eme",
         status: "draft",
         thumbnail_url: "",
+        difficulty_level: "medium",
         folder_id: currentFolderId, // Default to current folder
         content_json: [],
       });
@@ -484,6 +492,7 @@ export default function AdminCoursesClient({
         thumbnail_url: formData.thumbnail_url,
         folder_id: formData.folder_id,
         estimated_time: estimatedTime,
+        difficulty_level: formData.difficulty_level,
         content_json: formData.content_json,
       };
 

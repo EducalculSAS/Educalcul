@@ -1,5 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import DifficultyBadge from "@/components/DifficultyBadge";
+import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import FolderEmblem from "@/components/child/FolderEmblem";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
@@ -171,10 +173,10 @@ export default function QuizGrid(props: QuizGridProps) {
             draggable
             onDragStart={(e) => handleDragStart(e, quiz.id)}
             onDragEnd={() => setDraggedQuizId(null)}
-            className={`bg-white rounded-xl shadow-sm border overflow-hidden transition-shadow group cursor-move ${
+            className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden transition-shadow group cursor-move ${
               draggedQuizId === quiz.id
-                ? "border-[var(--greek-blue)] opacity-50 border-2 border-dashed"
-                : "border-[rgba(197,161,72,0.25)] hover:shadow-md"
+                ? "border-[var(--greek-blue)] opacity-50 border-dashed"
+                : `${difficultyBorderClass(quiz.difficulty_level)} hover:shadow-md`
             }`}
           >
             <div className="relative h-40 bg-gray-100">
@@ -226,6 +228,7 @@ export default function QuizGrid(props: QuizGridProps) {
                   <BookOpen size={12} />
                   {quiz.courses?.title || "Sans cours"}
                 </span>
+                <DifficultyBadge level={quiz.difficulty_level} />
                 {quiz.time_limit_minutes && (
                   <span className="flex items-center gap-1">
                     <Clock size={12} />

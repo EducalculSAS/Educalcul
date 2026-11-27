@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import FolderEmblem from "@/components/child/FolderEmblem";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
@@ -163,7 +164,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
             draggable
             onDragStart={(e) => handleDragStart(e, exercise.id)}
             onDragEnd={() => setDraggedExerciseId(null)}
-            className="bg-white rounded-xl shadow-sm border border-[rgba(197,161,72,0.25)] overflow-hidden hover:shadow-md transition-shadow group cursor-move"
+            className={`bg-white rounded-xl shadow-sm border-2 ${difficultyBorderClass(exercise.difficulty_level)} overflow-hidden hover:shadow-md transition-shadow group cursor-move`}
           >
             <div className="relative h-40 bg-gray-100">
               {exercise.thumbnail_url ? (

@@ -15,7 +15,7 @@ import {
   type ContentFolder,
 } from "@/lib/contentFoldersClient";
 import { compareFolderOrder } from "@/lib/contentOrder";
-import { DIFFICULTY_LABELS, normalizeDifficulty } from "@/lib/difficultyLevels";
+import DifficultyBadge from "@/components/DifficultyBadge";
 import ExerciseGeneratorModal, { ExerciseGenParams } from "@/components/admin/ExerciseGeneratorModal";
 import ExerciseBatchModal from "@/components/admin/ExerciseBatchModal";
 import ExerciseFromPhotoModal, { ExerciseFromPhotoParams } from "@/components/admin/ExerciseFromPhotoModal";
@@ -613,7 +613,7 @@ export default function AdminExercisesClient({
       thumbnail_url: exercise.thumbnail_url || "",
       time_limit: exercise.time_limit || 0,
       time_limit_minutes: exercise.time_limit_minutes || 0,
-      estimated_time: exercise.estimated_time ?? 15,
+      estimated_time: exercise.estimated_time,
       min_score_percent: exercise.min_score_percent || 0,
       max_attempts: exercise.max_attempts || 0,
       content_json: exercise.content_json || [],
@@ -842,18 +842,7 @@ export default function AdminExercisesClient({
 
   const getDifficultyBadge = (level: string | null) => {
     if (!level) return null;
-    const normalized = normalizeDifficulty(level);
-    const styles: Record<string, string> = {
-      facile: "bg-green-50 text-green-700",
-      moyen: "bg-blue-50 text-blue-700",
-      avance: "bg-orange-50 text-orange-700",
-      difficile: "bg-red-50 text-red-700",
-    };
-    return (
-      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${styles[normalized]}`}>
-        {DIFFICULTY_LABELS[normalized]}
-      </span>
-    );
+    return <DifficultyBadge level={level} />;
   };
 
   const filteredExercises = exercises.filter(

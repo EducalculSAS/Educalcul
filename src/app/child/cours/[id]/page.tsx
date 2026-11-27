@@ -40,7 +40,7 @@ export default async function CourseDetailPage({
 
   const { data: courseData, error } = await supabaseAdmin
     .from("courses")
-    .select("id, title, description, content_json, subject, level, thumbnail_url, status, folder_id")
+    .select("id, title, description, content_json, subject, level, thumbnail_url, status, folder_id, estimated_time, difficulty_level")
     .eq("id", courseId)
     .maybeSingle();
 

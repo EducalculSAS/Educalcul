@@ -15,6 +15,8 @@ import { useRouter } from "next/navigation";
 import CourseViewer from "@/components/viewers/CourseViewer";
 import { useAITutor } from "@/contexts/AITutorContext";
 import GlassButton from "@/components/ui/GlassButton";
+import DifficultyBadge from "@/components/DifficultyBadge";
+import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -31,6 +33,7 @@ export interface CourseDetail {
   subject?: string | null;
   thumbnail_url?: string | null;
   estimated_time?: number | null;
+  difficulty_level?: string | null;
   content_json: (Chapter & { blocks?: { content?: string; text?: string }[] })[] | null;
 }
 
@@ -157,7 +160,7 @@ export default function CourseDetailClient({
 
       <div
         ref={contentRef}
-        className={`bg-white rounded-[20px] shadow-lg border-2 border-[rgba(197,161,72,0.25)] overflow-hidden`}
+        className={`bg-white rounded-[20px] shadow-lg border-2 ${difficultyBorderClass(course.difficulty_level)} overflow-hidden`}
       >
         <div className="relative h-64 md:h-80 bg-gray-100">
           {course.thumbnail_url ? (
@@ -242,18 +245,22 @@ export default function CourseDetailClient({
                 </GlassButton>
 
                 <div className="space-y-4 text-sm text-gray-600">
-                  <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
-                    <span className="flex items-center gap-2">
-                      <Clock className="w-4 h-4" /> Durée estimée
-                    </span>
-                    <span className="font-bold">{course?.estimated_time || 15} min</span>
-                  </div>
-                  <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
-                    <span className="flex items-center gap-2">
-                      <BookOpen className="w-4 h-4" /> Difficulté
-                    </span>
-                    <span className="font-bold text-[var(--greek-blue)]">Débutant</span>
-                  </div>
+                  {!!course?.estimated_time && (
+                    <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
+                      <span className="flex items-center gap-2">
+                        <Clock className="w-4 h-4" /> Durée estimée
+                      </span>
+                      <span className="font-bold">{course.estimated_time} min</span>
+                    </div>
+                  )}
+                  {!!course?.difficulty_level && (
+                    <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
+                      <span className="flex items-center gap-2">
+                        <BookOpen className="w-4 h-4" /> Difficulté
+                      </span>
+                      <DifficultyBadge level={course.difficulty_level} />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

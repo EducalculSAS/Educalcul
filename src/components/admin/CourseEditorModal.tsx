@@ -13,8 +13,8 @@ type CourseEditorModalProps = {
   modalMode: 'create' | 'edit';
   setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
   handleSubmit: (e?: React.FormEvent) => Promise<void>;
-  formData: { title: string; description: string; subject: string; level: string; status: string; thumbnail_url: string; folder_id: number | null; content_json: Chapter[]; };
-  setFormData: React.Dispatch<React.SetStateAction<{ title: string; description: string; subject: string; level: string; status: string; thumbnail_url: string; folder_id: number | null; content_json: Chapter[]; }>>;
+  formData: { title: string; description: string; subject: string; level: string; status: string; thumbnail_url: string; difficulty_level: string; folder_id: number | null; content_json: Chapter[]; };
+  setFormData: React.Dispatch<React.SetStateAction<{ title: string; description: string; subject: string; level: string; status: string; thumbnail_url: string; difficulty_level: string; folder_id: number | null; content_json: Chapter[]; }>>;
   setIsAreasEditorOpen: React.Dispatch<React.SetStateAction<boolean>>;
   subjectAreas: string[];
   currentFolderLevel: string | null;
@@ -133,12 +133,27 @@ export default function CourseEditorModal(props: CourseEditorModalProps) {
                     }
                     className="w-full px-4 py-2.5 border-2 border-[var(--greek-blue)]/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20 focus:border-[var(--greek-blue)] bg-white font-semibold"
                   >
-                    {[5, 10, 15, 20, 30, 45, 60, 90].map((m) => (
+                    {[...new Set([5, 10, 15, 20, 30, 45, 60, 90, estimatedTime])].sort((a, b) => a - b).map((m) => (
                       <option key={m} value={m}>
                         {m} min
                       </option>
                     ))}
                   </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Difficulté
+                  </label>
+                  <GlassSegmentedControl
+                    size="sm"
+                    options={[
+                      { id: "easy", label: "Facile" },
+                      { id: "medium", label: "Moyen" },
+                      { id: "hard", label: "Difficile" },
+                    ]}
+                    value={formData.difficulty_level}
+                    onChange={(v) => setFormData({ ...formData, difficulty_level: v })}
+                  />
                 </div>
               </div>
               <div>

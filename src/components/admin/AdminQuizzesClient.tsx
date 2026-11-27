@@ -46,6 +46,8 @@ export interface Quiz {
   course_id: string | null;
   folder_id: number | null;
   time_limit_minutes: number | null;
+  /** Durée estimée (minutes), affichée dans l'aperçu et la page du quiz. */
+  estimated_time?: number | null;
   min_score_percent: number | null;
   status: "published" | "draft" | "archived";
   type: string | null;
@@ -621,6 +623,7 @@ export default function AdminQuizzesClient({
       course_id: quiz.course_id || "",
       folder_id: quiz.folder_id || "",
       time_limit_minutes: quiz.time_limit_minutes || 0,
+      estimated_time: quiz.estimated_time ?? null,
       min_score_percent: quiz.min_score_percent || 0,
       difficulty_level: quiz.difficulty_level || "medium",
       type: quiz.type || "standard",

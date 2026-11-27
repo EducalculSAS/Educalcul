@@ -53,3 +53,21 @@ export function normalizeDifficulty(raw: string | null | undefined): DifficultyL
 export function difficultyRank(level: DifficultyLevel): number {
   return DIFFICULTY_LEVELS.indexOf(level);
 }
+
+/** Teinte de chaque palier : contour des cartes et de l'aperçu, pastille. Un seul point de vérité, élève comme admin. */
+// Le « ! » final (important) est voulu : la règle globale des cartes blanches arrondies (globals.css, « verre liquide »)
+// impose sa propre couleur de bord avec une spécificité plus forte qu'une simple classe.
+export const DIFFICULTY_TONES: Record<DifficultyLevel, { border: string; pill: string }> = {
+  facile: { border: "border-green-400!", pill: "bg-green-100 text-green-700" },
+  moyen: { border: "border-yellow-400!", pill: "bg-yellow-100 text-yellow-700" },
+  avance: { border: "border-orange-400!", pill: "bg-orange-100 text-orange-700" },
+  difficile: { border: "border-red-400!", pill: "bg-red-100 text-red-700" },
+};
+
+const NEUTRAL_BORDER = "border-[rgba(197,161,72,0.25)]";
+
+/** Couleur du contour d'une carte selon sa difficulté. Sans difficulté renseignée : le contour doré habituel
+ * (on n'invente pas « facile » pour un contenu qui n'a rien de renseigné). */
+export function difficultyBorderClass(raw: string | null | undefined): string {
+  return raw ? DIFFICULTY_TONES[normalizeDifficulty(raw)].border : NEUTRAL_BORDER;
+}

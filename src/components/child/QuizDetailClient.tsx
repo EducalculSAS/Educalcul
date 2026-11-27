@@ -17,7 +17,8 @@ import {
 } from "lucide-react";
 import QuizViewer, { type QuizViewerProps } from "@/components/viewers/QuizViewer";
 import AppLoader from "@/components/AppLoader";
-import { DIFFICULTY_LABELS, normalizeDifficulty } from "@/lib/difficultyLevels";
+import { difficultyBorderClass } from "@/lib/difficultyLevels";
+import DifficultyBadge from "@/components/DifficultyBadge";
 import { useRouter } from "next/navigation";
 import { useAITutor } from "@/contexts/AITutorContext";
 import GlassButton from "@/components/ui/GlassButton";
@@ -87,8 +88,6 @@ export default function QuizDetailClient({
     );
   }
 
-  const difficultyLabel = DIFFICULTY_LABELS[normalizeDifficulty(quiz.difficulty_level)].toUpperCase();
-
   const questionCount = quiz.content_json?.length || 0;
 
   if (started) {
@@ -148,7 +147,7 @@ export default function QuizDetailClient({
 
       <div
         ref={contentRef}
-        className={`bg-white rounded-[20px] shadow-lg border-2 border-[rgba(197,161,72,0.25)] overflow-hidden`}
+        className={`bg-white rounded-[20px] shadow-lg border-2 ${difficultyBorderClass(quiz.difficulty_level)} overflow-hidden`}
       >
         <div className="relative h-64 md:h-80 bg-[var(--greek-blue)] relative overflow-hidden flex items-center justify-center">
           <div className="absolute inset-0 opacity-10 pattern-grid-lg"></div>
@@ -237,26 +236,30 @@ export default function QuizDetailClient({
                 {!quiz.max_attempts && <div className="mb-4" />}
 
                 <div className="space-y-4 text-sm text-gray-600">
-                  <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
-                    <span className="flex items-center gap-2">
-                      <Clock className="w-4 h-4" /> {quiz.time_limit_minutes ? "Limite de temps" : "Temps estimé"}
-                    </span>
-                    <span className={`font-bold ${quiz.time_limit_minutes ? "text-red-500" : ""}`}>
-                      {quiz.time_limit_minutes ? `${quiz.time_limit_minutes} min` : `${quiz.estimated_time || 15} min`}
-                    </span>
-                  </div>
+                  {(!!quiz.time_limit_minutes || !!quiz.estimated_time) && (
+                    <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
+                      <span className="flex items-center gap-2">
+                        <Clock className="w-4 h-4" /> {quiz.time_limit_minutes ? "Limite de temps" : "Temps estimé"}
+                      </span>
+                      <span className={`font-bold ${quiz.time_limit_minutes ? "text-red-500" : ""}`}>
+                        {quiz.time_limit_minutes ? `${quiz.time_limit_minutes} min` : `${quiz.estimated_time} min`}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
                     <span className="flex items-center gap-2">
                       <BookOpen className="w-4 h-4" /> Questions
                     </span>
                     <span className="font-bold">{questionCount}</span>
                   </div>
-                  <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
-                    <span className="flex items-center gap-2">
-                      <Trophy className="w-4 h-4" /> Difficulté
-                    </span>
-                    <span className="font-bold text-[var(--greek-blue)]">{difficultyLabel}</span>
-                  </div>
+                  {!!quiz.difficulty_level && (
+                    <div className="flex items-center justify-between border-b border-[rgba(197,161,72,0.25)] pb-2">
+                      <span className="flex items-center gap-2">
+                        <Trophy className="w-4 h-4" /> Difficulté
+                      </span>
+                      <DifficultyBadge level={quiz.difficulty_level} />
+                    </div>
+                  )}
                 </div>
 
                 {attemptsHistory.length > 0 && (
