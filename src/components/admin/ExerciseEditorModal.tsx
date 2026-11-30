@@ -9,6 +9,7 @@ import { getLevelLabel, SCHOOL_LEVELS } from "@/lib/constants";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import ExerciseBuilder from "@/components/admin/ExerciseBuilder";
 import GlassButton from "@/components/ui/GlassButton";
+import VersionHistoryButton from "@/components/admin/VersionHistoryButton";
 import { type Exercise, type Course, type ExerciseFolder, type ExerciseFormData } from "@/components/admin/AdminExercisesClient";
 
 const EXERCISE_TYPES = [
@@ -32,10 +33,12 @@ type ExerciseEditorModalProps = {
   handleFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
   currentFolderLevel: string | null;
   isSubmitting: boolean;
+  /** Une ancienne version vient d'être remise : l'éditeur doit se fermer et la liste se recharger. */
+  onVersionRestored: () => void;
 };
 
 export default function ExerciseEditorModal(props: ExerciseEditorModalProps) {
-  const { editingExercise, setIsModalOpen, handleSubmit, formData, setFormData, courses, folders, uploading, handleFileUpload, currentFolderLevel, isSubmitting } = props;
+  const { editingExercise, setIsModalOpen, handleSubmit, formData, setFormData, courses, folders, uploading, handleFileUpload, currentFolderLevel, isSubmitting, onVersionRestored } = props;
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[1060] p-4 modal-overlay">
     <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
@@ -277,6 +280,7 @@ export default function ExerciseEditorModal(props: ExerciseEditorModalProps) {
   
         {/* Footer Actions */}
         <div className="flex justify-end gap-3 p-6 border-t border-[rgba(197,161,72,0.25)] bg-white flex-shrink-0">
+          {editingExercise?.id && <VersionHistoryButton kind="exercise" id={editingExercise.id} onRestored={onVersionRestored} className="mr-auto" />}
           <GlassButton size="sm" variant="ghost" onClick={() => setIsModalOpen(false)}>
             Annuler
           </GlassButton>

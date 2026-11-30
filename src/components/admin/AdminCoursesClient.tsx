@@ -528,6 +528,13 @@ export default function AdminCoursesClient({
     }
   };
 
+  // Une ancienne version a été remise depuis l'historique : ce que l'éditeur affichait n'est plus le contenu enregistré.
+  const handleVersionRestored = () => {
+    invalidateAdminCache("courses:");
+    fetchContents();
+    setIsModalOpen(false);
+  };
+
   const handleDelete = async (course: Course) => {
     if (
       !(await confirm(
@@ -881,7 +888,7 @@ export default function AdminCoursesClient({
       {/* Create Course Modal */}
       {isAreasEditorOpen && <SubjectAreasEditor areas={subjectAreas} onSaved={setSubjectAreas} onClose={() => setIsAreasEditorOpen(false)} />}
 
-      {isModalOpen && <CourseEditorModal modalMode={modalMode} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} setIsAreasEditorOpen={setIsAreasEditorOpen} subjectAreas={subjectAreas} currentFolderLevel={currentFolderLevel} estimatedTime={estimatedTime} setEstimatedTime={setEstimatedTime} uploading={uploading} handleFileUpload={handleFileUpload} isSubmitting={isSubmitting} />}
+      {isModalOpen && <CourseEditorModal modalMode={modalMode} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} setIsAreasEditorOpen={setIsAreasEditorOpen} subjectAreas={subjectAreas} currentFolderLevel={currentFolderLevel} estimatedTime={estimatedTime} setEstimatedTime={setEstimatedTime} uploading={uploading} handleFileUpload={handleFileUpload} isSubmitting={isSubmitting} historyId={currentCourse?.id} onVersionRestored={handleVersionRestored} />}
 
       {/* Create Folder Modal */}
       {isFolderModalOpen && <CourseFolderModal editingFolder={editingFolder} setIsFolderModalOpen={setIsFolderModalOpen} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleSaveFolder={handleSaveFolder} folderFormData={folderFormData} />}

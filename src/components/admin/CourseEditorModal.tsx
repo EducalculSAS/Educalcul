@@ -8,6 +8,7 @@ import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import CourseBuilder, { type Chapter } from "@/components/admin/CourseBuilder";
 import GlassButton from "@/components/ui/GlassButton";
+import VersionHistoryButton from "@/components/admin/VersionHistoryButton";
 
 type CourseEditorModalProps = {
   modalMode: 'create' | 'edit';
@@ -23,10 +24,14 @@ type CourseEditorModalProps = {
   uploading: boolean;
   handleFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
   isSubmitting: boolean;
+  /** Cours déjà enregistré qu'on modifie (null pour un nouveau cours) : l'historique de ses versions. */
+  historyId?: string | number | null;
+  /** Une ancienne version vient d'être remise : l'éditeur doit se fermer et la liste se recharger. */
+  onVersionRestored: () => void;
 };
 
 export default function CourseEditorModal(props: CourseEditorModalProps) {
-  const { modalMode, setIsModalOpen, handleSubmit, formData, setFormData, setIsAreasEditorOpen, subjectAreas, currentFolderLevel, estimatedTime, setEstimatedTime, uploading, handleFileUpload, isSubmitting } = props;
+  const { modalMode, setIsModalOpen, handleSubmit, formData, setFormData, setIsAreasEditorOpen, subjectAreas, currentFolderLevel, estimatedTime, setEstimatedTime, uploading, handleFileUpload, isSubmitting, historyId, onVersionRestored } = props;
   return (
     <div className="fixed inset-0 z-[1060] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 modal-overlay">
     <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-3xl lg:max-w-5xl xl:max-w-6xl max-h-[94vh] sm:max-h-[90vh] flex flex-col overflow-hidden">
@@ -267,6 +272,7 @@ export default function CourseEditorModal(props: CourseEditorModalProps) {
   
         {/* Footer */}
         <div className="flex justify-end gap-3 p-6 border-t border-[rgba(197,161,72,0.25)] bg-white flex-shrink-0">
+          {modalMode === "edit" && historyId != null && <VersionHistoryButton kind="course" id={historyId} onRestored={onVersionRestored} className="mr-auto" />}
           <GlassButton size="sm" variant="ghost" onClick={() => setIsModalOpen(false)}>
             Annuler
           </GlassButton>

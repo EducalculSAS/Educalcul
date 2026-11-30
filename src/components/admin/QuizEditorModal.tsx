@@ -9,6 +9,7 @@ import { getLevelLabel, SCHOOL_LEVELS } from "@/lib/constants";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import QuizBuilder from "@/components/admin/QuizBuilder";
 import GlassButton from "@/components/ui/GlassButton";
+import VersionHistoryButton from "@/components/admin/VersionHistoryButton";
 import { openPreviewLoadingWindow } from "@/lib/openPreviewWindow";
 import { type Quiz, type Course, type QuizFolder } from "@/components/admin/AdminQuizzesClient";
 
@@ -29,10 +30,12 @@ type QuizEditorModalProps = {
   setQuizEstimatedTime: React.Dispatch<React.SetStateAction<number>>;
   handlePreview: (quiz: Quiz, win?: Window | null) => Promise<void>;
   isSubmitting: boolean;
+  /** Une ancienne version vient d'être remise : l'éditeur doit se fermer et la liste se recharger. */
+  onVersionRestored: () => void;
 };
 
 export default function QuizEditorModal(props: QuizEditorModalProps) {
-  const { editingQuiz, setIsModalOpen, handleSubmit, formData, setFormData, courses, folders, uploading, handleFileUpload, currentFolderLevel, quizEstimatedTime, setQuizEstimatedTime, handlePreview, isSubmitting } = props;
+  const { editingQuiz, setIsModalOpen, handleSubmit, formData, setFormData, courses, folders, uploading, handleFileUpload, currentFolderLevel, quizEstimatedTime, setQuizEstimatedTime, handlePreview, isSubmitting, onVersionRestored } = props;
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[1060] p-4 modal-overlay">
     <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
@@ -266,6 +269,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
   
         {/* Footer */}
         <div className="flex justify-end gap-3 p-6 border-t border-[rgba(197,161,72,0.25)] bg-white flex-shrink-0">
+          {editingQuiz?.id && <VersionHistoryButton kind="quiz" id={editingQuiz.id} onRestored={onVersionRestored} />}
           <GlassButton
             size="sm"
             variant="outline"

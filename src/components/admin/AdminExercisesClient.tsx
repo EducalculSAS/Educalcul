@@ -689,6 +689,14 @@ export default function AdminExercisesClient({
     });
   };
 
+  // Une ancienne version a été remise depuis l'historique : ce que l'éditeur affichait n'est plus le contenu enregistré.
+  const handleVersionRestored = () => {
+    setIsModalOpen(false);
+    invalidateAdminCache("exercises:");
+    fetchContents();
+    resetForm();
+  };
+
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
 
@@ -1062,7 +1070,7 @@ export default function AdminExercisesClient({
       )}
 
       {/* Modal Création/Édition - Full Screen */}
-      {isModalOpen && <ExerciseEditorModal editingExercise={editingExercise} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} courses={courses} folders={folders} uploading={uploading} handleFileUpload={handleFileUpload} currentFolderLevel={currentFolderLevel} isSubmitting={isSubmitting} />}
+      {isModalOpen && <ExerciseEditorModal editingExercise={editingExercise} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} courses={courses} folders={folders} uploading={uploading} handleFileUpload={handleFileUpload} currentFolderLevel={currentFolderLevel} isSubmitting={isSubmitting} onVersionRestored={handleVersionRestored} />}
 
       {/* Preview Modal removed in favor of tab-based preview */}
 

@@ -587,6 +587,14 @@ export default function AdminQuizzesClient({
     }
   };
 
+  // Une ancienne version a été remise depuis l'historique : ce que l'éditeur affichait n'est plus le contenu enregistré.
+  const handleVersionRestored = () => {
+    setIsModalOpen(false);
+    invalidateAdminCache("quizzes:");
+    fetchContents();
+    setEditingQuiz(null);
+  };
+
   const handleDelete = async (id: string) => {
     if (!(await confirm("Ce quiz ira dans la corbeille : tu pourras le restaurer pendant 30 jours.", { title: "Mettre à la corbeille ?", confirmLabel: "Mettre à la corbeille" }))) return;
 
@@ -938,7 +946,7 @@ export default function AdminQuizzesClient({
       )}
 
       {/* Modal Création/Édition */}
-      {isModalOpen && <QuizEditorModal editingQuiz={editingQuiz} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} courses={courses} folders={folders} uploading={uploading} handleFileUpload={handleFileUpload} currentFolderLevel={currentFolderLevel} quizEstimatedTime={quizEstimatedTime} setQuizEstimatedTime={setQuizEstimatedTime} handlePreview={handlePreview} isSubmitting={isSubmitting} />}
+      {isModalOpen && <QuizEditorModal editingQuiz={editingQuiz} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} courses={courses} folders={folders} uploading={uploading} handleFileUpload={handleFileUpload} currentFolderLevel={currentFolderLevel} quizEstimatedTime={quizEstimatedTime} setQuizEstimatedTime={setQuizEstimatedTime} handlePreview={handlePreview} isSubmitting={isSubmitting} onVersionRestored={handleVersionRestored} />}
 
 
 
