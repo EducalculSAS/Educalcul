@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseImportedJson } from "@/lib/jsonIO";
+import { importIdNotice, parseImportedJson } from "@/lib/jsonIO";
 import { COURSE_JSON_TEMPLATE, EXERCISE_JSON_TEMPLATE, QUIZ_JSON_TEMPLATE } from "@/lib/jsonTemplates";
 
 const file = (body: string) => `{\n  "_type": "exercise",\n  "_format": "source",\n  "title": "T",\n  "content_json": [\n    { "blocks": [ { "type": "text_input", "content": "${body}" } ] }\n  ]\n}`;
@@ -35,6 +35,13 @@ describe("parseImportedJson", () => {
 
   it("dit où est la virgule en trop", () => {
     expect(() => parseImportedJson('{\n  "title": "T",\n  "content_json": [],\n}')).toThrow(/Fichier JSON invalide[\s\S]*virgule/);
+  });
+
+  it("prévient qu'un fichier tiré d'un export sera importé comme NOUVEAU contenu, jamais en écrasement", () => {
+    expect(importIdNotice(20339, "exercice")[0]).toMatch(/n°20339.*NOUVEL exercice.*l'original n'est pas modifié/);
+    expect(importIdNotice("1496", "quiz")[0]).toMatch(/n°1496.*NOUVEAU quiz/);
+    expect(importIdNotice(undefined, "cours")).toEqual([]);
+    expect(importIdNotice("", "cours")).toEqual([]);
   });
 
   it("refuse un fichier qui n'est pas un objet ou sans content_json", () => {

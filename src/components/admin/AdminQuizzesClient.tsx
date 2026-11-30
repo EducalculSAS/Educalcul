@@ -16,7 +16,7 @@ import {
   type ContentFolder,
 } from "@/lib/contentFoldersClient";
 import { compareFolderOrder } from "@/lib/contentOrder";
-import { importFromJSONFile } from "@/lib/jsonIO";
+import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { QUIZ_JSON_TEMPLATE } from "@/lib/jsonTemplates";
 import { compileHandAuthoredQuiz } from "@/lib/ai/handAuthoredContent";
 import QuizGeneratorModal, { QuizGenParams } from "@/components/admin/QuizGeneratorModal";
@@ -150,16 +150,22 @@ export default function AdminQuizzesClient({
       const data = await importFromJSONFile(file);
       if (data._type && data._type !== "quiz") { alert("Ce fichier n'est pas un quiz."); return; }
       let compiledContent = ((data.content_json as Question[] | undefined) || []) as Question[];
+      // Un import CRÉE toujours un nouveau quiz. L'identifiant d'un fichier (export d'un quiz existant) n'est jamais repris :
+      // avant, il faisait écraser le quiz d'origine à l'enregistrement.
+      const notices = importIdNotice(data.id, "quiz");
       try {
         const result = compileHandAuthoredQuiz(data);
         compiledContent = result.content;
-        if (result.warnings.length > 0) {
-          alert(`Importé, mais à vérifier avant d'enregistrer :\n\n- ${result.warnings.join("\n- ")}`);
-        }
+        notices.push(...result.warnings);
       } catch (compileErr: unknown) {
         alert(`Le contenu du fichier n'a pas pu être compilé : ${errMessage(compileErr)}`);
         return;
       }
+      if (compiledContent.length === 0) {
+        alert(`${NO_CONTENT_IMPORTED} "content_json" doit être la liste des questions du quiz (voir le modèle téléchargeable).`);
+        return;
+      }
+      if (notices.length > 0) alert(`Importé, mais à vérifier avant d'enregistrer :\n\n- ${notices.join("\n- ")}`);
       setFormData({
         title: data.title || "",
         description: data.description || "",
@@ -177,7 +183,7 @@ export default function AdminQuizzesClient({
         content_json: compiledContent,
       });
       setQuizEstimatedTime(data.estimated_time ?? 15);
-      setEditingQuiz(data.id ? ({ id: data.id } as Quiz) : null);
+      setEditingQuiz(null);
       setIsModalOpen(true);
     } catch (err: unknown) { alert(errMessage(err)); }
   };

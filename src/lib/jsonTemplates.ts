@@ -16,6 +16,7 @@ import { FIGURE_CATALOG, FIGURE_CATALOG_COMMENT, QUESTION_FIGURE_CATALOG } from 
 
 /** Règles d'écriture communes aux trois modèles. */
 const WRITING_RULES = [
+  "IMPORTANT : l'import crée TOUJOURS un nouveau contenu. Ne copie jamais le champ \"id\" d'un export : il est ignoré, et l'original n'est jamais modifié. Pour partir d'un contenu existant, exporte-le puis retire son \"id\".",
   "TEXTE BRUT uniquement, jamais de HTML. Les maths s'écrivent en LaTeX entre dollars : $\\frac{3}{4}$, $x^2$, $\\sqrt{25}$. ATTENTION : dans un fichier JSON chaque antislash est DOUBLÉ (\\\\frac dans le fichier pour afficher \\frac). Pas de caractères spéciaux ² × √ : écris $x^2$, $\\times$, $\\sqrt{}$.",
   "Nombres à la française : virgule décimale. Dans une formule : $5{,}3$ (accolades obligatoires). Dans le texte : 5,3 ; milliers séparés par une espace : 12 500.",
   "Chaque question a UNE réponse précise et vérifiable. Pas d'ensemble infini, pas de « réponds par une phrase » vague. Si plusieurs réponses sont possibles, impose un format (ex : « donne les deux solutions séparées par un point-virgule »).",

@@ -101,6 +101,19 @@ export function parseImportedJson(raw: string): ImportedContent {
   return data as ImportedContent;
 }
 
+/** Début du message quand un fichier ne contient aucune question, aucun chapitre : on n'ouvre pas d'éditeur sur du vide. */
+export const NO_CONTENT_IMPORTED = "Rien à importer : le fichier ne contient aucune question exploitable.";
+
+/**
+ * Un import crée TOUJOURS un nouveau contenu. Un fichier tiré d'un export porte l'identifiant de l'original : on l'ignore, et on le dit,
+ * pour que personne ne croie remplacer l'original (ou ne s'étonne qu'il soit resté intact).
+ */
+export function importIdNotice(id: unknown, kind: "exercice" | "quiz" | "cours"): string[] {
+  if (id === undefined || id === null || id === "") return [];
+  const nouveau = kind === "exercice" ? "NOUVEL" : "NOUVEAU";
+  return [`Ce fichier porte l'identifiant n°${String(id)} d'un ${kind} existant : il sera enregistré comme un ${nouveau} ${kind}, l'original n'est pas modifié.`];
+}
+
 /** Read a JSON file from an <input type="file"> change event and return parsed data */
 export function importFromJSONFile(file: File): Promise<ImportedContent> {
   return new Promise((resolve, reject) => {

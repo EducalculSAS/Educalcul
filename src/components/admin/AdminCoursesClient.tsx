@@ -18,7 +18,7 @@ import {
 } from "@/lib/contentFoldersClient";
 import { compareFolderOrder } from "@/lib/contentOrder";
 import { BookOpen, Search, Plus, Sparkles, FolderPlus, Upload } from "lucide-react";
-import { importFromJSONFile } from "@/lib/jsonIO";
+import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { COURSE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
 import { compileHandAuthoredCourse } from "@/lib/ai/handAuthoredContent";
 import { Chapter } from "@/components/admin/CourseBuilder";
@@ -158,16 +158,23 @@ export default function AdminCoursesClient({
       // site. Sans ce marqueur (ex: export ré-importé), contenu déjà compilé
       // → inchangé.
       let compiledContent = ((data.content_json as Chapter[] | undefined) || []) as Chapter[];
+      // Un import CRÉE toujours un nouveau cours. L'identifiant d'un fichier (export d'un cours existant) n'est jamais repris :
+      // avant, il faisait écraser le cours d'origine à l'enregistrement.
+      const notices = importIdNotice(data.id, "cours");
       try {
         const result = compileHandAuthoredCourse(data);
         compiledContent = result.content;
-        if (result.warnings.length > 0) {
-          alert(`Importé, mais à vérifier avant d'enregistrer :\n\n- ${result.warnings.join("\n- ")}`);
-        }
+        notices.push(...result.warnings);
       } catch (compileErr: unknown) {
         alert(`Le contenu du fichier n'a pas pu être compilé : ${errMessage(compileErr)}`);
         return;
       }
+      const lessonCount = compiledContent.reduce((n, chapter) => n + (Array.isArray(chapter?.lessons) ? chapter.lessons.length : 0), 0);
+      if (lessonCount === 0) {
+        alert(`${NO_CONTENT_IMPORTED} "content_json" doit être la liste des chapitres, chacun avec ses "lessons" (voir le modèle téléchargeable).`);
+        return;
+      }
+      if (notices.length > 0) alert(`Importé, mais à vérifier avant d'enregistrer :\n\n- ${notices.join("\n- ")}`);
       setFormData({
         title: data.title || "",
         description: data.description || "",
@@ -179,13 +186,8 @@ export default function AdminCoursesClient({
         folder_id: data.folder_id === undefined ? currentFolderId : Number(data.folder_id),
         content_json: compiledContent,
       });
-      if (data.id) {
-        setCurrentCourse({ id: data.id } as Course);
-        setModalMode("edit");
-      } else {
-        setCurrentCourse(null);
-        setModalMode("create");
-      }
+      setCurrentCourse(null);
+      setModalMode("create");
       setIsModalOpen(true);
     } catch (err: unknown) {
       alert(errMessage(err));

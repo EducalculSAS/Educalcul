@@ -31,7 +31,7 @@ import { getAdminCache, setAdminCache, invalidateAdminCache } from "@/lib/adminC
 import { Plus, Search, X, FolderPlus, XCircle, GraduationCap, Sparkles, Camera, Upload, Layers } from "lucide-react";
 import ImportJsonModal from "@/components/admin/ImportJsonModal";
 import { SCHOOL_CYCLES, getLevelCycle, getEffectiveFolderLevel } from "@/lib/constants";
-import { importFromJSONFile } from "@/lib/jsonIO";
+import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { EXERCISE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
 import { compileHandAuthoredExercise } from "@/lib/ai/handAuthoredContent";
 import { errMessage } from "@/lib/safeError";
@@ -201,16 +201,23 @@ export default function AdminExercisesClient({
       const data = await importFromJSONFile(file);
       if (data._type && data._type !== "exercise") { alert("Ce fichier n'est pas un exercice."); return; }
       let compiledContent = ((data.content_json as Page[] | undefined) || []) as Page[];
+      // Un import CRÉE toujours un nouvel exercice. L'identifiant d'un fichier (export d'un exercice existant) n'est jamais repris :
+      // avant, il faisait écraser l'exercice d'origine à l'enregistrement.
+      const notices = importIdNotice(data.id, "exercice");
       try {
         const result = compileHandAuthoredExercise(data);
         compiledContent = result.content;
-        if (result.warnings.length > 0) {
-          alert(`Importé, mais à vérifier avant d'enregistrer :\n\n- ${result.warnings.join("\n- ")}`);
-        }
+        notices.push(...result.warnings);
       } catch (compileErr: unknown) {
         alert(`Le contenu du fichier n'a pas pu être compilé : ${errMessage(compileErr)}`);
         return;
       }
+      const questionCount = compiledContent.reduce((n, page) => n + (Array.isArray(page?.blocks) ? page.blocks.length : 0), 0);
+      if (questionCount === 0) {
+        alert(`${NO_CONTENT_IMPORTED} Chaque page de "content_json" doit avoir une liste "blocks" avec au moins une question (voir le modèle téléchargeable).`);
+        return;
+      }
+      if (notices.length > 0) alert(`Importé, mais à vérifier avant d'enregistrer :\n\n- ${notices.join("\n- ")}`);
       setFormData({
         title: data.title || "",
         description: data.description || "",
@@ -228,7 +235,7 @@ export default function AdminExercisesClient({
         max_attempts: data.max_attempts || 0,
         content_json: compiledContent,
       });
-      setEditingExercise(data.id ? ({ id: data.id } as Exercise) : null);
+      setEditingExercise(null);
       setIsModalOpen(true);
     } catch (err: unknown) { alert(errMessage(err)); }
   };
