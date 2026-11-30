@@ -26,7 +26,7 @@ export default function ImportJsonModal({ onClose, onFileLoaded, label = "fichie
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = useCallback((file: File) => {
-    if (!file.name.endsWith(".json")) {
+    if (!/\.json$/i.test(file.name)) {
       alert("Le fichier doit être au format JSON.");
       return;
     }
