@@ -13,9 +13,150 @@
 
 export const FIGURE_CATALOG_COMMENT =
   "Catalogue de TOUS les blocs disponibles, copie l'entrée qu'il te faut dans \"blocks\" " +
-  "(ou pour un quiz/exercice, dans le champ \"figure\" d'une question). Ignoré à l'import.";
+  "(ou pour un quiz/exercice, dans le champ \"figure\" d'une question). Ignoré à l'import. " +
+  "Les entrées \"edufig_*\" sont le format ACTUEL des figures (géométrie à l'échelle, repères, statistiques, probabilités, solides) : " +
+  "préfère-les dès qu'une figure existe en edufig. Les anciens blocs en dessous restent valables (et ceux qui ont un équivalent " +
+  "edufig, comme labeled_polygon, pie_chart, bar_chart, line_chart, number_line et probability_tree, sont convertis automatiquement) ; " +
+  "ils servent pour les figures qu'EduFig ne couvre pas (horloge, balance, rapporteur, pyramide de briques, tableaux de signes, etc.).";
+
+/**
+ * EduFig, le format actuel des figures : on décrit la figure par ses DONNÉES (longueurs, angles, valeurs), le site la
+ * dessine à l'échelle et vérifie qu'elle correspond à l'énoncé. Voir `src/lib/figures/types.ts` pour tous les champs.
+ */
+export const EDUFIG_CATALOG: Record<string, unknown> = {
+  edufig_triangle_rectangle: {
+    type: "edufig",
+    fig: {
+      kind: "geometry",
+      unit: "cm",
+      steps: [{ op: "triangle", names: ["A", "B", "C"], right: "B", lengths: { AB: 5, BC: 12 } }],
+      items: [
+        { type: "segment", from: "A", to: "B", label: true },
+        { type: "segment", from: "B", to: "C", label: true },
+        { type: "segment", from: "A", to: "C", label: "?" },
+      ],
+    },
+    _note:
+      "label:true écrit la longueur calculée ; label:\"?\" marque l'inconnue. Pour une RÉCIPROQUE de Pythagore, n'écris PAS \"right\" : l'élève doit le démontrer. " +
+      "Les nombres de la figure sont EXACTEMENT ceux de l'énoncé.",
+  },
+  edufig_triangle_quelconque: {
+    type: "edufig",
+    fig: {
+      kind: "geometry",
+      unit: "cm",
+      steps: [{ op: "triangle", names: ["A", "B", "C"], lengths: { AB: 6, AC: 5 }, angles: { A: 40 } }],
+      items: [
+        { type: "angle", points: ["B", "A", "C"], label: "40°" },
+        { type: "segment", from: "A", to: "B", label: true },
+        { type: "segment", from: "A", to: "C", label: true },
+      ],
+    },
+    _note: "Trois données suffisent : 3 côtés, ou 2 côtés + l'angle compris, ou 1 côté + 2 angles. Un triangle impossible est refusé.",
+  },
+  edufig_trigonometrie: {
+    type: "edufig",
+    fig: {
+      kind: "geometry",
+      unit: "cm",
+      steps: [{ op: "triangle", names: ["A", "B", "C"], right: "B", lengths: { AB: 6 }, angles: { A: 35 } }],
+      items: [
+        { type: "angle", points: ["C", "A", "B"], label: "35°" },
+        { type: "segment", from: "A", to: "B", label: true },
+        { type: "segment", from: "B", to: "C", label: "?" },
+      ],
+    },
+  },
+  edufig_thales: {
+    type: "edufig",
+    fig: {
+      kind: "geometry",
+      unit: "cm",
+      steps: [{ op: "thales", names: ["A", "B", "C", "M", "N"], AB: 6, AC: 7.5, BC: 5, AM: 2.4 }],
+      items: [
+        { type: "segment", from: "A", to: "M", label: true },
+        { type: "segment", from: "M", to: "N", label: "?" },
+        { type: "segment", from: "B", to: "C", label: true },
+      ],
+    },
+    _note: "M sur (AB), N sur (AC), (MN) parallèle à (BC). Ajoute \"butterfly\": true dans l'étape pour la configuration papillon.",
+  },
+  edufig_quadrilateres: {
+    type: "edufig",
+    fig: {
+      kind: "geometry",
+      unit: "cm",
+      steps: [{ op: "rectangle", names: ["A", "B", "C", "D"], width: 8, height: 5 }],
+      items: [
+        { type: "segment", from: "A", to: "B", label: true },
+        { type: "segment", from: "B", to: "C", label: true },
+      ],
+    },
+    _note:
+      "Autres étapes : square (side), parallelogram (base, side, angle), rhombus (side, angle), trapezoid (base, top, height), regular (names, side), " +
+      "circle {center, radius}. Constructions : point {name,x,y}, midpoint {name, of:[A,B]}, onSegment {name, from, to, distance}, foot {name, from, line:[B,C]}, " +
+      "intersection, onCircle, image {map, transform : symmetryLine | symmetryPoint | rotation | translation | homothety}.",
+  },
+  edufig_elements_en_plus: {
+    _note:
+      "Dans \"items\" d'une figure geometry : segment, line, ray, vector, circle, polygon, angle (points [A,B,C] = angle ABC, label), right (angle droit codé), " +
+      "equal (longueurs égales codées), points, text. Exemple : {\"type\":\"right\",\"points\":[\"A\",\"B\",\"C\"]}. " +
+      "Options communes à toute figure : \"caption\" (légende), \"size\": \"s\" | \"m\" | \"l\", \"interactive\": true (points libres déplaçables), \"alt\" (lecteur d'écran). " +
+      "Tons : ink, accent, blue, green, red, gray.",
+  },
+  edufig_repere_courbe: {
+    type: "edufig",
+    fig: { kind: "graph", x: [-4, 4], curves: [{ expr: "x^2 - 3", name: "f" }], points: [{ x: 2, y: 1, name: "A", guides: true }] },
+    _note: "expr : '2x + 1', 'x^2 - 3', '3/(x+1)', 'sqrt(x)'. Plusieurs courbes possibles. Options : y:[min,max], xLabel, yLabel, grid, segments.",
+  },
+  edufig_droite_graduee: {
+    type: "edufig",
+    fig: {
+      kind: "numberline",
+      min: -3,
+      max: 5,
+      step: 1,
+      points: [{ value: 1.5, name: "A" }],
+      intervals: [{ from: -1, to: 5, closedFrom: true, closedTo: false }],
+    },
+  },
+  edufig_diagramme_en_barres: {
+    type: "edufig",
+    fig: { kind: "bar", categories: ["Bus", "Vélo", "À pied"], values: [12, 8, 5], yLabel: "Effectif" },
+    _note: "Histogramme : ajoute \"joined\": true.",
+  },
+  edufig_diagramme_circulaire: {
+    type: "edufig",
+    fig: { kind: "pie", items: [{ label: "Bus", value: 10 }, { label: "Vélo", value: 6 }], percent: true },
+  },
+  edufig_courbe_evolution: {
+    type: "edufig",
+    fig: { kind: "linechart", labels: ["2022", "2023", "2024"], series: [{ name: "Ventes", values: [3, 5, 4] }] },
+  },
+  edufig_arbre_de_probabilites: {
+    type: "edufig",
+    fig: {
+      kind: "tree",
+      branches: [
+        { label: "R", p: "3/5", children: [{ label: "R", p: "2/4" }, { label: "B", p: "2/4" }] },
+        { label: "B", p: "2/5", children: [{ label: "R", p: "3/4" }, { label: "B", p: "1/4" }] },
+      ],
+    },
+  },
+  edufig_solide: {
+    type: "edufig",
+    fig: { kind: "solid", shape: "box", dims: { a: 5, b: 3, c: 4 }, unit: "cm", showDims: true },
+    _note: "shape : cube (a) | box (a,b,c) | cylinder (r,h) | cone (r,h) | pyramid (a,h) | sphere (r) | prism (a,h,b).",
+  },
+  edufig_programme_de_calcul: {
+    type: "edufig",
+    fig: { kind: "program", steps: ["Choisir un nombre", "Multiplier par 3", "Ajouter 5"] },
+  },
+};
 
 export const FIGURE_CATALOG: Record<string, unknown> = {
+  ...EDUFIG_CATALOG,
+
   // ---- texte & structure -------------------------------------------------
   heading: { type: "heading", level: 3, content: "Titre de section" },
   paragraph: { type: "paragraph", content: "Texte du cours, avec des maths inline si besoin : $x^2 + 1$." },
@@ -228,3 +369,11 @@ export const FIGURE_CATALOG: Record<string, unknown> = {
     _note: "Position dans le tableau \"exercises\" de LA LEÇON (1, 2, 3...), voir le modèle de cours.",
   },
 };
+
+/** Blocs de texte et de structure d'un cours : inutiles dans le champ "figure" d'une question d'exercice ou de quiz. */
+const COURSE_ONLY_BLOCKS = new Set(["heading", "paragraph", "display_math", "list", "checklist", "callout", "steps", "definition", "exercise"]);
+
+/** Le catalogue pour les modèles d'exercice et de quiz : toutes les figures, sans les blocs propres au cours. */
+export const QUESTION_FIGURE_CATALOG: Record<string, unknown> = Object.fromEntries(
+  Object.entries(FIGURE_CATALOG).filter(([key]) => !COURSE_ONLY_BLOCKS.has(key)),
+);
