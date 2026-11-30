@@ -20,6 +20,8 @@ const ACTION_LABELS: Record<string, string> = {
   CONTENT_UPDATED: "Contenu modifié",
   CONTENT_PUBLISHED: "Contenu publié",
   CONTENT_DELETED: "Contenu supprimé",
+  CONTENT_RESTORED: "Contenu restauré (corbeille)",
+  CONTENT_PURGED: "Contenu supprimé définitivement (corbeille)",
   FORUM_POST_DELETED: "Sujet forum supprimé",
   FORUM_COMMENT_DELETED: "Commentaire forum supprimé",
   REPORT_DISMISSED: "Signalement classé",

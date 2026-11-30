@@ -1,6 +1,7 @@
 "use client";
  
 
+import TrashButton from "@/components/admin/TrashButton";
 import { compareDisplayOrder } from "@/lib/contentOrder";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useSessionFolderId } from "@/lib/useSessionFolderId";
@@ -581,7 +582,7 @@ export default function AdminQuizzesClient({
   };
 
   const handleDelete = async (id: string) => {
-    if (!(await confirm("Êtes-vous sûr de vouloir supprimer ce quiz ?"))) return;
+    if (!(await confirm("Ce quiz ira dans la corbeille : tu pourras le restaurer pendant 30 jours.", { title: "Mettre à la corbeille ?", confirmLabel: "Mettre à la corbeille" }))) return;
 
     try {
       const response = await fetch(`/api/admin/quizzes?id=${id}`, {
@@ -812,6 +813,7 @@ export default function AdminQuizzesClient({
             <GlassButton size="sm" variant="ghost" onClick={() => setShowImportModal(true)}>
               <Upload size={16} /> JSON
             </GlassButton>
+            <TrashButton area="quizzes" onRestored={() => { invalidateAdminCache("quizzes:"); fetchContents(true); }} />
             <GlassButton
               size="sm"
               variant="navy"

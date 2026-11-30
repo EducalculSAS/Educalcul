@@ -18,6 +18,7 @@ import { compareFolderOrder } from "@/lib/contentOrder";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import ExerciseGeneratorModal, { ExerciseGenParams } from "@/components/admin/ExerciseGeneratorModal";
 import ExerciseBatchModal from "@/components/admin/ExerciseBatchModal";
+import TrashButton from "@/components/admin/TrashButton";
 import ExerciseFromPhotoModal, { ExerciseFromPhotoParams } from "@/components/admin/ExerciseFromPhotoModal";
 import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
 import { Page } from "@/components/admin/ExerciseBuilder";
@@ -765,7 +766,7 @@ export default function AdminExercisesClient({
   };
 
   const handleDelete = async (id: string) => {
-    if (!(await confirm("Êtes-vous sûr de vouloir supprimer cet exercice ?"))) return;
+    if (!(await confirm("Cet exercice ira dans la corbeille : tu pourras le restaurer pendant 30 jours.", { title: "Mettre à la corbeille ?", confirmLabel: "Mettre à la corbeille" }))) return;
 
     try {
       const response = await fetch(`/api/admin/exercises?id=${id}`, {
@@ -943,6 +944,7 @@ export default function AdminExercisesClient({
             <GlassButton size="sm" variant="ghost" onClick={() => setShowImportModal(true)}>
               <Upload size={16} /> JSON
             </GlassButton>
+            <TrashButton area="exercises" onRestored={() => { invalidateAdminCache("exercises:"); fetchContents(true); }} />
             <GlassButton size="sm" variant="navy" onClick={() => { fetchInitialData(); resetForm(); setIsModalOpen(true); }}>
               <Plus size={18} />
               Nouvel Exercice

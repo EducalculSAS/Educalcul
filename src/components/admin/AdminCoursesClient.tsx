@@ -1,6 +1,7 @@
 "use client";
  
 
+import TrashButton from "@/components/admin/TrashButton";
 import Emblem3D from "@/components/Emblem3D";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -528,7 +529,8 @@ export default function AdminCoursesClient({
   const handleDelete = async (course: Course) => {
     if (
       !(await confirm(
-        `Êtes-vous sûr de vouloir supprimer le cours "${course.title}" ?`,
+        `Le cours "${course.title}" ira dans la corbeille : tu pourras le restaurer pendant 30 jours.`,
+        { title: "Mettre à la corbeille ?", confirmLabel: "Mettre à la corbeille" },
       ))
     )
       return;
@@ -825,6 +827,7 @@ export default function AdminCoursesClient({
             <GlassButton size="sm" variant="ghost" onClick={() => setShowImportModal(true)}>
               <Upload size={16} /> JSON
             </GlassButton>
+            <TrashButton area="courses" onRestored={() => { invalidateAdminCache("courses:"); fetchContents(true); }} />
             <GlassButton size="sm" variant="navy" onClick={() => handleOpenModal("create")}>
               <Plus size={18} />
               Nouveau Cours
