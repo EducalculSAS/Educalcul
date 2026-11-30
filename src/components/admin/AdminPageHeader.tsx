@@ -17,7 +17,7 @@ const EMBLEM_FOR_ICON: Record<string, EmblemKind> = {
   BarChart2: "target", ChartNoAxesColumn: "target", RotateCcwClock: "clock", BookOpen: "book", Bug: "alert", Calendar: "calendar", CreditCard: "card", Crown: "crown",
   FileText: "book", GraduationCap: "cap", Keyboard: "calculator", Mail: "mail", Scale: "shield", ShieldCheck: "shield",
   Shield: "shield", Star: "star", ToggleRight: "puzzle", Users: "family", History: "clock", MessageSquare: "chat",
-  ScanSearch: "sparkles", Gamepad2: "gamepad",
+  ScanSearch: "sparkles", Gamepad2: "gamepad", Trash: "inbox",
 };
 
 interface AdminPageHeaderProps {

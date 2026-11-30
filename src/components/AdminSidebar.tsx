@@ -26,6 +26,7 @@ import {
   Flag,
   Gamepad2,
   Keyboard,
+  Trash2,
 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Bug } from "lucide-react";
@@ -75,6 +76,7 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
     { name: "Cours", href: "/admin/courses", icon: BookOpen },
     { name: "Exercices", href: "/admin/exercises", icon: Calculator },
     { name: "Quiz", href: "/admin/quizzes", icon: Trophy },
+    { name: "Corbeille", href: "/admin/trash", icon: Trash2 },
     { name: "Clavier", href: "/admin/clavier", icon: Keyboard },
     { name: "Mini-jeux", href: "/admin/minigames", icon: Gamepad2 },
     { name: "Rapports", href: "/admin/reports", icon: FileText },

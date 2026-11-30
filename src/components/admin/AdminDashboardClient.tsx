@@ -6,7 +6,7 @@ import type { fetchAdminStats } from "@/lib/adminStats";
 type AdminStatsData = Awaited<ReturnType<typeof fetchAdminStats>>;
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useCallback } from "react";
-import { Users, CreditCard, BookOpen, Calculator, Brain, MessageSquare, TicketCheck, BarChart2, Shield, RefreshCw, ChevronRight, Clock, Keyboard, Gamepad2, Mail, Scale, GraduationCap, Calendar, Star, History, ScanSearch, ShieldCheck, Flag, User } from "lucide-react";
+import { Users, CreditCard, BookOpen, Calculator, Brain, MessageSquare, TicketCheck, BarChart2, Shield, RefreshCw, ChevronRight, Clock, Keyboard, Gamepad2, Mail, Scale, GraduationCap, Calendar, Star, History, ScanSearch, ShieldCheck, Flag, User, Trash2 } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
 import { formatParisDayMonth } from "@/lib/parisDate";
@@ -206,6 +206,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
               { href: "/admin/courses",       icon: <BookOpen size={15} />,      label: "Cours"          },
               { href: "/admin/exercises",     icon: <Calculator size={15} />,    label: "Exercices"      },
               { href: "/admin/quizzes",       icon: <Brain size={15} />,         label: "Quiz"           },
+              { href: "/admin/trash",         icon: <Trash2 size={15} />,        label: "Corbeille"      },
               { href: "/admin/clavier",       icon: <Keyboard size={15} />,      label: "Clavier"        },
               { href: "/admin/minigames",     icon: <Gamepad2 size={15} />,      label: "Mini-jeux"      },
               { href: "/admin/reports",       icon: <BarChart2 size={15} />,     label: "Rapports"       },
