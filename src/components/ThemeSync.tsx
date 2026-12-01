@@ -5,18 +5,37 @@ import { usePathname } from "next/navigation";
 import { useSupabaseWhenSession } from "@/lib/supabaseLazy";
 import { getMyProfile } from "@/lib/updateMyProfile";
 import { applyTheme, isTheme, readStoredTheme, syncThemeToPath } from "@/lib/theme";
-import { applySeason, isSeasonPreference, readStoredSeason, syncSeasonToPath } from "@/lib/season";
+import { applySiteSeason, normalizeSiteSeason, syncSeasonToPath } from "@/lib/season";
 
 /**
- * Aligne le thème du navigateur sur la préférence du compte à la connexion
- * (un thème choisi sur le téléphone se retrouve sur l'ordinateur). Si le
- * compte n'a encore rien enregistré, le choix fait sur ce navigateur devient
- * sa préférence. Ne fait rien pour un visiteur déconnecté.
+ * Aligne le thème clair / sombre du navigateur sur la préférence du compte à la
+ * connexion (un thème choisi sur le téléphone se retrouve sur l'ordinateur).
+ * Si le compte n'a encore rien enregistré, le choix fait sur ce navigateur
+ * devient sa préférence. Ne fait rien pour un visiteur déconnecté.
+ *
+ * Le thème de SAISON (Noël, Pâques…) est, lui, le même pour tout le monde : il
+ * vient du réglage du site, choisi par un admin (voir src/lib/season.ts). Le
+ * script de démarrage l'applique avant l'affichage ; ici, on le relit pour
+ * qu'une page restée ouverte suive un changement fait dans l'admin.
  */
 export default function ThemeSync() {
   const pathname = usePathname();
   // Navigation sans rechargement : le thème suit la page (sombre seulement en espace connecté).
   useEffect(() => { syncThemeToPath(pathname); syncSeasonToPath(pathname); }, [pathname]);
+
+  useEffect(() => {
+    let alive = true;
+    const refresh = async () => {
+      try {
+        const res = await fetch("/api/site-season");
+        if (res.ok && alive) applySiteSeason(normalizeSiteSeason(await res.json()));
+      } catch { /* hors ligne : on garde le thème de la page */ }
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    void refresh();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { alive = false; document.removeEventListener("visibilitychange", onVisible); };
+  }, []);
 
   const supabase = useSupabaseWhenSession();
   useEffect(() => {
@@ -25,21 +44,12 @@ export default function ThemeSync() {
     const sync = async () => {
       try {
         // Lecture partagée avec la barre de navigation (une seule requête pour le profil).
-        const me = await getMyProfile<{ role?: string; theme_preference?: string; season_preference?: string }>();
+        const me = await getMyProfile<{ theme_preference?: string }>();
         if (!me || !alive) return;
         if (isTheme(me?.theme_preference)) {
           if (me.theme_preference !== readStoredTheme()) applyTheme(me.theme_preference);
         } else if (readStoredTheme() === "dark") {
           void fetch("/api/user/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ theme_preference: "dark" }) });
-        }
-        // Thème de saison : seul un admin le choisit. Les autres comptes suivent le calendrier (« auto »), même
-        // s'ils avaient enregistré un choix quand le réglage leur était proposé.
-        if (me?.role !== "admin") {
-          if (readStoredSeason() !== "auto") applySeason("auto");
-        } else if (isSeasonPreference(me?.season_preference)) {
-          if (me.season_preference !== readStoredSeason()) applySeason(me.season_preference);
-        } else if (readStoredSeason() !== "auto") {
-          void fetch("/api/user/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ season_preference: readStoredSeason() }) });
         }
       } catch { /* hors ligne : on garde le thème local */ }
     };
