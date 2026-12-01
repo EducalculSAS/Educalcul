@@ -32,7 +32,8 @@ vi.mock("@/lib/supabaseClient", () => {
 });
 
 import { isEmailTakenError } from "@/lib/safeError";
-import { EMAIL_TAKEN_ON_CREATE_MESSAGE, USERNAME_TAKEN_MESSAGE } from "@/lib/childEmail";
+import { EMAIL_TAKEN_ON_CREATE_MESSAGE, EMAIL_TAKEN_ON_EDIT_MESSAGE, USERNAME_TAKEN_MESSAGE } from "@/lib/childEmail";
+import { AUTH_UNAVAILABLE_MESSAGE, describeAuthError, isAuthApiError } from "@/lib/authErrors";
 import { POST } from "@/app/api/create-child/route";
 
 const EMAIL_EXISTS = { code: "email_exists", status: 422, message: "A user with this email address has already been registered" };
@@ -79,10 +80,48 @@ describe("adresse e-mail déjà utilisée", () => {
     expect(body.error).toBe(USERNAME_TAKEN_MESSAGE);
   });
 
-  it("garde le message générique pour une autre erreur d'authentification", async () => {
-    authState.error = { code: "unexpected_failure", message: "Database error creating new user" };
-    const res = await call({ email: "parente@example.com" });
-    expect(res.status).toBe(400);
-    expect((await res.json()).error).toBe("Operation failed");
+  it("traduit chaque autre erreur d'authentification, jamais « Operation failed »", async () => {
+    const cases: [Record<string, unknown>, number, RegExp][] = [
+      [{ code: "weak_password", status: 422, message: "Password should be at least 6 characters" }, 400, /mot de passe est trop faible/],
+      [{ code: "email_address_invalid", status: 400, message: "Email address is invalid" }, 400, /adresse e-mail n'est pas valide/],
+      [{ code: "validation_failed", status: 400, message: "Unable to validate email address" }, 400, /informations ne sont pas valides/],
+      [{ code: "over_request_rate_limit", status: 429, message: "Too many requests" }, 429, /Trop de tentatives/],
+      [{ code: "signup_disabled", status: 422, message: "Signups not allowed" }, 503, /momentanément indisponible/],
+      [{ code: "unexpected_failure", status: 500, message: "Database error creating new user" }, 503, /n'a pas pu être enregistré pour le moment/],
+      [{ status: 502, message: "Bad gateway" }, 503, /n'a pas pu être enregistré pour le moment/],
+      [{ code: "quelque_chose_de_nouveau", status: 400, message: "Something new" }, 400, /n'a pas pu être enregistré pour le moment/],
+    ];
+    for (const [error, status, message] of cases) {
+      authState.error = error;
+      authState.usersCalls = 0;
+      const res = await call({ email: "parente@example.com" });
+      const body = await res.json();
+      expect(res.status, JSON.stringify(error)).toBe(status);
+      expect(body.error, JSON.stringify(error)).toMatch(message);
+      expect(body.error).not.toMatch(/Operation failed|Database error|Password should/i);
+    }
+  });
+});
+
+describe("describeAuthError", () => {
+  it("adapte le message à l'action : création (e-mail ou pseudo) ou modification", () => {
+    expect(describeAuthError(EMAIL_EXISTS, { context: "create", emailGiven: true }).message).toBe(EMAIL_TAKEN_ON_CREATE_MESSAGE);
+    expect(describeAuthError(EMAIL_EXISTS, { context: "create", emailGiven: false }).message).toBe(USERNAME_TAKEN_MESSAGE);
+    expect(describeAuthError(EMAIL_EXISTS, { context: "edit" })).toEqual({ message: EMAIL_TAKEN_ON_EDIT_MESSAGE, status: 409 });
+    expect(describeAuthError({ code: "user_already_exists" }, { context: "edit" }).status).toBe(409);
+    expect(describeAuthError({ code: "same_password" }, { context: "edit" }).message).toMatch(/différent de l'ancien/);
+    expect(describeAuthError({ code: "user_not_found" }, { context: "edit" }).status).toBe(404);
+  });
+
+  it("une erreur sans rien de reconnaissable donne un message français, jamais le texte technique", () => {
+    expect(describeAuthError(new Error("fetch failed"), { context: "create" })).toEqual({ message: AUTH_UNAVAILABLE_MESSAGE, status: 503 });
+    expect(describeAuthError(null, { context: "edit" }).message).toBe(AUTH_UNAVAILABLE_MESSAGE);
+  });
+
+  it("ne prend pour une erreur d'authentification que celles de Supabase Auth (pas celles de la base de données)", () => {
+    expect(isAuthApiError({ __isAuthError: true, code: "weak_password" })).toBe(true);
+    expect(isAuthApiError({ code: "23505", message: "duplicate key value violates unique constraint" })).toBe(false);
+    expect(isAuthApiError(new Error("boom"))).toBe(false);
+    expect(isAuthApiError(null)).toBe(false);
   });
 });

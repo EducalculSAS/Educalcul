@@ -1,11 +1,11 @@
 import { sanitizeAvatar } from "@/lib/avatarUrl";
 import { isPasswordPwned, PWNED_MESSAGE } from "@/lib/pwnedPassword";
 import { NextResponse } from "next/server";
-import { sanitizeErrorMessage, isEmailTakenError } from "@/lib/safeError";
+import { describeAuthError, PROFILE_FAILED_MESSAGE } from "@/lib/authErrors";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole } from "@/lib/apiAuth";
 import { validatePassword, isValidEmail, validateUsername } from "@/lib/validation";
-import { internalChildEmail, isInternalEmail, EMAIL_TAKEN_ON_CREATE_MESSAGE, USERNAME_TAKEN_MESSAGE } from "@/lib/childEmail";
+import { internalChildEmail, isInternalEmail, USERNAME_TAKEN_MESSAGE } from "@/lib/childEmail";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { hasActiveSubscription } from "@/lib/subscriptionGate";
@@ -96,12 +96,11 @@ export async function POST(request: Request) {
     });
     if (authError || !created?.user) {
       console.error("[create-child] auth create failed:", authError);
-      // Adresse déjà inscrite : on le dit clairement (avant : « Operation failed »). Sans e-mail saisi, c'est l'adresse technique
-      // dérivée du pseudo qui existe déjà : c'est le pseudo qu'il faut changer.
-      if (isEmailTakenError(authError)) {
-        return NextResponse.json({ error: email ? EMAIL_TAKEN_ON_CREATE_MESSAGE : USERNAME_TAKEN_MESSAGE }, { status: 409 });
-      }
-      return NextResponse.json({ error: sanitizeErrorMessage(authError?.message || "Création impossible") }, { status: 400 });
+      // Chaque erreur d'authentification a son message en français (adresse déjà inscrite, mot de passe trop faible, trop de
+      // tentatives…) ; avant, toutes devenaient « Operation failed ». Sans e-mail saisi, une adresse « déjà inscrite » est
+      // l'adresse technique dérivée du pseudo : c'est le pseudo qu'il faut changer.
+      const failure = describeAuthError(authError, { context: "create", emailGiven: !!email });
+      return NextResponse.json({ error: failure.message }, { status: failure.status });
     }
 
     // 2. Profil public.users — parent_id forcé au demandeur (jamais une valeur
@@ -122,7 +121,9 @@ export async function POST(request: Request) {
       // Rollback : pas de compte Auth orphelin si le profil échoue.
       await supabaseAdmin.auth.admin.deleteUser(created.user.id).catch(() => {});
       console.error("[create-child] profile insert failed:", profileError);
-      return NextResponse.json({ error: sanitizeErrorMessage(profileError.message) }, { status: 500 });
+      // Pseudo pris entre-temps par un autre parent : message clair ; toute autre cause : message français générique.
+      if (profileError.code === "23505") return NextResponse.json({ error: USERNAME_TAKEN_MESSAGE }, { status: 409 });
+      return NextResponse.json({ error: PROFILE_FAILED_MESSAGE }, { status: 500 });
     }
 
     return NextResponse.json({ success: true, user: { id: created.user.id } }, { status: 200 });
