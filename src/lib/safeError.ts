@@ -23,6 +23,17 @@ export function sanitizeErrorMessage(message: string): string {
   return "Operation failed";
 }
 
+/**
+ * Supabase Auth refuse de créer ou de modifier un compte dont l'adresse e-mail existe déjà (code « email_exists », HTTP 422).
+ * Son message anglais ne contient aucun des mots que `sanitizeErrorMessage` reconnaît : sans ce test, il devenait « Operation
+ * failed » à l'écran, et personne ne pouvait comprendre qu'il fallait changer d'adresse.
+ */
+export function isEmailTakenError(e: unknown): boolean {
+  if (!e || typeof e !== "object") return false;
+  const { code, message } = e as { code?: unknown; message?: unknown };
+  return code === "email_exists" || (typeof message === "string" && /already (been )?registered/i.test(message));
+}
+
 /** Message lisible d'une erreur interceptée (`catch (e: unknown)`) : `Error.message`, sinon le texte, sinon `fallback`. */
 export function errMessage(e: unknown, fallback = ""): string {
   if (e instanceof Error) return e.message;

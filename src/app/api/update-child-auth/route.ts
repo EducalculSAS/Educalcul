@@ -3,9 +3,9 @@ import { unverifiedParentResponse } from "@/lib/emailVerification";
 import { isPasswordPwned, PWNED_MESSAGE } from "@/lib/pwnedPassword";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole } from "@/lib/apiAuth";
-import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
+import { sanitizeErrorMessage, errMessage, isEmailTakenError } from "@/lib/safeError";
 import { isValidEmail, validatePassword } from "@/lib/validation";
-import { internalChildEmail, isInternalEmail } from "@/lib/childEmail";
+import { internalChildEmail, isInternalEmail, EMAIL_TAKEN_ON_EDIT_MESSAGE } from "@/lib/childEmail";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 
 export async function POST(request: Request) {
@@ -138,6 +138,8 @@ export async function POST(request: Request) {
 
   } catch (error: unknown) {
     console.error("Error in update-child-auth:", error);
+    // Adresse déjà inscrite sur un autre compte : message clair (avant : « Operation failed »).
+    if (isEmailTakenError(error)) return NextResponse.json({ error: EMAIL_TAKEN_ON_EDIT_MESSAGE }, { status: 409 });
     return NextResponse.json(
       { error: sanitizeErrorMessage(errMessage(error) || "Internal server error") },
       { status: 500 }

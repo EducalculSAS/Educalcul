@@ -1,11 +1,11 @@
 import { sanitizeAvatar } from "@/lib/avatarUrl";
 import { isPasswordPwned, PWNED_MESSAGE } from "@/lib/pwnedPassword";
 import { NextResponse } from "next/server";
-import { sanitizeErrorMessage } from "@/lib/safeError";
+import { sanitizeErrorMessage, isEmailTakenError } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole } from "@/lib/apiAuth";
 import { validatePassword, isValidEmail, validateUsername } from "@/lib/validation";
-import { internalChildEmail, isInternalEmail } from "@/lib/childEmail";
+import { internalChildEmail, isInternalEmail, EMAIL_TAKEN_ON_CREATE_MESSAGE, USERNAME_TAKEN_MESSAGE } from "@/lib/childEmail";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { hasActiveSubscription } from "@/lib/subscriptionGate";
@@ -96,6 +96,11 @@ export async function POST(request: Request) {
     });
     if (authError || !created?.user) {
       console.error("[create-child] auth create failed:", authError);
+      // Adresse déjà inscrite : on le dit clairement (avant : « Operation failed »). Sans e-mail saisi, c'est l'adresse technique
+      // dérivée du pseudo qui existe déjà : c'est le pseudo qu'il faut changer.
+      if (isEmailTakenError(authError)) {
+        return NextResponse.json({ error: email ? EMAIL_TAKEN_ON_CREATE_MESSAGE : USERNAME_TAKEN_MESSAGE }, { status: 409 });
+      }
       return NextResponse.json({ error: sanitizeErrorMessage(authError?.message || "Création impossible") }, { status: 400 });
     }
 
