@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     const rl = await rateLimitWithBackoff(`verify-checkout:${ip}`, 30, 60 * 60 * 1000);
     if (!rl.allowed) return NextResponse.json({ error: 'Trop de tentatives' }, { status: 429 });
 
-    const { sessionId } = await req.json().catch(() => ({}));
+    const { sessionId } = (await req.json().catch(() => null)) ?? {};
     if (typeof sessionId !== 'string' || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
       return NextResponse.json({ error: 'Missing session ID' }, { status: 400 });
     }

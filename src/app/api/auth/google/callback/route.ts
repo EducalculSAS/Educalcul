@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
+import { GOOGLE_STATE_COOKIE, googleStateMatches } from "@/lib/googleOAuthState";
+
+/** Redirection vers la page de connexion avec un message ; le cookie `state` est toujours effacé (usage unique). */
+function backToLogin(origin: string, message: string) {
+  const res = NextResponse.redirect(`${origin}/auth/connexion?error=oauth&message=${encodeURIComponent(message)}`);
+  res.cookies.delete({ name: GOOGLE_STATE_COOKIE, path: "/api/auth/google" });
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams, origin } = new URL(req.url);
@@ -9,12 +18,11 @@ export async function GET(req: NextRequest) {
 
   const redirectUri = `${origin}/api/auth/google/callback`;
 
-  if (errorParam || !code) {
-    return NextResponse.redirect(
-      `${origin}/auth/connexion?error=oauth&message=${encodeURIComponent(
-        errorParam || "Connexion Google annulée."
-      )}`
-    );
+  if (errorParam || !code) return backToLogin(origin, errorParam || "Connexion Google annulée.");
+
+  // Protection CSRF : le `state` renvoyé par Google doit être celui posé dans le cookie par /api/auth/google/start.
+  if (!googleStateMatches(req.cookies.get(GOOGLE_STATE_COOKIE)?.value, searchParams.get("state"))) {
+    return backToLogin(origin, "Connexion Google expirée ou invalide. Recommence depuis la page de connexion.");
   }
 
   try {
@@ -50,13 +58,12 @@ export async function GET(req: NextRequest) {
     }
 
     const { access_token, refresh_token } = data.session;
-    return NextResponse.redirect(
-      `${origin}/auth/callback#access_token=${access_token}&refresh_token=${refresh_token}`
-    );
+    const res = NextResponse.redirect(`${origin}/auth/callback#access_token=${access_token}&refresh_token=${refresh_token}`);
+    res.cookies.delete({ name: GOOGLE_STATE_COOKIE, path: "/api/auth/google" });
+    res.headers.set("Cache-Control", "no-store");
+    return res;
   } catch (err: unknown) {
     console.error("[auth/google/callback] error:", err);
-    return NextResponse.redirect(
-      `${origin}/auth/connexion?error=oauth&message=${encodeURIComponent(sanitizeErrorMessage(errMessage(err) || String(err)))}`
-    );
+    return backToLogin(origin, sanitizeErrorMessage(errMessage(err) || String(err)));
   }
 }

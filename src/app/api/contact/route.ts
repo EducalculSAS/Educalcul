@@ -20,7 +20,7 @@ const SUBJECTS = [
 
 export async function POST(req: Request) {
   try {
-    const { name, email, subject, message, website, elapsedMs } = await req.json();
+    const { name, email, subject, message, website, elapsedMs } = (await req.json().catch(() => null)) ?? {};
 
     // Anti-robot : champ invisible rempli, ou formulaire envoyé en moins de deux secondes. On répond « envoyé » sans
     // rien envoyer, pour ne pas renseigner le robot.

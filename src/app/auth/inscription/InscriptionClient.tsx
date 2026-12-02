@@ -6,13 +6,13 @@ import { useState, useEffect } from "react";
 import PasswordStrength from "@/components/PasswordStrength";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getSiteUrl } from "@/lib/siteUrl";
 import { setPendingSignupPassword } from "@/lib/pendingSignupPassword";
 import { getSignupSession, patchSignupSession } from "@/lib/signupSession";
 import { validatePassword, isValidEmail } from "@/lib/validation";
 import { Mail, Lock, User, AlertCircle, CheckCircle, Gift, ArrowRight, ArrowLeft, Eye, EyeOff, Check } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { errMessage } from "@/lib/safeError";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 /* ── Google SVG ── */
 const GoogleIcon = () => (
@@ -166,16 +166,8 @@ export default function Inscription() {
       },
     });
 
-    const redirectUri = `${getSiteUrl()}/api/auth/google/callback`;
-    const params = new URLSearchParams({
-      client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-      redirect_uri: redirectUri,
-      response_type: "code",
-      scope: "openid email profile",
-      access_type: "online",
-      prompt: "select_account",
-    });
-    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+    // Le serveur tire un `state` anti-CSRF, le dépose en cookie et redirige vers Google.
+    window.location.href = new URL("/api/auth/google/start", getSiteUrl()).toString();
   };
 
   /* ── Soumission finale ── */

@@ -49,7 +49,7 @@ async function resolveEmail(identifier: string): Promise<string | null> {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json().catch(() => ({}));
+    const body = (await req.json().catch(() => null)) ?? {};
     const identifier = typeof body.identifier === "string" ? body.identifier.trim() : "";
     const password = typeof body.password === "string" ? body.password : "";
     if (!identifier || !password || identifier.length > 254 || password.length > 200) {

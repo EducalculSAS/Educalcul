@@ -5,12 +5,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { supabase } from "@/lib/supabaseClient";
-import { getSiteUrl } from "@/lib/siteUrl";
 import { resolveAuthDestination } from "@/lib/authRedirect";
 import { patchSignupSession } from "@/lib/signupSession";
 import { LogIn, Lock, AlertCircle, User, Eye, EyeOff } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { errMessage } from "@/lib/safeError";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 /** Supabase Auth renvoie ses messages d'erreur en anglais quel que soit le
  * paramétrage — le reste de l'interface est en français, donc on traduit
@@ -106,16 +106,8 @@ export default function ConnexionClient() {
   const handleGoogleLogin = async () => {
     await patchSignupSession({ mode: null, pendingRole: null, data: null, authIntent: "login" });
 
-    const redirectUri = `${getSiteUrl()}/api/auth/google/callback`;
-    const params = new URLSearchParams({
-      client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-      redirect_uri: redirectUri,
-      response_type: "code",
-      scope: "openid email profile",
-      access_type: "online",
-      prompt: "select_account",
-    });
-    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+    // Le serveur tire un `state` anti-CSRF, le dépose en cookie et redirige vers Google.
+    window.location.href = new URL("/api/auth/google/start", getSiteUrl()).toString();
   };
 
   const handleLogin = async (e: React.FormEvent) => {

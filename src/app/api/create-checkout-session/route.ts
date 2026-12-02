@@ -105,7 +105,7 @@ export async function POST(req: Request) {
     let {
       planId, userId, email, referralCode, isNewSignup, customConfig,
       firstName, lastName, password,
-    } = await req.json();
+    } = (await req.json().catch(() => null)) ?? {};
 
     if ((!planId && !customConfig) || !email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });

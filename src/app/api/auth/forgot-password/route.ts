@@ -7,8 +7,18 @@ import { buildEmailHtml, EMAIL_BASE_URL } from "@/lib/emailTemplates";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 
 export async function POST(req: Request) {
+  try {
+    return await handleForgotPassword(req);
+  } catch (e) {
+    // Réponse neutre : on ne révèle ni l'existence d'un compte ni la nature de la panne.
+    console.error("[forgot-password] unexpected error:", e instanceof Error ? e.message : "unknown");
+    return NextResponse.json({ success: true });
+  }
+}
+
+async function handleForgotPassword(req: Request) {
   const { email } = await readJsonBody(req);
-  if (!email || typeof email !== "string") return NextResponse.json({ error: "Email requis" }, { status: 400 });
+  if (!email || typeof email !== "string" || email.length > 254) return NextResponse.json({ error: "Email requis" }, { status: 400 });
 
   const entered = email.trim().toLowerCase();
 

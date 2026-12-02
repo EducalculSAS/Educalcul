@@ -25,6 +25,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Ne pas annoncer « X-Powered-By: Next.js » : un détail de moins à donner à qui cherche des failles connues.
+  poweredByHeader: false,
   devIndicators: false,
   experimental: {
     // Les pages des espaces connectés sont calculées à la demande : sans préchargement, un clic attendait le serveur

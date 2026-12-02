@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       sessionId,
       existingAuthId,
       cguAcceptedAt,
-    } = await req.json();
+    } = (await req.json().catch(() => null)) ?? {};
 
     // ✓ HIGH PRIORITY FIX: Input validation
     if (!role || !firstName || !email || !sessionId) {
