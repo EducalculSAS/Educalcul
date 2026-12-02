@@ -26,9 +26,11 @@ export async function GET(request: Request) {
         .from("courses")
         .select("*")
         .eq("id", id)
-        .single();
+        .maybeSingle();
 
-      if (error) throw error;
+      if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 400 });
+      // Cours inexistant (lien périmé, id mal tapé) : 404 clair, pas une erreur serveur 500.
+      if (!data) return NextResponse.json({ error: "Cours introuvable" }, { status: 404 });
       return NextResponse.json(data);
     }
 

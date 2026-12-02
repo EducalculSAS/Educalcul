@@ -226,7 +226,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
                 {exercise.question || "Aucune description"}
               </p>
   
-              <div className="flex justify-between items-center pt-2 border-t border-[rgba(197,161,72,0.25)]">
+              <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1 pt-2 border-t border-[rgba(197,161,72,0.25)]">
                 <span className="text-xs text-gray-400">
                   {formatDateFr(exercise.created_at)}
                 </span>
