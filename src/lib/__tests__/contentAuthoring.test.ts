@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDelimited, parseQuickEntry, plainToHtml, htmlToPlain } from "@/lib/contentAuthoring";
+import { checkExercise, parseDelimited, parseQuickEntry, plainToHtml, htmlToPlain, type AuthoringBlock } from "@/lib/contentAuthoring";
 
 describe("contentAuthoring", () => {
   it("convertit texte ↔ HTML sans perte de contenu", () => {
@@ -16,5 +16,29 @@ describe("contentAuthoring", () => {
     expect(blocks.length).toBe(res.total);
     expect(blocks.length).toBeGreaterThanOrEqual(2);
     expect(res.groups[0].title).toBe("Partie 1");
+  });
+
+  describe("vérificateur de formules (checkExercise)", () => {
+    const block = (over: Partial<AuthoringBlock>): AuthoringBlock => ({ id: "b", type: "matching", title: "Relier", content: plainToHtml("Relie."), points: 1, ...over });
+    const run = (b: AuthoringBlock) => checkExercise([{ id: "p", title: "Page", blocks: [b] }]);
+
+    it("repère une formule dont l'accolade n'est pas refermée, y compris dans une paire à relier", () => {
+      const issues = run(block({ pairs: [{ left: "$a^{-n}$", right: "$\\frac{1}{a^n$" }] }));
+      expect(issues.some((i) => i.severity === "error" && /illisible/.test(i.message))).toBe(true);
+    });
+    it("repère la double barre oblique (\\\\frac), que KaTeX accepte sans erreur mais affiche cassée", () => {
+      const issues = run(block({ pairs: [{ left: "$a^{-n}$", right: "$\\\\frac{1}{a^n}$" }] }));
+      expect(issues.some((i) => /double barre oblique/.test(i.message))).toBe(true);
+    });
+    it("contrôle aussi les listes à ordonner et les réponses", () => {
+      const issues = run(block({ type: "ordering", items: ["$\\\\times 2$"] }));
+      expect(issues.some((i) => /double barre oblique/.test(i.message))).toBe(true);
+    });
+    it("laisse passer une formule correcte et un retour à la ligne de matrice", () => {
+      const ok = run(block({ pairs: [{ left: "$a^{-n}$", right: "$\\frac{1}{a^n}$" }] }));
+      expect(ok.filter((i) => /double barre|illisible/.test(i.message))).toEqual([]);
+      const matrix = run(block({ pairs: [{ left: "$\\begin{matrix} a \\\\ b \\end{matrix}$", right: "x" }] }));
+      expect(matrix.filter((i) => /double barre|illisible/.test(i.message))).toEqual([]);
+    });
   });
 });

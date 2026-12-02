@@ -439,6 +439,9 @@ function formulaProblem(html: string | undefined): string | null {
   const dollars = (plain.replace(/\\\$/g, "").match(/\$/g) ?? []).length;
   if (dollars % 2 === 1) return "un « $ » n'est pas refermé (formule coupée)";
   for (const [, tex] of plain.matchAll(/\$([^$]+)\$/g)) {
+    // `\\frac` (deux barres) n'est pas une erreur pour KaTeX : c'est un retour à la ligne suivi du mot « frac ». La formule
+    // s'affiche cassée sans que rien ne le signale : on la repère ici.
+    if (/\\\\[a-zA-Z]{3,}/.test(tex)) return `double barre oblique dans « ${tex.slice(0, 40)} » (écrire \\frac et non \\\\frac)`;
     try {
       katex.renderToString(tex, { throwOnError: true, strict: "ignore" });
     } catch (error) {
@@ -469,7 +472,17 @@ export function checkExercise(pages: AuthoringPage[]): AuthoringIssue[] {
         add("error", block.type === "text" ? "bloc de texte vide" : "énoncé vide");
         if (NON_QUESTION.has(block.type)) return;
       }
-      for (const field of [block.content, block.explanation, ...(block.options ?? [])]) {
+      const fields = [
+        block.content,
+        block.explanation,
+        ...(block.options ?? []),
+        ...(block.pairs ?? []).flatMap((pair) => [pair.left, pair.right]),
+        ...(block.items ?? []),
+        ...(block.blanks ?? []),
+        ...(block.categoryItems ?? []).map((item) => item.text),
+        ...(Array.isArray(block.correctAnswer) ? block.correctAnswer : [block.correctAnswer]),
+      ];
+      for (const field of fields) {
         const problem = formulaProblem(field);
         if (problem) {
           add("error", problem);
