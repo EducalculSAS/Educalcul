@@ -255,17 +255,26 @@ export function passwordChangedEmail(firstName: string) {
   };
 }
 
+/**
+ * Code à usage unique, présenté pour que Gmail et les messageries le repèrent (carte « Code demandé » + bouton « Copier le code ») :
+ * - l'objet commence par le code ;
+ * - le code est la TOUTE première chose du message, dans une seule phrase « Votre code de vérification … est : 123456 »,
+ *   d'un seul tenant (pas de balise ni d'espaces au milieu des chiffres) ;
+ * - la version texte commence par la même phrase.
+ */
 export function twoFactorCodeEmail(firstName: string, code: string) {
+  const sentence = `Votre code de vérification Educalcul est : ${code}`;
   return {
-    subject: `${code}, votre code de connexion Educalcul`,
-    textPart: `Bonjour ${firstName},\n\nVotre code de vérification est : ${code}\n\nIl expire dans 10 minutes. Si vous n'êtes pas à l'origine de cette tentative de connexion, ignorez cet email et changez votre mot de passe.\n\nL'équipe Educalcul`,
+    subject: `${code} est votre code de vérification Educalcul`,
+    textPart: `${sentence}\n\nBonjour ${firstName},\n\nSaisissez ce code pour terminer la connexion à votre compte. Il expire dans 10 minutes. Si vous n'êtes pas à l'origine de cette tentative de connexion, ignorez cet email et changez votre mot de passe.\n\nL'équipe Educalcul`,
     htmlPart: buildEmailHtml({
       title: "Code de vérification",
-      preheader: `Votre code : ${code}`,
+      preheader: sentence,
       body: `
+        <p style="margin:0 0 6px;font-size:15px;color:${NAVY};">Votre code de vérification Educalcul est :</p>
+        <p style="margin:0 0 20px;font-size:36px;line-height:44px;font-weight:700;color:${NAVY};letter-spacing:4px;font-family:'SF Mono',Menlo,Consolas,monospace;">${escapeHtml(code)}</p>
         ${hello(firstName)}
-        ${p("Voici votre code de vérification pour terminer la connexion à votre compte Educalcul :")}
-        ${emailHighlight("Votre code", code, "info", true)}
+        ${p("Saisissez ce code pour terminer la connexion à votre compte Educalcul.")}
         ${p(`<span style="font-size:13px;color:${MUTED};">Ce code expire dans 10 minutes.</span>`)}
         ${notYou("Vous n'êtes pas à l'origine de cette tentative ?")}
       `,

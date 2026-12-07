@@ -55,6 +55,12 @@ describe("e-mails : tous les gabarits", () => {
   });
   it("le code à 6 chiffres est dans le texte ET le HTML", () => {
     expect(samples.twoFactorCode.textPart).toContain("123456");
+    // Pour que Gmail affiche « Copier le code » : code dans l'objet, et phrase « … est : 123456 » en tout début de texte.
+    expect(samples.twoFactorCode.subject.startsWith("123456")).toBe(true);
+    expect(samples.twoFactorCode.textPart.startsWith("Votre code de vérification Educalcul est : 123456")).toBe(true);
+    const html = samples.twoFactorCode.htmlPart;
+    expect(html.indexOf(">123456<")).toBeGreaterThan(-1);
+    expect(html.indexOf(">123456<")).toBeLessThan(html.indexOf("Bonjour")); // le code vient avant tout le reste du message
     expect(samples.twoFactorCode.htmlPart).toContain("123456");
   });
   it("un prénom malveillant est échappé dans le HTML", () => {
