@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useVisiblePolling } from "@/lib/useVisiblePolling";
 import { CheckCircle2, Layers, Loader2, X, AlertTriangle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -21,24 +22,22 @@ export default function ExerciseBatchWidget() {
   const [hidden, setHidden] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    setHidden(readHidden());
-    let alive = true;
-    const load = async () => {
-      try {
-        const res = await fetch("/api/admin/ai/exercise/batch?summary=1");
-        if (!res.ok) return;
-        const data = (await res.json()) as Summary | null;
-        if (alive) setSummary(data);
-      } catch { /* réseau : prochain tour */ }
-    };
-    load();
-    const timer = window.setInterval(load, 8_000);
-    return () => { alive = false; window.clearInterval(timer); };
+  useEffect(() => { setHidden(readHidden()); }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/ai/exercise/batch?summary=1");
+      if (!res.ok) return;
+      setSummary((await res.json()) as Summary | null);
+    } catch { /* réseau : prochain tour */ }
   }, []);
 
+  // Sondage économe : seulement onglet visible (un onglet admin oublié ne coûte plus rien), toutes les 8 s tant qu'un lot
+  // tourne, toutes les 90 s sinon. Chaque appel lance deux fonctions Vercel (garde admin + lecture), d'où ce soin.
+  const running = (summary?.active ?? 0) > 0;
+  useVisiblePolling(load, running ? 8_000 : 90_000, { immediate: true });
+
   if (!summary) return null;
-  const running = summary.active > 0;
   if (!running && hidden === summary.batchId) return open ? <ExerciseBatchModal initialBatchId={summary.batchId} onClose={() => setOpen(false)} /> : null;
 
   return (

@@ -372,7 +372,11 @@ export const config = {
   // large pour couvrir /api/admin/* (garde ci-dessus) et les pages
   // (rafraîchissement de session) — le tri entre les deux se fait dans la
   // fonction, pas dans le matcher.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  //
+  // Chaque requête qui passe ici lance une fonction Vercel (temps de calcul facturé, 4 h/mois sur l'offre gratuite) :
+  // on écarte tout ce qui n'a rien à contrôler : fichiers statiques de toute sorte et le script de démarrage du thème
+  // (/api/boot-script), demandé à CHAQUE affichage de page.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/boot-script$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|json|mjs|js|css|map|woff|woff2|mp3|mp4|webm|pdf)$).*)"],
 };
 
 export default proxy;
