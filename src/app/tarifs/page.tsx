@@ -15,7 +15,7 @@ import { normalizePricingConfig } from "@/lib/pricingConfig";
 
 // Page publique quasi-statique (plans édités en admin) : ISR au lieu d'un
 // aller-retour Supabase à chaque visite.
-export const revalidate = 300;
+export const revalidate = 21600; // 6 h ; rafraîchie à la demande par revalidatePublicPages() (src/lib/revalidatePublic.ts)
 
 // Description et prix publiés pour les moteurs : lus dans les formules actives (jamais écrits à la main).
 export async function generateMetadata(): Promise<Metadata> {

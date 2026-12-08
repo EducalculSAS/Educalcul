@@ -19,7 +19,7 @@ const BASE = "https://educalcul.com";
 const TITLE = "À propos d'Educalcul : qui sommes-nous ?";
 const DESCRIPTION = "Educalcul est né de deux étudiants passionnés de mathématiques, Ruben et Alexandre, qui veulent rendre les maths accessibles à chaque élève, du CP à la Terminale.";
 
-export const revalidate = 300;
+export const revalidate = 21600; // 6 h ; rafraîchie à la demande par revalidatePublicPages() (src/lib/revalidatePublic.ts)
 
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} | Educalcul` },

@@ -21,10 +21,10 @@ import { fetchActivePlans } from "@/lib/plans";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { normalizePricingConfig } from "@/lib/pricingConfig";
 
-// Page publique, quasi-statique (avis + tarifs) : ISR plutôt qu'un aller-retour
-// Supabase à chaque visite. 5 min de décalage max après une modification
-// admin, en échange d'un TTFB en cache pour tout le reste.
-export const revalidate = 300;
+// Page publique, quasi-statique (avis + tarifs) : ISR plutôt qu'un aller-retour Supabase à chaque visite. Chaque
+// régénération coûte ~1,5 s de temps de calcul Vercel : durée longue (6 h), et une modification faite dans l'admin
+// rafraîchit la page tout de suite.
+export const revalidate = 21600; // 6 h ; rafraîchie à la demande par revalidatePublicPages() (src/lib/revalidatePublic.ts)
 
 export const metadata: Metadata = {
   title: { absolute: "Cours de maths du CP à la Terminale avec IA | Educalcul" },

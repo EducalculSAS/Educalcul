@@ -1,3 +1,4 @@
+import { revalidatePublicPages } from "@/lib/revalidatePublic";
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { requireRole } from "@/lib/apiAuth";
@@ -20,7 +21,9 @@ export async function PUT(req: Request) {
 
   try {
     const body = await req.json();
-    return NextResponse.json(await saveReviewRatingOverride(body));
+    const saved = await saveReviewRatingOverride(body);
+    revalidatePublicPages();
+    return NextResponse.json(saved);
   } catch (err: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(err)) }, { status: 500 });
   }

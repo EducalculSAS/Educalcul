@@ -10,7 +10,7 @@ import GlassButton from "@/components/ui/GlassButton";
 
 // Page publique statique : ISR pour servir depuis le cache plutôt que de
 // re-render à chaque visite.
-export const revalidate = 300;
+export const revalidate = 21600; // 6 h ; rafraîchie à la demande par revalidatePublicPages() (src/lib/revalidatePublic.ts)
 
 const faqSchema = {
   "@context": "https://schema.org",

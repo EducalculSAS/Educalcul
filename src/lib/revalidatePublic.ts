@@ -1,0 +1,14 @@
+import { revalidatePath } from "next/cache";
+
+/**
+ * Pages publiques générées à l'avance (ISR) et rafraîchies au plus toutes les 6 h.
+ * Chaque régénération coûte 1 à 3 s de temps de calcul Vercel (4 h/mois offertes) : on laisse donc la durée longue et
+ * on rafraîchit à la demande (ici) dès que l'admin modifie ce qu'elles affichent (formules, tarifs, avis, programmes).
+ */
+export const PUBLIC_PAGES = ["/", "/tarifs", "/offres", "/a-propos", "/faq", "/programmes"] as const;
+
+export function revalidatePublicPages(): void {
+  for (const path of PUBLIC_PAGES) {
+    try { revalidatePath(path); } catch { /* hors contexte de requête (tests) : sans effet */ }
+  }
+}

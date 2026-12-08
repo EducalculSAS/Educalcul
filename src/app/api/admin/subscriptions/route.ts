@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePublicPages } from "@/lib/revalidatePublic";
 import { isValidPeriodId, ONE_TIME } from "@/lib/billingPeriods";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -66,7 +66,7 @@ export async function POST(req: Request) {
     if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
     // Stripe suit : produit et prix créés/mis à jour (un échec Stripe n'empêche pas l'enregistrement).
     const stripeSync = await syncPlanToStripe(data.id);
-    revalidatePath("/tarifs");
+    revalidatePublicPages();
     return NextResponse.json({ ...data, stripe_sync: stripeSync }, { status: 201 });
   } catch (err: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(err)) }, { status: 500 });
@@ -92,7 +92,7 @@ export async function PUT(req: Request) {
       );
       const failed = results.find((r) => r.error);
       if (failed?.error) return NextResponse.json({ error: sanitizeErrorMessage(failed.error.message) }, { status: 500 });
-      revalidatePath("/tarifs");
+      revalidatePublicPages();
       return NextResponse.json({ success: true });
     }
 
@@ -113,7 +113,7 @@ export async function PUT(req: Request) {
 
     if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
     const stripeSync = await syncPlanToStripe(data.id);
-    revalidatePath("/tarifs");
+    revalidatePublicPages();
     return NextResponse.json({ ...data, stripe_sync: stripeSync });
   } catch (err: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(err)) }, { status: 500 });
@@ -152,7 +152,7 @@ export async function DELETE(req: Request) {
 
     if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
     const stripeSync = await removePlanFromStripe(id, doomed?.name);
-    revalidatePath("/tarifs");
+    revalidatePublicPages();
     return NextResponse.json({ success: true, stripe_sync: stripeSync });
   } catch (err: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(err)) }, { status: 500 });

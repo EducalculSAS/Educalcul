@@ -20,7 +20,7 @@ import GlassButton from "@/components/ui/GlassButton";
 
 // Page publique statique : ISR pour servir depuis le cache plutôt que de
 // re-render à chaque visite.
-export const revalidate = 300;
+export const revalidate = 21600; // 6 h ; rafraîchie à la demande par revalidatePublicPages() (src/lib/revalidatePublic.ts)
 
 const SYM = [
   { s: "∑", x: 6, y: 10, z: 96, d: 0, t: 7.2 },

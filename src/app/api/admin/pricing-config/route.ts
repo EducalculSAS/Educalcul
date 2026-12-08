@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePublicPages } from "@/lib/revalidatePublic";
 import { revalidatePath } from "next/cache";
 import { sanitizeErrorMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -41,7 +42,7 @@ export async function PUT(req: Request) {
 
   if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
   // Les onglets de périodes de /tarifs viennent de cette config : on invalide la page publique tout de suite.
-  revalidatePath("/tarifs");
+  revalidatePublicPages();
   revalidatePath("/api/pricing-config");
   return NextResponse.json(clean);
 }

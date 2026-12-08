@@ -1,3 +1,4 @@
+import { revalidatePublicPages } from "@/lib/revalidatePublic";
 import { NextRequest, NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -59,6 +60,7 @@ export async function POST(req: NextRequest) {
       .select()
       .single();
     if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
+    revalidatePublicPages();
     return NextResponse.json({ data });
   } catch (err: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(err) || "Erreur upload") }, { status: 500 });
@@ -80,6 +82,7 @@ export async function PATCH(req: NextRequest) {
     .select()
     .single();
   if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
+  revalidatePublicPages();
   return NextResponse.json({ data });
 }
 
@@ -91,5 +94,6 @@ export async function DELETE(req: NextRequest) {
   const { level } = await req.json();
   const { error } = await supabaseAdmin.from("programme_pdfs").delete().eq("level", level);
   if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
+  revalidatePublicPages();
   return NextResponse.json({ success: true });
 }

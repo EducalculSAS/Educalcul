@@ -1,3 +1,4 @@
+import { revalidatePublicPages } from "@/lib/revalidatePublic";
 import { readJsonBody } from "@/lib/apiJson";
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage } from "@/lib/safeError";
@@ -15,6 +16,7 @@ export async function GET(req: Request) {
     .order("display_order")
     .order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
+  revalidatePublicPages();
   return NextResponse.json(data);
 }
 
@@ -45,6 +47,7 @@ export async function POST(req: Request) {
     .select()
     .single();
   if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
+  revalidatePublicPages();
   return NextResponse.json(data);
 }
 
@@ -76,6 +79,7 @@ export async function PATCH(req: Request) {
     .select()
     .single();
   if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
+  revalidatePublicPages();
   return NextResponse.json(data);
 }
 
@@ -89,5 +93,6 @@ export async function DELETE(req: Request) {
 
   const { error } = await supabaseAdmin.from("manual_reviews").delete().eq("id", id);
   if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
+  revalidatePublicPages();
   return NextResponse.json({ success: true });
 }
