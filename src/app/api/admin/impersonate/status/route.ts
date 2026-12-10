@@ -10,7 +10,8 @@ export async function GET() {
   try {
     const store = await cookies();
     const id = store.get(IMPERSONATION_COOKIE_NAME)?.value;
-    if (!id) return Response.json({ active: false });
+    // Pas de témoin d'usurpation : l'appelant n'a rien à apprendre ici (la bannière n'interroge cette route qu'avec le témoin).
+    if (!id) return new Response(null, { status: 401, headers: { "Cache-Control": "no-store" } });
 
     const { data } = await supabaseAdmin
       .from("impersonation_sessions")
@@ -18,7 +19,7 @@ export async function GET() {
       .eq("id", id)
       .maybeSingle();
 
-    if (!data) return Response.json({ active: false });
+    if (!data) return new Response(null, { status: 401, headers: { "Cache-Control": "no-store" } });
 
     return Response.json({
       active: true,

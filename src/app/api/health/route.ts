@@ -6,7 +6,6 @@ export const dynamic = "force-dynamic";
  * UptimeRobot) — vérifie que l'app répond ET que la base est joignable.
  * `?db=0` permet un ping ultra-léger sans toucher Supabase si besoin. */
 export async function GET(req: Request) {
-  const start = Date.now();
   const { searchParams } = new URL(req.url);
   const checkDb = searchParams.get("db") !== "0";
 
@@ -27,8 +26,6 @@ export async function GET(req: Request) {
     {
       status: healthy ? "ok" : "degraded",
       db,
-      latencyMs: Date.now() - start,
-      timestamp: new Date().toISOString(),
     },
     { status: healthy ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );

@@ -298,6 +298,15 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   // bon `redirect=` plutôt qu'un /admin/dashboard fixe qui faisait perdre la
   // page demandée après une re-vérification 2FA.
   req.headers.set("x-pathname", pathname);
+
+  // /parent/subscription est l'unique page de l'espace parent ouverte aux visiteurs, et seulement pour le tunnel
+  // d'inscription (?new=true, paiement avant création du compte). Sans ce paramètre ni cookie de session, le layout la
+  // laissait passer pour que le tunnel marche, puis la page redirigeait côté navigateur : réponse 200 au lieu d'un 307.
+  // Même règle qu'src/app/parent/layout.tsx, appliquée ici avant tout rendu.
+  if (pathname === "/parent/subscription" && req.nextUrl.searchParams.get("new") !== "true" && !req.cookies.getAll().some((c) => c.name.startsWith("sb-"))) {
+    return NextResponse.redirect(new URL("/auth/connexion", req.url));
+  }
+
   const { response, authId } = await updateSession(req, { strict: pathname === "/admin" || pathname.startsWith("/admin/") });
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {

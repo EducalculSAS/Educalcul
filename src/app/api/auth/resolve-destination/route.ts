@@ -18,7 +18,8 @@ import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 export async function GET(req: Request) {
   try {
     const identity = await getAuthIdentityOnly(req);
-    if (!identity) return NextResponse.json({ dest: "no_account" }, { status: 401 });
+    // Sans identité valide, aucune destination n'est calculée ni renvoyée (le client traite tout non-2xx comme « no_account »).
+    if (!identity) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
 
     const { data: user } = await supabaseAdmin
       .from("users")

@@ -24,7 +24,9 @@ export function isStrictCspPath(pathname: string): boolean {
   return STRICT_CSP_PREFIXES.some((p) => (p.endsWith("/") ? pathname.startsWith(p) : pathname === p || pathname.startsWith(`${p}/`)));
 }
 
-const SCRIPT_HOSTS = "https://js.stripe.com https://cdn.jsdelivr.net";
+// jsdelivr n'est autorisé en SCRIPT que sous /pyodide/ (l'interpréteur Python des exercices) : si ce CDN servait un jour du code
+// piégé ailleurs, ou si une injection y renvoyait, les scripts d'un autre chemin seraient refusés.
+const SCRIPT_HOSTS = "https://js.stripe.com https://cdn.jsdelivr.net/pyodide/";
 
 function common(): string[] {
   return [
