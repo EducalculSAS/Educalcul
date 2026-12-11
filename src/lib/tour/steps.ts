@@ -94,7 +94,7 @@ export const PARENT_TOUR: TourStep[] = [
 export const CHILD_TOUR: TourStep[] = [
   {
     id: "c-welcome", path: "/child/dashboard", action: "next",
-    title: "Bienvenue !",
+    title: "Bienvenue",
     text: "On fait le tour ensemble : je te montre où trouver tes cours, tes exercices, tes quiz et tes trophées. Suis les zones éclairées.",
   },
   {
@@ -183,7 +183,7 @@ export const CHILD_TOUR: TourStep[] = [
   },
   {
     id: "c-end", path: "/child/dashboard", action: "next",
-    title: "À toi de jouer !",
+    title: "À toi de jouer",
     text: "Tu connais le site. Commence par ton parcours du jour. Tu peux revoir ce tutoriel depuis ton profil.",
   },
 ];

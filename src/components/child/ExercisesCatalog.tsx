@@ -136,7 +136,7 @@ export default function ExercisesCatalog({
           </div>
           <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2 line-clamp-2"><MathText text={exercise.title} /></h3>
           <p className="text-gray-600 text-sm mb-6 line-clamp-3 flex-grow">
-            <MathText text={exercise.description || exercise.question || "Entraîne-toi sur ce sujet !"} />
+            <MathText text={exercise.description || exercise.question || "Entraîne-toi sur ce sujet."} />
           </p>
           <div className="mt-auto">
             {isLocked ? (

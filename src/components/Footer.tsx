@@ -64,7 +64,7 @@ export default function Footer() {
           {NAV_COLS.map((col) => (
             <div key={col.title}>
               <p
-                className="text-xs font-bold tracking-widest uppercase mb-4 text-center font-[family-name:var(--font-display)]"
+                className="text-xs font-bold mb-4 text-center font-[family-name:var(--font-display)]"
                 style={{ color: "var(--greek-gold)" }}
               >
                 {col.title}

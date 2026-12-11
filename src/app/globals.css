@@ -372,46 +372,13 @@ main,
   filter: blur(2px);
 }
 
+/* Titres dorés : couleur pleine (plus de dégradé qui défile). Sur fond sombre l'or de la marque, sur fond clair sa variante foncée, lisible. */
 .text-gradient-gold {
-  background: linear-gradient(
-    100deg,
-    #e8c876 0%,
-    var(--greek-gold) 45%,
-    #f0d999 75%,
-    var(--greek-gold) 100%
-  );
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: gradient-shift 6s ease-in-out infinite;
-}
-@keyframes gradient-shift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
+  color: var(--greek-gold);
 }
 
-/* Variante pour texte sur fond clair (cream) — plus foncée pour rester lisible. */
 .text-gradient-gold-dark {
-  background: linear-gradient(
-    100deg,
-    var(--greek-bronze) 0%,
-    var(--greek-gold) 45%,
-    #b8934a 75%,
-    var(--greek-gold) 100%
-  );
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: gradient-shift 6s ease-in-out infinite;
+  color: var(--greek-gold-text);
 }
 
 @keyframes hero-rise {
@@ -494,8 +461,9 @@ main,
     transform: translateY(9px) rotate(-1.5deg);
   }
 }
+/* Symboles mathématiques en filigrane : fixes (une boucle infinie qui ne dit rien est du bruit, et elle coûte de la batterie). */
 .animate-float-symbol {
-  animation: float-symbol ease-in-out infinite;
+  animation: none;
 }
 
 @keyframes fade-bounce {
@@ -3394,7 +3362,7 @@ html[data-scrolling] :is(.ring-fx) *,
 
 /* ── Thèmes de saison (src/lib/season.ts) ─────────────────────────────────────────────────────────────────────────
    Couleur principale (boutons, en-têtes) et accent doré remplacés ; le mode sombre ne garde que l'accent. */
-html[data-season="noel"]:not([data-theme="dark"]) { --greek-blue: #123f2b; --greek-blue-mid: #1d6142; --greek-gold: #c8102e; --greek-gold-text: #8e0b20; }
+html[data-season="noel"]:not([data-theme="dark"]) { --greek-blue: #123f2b; --greek-blue-mid: #1d6142; --greek-gold: #ff7a7a; --greek-gold-text: #8e0b20; }
 html[data-season="noel"][data-theme="dark"] { --greek-gold: #e04358; }
 html[data-season="paques"]:not([data-theme="dark"]) { --greek-blue: #3b2a6b; --greek-blue-mid: #5b44a0; --greek-gold: #6fae3c; --greek-gold-text: #3f6e16; }
 html[data-season="paques"][data-theme="dark"] { --greek-gold: #9fd36c; }

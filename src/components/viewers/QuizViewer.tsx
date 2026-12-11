@@ -557,7 +557,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, force
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
                 <div className="p-5 md:p-8 text-white w-full">
                   <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-bold rounded-full mb-3 shadow-md ${passed ? "bg-[var(--greek-gold)] text-[var(--greek-blue)]" : "bg-red-500 text-white"}`}>
-                    {passed ? <><CheckCircle className="w-3.5 h-3.5" /> Quiz réussi !</> : <><XCircle className="w-3.5 h-3.5" /> Score insuffisant</>}
+                    {passed ? <><CheckCircle className="w-3.5 h-3.5" /> Quiz réussi</> : <><XCircle className="w-3.5 h-3.5" /> Score insuffisant</>}
                   </div>
                   <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2"><MathText text={quiz.title} /></h1>
                 </div>

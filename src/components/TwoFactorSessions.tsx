@@ -62,7 +62,7 @@ export default function TwoFactorSessions() {
 
   return (
     <div className="mt-4 pt-4 border-t border-[rgba(197,161,72,0.15)]">
-      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Appareils de confiance</p>
+      <p className="text-xs font-bold text-gray-500 mb-2">Appareils de confiance</p>
       <div className="space-y-2">
         {devices.map(s => (
           <div key={s.id} className="flex items-center justify-between px-3 py-2 rounded-lg bg-gray-50 border border-gray-200">

@@ -167,7 +167,7 @@ export default function MathadorGame({ day, initialStreak, initialResult }: { da
         <GameResult
           game={game}
           tone={result.valid ? "win" : "neutral"}
-          title={coup ? "Coup Mathador !" : result.valid ? "Cible atteinte" : "Cible manquée"}
+          title={coup ? "Coup Mathador" : result.valid ? "Cible atteinte" : "Cible manquée"}
           subtitle={coup ? "Les quatre opérations dans la même solution." : result.valid ? "Bien joué. Une solution avec plus d'opérations différentes rapporte davantage." : result.reason || "La cible n'a pas été atteinte."}
           score={scoreLabel(game, result.score)}
           durationSeconds={result.durationSeconds}

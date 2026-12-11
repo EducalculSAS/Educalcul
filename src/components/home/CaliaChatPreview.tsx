@@ -6,7 +6,7 @@ import "katex/dist/katex.min.css";
 const math = (tex: string) => katex.renderToString(tex, { throwOnError: false });
 
 const FIRST = `Je bloque sur ${math("2x + 5 = 11")}...`;
-const SECOND = `Bien vu ! Pour isoler ${math("x")}, que peux-tu faire des deux côtés de l'égalité en premier ?`;
+const SECOND = `Bien vu. Pour isoler ${math("x")}, que peux-tu faire des deux côtés de l'égalité en premier ?`;
 
 /** Mockup de conversation Calia pour la home — mêmes styles de bulles et même rendu LaTeX que le vrai chatbot
  * (src/components/child/AITutor.tsx), pour ne pas montrer une fausse interface qui ne ressemble pas au produit. */

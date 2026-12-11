@@ -473,7 +473,7 @@ function ComparisonTable({
         <thead>
           <tr>
             <th
-              className="sticky top-0 z-20 text-left px-6 py-5 text-xs font-semibold uppercase tracking-wider"
+              className="sticky top-0 z-20 text-left px-6 py-5 text-xs font-semibold"
               style={{
                 background: "var(--greek-blue)",
                 color: "rgba(255,255,255,0.55)",
@@ -717,7 +717,7 @@ function Configurator({
         <div>
           <div className="flex items-center justify-between mb-2">
             <p
-              className="text-xs font-bold uppercase tracking-wider"
+              className="text-xs font-bold"
               style={{ color: "var(--text-muted)" }}
             >
               Nombre d&apos;enfants
@@ -762,7 +762,7 @@ function Configurator({
         <div>
           <div className="flex items-center justify-between mb-3">
             <p
-              className="text-xs font-bold uppercase tracking-wider"
+              className="text-xs font-bold"
               style={{ color: "var(--text-muted)" }}
             >
               IA Calia
@@ -845,7 +845,7 @@ function Configurator({
           style={{ background: "var(--greek-blue)" }}
         >
           <p
-            className="text-xs font-bold uppercase tracking-widest mb-4"
+            className="text-xs font-bold mb-4"
             style={{ color: "rgba(197,161,72,0.7)" }}
           >
             Votre formule

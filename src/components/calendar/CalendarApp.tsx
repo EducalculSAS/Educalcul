@@ -197,7 +197,7 @@ export default function CalendarApp({
     if (!res.ok) {
       setEvents((list) => list.map((e) => (e.id === ev.id ? { ...e, completed_at: ev.completed_at } : e)));
       toast.error("Impossible d'enregistrer.");
-    } else if (completed) toast.success("Bravo, c'est fait !");
+    } else if (completed) toast.success("Bravo, c'est fait");
   };
 
   const acceptPlan = async (sessions: Proposal[]): Promise<boolean> => {

@@ -120,7 +120,7 @@ export default async function ChildDashboard() {
         equippedBorder={userData.equipped_border}
         nameColor={userData.name_color}
         pill={level ? getCatalogLevelLabel(level) : "Élève"}
-        tagline={summary.today >= summary.dailyGoal ? "Objectif du jour atteint, bravo !" : summary.streak > 1 ? `${summary.streak} jours de suite : continue sur ta lancée.` : "Prêt à apprendre ?"}
+        tagline={summary.today >= summary.dailyGoal ? "Objectif du jour atteint" : summary.streak > 1 ? `${summary.streak} jours de suite : continue sur ta lancée.` : "Prêt à apprendre ?"}
         profileHref="/child/profile"
         extra={featured.length > 0 && (
           <ul className="flex flex-wrap gap-2">
@@ -229,7 +229,7 @@ export default async function ChildDashboard() {
             ) : (
               <div className="bg-gray-50 rounded-2xl p-5 border border-[rgba(197,161,72,0.25)] flex items-center gap-3 text-gray-500">
                 <Emblem3D kind="trophy" size={40} float={false} />
-                <span className="text-sm">Tous les exercices ont été faits !</span>
+                <span className="text-sm">Tous les exercices ont été faits.</span>
               </div>
             )}
           </div>

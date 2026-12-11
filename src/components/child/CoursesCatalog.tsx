@@ -131,7 +131,7 @@ export default function CoursesCatalog({
         <div className="text-center py-20 bg-[var(--greek-cream)] rounded-xl border border-[rgba(197,161,72,0.25)]">
           <div className="mb-4"><Emblem3D kind="book" size={88} /></div>
           <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2">Dossier vide</h3>
-          <p className="text-gray-500">Reviens plus tard pour découvrir de nouveaux contenus !</p>
+          <p className="text-gray-500">Reviens plus tard pour découvrir de nouveaux contenus.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -206,7 +206,7 @@ export default function CoursesCatalog({
                 <div className="p-6 flex flex-col flex-grow">
                   <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2 line-clamp-2"><MathText text={course.title} /></h3>
                   <p className="text-gray-600 text-sm mb-4 line-clamp-3 flex-grow">
-                    {planLocked ? "Ce chapitre fait partie des formules Solo et Family. Demande à tes parents !" : isLocked ? "Termine le cours précédent pour débloquer celui-ci." : (course.description || "Découvre ce chapitre passionnant !")}
+                    {planLocked ? "Ce chapitre fait partie des formules Solo et Family. Demande à tes parents." : isLocked ? "Termine le cours précédent pour débloquer celui-ci." : (course.description || "Découvre ce chapitre.")}
                   </p>
 
                   {isInProgress && (

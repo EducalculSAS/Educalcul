@@ -204,7 +204,7 @@ export function OrderingDragList({
         }`}
       >
         {state.bank.length === 0 ? (
-          <span className="text-xs text-gray-400 italic self-center">Tout est placé !</span>
+          <span className="text-xs text-gray-400 italic self-center">Tout est placé</span>
         ) : (
           state.bank.map((tokenId) => (
             <button
@@ -403,7 +403,7 @@ export function MatchingDragList({
         }`}
       >
         {state.bank.length === 0 ? (
-          <span className="text-xs text-gray-400 italic self-center">Tout est associé !</span>
+          <span className="text-xs text-gray-400 italic self-center">Tout est associé</span>
         ) : (
           state.bank.map((tokenId) => (
             <button
@@ -609,7 +609,7 @@ export function CategorizeDragList({
         }`}
       >
         {bankItems.length === 0 ? (
-          <span className="text-xs text-gray-400 italic self-center">Tout est classé !</span>
+          <span className="text-xs text-gray-400 italic self-center">Tout est classé</span>
         ) : (
           bankItems.map(({ originalIndex, text }) => renderChip(originalIndex, text))
         )}

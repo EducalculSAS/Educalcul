@@ -242,7 +242,7 @@ export default function Navbar() {
             <div className="flex flex-col p-4 gap-4">
               {PUBLIC_MENU.map((group) => (
                 <div key={group.title} className="flex flex-col gap-2">
-                  <p className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-center font-[family-name:var(--font-display)]" style={{ color: "rgba(197,161,72,0.8)" }}>
+                  <p className="px-1 text-xs font-bold text-center font-[family-name:var(--font-display)]" style={{ color: "rgba(197,161,72,0.8)" }}>
                     {group.title}
                   </p>
                   {group.links.map((l) => (
@@ -284,7 +284,7 @@ export default function Navbar() {
             ) : user && isAppPage ? (
               <>
                 <div
-                  className="px-4 py-3 mb-1 text-xs font-bold tracking-widest uppercase text-center border-b font-[family-name:var(--font-display)]"
+                  className="px-4 py-3 mb-1 text-xs font-bold text-center border-b font-[family-name:var(--font-display)]"
                   style={{
                     color: "var(--greek-gold)",
                     borderColor: "rgba(197,161,72,0.2)",

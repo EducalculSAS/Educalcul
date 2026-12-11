@@ -82,7 +82,7 @@ function LevelCard({ prog, color, isOpen, onToggle, dbPdf, isMine }: { prog: Pro
             {prog.label}
           </span>
           {isMine && (
-            <span className="font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full" style={{ background: `${color}1a`, color }}>
+            <span className="font-[family-name:var(--font-display)] text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: `${color}1a`, color }}>
               Mon niveau
             </span>
           )}
@@ -99,7 +99,7 @@ function LevelCard({ prog, color, isOpen, onToggle, dbPdf, isMine }: { prog: Pro
           <div className="pt-5 space-y-4">
             {prog.themes.map((theme) => (
               <div key={theme.titre}>
-                <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color }}>
+                <p className="text-xs font-bold mb-2" style={{ color }}>
                   {theme.titre}
                 </p>
                 <ul className="space-y-1">
@@ -121,7 +121,7 @@ function LevelCard({ prog, color, isOpen, onToggle, dbPdf, isMine }: { prog: Pro
               </div>
             ) : (pdfs.length > 0 || dbPdf) && (
               <div className="pt-4 border-t space-y-2" style={{ borderColor: "var(--greek-border)" }}>
-                <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-muted)" }}>
+                <p className="text-xs font-bold mb-3" style={{ color: "var(--text-muted)" }}>
                   Programme officiel
                 </p>
                 {pdfs.map((pdf) => (
@@ -205,7 +205,7 @@ export default function LevelGroupsList({ dbPdfs }: { dbPdfs: Record<string, DbP
                   }}
                 >
                   <div className="h-px flex-1" style={{ background: "var(--greek-border)" }} />
-                  <span className="px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest"
+                  <span className="px-4 py-1 rounded-full text-xs font-bold"
                     style={{ background: group.bg, color: ("text" in group ? group.text : "var(--greek-gold-text)"), border: `1px solid ${group.border}` }}>
                     {group.label}
                   </span>

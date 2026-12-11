@@ -35,7 +35,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-xs font-bold mb-1.5 tracking-wide uppercase" style={{ color: "var(--greek-blue)" }}>
+      <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
         {label}
       </label>
       <div className="relative">
@@ -244,7 +244,7 @@ export default function Inscription() {
     <div key="s2" className="space-y-5">
       {/* Récap */}
       <div className="rounded-2xl p-4" style={{ background: "var(--greek-cream)", border: "1px solid rgba(197,161,72,0.2)" }}>
-        <p className="text-xs font-bold uppercase tracking-wide mb-2" style={{ color: "var(--greek-gold)" }}>Récapitulatif</p>
+        <p className="text-xs font-bold mb-2" style={{ color: "var(--greek-gold)" }}>Récapitulatif</p>
         <div className="space-y-1 text-sm" style={{ color: "var(--greek-blue)" }}>
           <p><span className="opacity-60">Nom :</span> {firstName} {lastName}</p>
           <p><span className="opacity-60">Email :</span> {email}</p>
@@ -252,7 +252,7 @@ export default function Inscription() {
       </div>
 
       <div>
-        <label className="block text-xs font-bold mb-1.5 tracking-wide uppercase" style={{ color: "var(--greek-blue)" }}>
+        <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
           Code de parrainage <span className="font-normal opacity-50">(optionnel)</span>
         </label>
         <div className="relative">

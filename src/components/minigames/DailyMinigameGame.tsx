@@ -130,7 +130,7 @@ export default function DailyMinigameGame({ gameType, day, initialStreak, initia
         <GameResult
           game={game}
           tone={result.score > 0 ? "win" : "neutral"}
-          title={perfect ? "Sans faute !" : result.score > 0 ? "Fiche terminée" : "Fiche terminée, on retente demain"}
+          title={perfect ? "Sans faute" : result.score > 0 ? "Fiche terminée" : "Fiche terminée, on retente demain"}
           subtitle={perfect ? "Toutes les réponses sont justes." : "Regarde la correction juste en dessous."}
           score={scoreLabel(game, result.score, result.maxScore)}
           durationSeconds={result.durationSeconds}

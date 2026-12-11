@@ -18,9 +18,9 @@ interface Props {
 interface PlacementQuestion { id: number; question: string; options: string[] }
 
 const SCORE_MESSAGES = [
-  { min: 0, max: 33, emoji: "", title: "Bon début !", msg: "Pas d'inquiétude, c'est pour ça qu'on est là ! Les cours vont t'aider à progresser rapidement." },
-  { min: 34, max: 66, emoji: "", title: "Bien !", msg: "Tu as de bonnes bases. Avec de la pratique, tu vas vite exceller !" },
-  { min: 67, max: 100, emoji: "", title: "Excellent !", msg: "Impressionnant ! Tu as déjà de solides connaissances. Les défis avancés t'attendent !" },
+  { min: 0, max: 33, emoji: "", title: "Bon début", msg: "Pas d'inquiétude, c'est pour ça qu'on est là. Les cours vont t'aider à progresser rapidement." },
+  { min: 34, max: 66, emoji: "", title: "Bien", msg: "Tu as de bonnes bases. Avec de la pratique, tu vas vite exceller." },
+  { min: 67, max: 100, emoji: "", title: "Excellent", msg: "Tu as déjà de solides connaissances. Les défis avancés t'attendent." },
 ];
 
 export default function ChildOnboarding({ firstName, gradeLevel, onComplete }: Props) {
@@ -144,7 +144,7 @@ export default function ChildOnboarding({ firstName, gradeLevel, onComplete }: P
             </div>
 
             <div className="px-8 pb-6 text-center">
-              <p className="text-xs text-gray-400">Ce test aide à personnaliser ton expérience, pas de mauvaises réponses !</p>
+              <p className="text-xs text-gray-400">Ce test aide à personnaliser ton expérience, pas de mauvaises réponses.</p>
             </div>
           </div>
         )}

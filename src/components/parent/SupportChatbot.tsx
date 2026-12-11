@@ -11,7 +11,7 @@ import { useCaliaKeyboardInset } from "@/lib/caliaFloor";
 
 interface BotMsg { from: "bot" | "user"; text: string }
 
-const BOT_WELCOME: BotMsg = { from: "bot", text: "Bonjour ! Je suis **Calia**, votre assistante d'aide rapide. Posez-moi votre question ou choisissez un sujet ci-dessous." };
+const BOT_WELCOME: BotMsg = { from: "bot", text: "Bonjour, je suis **Calia**, votre assistante d'aide rapide. Posez-moi votre question ou choisissez un sujet ci-dessous." };
 
 /** Chatbot flottant d'aide rapide (IA Mistral) : autonome, sans dépendance
  * aux données de la page. */

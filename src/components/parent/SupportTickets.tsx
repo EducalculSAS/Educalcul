@@ -75,7 +75,7 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
     });
     const data = await res.json();
     if (res.ok) {
-      setToast("Ticket envoyé ! Un admin vous répondra bientôt.");
+      setToast("Ticket envoyé. Un admin vous répondra bientôt.");
       setShowForm(false);
       setNewForm({ subject: "", message: "", priority: "normal" });
       fetchTickets();

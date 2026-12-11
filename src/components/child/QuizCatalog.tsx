@@ -132,7 +132,7 @@ export default function QuizCatalog({
           </div>
           <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2 line-clamp-2"><MathText text={quiz.title} /></h3>
           <p className="text-gray-600 text-sm mb-6 line-clamp-3 flex-grow">
-            <MathText text={quiz.description || "Relève ce défi pour prouver tes compétences !"} />
+            <MathText text={quiz.description || "Relève ce défi pour prouver tes compétences."} />
           </p>
           <div className="mt-auto">
             {isLocked ? (
@@ -218,7 +218,7 @@ export default function QuizCatalog({
         <div className="text-center py-20 bg-[var(--greek-cream)] rounded-xl border border-[rgba(197,161,72,0.25)]">
           <div className="mb-4"><Emblem3D kind="trophy" size={88} /></div>
           <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2">Dossier vide</h3>
-          <p className="text-gray-500">Reviens plus tard pour de nouveaux défis !</p>
+          <p className="text-gray-500">Reviens plus tard pour de nouveaux défis.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

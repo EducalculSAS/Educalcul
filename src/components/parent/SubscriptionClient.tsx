@@ -209,7 +209,7 @@ function SubscriptionPageContent({
               if (isSameSignup) {
                 router.replace("/parent/dashboard");
               } else {
-                toastSuccess("Compte créé ! Confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous.");
+                toastSuccess("Compte créé. Confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous.");
                 router.replace("/auth/connexion");
               }
             } else {
@@ -254,7 +254,7 @@ function SubscriptionPageContent({
           const { data: { user: currentUser } } = await supabase.auth.getUser();
           cleanup();
           if (!currentUser) {
-            toastSuccess("Paiement confirmé ! Confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous.");
+            toastSuccess("Paiement confirmé. Confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous.");
             router.replace("/auth/connexion");
             return;
           }
@@ -542,7 +542,7 @@ function SubscriptionPageContent({
             <Gift className="w-6 h-6 text-green-600 flex-shrink-0" />
             <div>
               <p className="font-bold text-green-800">Récompense parrainage disponible</p>
-              <p className="text-sm text-green-700">Un ami a utilisé votre code ! Vous bénéficiez de <strong>{pendingDiscount}% de réduction</strong> sur votre prochain abonnement.</p>
+              <p className="text-sm text-green-700">Un ami a utilisé votre code. Vous bénéficiez de <strong>{pendingDiscount}% de réduction</strong> sur votre prochain abonnement.</p>
             </div>
           </div>
         )}
@@ -667,7 +667,7 @@ function SubscriptionPageContent({
                     </span>
                     <GlassButton onClick={copyCode} variant="navy" size="sm" className="shrink-0">
                       {copied ? <CheckCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      {copied ? "Copié !" : "Copier"}
+                      {copied ? "Copié" : "Copier"}
                     </GlassButton>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-sm">

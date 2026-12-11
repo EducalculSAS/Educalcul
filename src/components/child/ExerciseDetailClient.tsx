@@ -203,7 +203,7 @@ export default function ExerciseDetailClient({
                 Objectifs de l&apos;exercice
               </h2>
               <div className="prose max-w-none text-gray-600 leading-relaxed mb-6">
-                <MathText text={exercise.description || "Entraîne-toi sur ce sujet pour maîtriser tes compétences !"} />
+                <MathText text={exercise.description || "Entraîne-toi sur ce sujet pour maîtriser tes compétences."} />
               </div>
 
               <div className="mt-8 p-6 bg-blue-50 rounded-xl border border-blue-100">

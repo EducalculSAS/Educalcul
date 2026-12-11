@@ -60,7 +60,7 @@ export default function GoalCard({ today, dailyGoal, streak, last7, weekTotal, w
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Objectif du jour</p>
-            <p className="font-bold text-[var(--greek-blue)] text-lg leading-tight">{reached ? "Objectif atteint, bravo !" : `Encore ${goal - today} activité${goal - today > 1 ? "s" : ""}`}</p>
+            <p className="font-bold text-[var(--greek-blue)] text-lg leading-tight">{reached ? "Objectif atteint" : `Encore ${goal - today} activité${goal - today > 1 ? "s" : ""}`}</p>
             <div className="flex items-center gap-2 mt-2" aria-label="Changer l'objectif du jour">
               <GlassSegmentedControl size="sm" options={GOALS.map((g) => ({ id: String(g), label: String(g) }))} value={String(goal)} onChange={(id) => !saving && changeGoal(Number(id))} />
               <span className="text-[11px] text-gray-400">par jour</span>

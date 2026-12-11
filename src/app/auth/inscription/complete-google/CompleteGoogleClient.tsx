@@ -151,7 +151,7 @@ export default function CompleteGoogleProfile() {
 
           {/* Email (lecture seule) */}
           <div>
-            <label className="block text-xs font-bold mb-1.5 tracking-wide uppercase" style={{ color: "var(--greek-blue)" }}>Email</label>
+            <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--text-muted)" }} />
               <input
@@ -167,7 +167,7 @@ export default function CompleteGoogleProfile() {
           <div className="grid grid-cols-2 gap-3">
             {(["Prénom", "Nom"] as const).map((label, i) => (
               <div key={label}>
-                <label className="block text-xs font-bold mb-1.5 tracking-wide uppercase" style={{ color: "var(--greek-blue)" }}>{label}</label>
+                <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>{label}</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--text-muted)" }} />
                   <input
@@ -188,7 +188,7 @@ export default function CompleteGoogleProfile() {
           {/* Mot de passe */}
           <div className="space-y-3 pt-1">
             <div>
-              <label className="block text-xs font-bold mb-1.5 tracking-wide uppercase" style={{ color: "var(--greek-blue)" }}>
+              <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
                 <Lock className="w-3.5 h-3.5 inline mr-1 -mt-0.5" />Mot de passe
               </label>
               <p className="text-xs mb-2" style={{ color: "var(--text-muted)" }}>

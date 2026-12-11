@@ -50,7 +50,7 @@ export default function DashboardHero({ name, avatar, equippedBorder, nameColor,
             </span>
           )}
           <div className="min-w-0">
-            <p className="text-sm font-semibold uppercase tracking-widest text-[var(--greek-gold)] mb-1">{greeting}</p>
+            <p className="text-sm font-semibold text-[var(--greek-gold)] mb-1">{greeting}</p>
             <h1 className="text-3xl md:text-5xl font-[family-name:var(--font-display)] font-bold mb-3 leading-tight">
               {/* Le titre équipé garde ses ornements : jamais de troncature sur le nom. */}
               <span className={styled ? getNameColor(nameColor!).cls : "[overflow-wrap:anywhere]"}>{name}</span>

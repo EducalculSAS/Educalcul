@@ -37,7 +37,7 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
             <div className="p-5 md:p-8 text-white w-full">
               <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-bold rounded-full mb-3 shadow-md ${passed ? "bg-[var(--greek-gold)] text-[var(--greek-blue)]" : "bg-red-500 text-white"}`}>
-                {manual ? <><CheckCircle className="w-3.5 h-3.5" /> Copie envoyée</> : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi !</> : <><XCircle className="w-3.5 h-3.5" /> Score insuffisant</>}
+                {manual ? <><CheckCircle className="w-3.5 h-3.5" /> Copie envoyée</> : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi</> : <><XCircle className="w-3.5 h-3.5" /> Score insuffisant</>}
               </div>
               <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2"><MathText text={exercise.title} /></h1>
             </div>
@@ -50,7 +50,7 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
             <div className="flex-grow">
               <h2 className="text-2xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
                 <Emblem3D kind="trophy" size={32} float={false} />
-                {manual ? "Merci !" : passed ? "Félicitations !" : "Exercice terminé"}
+                {manual ? "Merci" : passed ? "Félicitations" : "Exercice terminé"}
               </h2>
               <p className="text-gray-600 leading-relaxed mb-6">
                 {manual

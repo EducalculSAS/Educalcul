@@ -753,7 +753,7 @@ export default function CaliaSceneDemo({
     return (
       <span
         role="img"
-        title="Calia en classe (l'IA qui enseigne à l'oral) fait partie de la formule Family. Demande à tes parents !"
+        title="Calia en classe (l'IA qui enseigne à l'oral) fait partie de la formule Family. Demande à tes parents."
         aria-label="Calia en classe n'est pas disponible sur ton compte"
         className="liquid-glass-btn calia-glass calia-glass-ring backdrop-blur-[32px] backdrop-saturate-[1.4] relative w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
         style={{ opacity: 0.7 }}

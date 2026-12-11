@@ -35,7 +35,7 @@ export default function ReviewRunner({ dueCount }: { dueCount: number }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Impossible de préparer la séance.");
       if (!data.session) {
-        setError("Rien à revoir pour le moment : reviens demain !");
+        setError("Rien à revoir pour le moment : reviens demain.");
         router.refresh();
         return;
       }

@@ -123,7 +123,7 @@ export default function TestimonialsSection({
           ) : (
             <>
               <TpStars rating={0} size={36} />
-              <p className="text-sm text-gray-400">Soyez le premier à laisser un avis !</p>
+              <p className="text-sm text-gray-400">Soyez le premier à laisser un avis.</p>
             </>
           )}
         </div>

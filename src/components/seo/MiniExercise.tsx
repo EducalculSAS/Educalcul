@@ -36,7 +36,7 @@ export default function MiniExercise({ exercise }: { exercise: LevelExercise }) 
           <div className={`mt-4 rounded-2xl p-4 border ${correct ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"}`}>
             <p className={`font-bold flex items-center gap-2 ${correct ? "text-green-800" : "text-amber-800"}`}>
               {correct ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
-              {correct ? "Bonne réponse !" : <span>Pas tout à fait : la bonne réponse est <span dangerouslySetInnerHTML={{ __html: renderUserText(exercise.answer) }} />.</span>}
+              {correct ? "Bonne réponse" : <span>Pas tout à fait : la bonne réponse est <span dangerouslySetInnerHTML={{ __html: renderUserText(exercise.answer) }} />.</span>}
             </p>
             <p className="text-sm text-gray-700 mt-1" dangerouslySetInnerHTML={{ __html: renderUserText(exercise.explanation) }} />
             <div className="mt-3 flex flex-wrap gap-2">

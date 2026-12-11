@@ -51,7 +51,7 @@ export default function PageHero({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="min-w-0">
             {badge && (
-              <span className="inline-block bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4">
+              <span className="inline-block bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold px-3 py-1 rounded-full mb-4">
                 {badge}
               </span>
             )}

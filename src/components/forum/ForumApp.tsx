@@ -375,7 +375,7 @@ function EmptyState({ filter, q, onCreate }: { filter: ForumFilter; q: string; o
           ? "Tous les sujets ont reçu une réponse."
           : filter === "solved"
             ? "Aucun sujet résolu pour l'instant."
-            : "Aucun sujet ici pour l'instant. Lance la discussion !";
+            : "Aucun sujet ici pour l'instant. Lance la discussion.";
   return (
     <div className="bg-white rounded-[20px] border border-dashed border-[rgba(197,161,72,0.4)] p-10 text-center">
       <Emblem3D kind="chat" size={72} className="mx-auto mb-3" />

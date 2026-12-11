@@ -140,7 +140,7 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
         }
       }
 
-      setSuccess("Profil mis à jour avec succès !");
+      setSuccess("Profil mis à jour.");
       setTimeout(() => {
         router.push("/parent/children");
       }, 1500);

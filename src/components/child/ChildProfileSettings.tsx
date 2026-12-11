@@ -81,7 +81,7 @@ export default function ChildProfileSettings({
   const playVoicePreview = async (voice: string) => {
     try {
       previewAudioRef.current?.pause();
-      const res = await fetch(`/api/calia/tts?text=${encodeURIComponent("Salut ! Je suis Calia, on travaille ensemble ?")}&voice=${encodeURIComponent(voice)}`);
+      const res = await fetch(`/api/calia/tts?text=${encodeURIComponent("Salut, je suis Calia, on travaille ensemble ?")}&voice=${encodeURIComponent(voice)}`);
       if (!res.ok) return;
       const url = URL.createObjectURL(await res.blob());
       const audio = (previewAudioRef.current ??= new Audio());

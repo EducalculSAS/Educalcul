@@ -44,7 +44,7 @@ export default function ChildGradeChoiceModal() {
   if (!mode) return null;
 
   const options: TrackOption[] = mode === "promotion" || !terminale ? PREMIERE_TRACKS : TERMINALE_TRACKS;
-  const title = mode === "promotion" ? "Tu passes en Première !" : terminale ? "Tes maths en Terminale" : "Tes maths en Première";
+  const title = mode === "promotion" ? "Tu passes en Première" : terminale ? "Tes maths en Terminale" : "Tes maths en Première";
 
   const submit = async () => {
     if (!track) return;

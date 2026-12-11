@@ -23,13 +23,13 @@ interface Message {
 
 const WELCOME_DEFAULT: Message = {
   role: "assistant",
-  content: "Salut ! Comment puis-je t'aider ?",
+  content: "Salut, comment puis-je t'aider ?",
 };
 
 // Mode support (page /child/support) : mêmes mots que le bot support parent.
 const WELCOME_SUPPORT: Message = {
   role: "assistant",
-  content: "Bonjour ! Je suis **Calia**, votre assistante d'aide rapide. Posez-moi votre question ou choisissez un sujet ci-dessous.",
+  content: "Bonjour, je suis **Calia**, votre assistante d'aide rapide. Posez-moi votre question ou choisissez un sujet ci-dessous.",
 };
 
 const SUPPORT_QUICK_SUGGESTIONS = ["Mot de passe oublié", "Gérer mon abonnement", "Ajouter un enfant", "Signaler un bug"];

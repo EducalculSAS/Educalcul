@@ -63,7 +63,7 @@ export default function DashboardTrophies({ latest, earnedCount, totalCount, goa
             <Target className="w-4 h-4 text-[var(--greek-gold)]" /> Prochains objectifs
           </h3>
           {goals.length === 0 ? (
-            <p className="rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 p-5 text-sm text-gray-600">Tu as obtenu tous les badges. Bravo !</p>
+            <p className="rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 p-5 text-sm text-gray-600">Tu as obtenu tous les badges.</p>
           ) : (
             <ul className="space-y-3">
               {goals.map(({ badge, current, target, ratio, ready }) => (

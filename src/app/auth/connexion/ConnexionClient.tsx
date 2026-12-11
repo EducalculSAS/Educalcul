@@ -219,7 +219,7 @@ export default function ConnexionClient() {
         <form onSubmit={handleLogin} className="space-y-4">
           {/* Identifiant */}
           <div>
-            <label className="block text-xs font-bold mb-1.5 tracking-wide uppercase" style={{ color: "var(--greek-blue)" }}>
+            <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
               Email ou pseudo
             </label>
             <div className="relative">
@@ -241,7 +241,7 @@ export default function ConnexionClient() {
           {/* Mot de passe */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold tracking-wide uppercase" style={{ color: "var(--greek-blue)" }}>Mot de passe</label>
+              <label className="text-xs font-bold" style={{ color: "var(--greek-blue)" }}>Mot de passe</label>
               <Link href="/auth/forgot-password" className="text-xs font-medium hover:underline transition-colors" style={{ color: "var(--greek-gold-text)" }}>
                 Mot de passe oublié ?
               </Link>

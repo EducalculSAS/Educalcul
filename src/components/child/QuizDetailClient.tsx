@@ -172,7 +172,7 @@ export default function QuizDetailClient({
                 Défie tes connaissances
               </h2>
               <div className="prose max-w-none text-gray-600 leading-relaxed mb-6">
-                <MathText text={quiz.description || "Prêt à tester tes connaissances ? Réponds correctement aux questions pour gagner des points !"} />
+                <MathText text={quiz.description || "Prêt à tester tes connaissances ? Réponds correctement aux questions pour gagner des points."} />
               </div>
 
               <div className="mt-8 p-6 bg-[var(--greek-cream)] rounded-xl border border-[rgba(197,161,72,0.25)]">

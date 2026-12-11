@@ -104,7 +104,7 @@ export default function Offres() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
               <div>
                 <p
-                  className="text-xs font-bold uppercase tracking-widest mb-5"
+                  className="text-xs font-bold mb-5"
                   style={{ color: "rgba(197,161,72,0.85)" }}
                 >
                   Plateforme de mathématiques
@@ -113,18 +113,18 @@ export default function Offres() {
                   className="font-[family-name:var(--font-display)] font-bold leading-tight mb-6 text-white"
                   style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)" }}
                 >
-                  Tout ce qu&apos;il faut
+                  Un tuteur qui guide,
                   <br />
                   <span style={{ color: "var(--greek-gold)" }}>
-                    pour maîtriser les maths
+                    sans donner la réponse
                   </span>
                 </h1>
                 <p
                   className="text-base leading-relaxed mb-8"
                   style={{ color: "rgba(255,255,255,0.5)" }}
                 >
-                  Cours, exercices, IA pédagogique et suivi parental, réunis
-                  dans une seule plateforme, du CP à la Terminale.
+                  Cours courts, exercices corrigés et un suivi par chapitre que
+                  les parents peuvent lire, du CP à la Terminale.
                 </p>
                 <div className="flex gap-3 flex-wrap">
                   <GlassButton
@@ -206,7 +206,7 @@ export default function Offres() {
           <div className="container mx-auto px-6 max-w-5xl">
             <FadeInSection>
               <div className="text-center mb-10">
-                <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--greek-gold-text)" }}>
+                <span className="text-xs font-bold" style={{ color: "var(--greek-gold-text)" }}>
                   Essayez sans compte
                 </span>
                 <h2
@@ -236,7 +236,7 @@ export default function Offres() {
             <FadeInSection className="text-center max-w-2xl mx-auto">
               <div className="flex items-center justify-center gap-3 mb-6">
                 <Image src="/logoAI.png" alt="Calia" width={40} height={40} className="w-10 h-10 object-contain" />
-                <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--greek-gold-text)" }}>
+                <span className="text-xs font-bold" style={{ color: "var(--greek-gold-text)" }}>
                   Le tuteur IA
                 </span>
               </div>

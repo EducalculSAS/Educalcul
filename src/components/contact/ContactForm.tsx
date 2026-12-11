@@ -73,17 +73,17 @@ export default function ContactForm() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
-              <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5 uppercase tracking-wide">Nom complet</label>
+              <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5">Nom complet</label>
               <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Marie Dupont" required className={inputClass} />
             </div>
             <div>
-              <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5 uppercase tracking-wide">Adresse email</label>
+              <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5">Adresse email</label>
               <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="marie@exemple.fr" required className={inputClass} />
             </div>
           </div>
 
           <div>
-            <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5 uppercase tracking-wide">Sujet</label>
+            <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5">Sujet</label>
             <select name="subjectType" aria-label="Sujet" value={formData.subjectType} onChange={handleChange} required className={inputClass}>
               <option value="">Sélectionnez un sujet</option>
               {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -92,14 +92,14 @@ export default function ContactForm() {
 
           {formData.subjectType === "Autre" && (
             <div>
-              <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5 uppercase tracking-wide">Précisez le sujet</label>
+              <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5">Précisez le sujet</label>
               <input type="text" name="customSubject" value={formData.customSubject} onChange={handleChange}
                 placeholder="Décrivez brièvement votre sujet" className={inputClass} />
             </div>
           )}
 
           <div>
-            <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5 uppercase tracking-wide">Message</label>
+            <label className="block font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--greek-blue)] mb-1.5">Message</label>
             <textarea name="message" value={formData.message} onChange={handleChange} rows={5}
               placeholder="Décrivez votre demande en détail..." required
               className={inputClass + " resize-none"} />

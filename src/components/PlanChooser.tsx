@@ -406,7 +406,7 @@ function Configurator({ onChoose, processing, ctaLabel, pricing, edit }: {
         {/* Enfants */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Nombre d&apos;enfants</p>
+            <p className="text-xs font-bold" style={{ color: "var(--text-muted)" }}>Nombre d&apos;enfants</p>
             {n > 1 && <span className="text-xs font-semibold" style={{ color: "var(--greek-gold)" }}>+{childrenCost(n, pricing).toFixed(2)}€</span>}
           </div>
           <div className="flex items-center gap-3">
@@ -428,7 +428,7 @@ function Configurator({ onChoose, processing, ctaLabel, pricing, edit }: {
         {/* IA */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>IA Calia</p>
+            <p className="text-xs font-bold" style={{ color: "var(--text-muted)" }}>IA Calia</p>
             {cfg.ai !== "none" && (
               <span className="text-xs font-semibold" style={{ color: "var(--greek-gold)" }}>
                 +{aiActualPrice.toFixed(2)}€
@@ -491,7 +491,7 @@ function Configurator({ onChoose, processing, ctaLabel, pricing, edit }: {
       {/* Résumé */}
       <div className="md:col-span-2">
         <div className="rounded-2xl p-7 sticky top-24" style={{ background: "var(--greek-blue)" }}>
-          <p className="text-xs font-bold uppercase tracking-widest mb-4" style={{ color: "rgba(197,161,72,0.7)" }}>Votre formule</p>
+          <p className="text-xs font-bold mb-4" style={{ color: "rgba(197,161,72,0.7)" }}>Votre formule</p>
           <div className="flex items-end gap-1 mb-1">
             <span className="font-[family-name:var(--font-display)] text-5xl font-bold text-white">{total.toFixed(2)}€</span>
             <span className="text-sm mb-2" style={{ color: "rgba(255,255,255,0.55)" }}>/mois</span>
@@ -611,7 +611,7 @@ function SectionsEditor({ visibility, tabs, showCustom, onVisibilityChange, onTa
   };
   return (
     <div className="mb-8 rounded-2xl border border-[var(--greek-border)] bg-white/70 backdrop-blur p-5 max-w-3xl mx-auto">
-      <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">Affichage pour les clients</p>
+      <p className="text-xs font-bold text-[var(--text-muted)] mb-1">Affichage pour les clients</p>
       <p className="text-xs text-gray-400 mb-4">Masquer ne supprime rien : le contenu reste modifiable ici et réapparaît dès que tu le réaffiches. N&apos;oublie pas « Sauvegarder ».</p>
       <div className="flex flex-wrap items-center gap-4 pb-4 mb-1 border-b border-[var(--greek-border)]">
         <div className="min-w-0 flex-1">
@@ -687,7 +687,7 @@ function PeriodsEditor({ periods, plans, onChange }: {
 
   return (
     <div className="mb-10 rounded-2xl border border-[var(--greek-border)] bg-white/70 backdrop-blur p-5 max-w-3xl mx-auto">
-      <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-3">Périodes proposées aux clients</p>
+      <p className="text-xs font-bold text-[var(--text-muted)] mb-3">Périodes proposées aux clients</p>
       <div className="flex flex-wrap gap-2 mb-4">
         {periods.map((p) => (
           <div key={p.id} className="flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full border border-[var(--greek-border)] bg-white">

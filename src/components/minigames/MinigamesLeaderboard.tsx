@@ -75,7 +75,7 @@ export default function MinigamesLeaderboard({ gameType, selectable = false }: {
       ) : !data || data.leaderboard.length === 0 ? (
         <div className="text-center py-6">
           <Emblem3D kind="flag" size={72} />
-          <p className="text-sm text-gray-600 mt-2">Personne n&apos;a encore joué sur cette période. Prends la première place !</p>
+          <p className="text-sm text-gray-600 mt-2">Personne n&apos;a encore joué sur cette période. Prends la première place.</p>
         </div>
       ) : (
         <ol className="space-y-1.5">
