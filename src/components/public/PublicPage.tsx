@@ -71,7 +71,7 @@ export function PublicHero({ eyebrow, title, highlight, intro, actions, aside }:
       <div className="relative container mx-auto px-6 max-w-5xl">
         <div className={`grid grid-cols-1 ${aside ? "md:grid-cols-2" : ""} gap-12 items-center`}>
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest mb-5" style={{ color: "rgba(197,161,72,0.85)" }}>{eyebrow}</p>
+            <p className="text-sm font-semibold mb-5" style={{ color: "rgba(197,161,72,0.85)" }}>{eyebrow}</p>
             <h1 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-6 text-white" style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)" }}>
               {title}
               {highlight && <><br /><span style={{ color: "var(--greek-gold)" }}>{highlight}</span></>}
@@ -102,7 +102,7 @@ export function PublicSection({ id, eyebrow, title, highlight, intro, children, 
       <div className="container mx-auto px-6 max-w-5xl">
         {(eyebrow || title) && (
           <FadeInSection className="text-center mb-12 max-w-2xl mx-auto">
-            {eyebrow && <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--greek-gold-text)" }}>{eyebrow}</span>}
+            {eyebrow && <span className="text-sm font-semibold" style={{ color: "var(--greek-gold-text)" }}>{eyebrow}</span>}
             {title && (
               <h2 className="font-[family-name:var(--font-display)] font-bold leading-tight mt-3 mb-4" style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)", color: "var(--greek-blue)" }}>
                 {title}{highlight && <> <span style={{ color: "var(--greek-gold-text)" }}>{highlight}</span></>}

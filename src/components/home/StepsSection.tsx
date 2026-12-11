@@ -36,7 +36,7 @@ export default function StepsSection() {
           className="mb-14"
           style={{ opacity: triggered ? 1 : 0, transform: triggered ? "translateY(0)" : "translateY(20px)", transition: "opacity 0.5s ease, transform 0.5s ease" }}
         >
-          <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: "var(--greek-gold-text)" }}>Comment ça marche</p>
+          <p className="text-sm font-semibold mb-3" style={{ color: "var(--greek-gold-text)" }}>Comment ça marche</p>
           <h2 className="font-[family-name:var(--font-display)] font-bold" style={{ color: "var(--greek-blue)", fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}>
             Quatre étapes pour commencer.
           </h2>

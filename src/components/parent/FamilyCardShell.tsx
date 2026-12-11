@@ -81,8 +81,8 @@ export default function FamilyCardShell({ d }: { d: FamilyCardData }) {
         <div className="family-glass p-3.5 flex items-center gap-4">
           <GoalRing done={d.today} goal={d.dailyGoal} />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400 flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Objectif du jour</p>
-            <p className={`text-sm font-bold mb-1.5 ${reached ? "text-green-600" : "text-[var(--greek-blue)]"}`}>{reached ? "Atteint, bravo !" : `Encore ${d.dailyGoal - d.today} activité${d.dailyGoal - d.today > 1 ? "s" : ""}`}</p>
+            <p className="text-xs font-medium text-gray-500 flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Objectif du jour</p>
+            <p className={`text-sm font-bold mb-1.5 ${reached ? "text-green-600" : "text-[var(--greek-blue)]"}`}>{reached ? "Atteint" : `Encore ${d.dailyGoal - d.today} activité${d.dailyGoal - d.today > 1 ? "s" : ""}`}</p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs whitespace-nowrap">
               <StreakFlame lit={d.streak > 0} count={d.streak} size={52} />
               {d.exerciseCount !== undefined && <span className="flex items-center gap-1 text-gray-600"><CheckCircle className="w-3.5 h-3.5 text-green-500" /> {d.exerciseCount} exercice{d.exerciseCount > 1 ? "s" : ""}</span>}
@@ -93,7 +93,7 @@ export default function FamilyCardShell({ d }: { d: FamilyCardData }) {
 
         {d.chapters && (
           <div className="family-glass p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2.5">Niveau par chapitre</p>
+            <p className="text-xs font-medium text-gray-500 mb-2.5">Niveau par chapitre</p>
             {d.chapters.map((c, i) => (
               <div key={c.label} className="mb-2 last:mb-0">
                 <div className="flex justify-between mb-1 text-xs">
@@ -110,7 +110,7 @@ export default function FamilyCardShell({ d }: { d: FamilyCardData }) {
 
         <div className="family-glass p-3.5">
           <div className="flex items-baseline justify-between mb-2">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400">Cette semaine</p>
+            <p className="text-xs font-medium text-gray-500">Cette semaine</p>
             <p className="text-xs font-bold text-[var(--greek-blue)]">{d.weekTotal}{d.weeklyTarget ? ` / ${d.weeklyTarget}` : ""}</p>
           </div>
           <div className="flex items-end justify-between gap-1.5 h-12" aria-label="Activité des 7 derniers jours">

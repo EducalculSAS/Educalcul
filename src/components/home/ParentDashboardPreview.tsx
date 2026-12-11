@@ -27,15 +27,14 @@ interface ChildPreview {
 }
 
 const GOLD = "#c5a148";
-const BLUE = "#3b82f6";
-const GREEN = "#16a34a";
-const ROSE = "#e11d48";
+// Un seul accent (or) pour le chapitre le plus fort ; les autres chapitres restent dans un gris neutre.
+const NEUTRAL = "#7c8599";
 
 /** Quatre élèves d'une même famille fictive : niveaux, rythmes et situations différents, chacun cohérent. */
 const CHILDREN: ChildPreview[] = [
   {
     id: "emma", name: "Emma", level: "5ème", color: "#e8b4b8",
-    chapters: [{ label: "Fractions", pct: 87, color: GOLD }, { label: "Géométrie", pct: 64, color: BLUE }, { label: "Algèbre", pct: 41, color: GREEN }],
+    chapters: [{ label: "Fractions", pct: 87, color: GOLD }, { label: "Géométrie", pct: 64, color: NEUTRAL }, { label: "Algèbre", pct: 41, color: NEUTRAL }],
     today: 2, dailyGoal: 2, streak: 7, week: [1, 2, 2, 3, 2, 2, 2], weeklyTarget: 16, exerciseCount: 64, successRate: 82,
     status: { text: "Active aujourd'hui", dot: "#4ade80" },
     last: { type: "Quiz", title: "Quiz Fractions", relativeTime: "il y a 2 h" },
@@ -43,7 +42,7 @@ const CHILDREN: ChildPreview[] = [
   },
   {
     id: "hugo", name: "Hugo", level: "3ème", color: "#9ec5fe",
-    chapters: [{ label: "Pythagore", pct: 78, color: GOLD }, { label: "Probabilités", pct: 62, color: BLUE }, { label: "Fonctions", pct: 33, color: ROSE }],
+    chapters: [{ label: "Pythagore", pct: 78, color: GOLD }, { label: "Probabilités", pct: 62, color: NEUTRAL }, { label: "Fonctions", pct: 33, color: NEUTRAL }],
     today: 1, dailyGoal: 3, streak: 3, week: [0, 2, 3, 0, 3, 3, 1], weeklyTarget: 14, exerciseCount: 118, successRate: 71,
     status: { text: "Actif aujourd'hui", dot: "#4ade80" },
     last: { type: "Exercice", title: "Exercice Thalès", relativeTime: "il y a 1 h" },
@@ -51,7 +50,7 @@ const CHILDREN: ChildPreview[] = [
   },
   {
     id: "ines", name: "Inès", level: "Terminale", color: "#c4b5fd",
-    chapters: [{ label: "Suites", pct: 91, color: GOLD }, { label: "Limites", pct: 72, color: BLUE }, { label: "Dérivation", pct: 58, color: GREEN }],
+    chapters: [{ label: "Suites", pct: 91, color: GOLD }, { label: "Limites", pct: 72, color: NEUTRAL }, { label: "Dérivation", pct: 58, color: NEUTRAL }],
     today: 0, dailyGoal: 2, streak: 0, week: [2, 3, 1, 0, 0, 0, 0], weeklyTarget: 10, exerciseCount: 203, successRate: 88,
     status: { text: "Inactive depuis 4 jours", dot: "#f0a3a3" },
     last: { type: "Cours", title: "Cours Limites", relativeTime: "il y a 4 jours" },
@@ -59,7 +58,7 @@ const CHILDREN: ChildPreview[] = [
   },
   {
     id: "lucas", name: "Lucas", level: "CM2", color: "#fcd34d",
-    chapters: [{ label: "Multiplication", pct: 94, color: GOLD }, { label: "Fractions", pct: 52, color: BLUE }, { label: "Mesures", pct: 38, color: GREEN }],
+    chapters: [{ label: "Multiplication", pct: 94, color: GOLD }, { label: "Fractions", pct: 52, color: NEUTRAL }, { label: "Mesures", pct: 38, color: NEUTRAL }],
     today: 3, dailyGoal: 3, streak: 12, week: [3, 3, 2, 3, 3, 3, 3], weeklyTarget: 24, exerciseCount: 142, successRate: 91,
     status: { text: "Actif aujourd'hui", dot: "#4ade80" },
     last: { type: "Quiz", title: "Quiz Mesures", relativeTime: "il y a 30 min" },
