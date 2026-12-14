@@ -175,7 +175,7 @@ export default function AiPlanDialog({
                     >
                       {on ? <CheckSquare className="w-5 h-5 text-[var(--greek-blue)] shrink-0" /> : <Square className="w-5 h-5 text-gray-400 shrink-0" />}
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[var(--greek-bronze)] first-letter:">
+                        <p className="text-xs font-semibold text-[var(--greek-bronze)] first-letter:uppercase">
                           {longDate(s.start_date)}{s.start_time ? ` · ${s.start_time}` : ""} · {s.duration_min} min
                         </p>
                         <p className="font-semibold text-[var(--greek-blue)]">{s.title}</p>

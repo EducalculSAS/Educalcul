@@ -108,7 +108,7 @@ export const CHILD_TOUR: TourStep[] = [
     target: menuLink("/child/cours"), opener: MENU,
     openerText: "Ouvre le menu : toutes les rubriques sont dedans.",
     title: "Tes cours",
-    text: "Clique sur « Mes Cours ».",
+    text: "Clique sur « Mes cours ».",
   },
   {
     id: "c-cours", path: "/child/cours", action: "next",
@@ -134,7 +134,7 @@ export const CHILD_TOUR: TourStep[] = [
     target: menuLink("/child/quiz"), opener: MENU,
     openerText: "Ouvre le menu.",
     title: "Tes quiz",
-    text: "Clique sur « Quiz & Défis ».",
+    text: "Clique sur « Quiz ».",
   },
   {
     id: "c-quiz", path: "/child/quiz", action: "next",
@@ -147,7 +147,7 @@ export const CHILD_TOUR: TourStep[] = [
     target: menuLink("/child/badges"), opener: MENU,
     openerText: "Ouvre le menu.",
     title: "Tes trophées",
-    text: "Clique sur « Mes Trophées ».",
+    text: "Clique sur « Mes trophées ».",
   },
   {
     id: "c-badges", path: "/child/badges", action: "next",

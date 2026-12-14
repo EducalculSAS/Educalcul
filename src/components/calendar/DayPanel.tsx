@@ -47,7 +47,7 @@ export default function DayPanel({
         </div>
       }
     >
-      {rel !== title && <p className="text-sm text-[var(--text-muted)] mb-4 first-letter:">{rel}</p>}
+      {rel !== title && <p className="text-sm text-[var(--text-muted)] mb-4 first-letter:uppercase">{rel}</p>}
 
       {events.length === 0 ? (
         <div className="text-center py-10">

@@ -155,9 +155,9 @@ export default function Navbar() {
   };
 
   const getRoleDisplayName = () => {
-    if (userRole === "parent") return "Espace Parent";
-    if (userRole === "child") return "Espace Enfant";
-    return "Mon Compte";
+    if (userRole === "parent") return "Espace parent";
+    if (userRole === "child") return "Espace élève";
+    return "Mon compte";
   };
 
   const getDashboardLink = () => {
@@ -300,7 +300,7 @@ export default function Navbar() {
                 {userRole === "parent" && (
                   <>
                     <DropdownLink href="/parent/children" onClick={() => setIsOpen(false)}>
-                      Mes Enfants
+                      Mes enfants
                     </DropdownLink>
                     {features.isOn("payments") && (
                       <DropdownLink href="/parent/subscription" onClick={() => setIsOpen(false)}>
@@ -323,7 +323,7 @@ export default function Navbar() {
                   <>
                     {features.isOn("courses") && (
                       <DropdownLink href="/child/cours" onClick={() => setIsOpen(false)}>
-                        Mes Cours
+                        Mes cours
                       </DropdownLink>
                     )}
                     {features.isOn("exercises") && (
@@ -349,7 +349,7 @@ export default function Navbar() {
                     )}
                     {features.isOn("badges") && (
                       <DropdownLink href="/child/badges" onClick={() => setIsOpen(false)}>
-                        Mes Trophées
+                        Mes trophées
                       </DropdownLink>
                     )}
                     {features.isOn("forum") && (

@@ -1,4 +1,5 @@
 import Emblem3D from "@/components/Emblem3D";
+import { DIFFICULTY_LABELS, normalizeDifficulty } from "@/lib/difficultyLevels";
 import { redirect } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getServerUser } from "@/lib/supabase/server";
@@ -219,7 +220,7 @@ export default async function ChildDashboard() {
                   <div>
                     <p className="text-xs text-gray-500 font-semibold mb-0.5">Exercice</p>
                     <h4 className="font-bold text-gray-800 text-sm line-clamp-1">{nextExercise.title}</h4>
-                    <p className="text-xs text-gray-500 capitalize">{nextExercise.difficulty_level || "Normal"}</p>
+                    <p className="text-xs text-gray-500">{DIFFICULTY_LABELS[normalizeDifficulty(nextExercise.difficulty_level)]}</p>
                   </div>
                 </div>
                 <GlassButton href={`/child/exercises/${nextExercise.id}`} variant="navy" size="sm" className="whitespace-nowrap">
@@ -237,7 +238,7 @@ export default async function ChildDashboard() {
 
         {/* Calendrier */}
         <div className="mb-8">
-          <MiniCalendarWidget authId={authUser.authId} ownerId={userData.id} isParent={false} title="Mon Calendrier" fullCalendarHref="/child/calendar" />
+          <MiniCalendarWidget authId={authUser.authId} ownerId={userData.id} isParent={false} title="Mon calendrier" fullCalendarHref="/child/calendar" />
         </div>
 
         <DashboardTrophies latest={latestBadges} earnedCount={earnedIds.length} totalCount={badges.length} goals={badgeGoals} tiers={tiers} />

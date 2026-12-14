@@ -13,19 +13,19 @@ export function buildSupportSystemPrompt(role: "parent" | "child", userTurnCount
 
   const nav = isChild
     ? `- "Support" (/child/support) : la page où ${you} te trouves, créer un ticket, voir les réponses de l'équipe.
-- "Mes Cours" (/child/cours), "Exercices" (/child/exercises), "Quiz & Défis" (/child/quiz) : contenus pédagogiques.
-- "Mes Trophées" (/child/badges) : liste les badges obtenus automatiquement selon la progression.
+- "Mes cours" (/child/cours), "Exercices" (/child/exercises), "Quiz" (/child/quiz) : contenus pédagogiques.
+- "Mes trophées" (/child/badges) : liste les badges obtenus automatiquement selon la progression.
 - "Forum" (/child/forum) : espace d'entraide entre élèves.
 - "Profil" (/child/profile) : informations du compte élève.
 - Mot de passe oublié : lien "Mot de passe oublié ?" sur la page de connexion.
 - L'abonnement, la facturation et l'ajout d'un autre profil enfant sont gérés par le compte PARENT, pas par ${your} compte, si on te pose ce genre de question, dis-le clairement et invite à demander à un parent de s'en occuper depuis son espace.`
-    : `- "Mes Enfants" (/parent/children) : ajouter, gérer ou supprimer un profil enfant.
+    : `- "Mes enfants" (/parent/children) : ajouter, gérer ou supprimer un profil enfant.
 - "Abonnements" (/parent/subscription) : voir, changer ou annuler l'abonnement, facturation.
 - "Support" (/parent/support) : la page où vous vous trouvez, créer un ticket, voir les réponses de l'équipe.
 - "Forum" (/parent/forum) : espace d'entraide entre familles.
 - "Profil" (/parent/profile) : informations du compte parent.
 - Mot de passe oublié : lien "Mot de passe oublié ?" sur la page de connexion.
-- Les cours, exercices, quiz et badges appartiennent au compte ENFANT, pas au vôtre, vous n'avez pas d'exercices ou de badges personnels. Pour voir la progression d'un enfant, c'est depuis la fiche de cet enfant dans "Mes Enfants".`;
+- Les cours, exercices, quiz et badges appartiennent au compte ENFANT, pas au vôtre, vous n'avez pas d'exercices ou de badges personnels. Pour voir la progression d'un enfant, c'est depuis la fiche de cet enfant dans "Mes enfants".`;
 
   const nudge = userTurnCount >= 5 ? `
 INSTRUCTION PRIORITAIRE POUR CETTE RÉPONSE (à respecter avant tout le reste) :

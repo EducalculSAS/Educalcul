@@ -30,7 +30,7 @@ export default function DashboardTrophies({ latest, earnedCount, totalCount, goa
         <GlassButton href="/child/badges" variant="outline" size="sm" className="whitespace-nowrap">Voir tout</GlassButton>
       </div>
       <p className="text-sm text-gray-500 mb-3">
-        {earnedCount === 0 ? `Aucun badge pour l'instant, ${totalCount} à gagner.` : `${earnedCount} badge${earnedCount > 1 ? "s" : ""} obtenu${earnedCount > 1 ? "s" : ""} sur ${totalCount}.`}
+        {totalCount === 0 ? "Les badges arrivent bientôt." : earnedCount === 0 ? `Aucun badge pour l'instant, ${totalCount} à gagner.` : `${earnedCount} badge${earnedCount > 1 ? "s" : ""} obtenu${earnedCount > 1 ? "s" : ""} sur ${totalCount}.`}
       </p>
       <div className="h-2 rounded-full bg-[rgba(197,161,72,0.18)] overflow-hidden mb-6" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Badges obtenus">
         <div className="h-full rounded-full bg-[var(--greek-gold)]" style={{ width: `${pct}%` }} />
@@ -63,7 +63,10 @@ export default function DashboardTrophies({ latest, earnedCount, totalCount, goa
             <Target className="w-4 h-4 text-[var(--greek-gold)]" /> Prochains objectifs
           </h3>
           {goals.length === 0 ? (
-            <p className="rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 p-5 text-sm text-gray-600">Tu as obtenu tous les badges.</p>
+            <p className="rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 p-5 text-sm text-gray-600">
+              {/* « Tous obtenus » seulement s'il y en a vraiment : sinon la carte se contredisait (« aucun badge… tous obtenus »). */}
+              {totalCount > 0 && earnedCount >= totalCount ? "Tu as obtenu tous les badges." : "De nouveaux objectifs arrivent bientôt."}
+            </p>
           ) : (
             <ul className="space-y-3">
               {goals.map(({ badge, current, target, ratio, ready }) => (

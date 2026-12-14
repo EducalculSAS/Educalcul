@@ -230,7 +230,7 @@ export default function AdminCalendarClient({ initialEvents }: { authId?: string
                       <p className="font-semibold text-[var(--greek-blue)]">{g.title}</p>
                       {g.official && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[rgba(15,30,58,0.06)] text-[var(--greek-blue)]">Officiel</span>}
                     </div>
-                    <p className="text-sm text-[var(--text-muted)] first-letter:">
+                    <p className="text-sm text-[var(--text-muted)] first-letter:uppercase">
                       {rangeLabel(g.start_date, g.end_date)} · {dayCount(g.start_date, g.end_date)} jour{dayCount(g.start_date, g.end_date) > 1 ? "s" : ""}
                     </p>
                     <div className="flex flex-wrap gap-1 mt-2">
@@ -285,7 +285,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-4 min-w-0">
       <p className="text-[11px] font-bold text-[var(--greek-bronze)]">{label}</p>
-      <p className="text-xl font-bold text-[var(--greek-blue)] truncate first-letter:">{value}</p>
+      <p className="text-xl font-bold text-[var(--greek-blue)] truncate first-letter:uppercase">{value}</p>
       {hint && <p className="text-xs text-[var(--text-muted)] truncate">{hint}</p>}
     </div>
   );

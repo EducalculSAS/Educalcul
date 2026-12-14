@@ -1,5 +1,6 @@
 "use client";
 
+import { getLevelLabel } from "@/lib/constants";
 import { useEffect, useRef, useState } from "react";
 import { Trash2, Sigma, Calculator, Clock, PuzzleIcon, TrendingUp, Languages } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
@@ -139,7 +140,7 @@ export default function AdminMinigameSessionsPanel() {
             {sessions.map((s) => (
               <tr key={s.id} className="hover:bg-gray-50">
                 <td className="px-4 py-2 font-medium text-[var(--greek-blue)]">{s.childName}</td>
-                <td className="px-4 py-2 text-gray-500">{s.grade_level}</td>
+                <td className="px-4 py-2 text-gray-500">{s.grade_level ? getLevelLabel(s.grade_level) : "—"}</td>
                 <td className="px-4 py-2 text-gray-500 font-mono text-xs">
                   {/* Formaté selon le game_type RÉEL de la ligne, pas l'onglet
                       actif, une ligne mal étiquetée resterait lisible plutôt

@@ -120,7 +120,7 @@ export default function MiniCalendarWidget({
 
       <div className="flex items-center justify-between mb-2">
         <GlassIconButton icon={ChevronLeft} color="gray" size="sm" onClick={() => shift(-1)} aria-label="Mois précédent" />
-        <span className="block text-sm font-bold text-[var(--greek-blue)] first-letter:">{MONTHS[d.getMonth()]} {d.getFullYear()}</span>
+        <span className="block text-sm font-bold text-[var(--greek-blue)] first-letter:uppercase">{MONTHS[d.getMonth()]} {d.getFullYear()}</span>
         <GlassIconButton icon={ChevronRight} color="gray" size="sm" onClick={() => shift(1)} aria-label="Mois suivant" />
       </div>
       <div className="grid grid-cols-7 text-center mb-1">
