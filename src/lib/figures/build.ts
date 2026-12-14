@@ -8,6 +8,8 @@ export interface GeoScene {
   /** Ce que les constructions dessinent d'elles-mêmes (le polygone d'un triangle, son angle droit…). */
   autoItems: GeoItem[];
   errors: string[];
+  /** Figure sans longueur donnée (forme fixée par les angles) : les longueurs calculées ne sont pas écrites. */
+  scaleFree?: boolean;
 }
 
 const deg = (d: number) => (d * Math.PI) / 180;
@@ -76,7 +78,7 @@ export function solveTriangle(
   lengths: Record<string, number> | undefined,
   angles: Record<string, number> | undefined,
   right: string | undefined,
-): { sides: [number, number, number]; error?: string } | { sides: null; error: string } {
+): { sides: [number, number, number]; error?: string; scaleFree?: boolean } | { sides: null; error: string } {
   const L = readLengths(names, lengths);
   const side: (number | undefined)[] = [0, 1, 2].map((i) => L.get(sideKey(names[(i + 1) % 3], names[(i + 2) % 3])));
   const ang: (number | undefined)[] = names.map((n) => {
@@ -86,11 +88,30 @@ export function solveTriangle(
   });
   const label = names.join("");
   const knownAngles = ang.filter((a) => a !== undefined) as number[];
-  if (knownAngles.reduce((s, a) => s + a, 0) >= 180 - 1e-9 && knownAngles.length >= 2) {
+  const angleSum = knownAngles.reduce((s, a) => s + a, 0);
+  const givenSides = side.filter((s) => s !== undefined).length;
+  // Trois côtés donnés : ils suffisent, les angles écrits en plus ne sont que contrôlés (plus bas).
+  const givenAngles = [...ang];
+  if (givenSides === 3) {
+    for (let i = 0; i < 3; i++) if (right !== names[i]) ang[i] = undefined;
+  } else if (knownAngles.length === 3 && Math.abs(angleSum - 180) > 0.5) {
+    return { sides: null, error: `Le triangle ${label} est impossible : la somme de ses angles vaut ${fmtNum(angleSum, 1)}° au lieu de 180°.` };
+  } else if (knownAngles.length === 2 && angleSum >= 180 - 1e-9) {
     return { sides: null, error: `Le triangle ${label} est impossible : la somme de ses angles dépasse 180°.` };
   }
+  // Aucune longueur mais une forme fixée par ses angles : dessin à une échelle arbitraire (les longueurs ne sont pas écrites).
+  let scaleFree = false;
+  if (givenSides === 0) {
+    const a2 = ang.filter((a) => a !== undefined) as number[];
+    if (a2.length >= 2) {
+      const k = ang.findIndex((a) => a !== undefined);
+      side[k] = 5;
+      scaleFree = true;
+    }
+  }
   // Deux angles connus → le troisième.
-  if (knownAngles.length === 2) {
+  if (ang.filter((a) => a !== undefined).length === 2) {
+    const knownAngles = ang.filter((a) => a !== undefined) as number[];
     const missing = ang.findIndex((a) => a === undefined);
     ang[missing] = 180 - knownAngles[0] - knownAngles[1];
   }
@@ -136,7 +157,19 @@ export function solveTriangle(
   if (sorted[0] + sorted[1] <= sorted[2] + 1e-9) {
     return { sides: null, error: `Le triangle ${label} est impossible : ${fmtNum(sorted[0])} + ${fmtNum(sorted[1])} n'est pas plus grand que ${fmtNum(sorted[2])}.` };
   }
-  // Données surabondantes : on vérifie qu'elles s'accordent (ex. 3 côtés + angle droit).
+  // Données surabondantes : on vérifie qu'elles s'accordent (ex. 3 côtés + angle droit, 3 côtés + angles).
+  if (givenSides === 3) {
+    const sides3 = [a, b, c];
+    for (let i = 0; i < 3; i++) {
+      const g = givenAngles[i];
+      if (g === undefined || right === names[i]) continue;
+      const opp = sides3[i], s1 = sides3[(i + 1) % 3], s2 = sides3[(i + 2) % 3];
+      const real = toDeg(Math.acos(Math.max(-1, Math.min(1, (s1 * s1 + s2 * s2 - opp * opp) / (2 * s1 * s2)))));
+      if (Math.abs(real - g) > 1) {
+        return { sides: [a, b, c], error: `Dans le triangle ${label}, l'angle en ${names[i]} mesure ${fmtNum(real, 1)}° avec ces longueurs, pas ${fmtNum(g, 1)}°.` };
+      }
+    }
+  }
   if (right) {
     const r = names.indexOf(right);
     if (r >= 0) {
@@ -146,7 +179,7 @@ export function solveTriangle(
       }
     }
   }
-  return { sides: [a, b, c] };
+  return scaleFree ? { sides: [a, b, c], scaleFree } : { sides: [a, b, c] };
 }
 
 /** Place un triangle de côtés connus : le côté `base` à l'horizontale, le troisième sommet au-dessus. */
@@ -206,6 +239,7 @@ export function buildGeometry(fig: Pick<GeometryFig, "steps">): GeoScene {
         const res = solveTriangle(step.names, step.lengths, step.angles, step.right);
         if (res.error) scene.errors.push(res.error);
         if (!res.sides) break;
+        if ("scaleFree" in res && res.scaleFree) scene.scaleFree = true;
         let base: [number, number];
         if (step.base) {
           const pair = step.names.map((n, i) => (step.base!.includes(n) ? i : -1)).filter((i) => i >= 0);

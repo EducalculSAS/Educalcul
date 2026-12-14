@@ -209,7 +209,125 @@ export interface ProgramFig extends FigBase {
   steps: string[];
 }
 
-export type EduFig = GeometryFig | GraphFig | NumberLineFig | BarFig | PieFig | LineChartFig | TreeFig | SolidFig | ProgramFig;
+/* ───────────── Diagramme en boîte ───────────── */
+
+export interface BoxPlotFig extends FigBase {
+  kind: "boxplot";
+  min: number;
+  q1: number;
+  median: number;
+  q3: number;
+  max: number;
+  /** Bornes de l'axe gradué (par défaut : un peu autour de min et max) et pas des graduations. */
+  axis?: [number, number];
+  step?: number;
+  /** Texte sous l'axe (« Notes sur 20 »). */
+  label?: string;
+}
+
+/* ───────────── Diagramme de Venn ───────────── */
+
+export interface VennFig extends FigBase {
+  kind: "venn";
+  /** Deux ou trois ensembles, par leur nom (« A », « Sport »). */
+  sets: string[];
+  /** Texte écrit dans chaque zone : clés « A », « B », « AB » (intersection), « ABC », « out » (hors des ensembles). */
+  regions?: Record<string, string>;
+  /** Nom de l'univers écrit dans le coin (« Ω », « Classe »). */
+  universe?: string;
+  /** Zones coloriées (mêmes clés que `regions`). */
+  shade?: string[];
+}
+
+/* ───────────── Fraction ───────────── */
+
+export interface FractionFig extends FigBase {
+  kind: "fraction";
+  /** Barre partagée, disque partagé en parts égales, ou rectangle en grille. */
+  shape: "bar" | "disc" | "rect";
+  /** Nombre de parts égales d'une unité. */
+  parts: number;
+  /** Nombre de parts coloriées (peut dépasser `parts` : plusieurs unités sont dessinées). */
+  shaded: number;
+  /** Écrit la fraction sous la figure. */
+  showFraction?: boolean;
+  tone?: FigTone;
+}
+
+/* ───────────── Horloge ───────────── */
+
+export interface ClockFig extends FigBase {
+  kind: "clock";
+  hours: number;
+  minutes: number;
+  /** Chiffres de 1 à 12 écrits sur le cadran (par défaut oui). */
+  numbers?: boolean;
+}
+
+/* ───────────── Cercle trigonométrique ───────────── */
+
+export interface TrigCircleFig extends FigBase {
+  kind: "trigcircle";
+  /** Angles placés, en degrés ; `label` remplace la mesure écrite (« π/3 »). */
+  angles: { deg: number; label?: string; tone?: FigTone }[];
+  /** Trace les projections sur les axes (cosinus et sinus). */
+  projections?: boolean;
+  /** Graduations remarquables (0, π/6, π/4…) écrites sur le cercle. */
+  remarkable?: boolean;
+}
+
+/* ───────────── Quadrillage à colorier ───────────── */
+
+export interface GridPaintFig extends FigBase {
+  kind: "gridpaint";
+  rows: number;
+  cols: number;
+  /** Cases coloriées : [ligne, colonne] en partant de 1, en haut à gauche. */
+  cells?: [number, number][];
+  /** Ou un nombre de cases coloriées, remplies ligne par ligne. */
+  count?: number;
+  tone?: FigTone;
+}
+
+/* ───────────── Urne ───────────── */
+
+export interface UrnFig extends FigBase {
+  kind: "urn";
+  /** Boules par couleur ; `label` est écrit sur chaque boule (numéro, lettre). */
+  balls: { tone: FigTone; count: number; label?: string }[];
+  /** Légende des couleurs sous l'urne (« 3 rouges »). */
+  legend?: boolean;
+}
+
+/* ───────────── Schéma en barres ───────────── */
+
+export interface TapeFig extends FigBase {
+  kind: "tape";
+  /** Morceaux de la barre, à l'échelle de leur valeur ; `label` est écrit dedans (« 12 € », « ? »). */
+  parts: { label: string; value: number; tone?: FigTone }[];
+  /** Accolade sous la barre avec le total (« 45 € »). */
+  total?: string;
+  /** Deuxième barre, à comparer (même échelle). */
+  compare?: { label: string; value: number; tone?: FigTone }[];
+}
+
+/* ───────────── Balance ───────────── */
+
+export interface BalanceFig extends FigBase {
+  kind: "balance";
+  /** Ce qui est posé sur chaque plateau (« x », « 3 », « 2 kg »). */
+  left: string[];
+  right: string[];
+  /** Plateau le plus lourd : la balance penche de ce côté (par défaut : équilibre). */
+  heavier?: "left" | "right";
+}
+
+export type EduFig =
+  | GeometryFig | GraphFig | NumberLineFig | BarFig | PieFig | LineChartFig | TreeFig | SolidFig | ProgramFig
+  | BoxPlotFig | VennFig | FractionFig | ClockFig | TrigCircleFig | GridPaintFig | UrnFig | TapeFig | BalanceFig;
 export type EduFigKind = EduFig["kind"];
 
-export const EDUFIG_KINDS: EduFigKind[] = ["geometry", "graph", "numberline", "bar", "pie", "linechart", "tree", "solid", "program"];
+export const EDUFIG_KINDS: EduFigKind[] = [
+  "geometry", "graph", "numberline", "bar", "pie", "linechart", "tree", "solid", "program",
+  "boxplot", "venn", "fraction", "clock", "trigcircle", "gridpaint", "urn", "tape", "balance",
+];

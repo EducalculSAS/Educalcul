@@ -243,10 +243,10 @@ RÈGLES :
     ? "Pour un texte à trous, content contient seulement le texte à compléter avec les jetons {{1}}, {{2}}, {{3}} ; prompt contient la consigne courte."
     : 'Pour un exercice simple, content vaut exactement {"parts":[]} : toutes les données utiles sont dans prompt, sans réponse.' 
   : "Pour un exercice contextuel, content contient uniquement les données ou le support commun nécessaires à la question, jamais la réponse ni la correction."}
-• Chaque question contient resources, tableau de 0 à 2 ressources structurées. Utilise uniquement table, sign_table, variation_table, graph ou edufig (figure). L'ancien type "figure" est réservé aux cas qu'edufig ne couvre pas.
+• Chaque question contient resources, tableau de 0 à 2 ressources structurées. Utilise uniquement table, sign_table, variation_table (tableaux) ou edufig (toute figure : géométrie, repère et courbes, diagrammes, probabilités, solides…). Aucun autre type de ressource.
 ${EDUFIG_PROMPT_GUIDE}
 • Utilise une ressource seulement lorsqu'elle sert réellement la question : lecture de courbe, tableau à interpréter, schéma, diagramme ou données.
-• Une courbe mathématique utilise exclusivement graph/mathGraph. Une figure SVG sert uniquement aux schémas, camemberts, diagrammes, aires, fractions, frises ou processus ; jamais à tracer une courbe.
+• Une courbe mathématique se trace avec edufig de type "graph".
 • Les ressources sont autorisées dans tous les types d'exercices.
 • answer contient uniquement la réponse finale attendue, sans recopier l'énoncé.
 • explanation donne une solution propre, cohérente avec answer, sans autocorrection visible.

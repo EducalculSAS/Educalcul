@@ -20,7 +20,9 @@ export function num(v: unknown): number | undefined {
   }
   return undefined;
 }
-const str = (v: unknown): string | undefined => (typeof v === "string" && v.trim() ? v.trim() : typeof v === "number" ? String(v) : undefined);
+/** Entités HTML laissées par un contenu déjà échappé (« A&#39; » → « A' »). */
+const unescapeHtml = (t: string) => t.replace(/&#39;|&apos;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const str = (v: unknown): string | undefined => (typeof v === "string" && v.trim() ? unescapeHtml(v.trim()) : typeof v === "number" ? String(v) : undefined);
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map(str).filter((x): x is string => !!x) : typeof v === "string" ? splitNames(v) : []);
 const tone = (v: unknown): FigTone | undefined => {
   const t = str(v);
@@ -228,6 +230,61 @@ export function normalizeEduFig(input: unknown): Normalized {
       const steps = Array.isArray(raw.steps) ? raw.steps.map(str).filter((x): x is string => !!x) : [];
       if (steps.length < 2) return { fig: null, errors: ["Un programme de calcul a besoin d'au moins deux étapes."] };
       return { fig: { ...base, kind, steps }, errors };
+    }
+    case "boxplot": {
+      const [mn, q1, me, q3, mx] = [raw.min, raw.q1, raw.median, raw.q3, raw.max].map(num);
+      if ([mn, q1, me, q3, mx].some((v) => v === undefined)) return { fig: null, errors: ["Le diagramme en boîte a besoin de min, q1, median, q3 et max."] };
+      if (!(mn! <= q1! && q1! <= me! && me! <= q3! && q3! <= mx!)) errors.push("Il faut min ≤ q1 ≤ médiane ≤ q3 ≤ max.");
+      return { fig: { ...base, kind, min: mn!, q1: q1!, median: me!, q3: q3!, max: mx!, axis: range(raw.axis), step: num(raw.step), label: str(raw.label) }, errors };
+    }
+    case "venn": {
+      const sets = strs(Array.isArray(raw.sets) ? raw.sets : []).slice(0, 3);
+      if (sets.length < 2) return { fig: null, errors: ["Le diagramme de Venn a besoin de deux ou trois ensembles."] };
+      const regions: Record<string, string> = {};
+      if (isObj(raw.regions)) for (const [k, v] of Object.entries(raw.regions)) { const t = str(v); if (t) regions[k] = t; }
+      const shade = Array.isArray(raw.shade) ? raw.shade.map(str).filter((x): x is string => !!x) : [];
+      return { fig: { ...base, kind, sets, regions: Object.keys(regions).length ? regions : undefined, universe: str(raw.universe), shade: shade.length ? shade : undefined }, errors };
+    }
+    case "fraction": {
+      const shape = raw.shape === "disc" || raw.shape === "rect" ? raw.shape : "bar";
+      const parts = Math.round(num(raw.parts) ?? 0), shaded = Math.round(num(raw.shaded) ?? 0);
+      if (!(parts >= 1 && parts <= 60)) return { fig: null, errors: ["Une fraction a besoin d'un nombre de parts entre 1 et 60."] };
+      if (shaded < 0 || shaded > parts * 4) return { fig: null, errors: ["Le nombre de parts coloriées doit être entre 0 et 4 unités."] };
+      return { fig: { ...base, kind, shape, parts, shaded, showFraction: raw.showFraction === true ? true : undefined, tone: tone(raw.tone) }, errors };
+    }
+    case "clock": {
+      const h = num(raw.hours), m = num(raw.minutes) ?? 0;
+      if (h === undefined || h < 0 || h > 24 || m < 0 || m >= 60) return { fig: null, errors: ["L'horloge a besoin d'une heure (0 à 24) et de minutes (0 à 59)."] };
+      return { fig: { ...base, kind, hours: h, minutes: m, numbers: raw.numbers === false ? false : undefined }, errors };
+    }
+    case "trigcircle": {
+      const angles = (Array.isArray(raw.angles) ? raw.angles : []).map((a) => (isObj(a) ? { deg: num(a.deg), label: str(a.label), tone: tone(a.tone) } : { deg: num(a), label: undefined, tone: undefined })).filter((a): a is { deg: number; label: string | undefined; tone: FigTone | undefined } => a.deg !== undefined);
+      return { fig: { ...base, kind, angles, projections: raw.projections === true ? true : undefined, remarkable: raw.remarkable === true ? true : undefined }, errors };
+    }
+    case "gridpaint": {
+      const rows = Math.round(num(raw.rows) ?? 0), cols = Math.round(num(raw.cols) ?? 0);
+      if (!(rows >= 1 && rows <= 30 && cols >= 1 && cols <= 30)) return { fig: null, errors: ["Le quadrillage a besoin de 1 à 30 lignes et colonnes."] };
+      const cells = (Array.isArray(raw.cells) ? raw.cells : []).map(xy).filter((c): c is [number, number] => !!c);
+      return { fig: { ...base, kind, rows, cols, cells: cells.length ? cells : undefined, count: num(raw.count), tone: tone(raw.tone) }, errors };
+    }
+    case "urn": {
+      const balls = (Array.isArray(raw.balls) ? raw.balls : []).filter(isObj).map((b) => ({ tone: tone(b.tone) ?? "red", count: Math.round(num(b.count) ?? 0), label: str(b.label) })).filter((b) => b.count > 0);
+      if (!balls.length) return { fig: null, errors: ["L'urne a besoin d'au moins une boule."] };
+      if (balls.reduce((t, b) => t + b.count, 0) > 40) return { fig: null, errors: ["40 boules au plus dans une urne."] };
+      return { fig: { ...base, kind, balls, legend: raw.legend === false ? false : undefined }, errors };
+    }
+    case "tape": {
+      const read = (v: unknown) => (Array.isArray(v) ? v : []).filter(isObj).map((p) => ({ label: str(p.label) ?? "", value: num(p.value) ?? 0, tone: tone(p.tone) })).filter((p) => p.value > 0);
+      const parts = read(raw.parts);
+      if (!parts.length) return { fig: null, errors: ["Le schéma en barres a besoin d'au moins un morceau de valeur positive."] };
+      const compare = read(raw.compare);
+      return { fig: { ...base, kind, parts, total: str(raw.total), compare: compare.length ? compare : undefined }, errors };
+    }
+    case "balance": {
+      const side = (v: unknown) => (Array.isArray(v) ? v.map(str).filter((x): x is string => !!x) : []);
+      const left = side(raw.left), right = side(raw.right);
+      if (!left.length && !right.length) return { fig: null, errors: ["La balance a besoin d'au moins un objet sur un plateau."] };
+      return { fig: { ...base, kind, left, right, heavier: raw.heavier === "left" || raw.heavier === "right" ? raw.heavier : undefined }, errors };
     }
   }
   return { fig: null, errors: ["Type de figure non géré."] };

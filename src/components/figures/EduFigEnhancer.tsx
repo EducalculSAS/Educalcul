@@ -30,6 +30,8 @@ function pointerInSvg(svg: SVGSVGElement, clientX: number, clientY: number) {
 function wire(el: HTMLElement, initial: EduFig) {
   let fig = initial;
   let frame: ReturnType<typeof frameOf> = null;
+  // Figures déjà enregistrées sans leur type : la feuille de style en a besoin (taille des figures carrées).
+  el.setAttribute("data-kind", initial.kind);
 
   const draw = () => {
     const tpl = document.createElement("template");

@@ -31,7 +31,9 @@ export function pretty(text: string): string {
     .replace(/\\?sqrt\(([^)]*)\)/g, "√$1")
     .replace(/\\pi\b/g, "π").replace(/\\alpha\b/g, "α").replace(/\\beta\b/g, "β").replace(/\\theta\b/g, "θ")
     .replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/<=/g, "≤").replace(/>=/g, "≥")
-    .replace(/\$/g, "");
+    .replace(/\$/g, "")
+    // A' → A′ (prime), sans toucher aux apostrophes du texte (« l'aire »).
+    .replace(/\b([A-Z][0-9]?)('{1,3})(?![a-zà-ÿ])/g, (_m, l: string, q: string) => l + "′".repeat(q.length));
 }
 
 export const stroke = (tone: FigTone = "ink", width = 1.8, extra = "") =>

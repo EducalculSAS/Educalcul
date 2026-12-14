@@ -1,6 +1,7 @@
 import type { EduFig } from "@/lib/figures/types";
 import { renderGeometry } from "@/lib/figures/renderGeometry";
 import { renderBar, renderGraph, renderLineChart, renderNumberLine, renderPie, renderProgram, renderSolid, renderTree } from "@/lib/figures/renderOther";
+import { renderBalance, renderBoxPlot, renderClock, renderFraction, renderGridPaint, renderTape, renderTrigCircle, renderUrn, renderVenn } from "@/lib/figures/renderMore";
 import { normalizeEduFig } from "@/lib/figures/normalize";
 import { esc } from "@/lib/figures/svg";
 
@@ -16,6 +17,15 @@ export function renderEduFig(fig: EduFig): { svg: string; errors: string[] } {
     case "tree": return renderTree(fig);
     case "solid": return renderSolid(fig);
     case "program": return renderProgram(fig);
+    case "boxplot": return renderBoxPlot(fig);
+    case "venn": return renderVenn(fig);
+    case "fraction": return renderFraction(fig);
+    case "clock": return renderClock(fig);
+    case "trigcircle": return renderTrigCircle(fig);
+    case "gridpaint": return renderGridPaint(fig);
+    case "urn": return renderUrn(fig);
+    case "tape": return renderTape(fig);
+    case "balance": return renderBalance(fig);
   }
 }
 
@@ -39,7 +49,7 @@ export function decodeFigAttr(value: string | null | undefined): EduFig | null {
 export function eduFigHtml(fig: EduFig): string {
   const { svg } = renderEduFig(fig);
   const caption = fig.caption ? `<figcaption>${esc(fig.caption)}</figcaption>` : "";
-  return `<figure class="edu-fig" data-size="${fig.size ?? "m"}" data-edufig="${encodeFigAttr(fig)}">${svg}${caption}</figure>`;
+  return `<figure class="edu-fig" data-size="${fig.size ?? "m"}" data-kind="${fig.kind}" data-edufig="${encodeFigAttr(fig)}">${svg}${caption}</figure>`;
 }
 
 export const EDUFIG_RE = /<figure class="edu-fig"[^>]*\sdata-edufig="([^"]*)"[^>]*>[\s\S]*?<\/figure>/g;

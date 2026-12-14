@@ -1,10 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Table2, LineChart, Shapes, Pencil, X } from "lucide-react";
+import { Table2, Shapes, Pencil, X } from "lucide-react";
 import TableEditorModal from "./TableEditorModal";
-import GraphEditorModal from "./GraphEditorModal";
-import SpecialBlockEditorModal from "./SpecialBlockEditorModal";
 import { decodeJsxSpec } from "@/lib/jsxFigure";
 import EduFigEditor from "./EduFigEditor";
 import { findEduFigs } from "@/lib/figures/render";
@@ -38,14 +36,10 @@ export default function ContentInsertToolbar({
   onReplace?: (next: string) => void;
 }) {
   const [showTable, setShowTable] = useState(false);
-  const [showGraph, setShowGraph] = useState(false);
-  const [showFigure, setShowFigure] = useState(false);
-  const [editing, setEditing] = useState<number | null>(null);
   const [showEduFig, setShowEduFig] = useState(false);
   const [editingEdu, setEditingEdu] = useState<number | null>(null);
   const figures = useMemo(() => (content ? findFigures(content) : []), [content]);
   const eduFigs = useMemo(() => (content ? findEduFigs(content) : []), [content]);
-  const editedFigure = editing !== null ? figures[editing] : undefined;
 
   return (
     <>
@@ -56,13 +50,6 @@ export default function ContentInsertToolbar({
           className="px-2 py-1 text-xs rounded-lg border border-[rgba(197,161,72,0.3)] text-gray-500 hover:bg-amber-50 flex items-center gap-1"
         >
           <Table2 size={12} /> Tableau
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowGraph(true)}
-          className="px-2 py-1 text-xs rounded-lg border border-[rgba(197,161,72,0.3)] text-gray-500 hover:bg-amber-50 flex items-center gap-1"
-        >
-          <LineChart size={12} /> Graphique
         </button>
         <button
           type="button"
@@ -81,8 +68,7 @@ export default function ContentInsertToolbar({
 
         {figures.map((figure, index) => (
           <span key={index} className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 text-[11px] rounded-lg bg-amber-50 border border-[rgba(197,161,72,0.3)] text-gray-600">
-            Figure {index + 1}{figure.caption ? ` : ${figure.caption.slice(0, 24)}` : ""}
-            <button type="button" aria-label="Modifier la figure" className="p-0.5 hover:text-blue-600" onClick={() => setEditing(index)}><Pencil size={11} /></button>
+            Ancienne figure {index + 1} (à remplacer){figure.caption ? ` : ${figure.caption.slice(0, 24)}` : ""}
             <button
               type="button"
               aria-label="Retirer la figure"
@@ -101,19 +87,6 @@ export default function ContentInsertToolbar({
         onInsert={(html) => onInsert(html)}
         level={level}
       />
-      <GraphEditorModal
-        isOpen={showGraph}
-        onClose={() => setShowGraph(false)}
-        onInsert={(html) => onInsert(html)}
-      />
-      {showFigure && (
-        <SpecialBlockEditorModal
-          isOpen
-          onlyFigure
-          onClose={() => setShowFigure(false)}
-          onInsert={(html) => onInsert(html)}
-        />
-      )}
       {showEduFig && <EduFigEditor statement={content} onClose={() => setShowEduFig(false)} onInsert={(html) => onInsert(html)} />}
       {editingEdu !== null && eduFigs[editingEdu] && (
         <EduFigEditor
@@ -121,16 +94,6 @@ export default function ContentInsertToolbar({
           statement={content}
           onClose={() => setEditingEdu(null)}
           onInsert={(html) => content && onReplace?.(content.replace(eduFigs[editingEdu].html, html))}
-        />
-      )}
-      {editedFigure && (
-        <SpecialBlockEditorModal
-          isOpen
-          onlyFigure
-          initialType="jsx_figure"
-          initialData={editedFigure.data}
-          onClose={() => setEditing(null)}
-          onInsert={(html) => content && onReplace?.(content.replace(editedFigure.html, html))}
         />
       )}
     </>

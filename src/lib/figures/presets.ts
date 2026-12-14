@@ -5,7 +5,7 @@ import { splitNames } from "@/lib/figures/normalize";
  * Modèles de figures : l'admin choisit « Pythagore », remplit trois cases et obtient une figure juste. Chaque modèle
  * produit une figure EduFig ordinaire, modifiable ensuite dans l'onglet « Avancé ».
  */
-export type PresetFamily = "geometry" | "transform" | "graph" | "stats" | "proba" | "solid" | "other";
+export type PresetFamily = "geometry" | "transform" | "graph" | "stats" | "proba" | "solid" | "numbers" | "other";
 
 export const PRESET_FAMILIES: { id: PresetFamily; label: string }[] = [
   { id: "geometry", label: "Géométrie" },
@@ -14,6 +14,7 @@ export const PRESET_FAMILIES: { id: PresetFamily; label: string }[] = [
   { id: "stats", label: "Statistiques" },
   { id: "proba", label: "Probabilités" },
   { id: "solid", label: "Solides" },
+  { id: "numbers", label: "Nombres et mesures" },
   { id: "other", label: "Autres" },
 ];
 
@@ -252,6 +253,38 @@ export const EDUFIG_PRESETS: FigPreset[] = [
     },
   },
   {
+    id: "free",
+    family: "geometry",
+    label: "Points et segments",
+    description: "Figure libre : places les points par leurs coordonnées, puis relie-les.",
+    params: [
+      { key: "points", label: "Points", type: "text", default: "A(0;0) B(6;0) C(4;3)", help: "Nom puis coordonnées, ex. A(0;0) B(6;0) C(4;3)." },
+      { key: "segments", label: "Segments", type: "text", default: "AB BC CA", help: "Paires de points séparées par des espaces. Ajoute ? pour une longueur inconnue : AB? BC." },
+      { key: "lengths", label: "Écrire les longueurs", type: "bool", default: false },
+      { key: "fill", label: "Colorier le polygone formé", type: "bool", default: true },
+      { key: "grid", label: "Quadrillage", type: "bool", default: false },
+      { key: "unit", label: "Unité", type: "text", default: "cm" },
+    ],
+    build: (p) => {
+      const steps: GeoStep[] = [];
+      for (const m of S(p.points).matchAll(/([A-Z][a-z]?[0-9]*'*)\s*\(\s*(-?[\d.,]+)\s*[;|]\s*(-?[\d.,]+)\s*\)/g)) {
+        steps.push({ op: "point", name: m[1], x: N(m[2]), y: N(m[3]) });
+      }
+      const items: GeoItem[] = [];
+      for (const raw of S(p.segments).split(/[\s,]+/).filter(Boolean)) {
+        const unknown = raw.endsWith("?");
+        const pr = splitNames(raw.replace(/\?$/, ""));
+        if (pr.length !== 2) continue;
+        items.push({ type: "segment", from: pr[0], to: pr[1], ...(unknown ? { label: "?" } : p.lengths === true ? { label: true } : {}) });
+      }
+      // Segments qui se referment (AB BC CA) : le polygone est colorié si demandé.
+      const chain = items.map((it) => (it.type === "segment" ? it.from : "")).filter(Boolean);
+      const closes = items.length >= 3 && items.every((it, i) => it.type === "segment" && (items[(i + 1) % items.length] as { from: string }).from === it.to);
+      if (p.fill !== false && closes) items.unshift({ type: "polygon", points: chain });
+      return { v: 1, kind: "geometry", unit: S(p.unit, "cm"), grid: p.grid === true || undefined, steps, items };
+    },
+  },
+  {
     id: "symmetry-line",
     family: "transform",
     label: "Symétrie axiale",
@@ -459,6 +492,181 @@ export const EDUFIG_PRESETS: FigPreset[] = [
     description: "Une étape par ligne ou séparées par « ; ».",
     params: [{ key: "steps", label: "Étapes", type: "text", default: "Choisir un nombre ; Multiplier par 3 ; Ajouter 5 ; Écrire le résultat" }],
     build: (p) => ({ v: 1, kind: "program", steps: list(p.steps) }),
+  },
+  {
+    id: "regular-polygon",
+    family: "geometry",
+    label: "Polygone régulier",
+    description: "Triangle équilatéral, carré, pentagone, hexagone…",
+    params: [
+      { key: "count", label: "Nombre de côtés", type: "number", default: 6 },
+      { key: "side", label: "Longueur du côté", type: "number", default: 3 },
+      { key: "names", label: "Sommets", type: "text", default: "ABCDEF", help: "Une lettre par sommet." },
+      { key: "marks", label: "Coder les côtés égaux", type: "bool", default: true },
+    ],
+    build: (p) => {
+      const count = Math.max(3, Math.min(12, Math.round(N(p.count, 6))));
+      const raw = splitNames(S(p.names, "ABCDEFGHIJKL"));
+      const n = raw.length >= count ? raw.slice(0, count) : "ABCDEFGHIJKL".slice(0, count).split("");
+      const items: GeoItem[] = [{ type: "segment", from: n[0], to: n[1], label: true }];
+      if (p.marks !== false) items.push({ type: "equal", segments: n.map((a, i) => [a, n[(i + 1) % count]] as [string, string]) });
+      return { v: 1, kind: "geometry", unit: "cm", steps: [{ op: "regular", names: n, side: N(p.side, 3) }], items };
+    },
+  },
+  {
+    id: "scatter",
+    family: "stats",
+    label: "Nuage de points",
+    description: "Points (x ; y) dans un repère, pour lire une tendance.",
+    params: [
+      { key: "points", label: "Points", type: "text", default: "(1;2) (2;3) (3;3,5) (4;5) (5;5,5)", help: "Coordonnées entre parenthèses, séparées par des espaces." },
+      { key: "xLabel", label: "Axe horizontal", type: "text", default: "x" },
+      { key: "yLabel", label: "Axe vertical", type: "text", default: "y" },
+      { key: "trend", label: "Droite d'ajustement (expression, facultative)", type: "text", default: "" },
+    ],
+    build: (p) => {
+      const pts = [...S(p.points).matchAll(/\(\s*(-?[\d.,]+)\s*[;|]\s*(-?[\d.,]+)\s*\)/g)].map((m) => ({ x: N(m[1]), y: N(m[2]) }));
+      const xs = pts.map((q) => q.x);
+      const lo = Math.min(0, ...xs), hi = Math.max(1, ...xs);
+      return {
+        v: 1, kind: "graph", x: [lo - 0.5, hi + 1], xLabel: S(p.xLabel, "x"), yLabel: S(p.yLabel, "y"),
+        curves: S(p.trend) ? [{ expr: S(p.trend), tone: "accent", dashed: true }] : [],
+        points: pts.map((q) => ({ ...q, tone: "blue" as const })),
+      };
+    },
+  },
+  {
+    id: "boxplot",
+    family: "stats",
+    label: "Diagramme en boîte",
+    description: "Minimum, quartiles, médiane et maximum sur un axe gradué.",
+    params: [
+      { key: "min", label: "Minimum", type: "number", default: 4 },
+      { key: "q1", label: "Premier quartile Q1", type: "number", default: 8 },
+      { key: "median", label: "Médiane", type: "number", default: 11 },
+      { key: "q3", label: "Troisième quartile Q3", type: "number", default: 14 },
+      { key: "max", label: "Maximum", type: "number", default: 19 },
+      { key: "label", label: "Légende de l'axe", type: "text", default: "Notes sur 20" },
+    ],
+    build: (p) => ({ v: 1, kind: "boxplot", min: N(p.min), q1: N(p.q1), median: N(p.median), q3: N(p.q3), max: N(p.max), label: S(p.label) || undefined }),
+  },
+  {
+    id: "venn",
+    family: "proba",
+    label: "Diagramme de Venn",
+    description: "Deux ou trois ensembles, effectifs ou probabilités dans chaque zone.",
+    params: [
+      { key: "sets", label: "Ensembles", type: "text", default: "A ; B", help: "Deux ou trois noms séparés par « ; »." },
+      { key: "A", label: "Dans A seulement", type: "text", default: "12" },
+      { key: "B", label: "Dans B seulement", type: "text", default: "8" },
+      { key: "AB", label: "Dans A et B", type: "text", default: "5" },
+      { key: "out", label: "Hors de A et de B", type: "text", default: "3" },
+      { key: "universe", label: "Univers", type: "text", default: "Ω" },
+      { key: "shade", label: "Zone coloriée", type: "select", default: "", options: [{ value: "", label: "Aucune" }, { value: "AB", label: "A ∩ B" }, { value: "A", label: "A seulement" }, { value: "B", label: "B seulement" }, { value: "out", label: "Hors des ensembles" }] },
+    ],
+    build: (p) => {
+      const regions: Record<string, string> = {};
+      for (const k of ["A", "B", "AB", "out"]) if (S(p[k])) regions[k] = S(p[k]);
+      return { v: 1, kind: "venn", sets: list(p.sets).slice(0, 3), regions, universe: S(p.universe) || undefined, shade: S(p.shade) ? [S(p.shade)] : undefined };
+    },
+  },
+  {
+    id: "urn",
+    family: "proba",
+    label: "Urne",
+    description: "Boules de couleurs pour une expérience aléatoire.",
+    params: [
+      { key: "red", label: "Boules rouges", type: "number", default: 3 },
+      { key: "blue", label: "Boules bleues", type: "number", default: 2 },
+      { key: "green", label: "Boules vertes", type: "number", default: 1 },
+      { key: "accent", label: "Boules jaunes", type: "number", default: 0 },
+      { key: "numbers", label: "Numéroter les boules", type: "bool", default: false },
+    ],
+    build: (p) => {
+      let k = 0;
+      const balls = (["red", "blue", "green", "accent"] as const).flatMap((t) => {
+        const count = Math.max(0, Math.round(N(p[t])));
+        if (!count) return [];
+        if (p.numbers !== true) return [{ tone: t, count }];
+        return Array.from({ length: count }, () => ({ tone: t, count: 1, label: String(++k) }));
+      });
+      return { v: 1, kind: "urn", balls, legend: p.numbers === true ? false : undefined };
+    },
+  },
+  {
+    id: "trigcircle",
+    family: "graph",
+    label: "Cercle trigonométrique",
+    description: "Angles placés, projections sur les axes (cosinus, sinus).",
+    params: [
+      { key: "angles", label: "Angles (en degrés)", type: "text", default: "60 ; 135", help: "Séparés par « ; »." },
+      { key: "projections", label: "Tracer cosinus et sinus", type: "bool", default: true },
+      { key: "remarkable", label: "Écrire les valeurs remarquables", type: "bool", default: false },
+    ],
+    build: (p) => ({ v: 1, kind: "trigcircle", angles: numbers(p.angles).map((deg) => ({ deg })), projections: p.projections !== false || undefined, remarkable: p.remarkable === true || undefined }),
+  },
+  {
+    id: "fraction",
+    family: "numbers",
+    label: "Fraction",
+    description: "Barre, disque ou rectangle partagé en parts égales.",
+    params: [
+      { key: "shape", label: "Forme", type: "select", default: "bar", options: [{ value: "bar", label: "Barre" }, { value: "disc", label: "Disque" }, { value: "rect", label: "Rectangle quadrillé" }] },
+      { key: "parts", label: "Nombre de parts", type: "number", default: 4 },
+      { key: "shaded", label: "Parts coloriées", type: "number", default: 3 },
+      { key: "showFraction", label: "Écrire la fraction", type: "bool", default: false },
+    ],
+    build: (p) => ({ v: 1, kind: "fraction", shape: S(p.shape, "bar") as "bar" | "disc" | "rect", parts: Math.round(N(p.parts, 4)), shaded: Math.round(N(p.shaded, 3)), showFraction: p.showFraction === true || undefined }),
+  },
+  {
+    id: "clock",
+    family: "numbers",
+    label: "Horloge",
+    description: "Cadran à aiguilles pour lire ou placer une heure.",
+    params: [
+      { key: "hours", label: "Heures", type: "number", default: 3 },
+      { key: "minutes", label: "Minutes", type: "number", default: 15 },
+      { key: "numbers", label: "Écrire les chiffres", type: "bool", default: true },
+    ],
+    build: (p) => ({ v: 1, kind: "clock", hours: N(p.hours, 3), minutes: N(p.minutes, 0), numbers: p.numbers === false ? false : undefined }),
+  },
+  {
+    id: "gridpaint",
+    family: "numbers",
+    label: "Quadrillage à colorier",
+    description: "Cases coloriées : aires, fractions, pourcentages.",
+    params: [
+      { key: "rows", label: "Lignes", type: "number", default: 4 },
+      { key: "cols", label: "Colonnes", type: "number", default: 10 },
+      { key: "count", label: "Cases coloriées", type: "number", default: 13 },
+    ],
+    build: (p) => ({ v: 1, kind: "gridpaint", rows: Math.round(N(p.rows, 4)), cols: Math.round(N(p.cols, 10)), count: Math.round(N(p.count, 0)) }),
+  },
+  {
+    id: "tape",
+    family: "numbers",
+    label: "Schéma en barres",
+    description: "Modéliser un problème : parts, inconnue, total.",
+    params: [
+      { key: "parts", label: "Morceaux", type: "text", default: "18 € = 18 ; ? = 27", help: "« texte = valeur » séparés par « ; ». Les longueurs suivent les valeurs." },
+      { key: "total", label: "Total (sous la barre)", type: "text", default: "45 €" },
+    ],
+    build: (p) => ({
+      v: 1, kind: "tape", total: S(p.total) || undefined,
+      parts: list(p.parts).map((x) => { const [label, value] = x.split("="); return { label: (label ?? "").trim(), value: N(value, 1) }; }).filter((q) => q.label),
+    }),
+  },
+  {
+    id: "balance",
+    family: "numbers",
+    label: "Balance",
+    description: "Modéliser une équation : ce qui est posé sur chaque plateau.",
+    params: [
+      { key: "left", label: "Plateau de gauche", type: "text", default: "x ; x ; 3", help: "Objets séparés par « ; »." },
+      { key: "right", label: "Plateau de droite", type: "text", default: "11" },
+      { key: "heavier", label: "La balance", type: "select", default: "", options: [{ value: "", label: "est en équilibre" }, { value: "left", label: "penche à gauche" }, { value: "right", label: "penche à droite" }] },
+    ],
+    build: (p) => ({ v: 1, kind: "balance", left: list(p.left), right: list(p.right), heavier: (S(p.heavier) || undefined) as "left" | "right" | undefined }),
   },
 ];
 

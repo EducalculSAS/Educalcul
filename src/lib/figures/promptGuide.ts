@@ -17,4 +17,14 @@ Types (champ "kind") et exemples :
 • Probabilités : {"kind":"tree","branches":[{"label":"R","p":"3/5","children":[{"label":"R","p":"2/4"},{"label":"B","p":"2/4"}]},{"label":"B","p":"2/5"}]}
 • Solides : {"kind":"solid","shape":"box","dims":{"a":5,"b":3,"c":4}} (cube a ; cylinder/cone r,h ; pyramid a,h ; sphere r ; prism a,h,b).
 • Programme de calcul : {"kind":"program","steps":["Choisir un nombre","Multiplier par 3","Ajouter 5"]}
-Les nombres de la figure sont ceux de l'énoncé. Une courbe de fonction utilise graph ou edufig "graph", jamais une figure libre.`;
+• Diagramme en boîte : {"kind":"boxplot","min":4,"q1":8,"median":11,"q3":14,"max":19,"label":"Notes sur 20"}
+• Diagramme de Venn : {"kind":"venn","sets":["A","B"],"regions":{"A":"12","B":"8","AB":"5","out":"3"},"universe":"Ω","shade":["AB"]} (trois ensembles : clés A, B, C, AB, AC, BC, ABC, out)
+• Urne : {"kind":"urn","balls":[{"tone":"red","count":3},{"tone":"blue","count":2}]} (tons : red, blue, green, accent = jaune, ink = noir)
+• Cercle trigonométrique : {"kind":"trigcircle","angles":[{"deg":60,"label":"π/3"}],"projections":true}
+• Fraction : {"kind":"fraction","shape":"bar","parts":4,"shaded":3} (shape : bar, disc, rect)
+• Horloge : {"kind":"clock","hours":3,"minutes":15}
+• Quadrillage à colorier : {"kind":"gridpaint","rows":4,"cols":10,"count":13}
+• Schéma en barres : {"kind":"tape","parts":[{"label":"18 €","value":18},{"label":"?","value":27}],"total":"45 €"}
+• Balance : {"kind":"balance","left":["x","x","3"],"right":["11"]}
+FOND QUADRILLÉ : seulement quand il sert (lire des coordonnées, compter des carreaux, transformation sur quadrillage) : "grid":true en géométrie ; un repère est quadrillé par défaut ("grid":false pour l'enlever). Une figure de démonstration (Pythagore, Thalès, angles) n'a pas de quadrillage.
+Les nombres de la figure sont ceux de l'énoncé. Une courbe de fonction utilise edufig "graph". N'utilise AUCUN autre format de figure que edufig.`;

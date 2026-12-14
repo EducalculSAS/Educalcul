@@ -12,7 +12,7 @@
  * Tout champ qui commence par `_` est ignoré à l'import : le fichier peut être
  * envoyé tel quel à quelqu'un qui le remplit, il garde ses explications.
  */
-import { FIGURE_CATALOG, FIGURE_CATALOG_COMMENT, QUESTION_FIGURE_CATALOG } from "@/lib/figureCatalog";
+import { EDUFIG_GUIDE, FIGURE_CATALOG, FIGURE_CATALOG_COMMENT, QUESTION_FIGURE_CATALOG } from "@/lib/figureCatalog";
 
 /** Règles d'écriture communes aux trois modèles. */
 const WRITING_RULES = [
@@ -21,7 +21,8 @@ const WRITING_RULES = [
   "Nombres à la française : virgule décimale. Dans une formule : $5{,}3$ (accolades obligatoires). Dans le texte : 5,3 ; milliers séparés par une espace : 12 500.",
   "Chaque question a UNE réponse précise et vérifiable. Pas d'ensemble infini, pas de « réponds par une phrase » vague. Si plusieurs réponses sont possibles, impose un format (ex : « donne les deux solutions séparées par un point-virgule »).",
   "Toute explication est mathématiquement vraie : refais chaque calcul avant de l'écrire (attention aux inégalités entre nombres négatifs, aux arrondis, aux unités).",
-  "FIGURES : deux façons de faire, au choix pour chaque figure. (a) Tu connais le format : copie l'entrée voulue du catalogue (clés \"edufig_*\" en priorité), la figure est dessinée à l'échelle automatiquement. (b) Tu ne veux pas écrire le format : décris la figure avec des mots dans \"_figure_note\" (points, longueurs, angles, parallèles, ce qui est inconnu et marqué « ? »), elle sera transformée ensuite en vraie figure.",
+  "FIGURES : uniquement le format EduFig, documenté dans \"_figures\" (chaque type, chaque réglage, avec un exemple commenté). Deux façons de faire : (a) copie l'exemple voulu de \"_figures\" et change ses nombres, la figure est dessinée à l'échelle ; (b) décris la figure avec des mots dans \"_figure_note\" (points, longueurs, angles, parallèles, ce qui est inconnu et marqué « ? »), elle sera transformée ensuite en vraie figure.",
+  "Fond quadrillé : seulement quand il sert (lire des coordonnées, compter des carreaux, transformation sur quadrillage).",
   "Les nombres d'une figure sont EXACTEMENT ceux de l'énoncé : si l'énoncé dit AB = 5 cm, la figure a AB = 5. Une figure incohérente avec l'énoncé est signalée.",
 ];
 
@@ -37,7 +38,7 @@ export const COURSE_JSON_TEMPLATE = {
     "Chaque leçon a des \"blocks\" (le cours, dans l'ordre) et des \"exercises\" " +
     "(les mini-exercices intégrés : 2 à 3 par leçon, référencés depuis \"blocks\" " +
     "par {\"type\":\"exercise\",\"exercise_index\":N}, N = position dans \"exercises\"). " +
-    "Voir \"_blocks_catalogue\" ci-dessous pour TOUS les blocs/figures disponibles.",
+    "Voir \"_figures\" pour toutes les figures (EduFig) et \"_blocks_catalogue\" pour les blocs de texte et les tableaux.",
   _regles: [
     ...WRITING_RULES,
     "Un mini-exercice (\"exercises\") est une question à réponse courte : question, answer, hint (indice d'une phrase), explanation. Il n'a pas de figure à lui : mets la figure dans \"blocks\", juste AVANT l'emplacement {\"type\":\"exercise\"} correspondant.",
@@ -60,6 +61,7 @@ export const COURSE_JSON_TEMPLATE = {
   thumbnail_url: "",
   folder_id: null,
   estimated_time: 30,
+  _figures: EDUFIG_GUIDE,
   _blocks_catalogue: { _comment: FIGURE_CATALOG_COMMENT, ...FIGURE_CATALOG },
   content_json: [
     {
@@ -135,7 +137,7 @@ export const EXERCISE_JSON_TEMPLATE = {
     "MODÈLE D'EXERCICE : une ou plusieurs \"pages\", chaque page a des \"blocks\", chaque bloc = UNE question. " +
     "Garde les blocs dont tu as besoin, supprime les autres. " +
     "type possible : text_input | single_choice | true_false | qcm | fill_in_the_blank | matching | ordering | categorize | number_line_point | click_error | coding | impossible_search. " +
-    "\"figure\" (optionnel, sur n'importe quel bloc) : une entrée du catalogue \"_figures_catalogue\" ci-dessous.",
+    "\"figure\" (optionnel, sur n'importe quel bloc) : une figure EduFig copiée de \"_figures\", ou un tableau de \"_tableaux_catalogue\".",
   _regles: [
     ...WRITING_RULES,
     "L'ÉNONCÉ (\"content\") ne contient NI la réponse NI la démarche NI un calcul mené jusqu'au résultat. Tout ça va dans \"explanation\" (la correction, complète, pas à pas).",
@@ -164,7 +166,8 @@ export const EXERCISE_JSON_TEMPLATE = {
   time_limit_minutes: 20,
   min_score_percent: 0,
   max_attempts: 3,
-  _figures_catalogue: { _comment: FIGURE_CATALOG_COMMENT, ...QUESTION_FIGURE_CATALOG },
+  _figures: EDUFIG_GUIDE,
+  _tableaux_catalogue: { _comment: "Tableaux, à mettre dans le champ \"figure\" d'une question. Ignoré à l'import.", ...QUESTION_FIGURE_CATALOG },
   content_json: [
     {
       id: "page-1",
@@ -317,7 +320,7 @@ export const QUIZ_JSON_TEMPLATE = {
   _format: "source",
   _comment:
     "MODÈLE DE QUIZ : un tableau de questions. type possible : single_choice (défaut, exactement 4 options) | multiple_choice | true_false | text_input | impossible_search. " +
-    "\"figure\" (optionnel, sur n'importe quelle question) : une entrée du catalogue \"_figures_catalogue\" ci-dessous.",
+    "\"figure\" (optionnel, sur n'importe quelle question) : une figure EduFig copiée de \"_figures\", ou un tableau de \"_tableaux_catalogue\".",
   _regles: [
     ...WRITING_RULES,
     "single_choice : exactement 4 propositions DISTINCTES, une seule bonne ; \"correctAnswer\" recopie EXACTEMENT une des options. Les 3 mauvaises sont plausibles (erreurs classiques), pas absurdes.",
@@ -346,7 +349,8 @@ export const QUIZ_JSON_TEMPLATE = {
   time_limit_minutes: 10,
   min_score_percent: 0,
   max_attempts: 3,
-  _figures_catalogue: { _comment: FIGURE_CATALOG_COMMENT, ...QUESTION_FIGURE_CATALOG },
+  _figures: EDUFIG_GUIDE,
+  _tableaux_catalogue: { _comment: "Tableaux, à mettre dans le champ \"figure\" d'une question. Ignoré à l'import.", ...QUESTION_FIGURE_CATALOG },
   content_json: [
     {
       id: "q-1",

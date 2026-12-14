@@ -32,10 +32,10 @@ import GlassIconButton from "@/components/ui/GlassIconButton";
 const BLOCK_LABELS: Record<LessonBlock["type"], string> = {
   text: "Texte",
   table: "Tableau",
-  graph: "Graphique",
+  graph: "Graphique (ancien format)",
   image: "Image",
   exercise: "Mini-exercice",
-  special: "Bloc spécial",
+  special: "Bloc spécial (ancien format)",
   figure: "Figure",
 };
 
@@ -325,9 +325,6 @@ export default function LessonContentEditor({
         <GlassButton size="sm" variant="outline" onClick={() => addBlock("table")}>
           <Plus size={14} /> Tableau
         </GlassButton>
-        <GlassButton size="sm" variant="outline" onClick={() => addBlock("graph")}>
-          <Plus size={14} /> Graphique
-        </GlassButton>
         <GlassButton size="sm" variant="outline" onClick={() => addBlock("image")}>
           <Plus size={14} /> Image
         </GlassButton>
@@ -336,9 +333,6 @@ export default function LessonContentEditor({
         </GlassButton>
         <GlassButton size="sm" variant="navy" onClick={() => addBlock("figure")}>
           <Plus size={14} /> Figure
-        </GlassButton>
-        <GlassButton size="sm" variant="outline" onClick={() => addBlock("special")}>
-          <Plus size={14} /> Bloc spécial
         </GlassButton>
       </div>
 
