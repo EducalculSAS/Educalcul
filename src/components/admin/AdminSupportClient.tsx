@@ -307,7 +307,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
     <div className="space-y-6">
       <AdminPageHeader
         icon={Mail}
-        title="Support & Tickets"
+        title="Support et tickets"
         subtitle="Gérez les demandes de support et les tickets utilisateurs"
         actions={
           !selectedTicket && (

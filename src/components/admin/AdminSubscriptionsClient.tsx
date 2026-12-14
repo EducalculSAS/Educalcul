@@ -437,7 +437,7 @@ export default function AdminSubscriptionsClient({
       <div className="mb-8">
         <AdminPageHeader
           icon={CreditCard}
-          title="Abonnements & Parrainage"
+          title="Abonnements et parrainage"
           subtitle="Gérez les plans, les tarifs et les codes de parrainage"
           actions={
             <GlassButton

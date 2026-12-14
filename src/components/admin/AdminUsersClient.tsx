@@ -595,7 +595,7 @@ export default function AdminUsersClient({
             <thead className="bg-gray-50 border-b border-[rgba(197,161,72,0.25)]">
               <tr>
                 {["Utilisateur", "Email", "Rôle", "Statut", "Dernière activité", "Actions"].map(h => (
-                  <th key={h} className={`px-5 py-3 text-xs font-semibold text-gray-600 ${h === "Actions" ? "text-right" : "text-left"}`}>{h}</th>
+                  <th key={h} className={`px-3 sm:px-5 py-3 text-xs font-semibold text-gray-600 ${h === "Actions" ? "text-right" : "text-left"} ${h === "Email" || h === "Dernière activité" ? "hidden md:table-cell" : ""}`}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -608,8 +608,8 @@ export default function AdminUsersClient({
                 const online = isOnline(user);
                 return (
                   <tr key={user.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
+                    <td className="px-3 sm:px-5 py-4">
+                      <div className="flex items-center gap-3 min-w-[11rem]">
                         <AvatarWithBorder
                           avatar={user.avatar}
                           equippedBorder={user.equipped_border}
@@ -618,17 +618,19 @@ export default function AdminUsersClient({
                           online={online}
                           label=""
                         />
-                        <div>
+                        <div className="min-w-0">
                           <button type="button" onClick={() => router.push(`/admin/users/detail?id=${user.id}`)} className="font-semibold text-gray-800 hover:text-[var(--greek-blue)] hover:underline text-left">{user.first_name} {user.last_name}</button>
+                          {/* Téléphone : l'email passe sous le nom, la colonne Email est masquée. */}
+                          <div className="md:hidden text-xs text-gray-500 break-all">{user.email}</div>
                           {familyLine(user) && <div className="text-xs text-gray-500">{familyLine(user)}</div>}
                           {user.last_login_city && <div className="text-xs text-gray-400 flex items-center gap-1"><MapPin className="w-3 h-3" />{user.last_login_city}</div>}
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-gray-500">{user.email}</td>
-                    <td className="px-5 py-4">{roleBadge(user.role)}</td>
-                    <td className="px-5 py-4">{statusBadge(user.status)}</td>
-                    <td className="px-5 py-4 text-xs text-gray-400">
+                    <td className="hidden md:table-cell px-5 py-4 text-gray-500">{user.email}</td>
+                    <td className="px-3 sm:px-5 py-4">{roleBadge(user.role)}</td>
+                    <td className="px-3 sm:px-5 py-4">{statusBadge(user.status)}</td>
+                    <td className="hidden md:table-cell px-5 py-4 text-xs text-gray-400">
                       {user.last_active_at ? online
                         ? <span className="text-green-600 font-semibold">En ligne</span>
                         : new Date(user.last_active_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
