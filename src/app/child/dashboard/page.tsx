@@ -195,7 +195,7 @@ export default async function ChildDashboard() {
                 <div className="flex items-center gap-4">
                   <span className="shrink-0"><Emblem3D kind="book" size={52} float={false} /></span>
                   <div>
-                    <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide mb-0.5">Cours</p>
+                    <p className="text-xs text-gray-500 font-semibold mb-0.5">Cours</p>
                     <h4 className="font-bold text-gray-800 text-sm line-clamp-1">{nextCourse.title}</h4>
                     <p className="text-xs text-gray-500">{nextCourse.subject}</p>
                   </div>
@@ -217,7 +217,7 @@ export default async function ChildDashboard() {
                 <div className="flex items-center gap-4">
                   <span className="shrink-0"><Emblem3D kind="pencil" size={52} float={false} /></span>
                   <div>
-                    <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide mb-0.5">Exercice</p>
+                    <p className="text-xs text-gray-500 font-semibold mb-0.5">Exercice</p>
                     <h4 className="font-bold text-gray-800 text-sm line-clamp-1">{nextExercise.title}</h4>
                     <p className="text-xs text-gray-500 capitalize">{nextExercise.difficulty_level || "Normal"}</p>
                   </div>

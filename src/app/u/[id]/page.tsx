@@ -117,7 +117,7 @@ export default async function PublicProfilePage({
           ].map((s) => (
             <div key={s.label} className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-4 text-center">
               <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
-              <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mt-0.5">{s.label}</p>
+              <p className="text-xs text-gray-400 font-semibold mt-0.5">{s.label}</p>
             </div>
           ))}
         </div>

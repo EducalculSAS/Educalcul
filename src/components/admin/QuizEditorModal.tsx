@@ -54,7 +54,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
         <div className="flex-1 overflow-y-auto">
           {/* Section 1: Informations */}
           <div className="p-6 border-b border-[rgba(197,161,72,0.25)]">
-            <h3 className="text-xs font-bold text-[var(--greek-blue)] uppercase tracking-widest mb-4 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-[var(--greek-blue)]st mb-4 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[var(--greek-blue)] text-white flex items-center justify-center text-[10px] font-black">1</span>
               Informations générales
             </h3>
@@ -128,7 +128,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
   
           {/* Section 2: Paramètres pédagogiques */}
           <div className="p-6 border-b border-[rgba(197,161,72,0.25)] bg-gray-50/50">
-            <h3 className="text-xs font-bold text-[var(--greek-blue)] uppercase tracking-widest mb-4 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-[var(--greek-blue)]st mb-4 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[var(--greek-blue)] text-white flex items-center justify-center text-[10px] font-black">2</span>
               Paramètres pédagogiques
             </h3>
@@ -247,7 +247,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
   
           {/* Section 3: Questions */}
           <div className="p-6">
-            <h3 className="text-xs font-bold text-[var(--greek-blue)] uppercase tracking-widest mb-4 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-[var(--greek-blue)]st mb-4 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[var(--greek-blue)] text-white flex items-center justify-center text-[10px] font-black">3</span>
               Questions du quiz
             </h3>

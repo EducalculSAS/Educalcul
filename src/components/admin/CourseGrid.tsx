@@ -158,7 +158,7 @@ export default function CourseGrid(props: CourseGridProps) {
               {folder.name}
             </h3>
             {!folder.is_system && (
-              <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">
+              <p className="text-xs text-gray-400 font-mediumr">
                 {folder.status === "published"
                   ? "Publié"
                   : folder.status === "archived"
@@ -244,7 +244,7 @@ export default function CourseGrid(props: CourseGridProps) {
   
           <div className="p-4 flex-1 flex flex-col">
             <div className="mb-2 flex items-center gap-2">
-              <span className="text-xs font-bold text-[var(--greek-gold)] uppercase tracking-wide">
+              <span className="text-xs font-bold text-[var(--greek-gold)]">
                 {course.subject || "Algèbre"}
               </span>
               <DifficultyBadge level={course.difficulty_level} />

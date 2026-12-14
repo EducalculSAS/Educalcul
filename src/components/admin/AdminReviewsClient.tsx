@@ -14,7 +14,7 @@ import type { ManualReview } from "@/lib/manualReviews";
 import type { ReviewRatingOverride } from "@/lib/reviewRatingOverride";
 
 const inputCls = "w-full px-3 py-2 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
-const labelCls = "block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5";
+const labelCls = "block text-xs font-semibold text-gray-600r mb-1.5";
 
 /** Même échelle de couleur que sur la page d'accueil (TrustScore Trustpilot). */
 function ratingColor(rating: number): string {
@@ -172,7 +172,7 @@ export default function AdminReviewsClient({
 
       <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-6 space-y-4">
         <div>
-          <h2 className="text-sm font-bold text-[var(--greek-blue)] uppercase tracking-wide">Note globale affichée</h2>
+          <h2 className="text-sm font-bold text-[var(--greek-blue)]">Note globale affichée</h2>
           <p className="text-xs text-gray-500 mt-1">
             Par défaut, la note et le nombre d&apos;avis affichés sur la page d&apos;accueil sont calculés à partir des avis ci-dessous
             (actuellement {computedRating || "-"} / 5). Si ta vraie note Trustpilot est différente (ex. tu as 3,7/5 sur Trustpilot
@@ -214,7 +214,7 @@ export default function AdminReviewsClient({
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
+            <thead className="bg-gray-50 text-gray-500 text-xs">
               <tr>
                 <th className="text-left px-4 py-3 w-10"></th>
                 <th className="text-left px-4 py-3">Client</th>

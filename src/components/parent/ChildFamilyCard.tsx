@@ -54,7 +54,7 @@ export default function ChildFamilyCard({ entry, variant }: { entry: FamilyEntry
         lastActivity: stats.lastActivity,
         extra: manage ? (
           <div className="family-glass p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Réglages et suivi</p>
+            <p className="text-[11px] font-bold text-gray-400 mb-2">Réglages et suivi</p>
             <ul className="grid grid-cols-1 gap-1.5 text-sm text-gray-700">
               <li className="flex items-center gap-2"><Target className="w-4 h-4 text-[var(--greek-gold)] shrink-0" /> {prefs.dailyGoal} activité{prefs.dailyGoal > 1 ? "s" : ""} par jour{prefs.weeklyTarget ? `, ${prefs.weeklyTarget} par semaine` : ""}</li>
               <li className="flex items-center gap-2"><Moon className="w-4 h-4 text-[var(--greek-gold)] shrink-0" /> {prefs.quiet.enabled ? `Repos de ${prefs.quiet.start} à ${prefs.quiet.end}` : "Pas d'heures de repos"}</li>

@@ -226,8 +226,8 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-semibold text-[var(--greek-blue)]">{f.label}</p>
-                          <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[rgba(197,161,72,0.14)] text-[var(--greek-bronze)]">{f.audience}</span>
-                          {!on && <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">Coupé</span>}
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[rgba(197,161,72,0.14)] text-[var(--greek-bronze)]">{f.audience}</span>
+                          {!on && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">Coupé</span>}
                         </div>
                         <p className="text-sm text-[var(--text-muted)]">{f.description}</p>
                         {parentOff && on && (

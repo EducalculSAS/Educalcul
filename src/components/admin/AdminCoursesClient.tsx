@@ -807,7 +807,7 @@ export default function AdminCoursesClient({
     <div className="space-y-6">
       <AdminPageHeader
         icon={BookOpen}
-        title="Gestion des Cours"
+        title="Gestion des cours"
         subtitle="Organisez vos cours dans des dossiers et sous-dossiers"
         actions={
           <>
@@ -827,7 +827,7 @@ export default function AdminCoursesClient({
               }}
             >
               <FolderPlus size={18} />
-              Nouveau Dossier
+              Nouveau dossier
             </GlassButton>
             <GlassButton size="sm" variant="navy" onClick={() => setIsAiModalOpen(true)}>
               <Sparkles size={18} />
@@ -839,7 +839,7 @@ export default function AdminCoursesClient({
             <TrashButton area="courses" onRestored={() => { invalidateAdminCache("courses:"); fetchContents(true); }} />
             <GlassButton size="sm" variant="navy" onClick={() => handleOpenModal("create")}>
               <Plus size={18} />
-              Nouveau Cours
+              Nouveau cours
             </GlassButton>
           </>
         }

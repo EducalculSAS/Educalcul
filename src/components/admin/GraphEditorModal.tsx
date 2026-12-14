@@ -38,7 +38,7 @@ export default function GraphEditorModal({
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs font-medium text-gray-500 uppercase">Fonction f(x) =</label>
+          <label className="text-xs font-medium text-gray-500">Fonction f(x) =</label>
           <input
             type="text"
             value={expr}
@@ -48,7 +48,7 @@ export default function GraphEditorModal({
           />
           <div className="flex gap-2">
             <div className="flex-1">
-              <label className="text-xs font-medium text-gray-500 uppercase">x min</label>
+              <label className="text-xs font-medium text-gray-500">x min</label>
               <input
                 type="number"
                 value={xMin}
@@ -57,7 +57,7 @@ export default function GraphEditorModal({
               />
             </div>
             <div className="flex-1">
-              <label className="text-xs font-medium text-gray-500 uppercase">x max</label>
+              <label className="text-xs font-medium text-gray-500">x max</label>
               <input
                 type="number"
                 value={xMax}
@@ -69,7 +69,7 @@ export default function GraphEditorModal({
         </div>
 
         <div className="border border-[rgba(197,161,72,0.2)] rounded-lg p-2 bg-gray-50">
-          <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">Aperçu</span>
+          <span className="text-xs font-bold text-gray-400r block mb-1">Aperçu</span>
           {error ? (
             <p className="text-xs text-red-500 p-2">{error}</p>
           ) : (

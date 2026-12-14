@@ -153,7 +153,7 @@ export default function LessonContentEditor({
                 <GripVertical size={16} />
               </div>
               <Icon size={14} className="text-gray-400" />
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+              <span className="text-xs font-bold text-gray-400r">
                 {BLOCK_LABELS[block.type]}
               </span>
               <div className="flex-1" />
@@ -176,7 +176,7 @@ export default function LessonContentEditor({
                 />
                 {block.content?.trim() && (
                   <div>
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">Aperçu</span>
+                    <span className="text-xs font-bold text-gray-400r block mb-1">Aperçu</span>
                     <div
                       className="latex-content border border-[rgba(197,161,72,0.15)] rounded-lg p-3 bg-gray-50 overflow-x-auto"
                       dangerouslySetInnerHTML={{

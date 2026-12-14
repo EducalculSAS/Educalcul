@@ -682,7 +682,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, force
               <span className="flex items-center justify-center w-8 h-8 rounded-full bg-[var(--greek-cream)] text-[var(--greek-blue)] font-bold text-sm border border-[rgba(197,161,72,0.25)]">
                 {currentQuestionIndex + 1}
               </span>
-              <span className="text-gray-400 font-medium text-sm uppercase tracking-wide">
+              <span className="text-gray-400 font-medium text-sm">
                 / {questions.length} Question{questions.length > 1 ? "s" : ""}
               </span>
             </div>
@@ -704,7 +704,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, force
             (currentQuestionIndex === 0 ||
               questions[currentQuestionIndex - 1]?.group_id !== currentQuestion.group_id) && (
               <div className="mb-6 rounded-xl border border-[rgba(197,161,72,0.3)] bg-[var(--greek-cream)] p-4">
-                <span className="text-xs font-bold text-[var(--greek-gold)] uppercase tracking-wider block mb-1">
+                <span className="text-xs font-bold text-[var(--greek-gold)]r block mb-1">
                   Contexte des questions suivantes
                 </span>
                 <div

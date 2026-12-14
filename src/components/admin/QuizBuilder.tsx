@@ -370,7 +370,7 @@ export default function QuizBuilder({
                     </select>
 
                     <div className="flex items-center gap-2 bg-white px-3 border border-[rgba(197,161,72,0.25)] rounded-lg">
-                      <span className="text-xs uppercase text-gray-500 font-bold">
+                      <span className="text-xs text-gray-500 font-bold">
                         Pts
                       </span>
                       <input

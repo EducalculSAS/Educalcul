@@ -122,7 +122,7 @@ export default function AIAddQuizModal({
           ) : (
             <>
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Position</label>
+                <label className="block text-xs font-bold text-gray-500r mb-1">Position</label>
                 <select value={position} onChange={(e) => setPosition(e.target.value)} className={selectCls}>
                   <option value="start">Au début</option>
                   <option value="end">À la fin</option>
@@ -133,7 +133,7 @@ export default function AIAddQuizModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Question à créer</label>
+                <label className="block text-xs font-bold text-gray-500r mb-1">Question à créer</label>
                 <textarea
                   value={instruction}
                   onChange={(e) => setInstruction(e.target.value)}

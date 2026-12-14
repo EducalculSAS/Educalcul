@@ -334,7 +334,7 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
 
       <div className="grid lg:grid-cols-[280px_1fr] gap-4">
         <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] overflow-hidden">
-          <div className="px-4 py-3 border-b border-gray-100 text-xs font-bold text-gray-500 uppercase">
+          <div className="px-4 py-3 border-b border-gray-100 text-xs font-bold text-gray-500">
             Historique
           </div>
           <div className="max-h-[480px] overflow-y-auto divide-y divide-gray-100">
@@ -439,7 +439,7 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
                 <div className="space-y-4">
                   {SEVERITY_ORDER.filter((s) => groupedFindings[s]?.length).map((severity) => (
                     <div key={severity}>
-                      <div className="text-xs font-bold text-gray-500 uppercase mb-2 flex items-center gap-1.5">
+                      <div className="text-xs font-bold text-gray-500 mb-2 flex items-center gap-1.5">
                         <AlertTriangle className="w-3.5 h-3.5" />
                         {SEVERITY_LABEL[severity]} ({groupedFindings[severity].length})
                       </div>

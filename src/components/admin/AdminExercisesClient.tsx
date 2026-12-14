@@ -922,7 +922,7 @@ export default function AdminExercisesClient({
     <div className="space-y-6">
       <AdminPageHeader
         icon={GraduationCap}
-        title="Gestion des Exercices"
+        title="Gestion des exercices"
         subtitle="Gérez les exercices et leur contenu"
         actions={
           <>
@@ -942,7 +942,7 @@ export default function AdminExercisesClient({
               }}
             >
               <FolderPlus size={18} />
-              Nouveau Dossier
+              Nouveau dossier
             </GlassButton>
             <GlassButton size="sm" variant="navy" onClick={() => setIsAiModalOpen(true)}>
               <Sparkles size={18} />
@@ -962,7 +962,7 @@ export default function AdminExercisesClient({
             <TrashButton area="exercises" onRestored={() => { invalidateAdminCache("exercises:"); fetchContents(true); }} />
             <GlassButton size="sm" variant="navy" onClick={() => { fetchInitialData(); resetForm(); setIsModalOpen(true); }}>
               <Plus size={18} />
-              Nouvel Exercice
+              Nouvel exercice
             </GlassButton>
           </>
         }

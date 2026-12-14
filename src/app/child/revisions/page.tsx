@@ -64,7 +64,7 @@ export default async function RevisionsPage() {
               ].map((s) => (
                 <div key={s.label} className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-4 text-center">
                   <div className={`text-3xl font-bold ${s.tone}`}>{s.value}</div>
-                  <div className="text-xs text-gray-500 font-semibold uppercase tracking-wide mt-1">{s.label}</div>
+                  <div className="text-xs text-gray-500 font-semibold mt-1">{s.label}</div>
                 </div>
               ))}
             </div>
@@ -94,7 +94,7 @@ export default async function RevisionsPage() {
               {rows.map(({ item, source }) => (
                 <li key={srsKey(item.kind, item.ref, item.block)} className="py-4 flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 flex items-center gap-1.5">
+                    <p className="text-xs font-semibold text-gray-400 flex items-center gap-1.5">
                       {item.kind === "quiz" ? <BrainCircuit className="w-3.5 h-3.5" /> : <BookOpen className="w-3.5 h-3.5" />}
                       {source!.title}
                     </p>

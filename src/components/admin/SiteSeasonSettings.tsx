@@ -188,7 +188,7 @@ export default function SiteSeasonSettings() {
       {draft.mode === "auto" && (
         <div className="mt-5 rounded-2xl border border-[rgba(197,161,72,0.25)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <h3 className="font-bold text-[var(--greek-blue)]">Dates du mode Automatique</h3>
+            <h3 className="font-bold text-[var(--greek-blue)]">Dates du mode automatique</h3>
             <GlassButton size="sm" variant="ghost" onClick={() => setCalendar({ ...DEFAULT_SEASON_CALENDAR, foot: DEFAULT_SEASON_CALENDAR.foot.map((p) => ({ ...p })) })}>
               <RotateCcw size={16} />
               Rétablir les dates d&apos;origine

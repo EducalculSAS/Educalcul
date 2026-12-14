@@ -50,7 +50,7 @@ export default async function ExamensPage() {
         actions={plan && !plan.past ? (
           <div className="bg-white/10 rounded-2xl px-6 py-4 text-center border border-[rgba(197,161,72,0.25)]">
             <div className="text-4xl font-bold text-[var(--greek-gold)]">J-{plan.daysLeft}</div>
-            <div className="text-xs uppercase tracking-wider opacity-80">{fmt(examDate!)}</div>
+            <div className="text-xsr opacity-80">{fmt(examDate!)}</div>
           </div>
         ) : undefined}
       />
@@ -78,7 +78,7 @@ export default async function ExamensPage() {
           <section key={week.index} className={`bg-white rounded-[20px] border shadow-sm p-6 ${plan.current === week.index ? "border-[var(--greek-gold)] ring-2 ring-[var(--greek-gold)]/30" : "border-[rgba(197,161,72,0.25)]"}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
               <h2 className="text-lg font-bold text-[var(--greek-blue)]">Semaine {week.index + 1} · {week.title}</h2>
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{fmt(week.start)} → {fmt(week.end)}{plan.current === week.index ? " · en cours" : ""}</span>
+              <span className="text-xs font-semibold text-gray-400">{fmt(week.start)} → {fmt(week.end)}{plan.current === week.index ? " · en cours" : ""}</span>
             </div>
             <p className="text-sm text-gray-500 mb-4">{week.goal}</p>
             <ul className="space-y-2">

@@ -30,7 +30,7 @@ function profileHref(viewerRole: ForumRole, authorId: number | undefined, return
 function RoleBadge({ role }: { role: string | undefined }) {
   const b = ROLE_BADGE[role || ""];
   if (!b) return null;
-  return <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${b.cls}`}>{b.label}</span>;
+  return <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${b.cls}`}>{b.label}</span>;
 }
 
 /** Avatar + nom (couleur équipée) + rôle + date : même en-tête partout. */

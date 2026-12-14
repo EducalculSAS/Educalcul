@@ -29,7 +29,7 @@ interface Ticket {
 }
 
 const inputCls = "w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
-const labelCls = "block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5";
+const labelCls = "block text-xs font-semibold text-gray-600r mb-1.5";
 
 /** Liste des tickets + formulaire de création + réponse : mutations pures,
  * isolées en client island. Les tickets initiaux arrivent déjà chargés du

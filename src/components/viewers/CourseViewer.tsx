@@ -581,7 +581,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
         <div className="overflow-y-auto flex-1 p-3 space-y-4">
           {chapters.map((chapter, cIndex) => (
             <div key={chapter.id} className="space-y-1">
-              <div className="px-3 py-2 text-xs font-bold text-[var(--greek-bronze)]/70 uppercase tracking-wider flex items-center gap-2">
+              <div className="px-3 py-2 text-xs font-bold text-[var(--greek-bronze)]/70r flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-[var(--greek-blue)]/10 text-[var(--greek-blue)] flex items-center justify-center text-[10px]">{cIndex + 1}</span>
                 <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(chapter.title) }} />
               </div>
@@ -685,7 +685,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
               <div className="animate-fade-bounce">
                 {/* Content Header */}
                 <div className="mb-8 pb-6 border-b border-[rgba(197,161,72,0.25)]">
-                  <div className="flex items-center gap-2 text-sm text-[var(--greek-bronze)] font-medium mb-2 uppercase tracking-wide">
+                  <div className="flex items-center gap-2 text-sm text-[var(--greek-bronze)] font-medium mb-2">
                     {currentLesson.type === 'video' || currentLesson.type === 'video_file' ? <Video size={16}/> : <FileText size={16}/>}
                     {currentLesson.type === 'video' || currentLesson.type === 'video_file' ? 'Vidéo' : 'Leçon'}
                   </div>

@@ -126,7 +126,7 @@ export default function QuizCatalog({
 
         <div className="p-6 flex flex-col flex-grow">
           <div className="mb-2">
-            <span className="text-xs font-bold text-[var(--greek-gold)] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[var(--greek-gold)]r">
               {quiz.courses?.title || "Général"}
             </span>
           </div>

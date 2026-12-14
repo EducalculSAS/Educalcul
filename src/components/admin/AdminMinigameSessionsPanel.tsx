@@ -124,7 +124,7 @@ export default function AdminMinigameSessionsPanel() {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-[10px] font-bold text-gray-400 uppercase border-b border-gray-100">
+            <tr className="text-left text-[10px] font-bold text-gray-400 border-b border-gray-100">
               <th className="px-4 py-2">Enfant</th>
               <th className="px-4 py-2">Niveau</th>
               <th className="px-4 py-2">Contenu</th>

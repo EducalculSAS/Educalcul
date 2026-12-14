@@ -155,7 +155,7 @@ export default function SpecialBlockEditorModal({
         </div>
 
         <div className="space-y-2" hidden={onlyFigure}>
-          <label className="text-xs font-medium text-gray-500 uppercase">Type de bloc</label>
+          <label className="text-xs font-medium text-gray-500">Type de bloc</label>
           <select
             value={selectedType}
             onChange={(e) => handleTypeChange(e.target.value)}
@@ -196,7 +196,7 @@ export default function SpecialBlockEditorModal({
         )}
 
         <details className="space-y-2" open={selectedType !== "jsx_figure"}>
-          <summary className="text-xs font-medium text-gray-500 uppercase cursor-pointer">Données (JSON){selectedType === "jsx_figure" ? " : mode avancé" : ""}</summary>
+          <summary className="text-xs font-medium text-gray-500 cursor-pointer">Données (JSON){selectedType === "jsx_figure" ? " : mode avancé" : ""}</summary>
           <textarea
             value={jsonText}
             onChange={(e) => setJsonText(e.target.value)}
@@ -206,7 +206,7 @@ export default function SpecialBlockEditorModal({
         </details>
 
         <div className="space-y-2" hidden={selectedType === "jsx_figure"}>
-          <label className="text-xs font-medium text-gray-500 uppercase">Aperçu</label>
+          <label className="text-xs font-medium text-gray-500">Aperçu</label>
           {error ? (
             <p className="text-sm text-red-600">{error}</p>
           ) : (

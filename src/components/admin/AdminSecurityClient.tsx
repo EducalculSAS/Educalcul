@@ -85,7 +85,7 @@ export default function AdminSecurityClient({ initialEntries }: { initialEntries
       )}
 
       <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-6 space-y-4">
-        <h2 className="text-sm font-bold text-[var(--greek-blue)] uppercase tracking-wide">Ajouter une IP</h2>
+        <h2 className="text-sm font-bold text-[var(--greek-blue)]">Ajouter une IP</h2>
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3">
           <input
             value={cidr}
@@ -108,7 +108,7 @@ export default function AdminSecurityClient({ initialEntries }: { initialEntries
 
       <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+          <thead className="bg-gray-50 text-gray-500 text-xs">
             <tr>
               <th className="text-left px-4 py-3">IP / Plage</th>
               <th className="text-left px-4 py-3">Label</th>

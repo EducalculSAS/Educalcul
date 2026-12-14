@@ -592,7 +592,7 @@ export function CategorizeDragList({
               hoverBin === catIdx ? "border-[var(--greek-blue)] bg-[var(--greek-blue)]/5" : "border-[rgba(197,161,72,0.3)]"
             }`}
           >
-            <div className="text-xs font-bold text-[var(--greek-blue)] uppercase tracking-wide text-center mb-2">{cat}</div>
+            <div className="text-xs font-bold text-[var(--greek-blue)] text-center mb-2">{cat}</div>
             <div className="flex flex-wrap gap-2 justify-center">
               {displayItems
                 .filter(({ originalIndex }) => assignment[originalIndex] === catIdx)

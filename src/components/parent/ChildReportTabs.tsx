@@ -37,7 +37,7 @@ function renderAnalysis(text: string) {
     if (line.startsWith("#")) {
       const content = line.replace(/^#+\s*/, "").replace(/\*\*/g, "");
       elements.push(
-        <h3 key={i} className="text-sm font-bold text-[var(--greek-blue)] mt-6 mb-2 font-[family-name:var(--font-display)] flex items-center gap-2 uppercase tracking-wide">
+        <h3 key={i} className="text-sm font-bold text-[var(--greek-blue)] mt-6 mb-2 font-[family-name:var(--font-display)] flex items-center gap-2">
           <span className="w-1 h-4 bg-[var(--greek-gold)] rounded-full inline-block flex-shrink-0" />
           {content}
         </h3>

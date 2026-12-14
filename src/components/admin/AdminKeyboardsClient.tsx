@@ -360,7 +360,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
 
             {/* Aperçu live — exactement le même composant que côté élève */}
             <div className="bg-[var(--greek-cream)] rounded-[20px] border border-[rgba(197,161,72,0.25)] p-6">
-              <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Aperçu</p>
+              <p className="text-xs font-bold text-gray-500 mb-2">Aperçu</p>
               {/* Hauteur = celle du clavier (plus de hauteur fixe qui coupait
                   le haut, donc le sélecteur d'onglets). */}
               <div className="relative bg-white/40 rounded-xl overflow-hidden min-h-[120px]">

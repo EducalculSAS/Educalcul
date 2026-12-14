@@ -37,15 +37,15 @@ export default async function MinigamesPage() {
           <div className="flex items-center gap-4 bg-white/10 p-4 rounded-2xl border border-[rgba(197,161,72,0.25)]">
             <div className="text-center px-3 border-r border-[rgba(197,161,72,0.25)]">
               <div className="text-2xl font-bold text-[var(--greek-gold)] tabular-nums">{hub.doneToday}/{hub.availableCount}</div>
-              <div className="text-xs uppercase tracking-wider opacity-80">Aujourd&apos;hui</div>
+              <div className="text-xsr opacity-80">Aujourd&apos;hui</div>
             </div>
             <div className="text-center px-3 border-r border-[rgba(197,161,72,0.25)]">
               <div className="text-2xl font-bold text-[var(--greek-gold)] tabular-nums">{hub.bestStreak}</div>
-              <div className="text-xs uppercase tracking-wider opacity-80">Série</div>
+              <div className="text-xsr opacity-80">Série</div>
             </div>
             <div className="text-center px-3">
               <div className="text-2xl font-bold text-[var(--greek-gold)] tabular-nums">{hub.weekPoints}</div>
-              <div className="text-xs uppercase tracking-wider opacity-80">Points · 7 j</div>
+              <div className="text-xsr opacity-80">Points · 7 j</div>
             </div>
           </div>
         )}

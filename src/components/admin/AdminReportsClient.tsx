@@ -67,7 +67,7 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
     <div className="space-y-6">
       <AdminPageHeader
         icon={BarChart2}
-        title="Rapports & Analytics"
+        title="Rapports et statistiques"
         subtitle="Vue d'ensemble des performances et de l'activité"
         actions={
           <>
@@ -159,7 +159,7 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           {/* Engagement rate */}
           <div className="bg-gray-50 rounded-2xl p-4 border border-[rgba(197,161,72,0.15)]">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <p className="text-xs font-semibold text-gray-400r mb-3 flex items-center gap-1.5">
               <TrendingUp size={13} /> Taux d&apos;engagement
             </p>
             {[
@@ -181,7 +181,7 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
 
           {/* Autres métriques */}
           <div className="bg-gray-50 rounded-2xl p-4 border border-[rgba(197,161,72,0.15)]">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <p className="text-xs font-semibold text-gray-400r mb-3 flex items-center gap-1.5">
               <Globe size={13} /> Métriques globales
             </p>
             <div className="space-y-2.5">
@@ -202,7 +202,7 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
 
           {/* Top pays */}
           <div className="bg-gray-50 rounded-2xl p-4 border border-[rgba(197,161,72,0.15)]">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <p className="text-xs font-semibold text-gray-400r mb-3 flex items-center gap-1.5">
               <MapPin size={13} /> Top pays
             </p>
             {top_countries && top_countries.length > 0 ? (
@@ -298,7 +298,7 @@ function StatCard({ title, value, sub, icon, color }: { title: string; value: nu
         <div className={`p-2 rounded-xl ${color}`}>{icon}</div>
         <span className="text-2xl font-bold text-[var(--greek-blue)]">{value}</span>
       </div>
-      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{title}</p>
+      <p className="text-xs font-semibold text-gray-500">{title}</p>
       {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
     </div>
   );

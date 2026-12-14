@@ -1,5 +1,6 @@
 "use client";
 
+import { getLevelLabel } from "@/lib/constants";
 import Emblem3D, { type EmblemKind } from "@/components/Emblem3D";
 import type { fetchAdminStats } from "@/lib/adminStats";
 
@@ -154,7 +155,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
                 <Emblem3D kind="book" size={34} float={false} className="shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-800 truncate">{c.title}</p>
-                  <p className="text-xs text-gray-400">{c.subject} · {c.level}</p>
+                  <p className="text-xs text-gray-400">{c.subject} · {c.level ? getLevelLabel(c.level) : "niveau non précisé"}</p>
                 </div>
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_COLOR[c.status] ?? "bg-gray-100 text-gray-500"}`}>
                   {c.status === "published" ? "Publié" : "Brouillon"}
@@ -169,7 +170,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
             <h2 className="font-bold text-[var(--greek-blue)] flex items-center gap-2">
               <Emblem3D kind="chat" size={28} float={false} />
-              Forum, posts récents
+              Derniers sujets du forum
             </h2>
             <GlassButton href="/admin/forum" variant="outline" size="sm">
               Modérer <ChevronRight size={12} />
@@ -196,11 +197,11 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
 
         {/* Quick links */}
         <div className="bg-white rounded-[20px] shadow-sm border border-gray-100 p-6">
-          <h2 className="font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
+          <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
             <Emblem3D kind="compass" size={28} float={false} />
             Accès rapide
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {[
               { href: "/admin/users",         icon: <Users size={15} />,         label: "Utilisateurs"   },
               { href: "/admin/courses",       icon: <BookOpen size={15} />,      label: "Cours"          },
@@ -211,7 +212,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
               { href: "/admin/minigames",     icon: <Gamepad2 size={15} />,      label: "Mini-jeux"      },
               { href: "/admin/reports",       icon: <BarChart2 size={15} />,     label: "Rapports"       },
               { href: "/admin/forum",         icon: <MessageSquare size={15} />, label: "Forum"          },
-              { href: "/admin/emails",        icon: <Mail size={15} />,          label: "Emails"         },
+              { href: "/admin/emails",        icon: <Mail size={15} />,          label: "E-mails"        },
               { href: "/admin/support",       icon: <TicketCheck size={15} />,   label: "Support"        },
               { href: "/admin/subscriptions", icon: <CreditCard size={15} />,    label: "Abonnements"    },
               { href: "/admin/juridique",     icon: <Scale size={15} />,         label: "Juridique"      },
@@ -224,8 +225,10 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
               { href: "/admin/feature-flags", icon: <Flag size={15} />,          label: "Fonctionnalités"},
               { href: "/admin/profile",       icon: <User size={15} />,          label: "Profil"         },
             ].map(({ href, icon, label }) => (
-              <GlassButton key={href} href={href} variant="ghost" fullWidth>
-                {icon} {label}
+              <GlassButton key={href} href={href} variant="ghost" size="sm" fullWidth>
+                {/* Icône jamais écrasée, libellé sur une ligne : toutes les cases ont la même allure. */}
+                <span className="inline-flex shrink-0">{icon}</span>
+                <span className="truncate whitespace-nowrap">{label}</span>
               </GlassButton>
             ))}
           </div>
@@ -246,13 +249,13 @@ function StatCard({ title, value, sub, icon, href, alert }: {
       variant={alert ? "danger" : "outline"}
       rounded="xl"
       fullWidth
-      style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", padding: "20px", gap: 0 }}
+      style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-start", padding: "20px", gap: 0, height: "100%" }}
     >
       <div className="flex items-center justify-between w-full mb-3">
         <Emblem3D kind={icon} size={40} float={false} />
         <span className="text-2xl font-bold text-[var(--greek-blue)]">{value}</span>
       </div>
-      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{title}</p>
+      <p className="text-sm font-semibold text-gray-600">{title}</p>
       {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
     </GlassButton>
   );

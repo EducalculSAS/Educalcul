@@ -113,7 +113,7 @@ export default function AuditLogTable({
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+          <thead className="bg-gray-50 text-gray-500 text-xs">
             <tr>
               <th className="text-left px-4 py-3">Date</th>
               <th className="text-left px-4 py-3">Action</th>

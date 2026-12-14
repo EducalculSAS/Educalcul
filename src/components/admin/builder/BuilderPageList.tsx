@@ -268,7 +268,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                     "click_error",
                   ].includes(block.type) && (
                     <div className="space-y-1">
-                      <label className="text-xs font-medium text-gray-500 uppercase">
+                      <label className="text-xs font-medium text-gray-500">
                         {block.type === "fill_in_the_blank" ? "Texte à trous" : "Énoncé"}
                       </label>
                       {block.type === "fill_in_the_blank" && (
@@ -315,7 +315,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                       {(block.content?.includes("$$") ||
                         block.content?.includes("\\")) && (
                         <div className="mt-2 p-3 bg-blue-50/50 border border-blue-100 rounded-lg text-sm">
-                          <span className="text-xs font-bold text-blue-400 block mb-1 uppercase tracking-wider">
+                          <span className="text-xs font-bold text-blue-400 block mb-1r">
                             Aperçu
                           </span>
                           <div className="latex-content text-gray-800">
@@ -350,7 +350,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                       {(block.content?.includes("$$") ||
                         block.content?.includes("\\")) && (
                         <div className="mt-2 p-3 bg-blue-50/50 border border-blue-100 rounded-lg text-sm">
-                          <span className="text-xs font-bold text-blue-400 block mb-1 uppercase tracking-wider">
+                          <span className="text-xs font-bold text-blue-400 block mb-1r">
                             Aperçu
                           </span>
                           <div className="latex-content text-gray-800">
@@ -527,7 +527,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
   
                   {!["text", "image"].includes(block.type) && (
                     <div className="space-y-1 mt-2">
-                      <label className="text-xs font-medium text-gray-500 uppercase">
+                      <label className="text-xs font-medium text-gray-500">
                         Coups de pouce (un par ligne, du plus léger au plus fort)
                       </label>
                       <textarea
@@ -565,7 +565,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
             {addBlockMenuFor === page.id ? (
               <div className="border-2 border-[var(--greek-blue)]/30 rounded-lg p-3 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-gray-500 uppercase">Quel type de question ?</span>
+                  <span className="text-xs font-bold text-gray-500">Quel type de question ?</span>
                   <GlassButton size="sm" variant="ghost" onClick={() => setAddBlockMenuFor(null)}>Annuler</GlassButton>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">

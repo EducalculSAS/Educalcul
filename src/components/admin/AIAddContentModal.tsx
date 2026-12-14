@@ -169,7 +169,7 @@ export default function AIAddContentModal({
             <>
               {/* Quoi créer */}
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-gray-500r mb-1">
                   Que veux-tu ajouter ?
                 </label>
                 <div className="flex gap-2">
@@ -202,7 +202,7 @@ export default function AIAddContentModal({
               {/* Où l'insérer */}
               {kind === "lesson" && (
                 <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-gray-500r mb-1">
                     Dans quel chapitre ?
                   </label>
                   <select value={targetChapterId} onChange={(e) => setTargetChapterId(e.target.value)} className={selectCls}>
@@ -216,7 +216,7 @@ export default function AIAddContentModal({
               )}
 
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-gray-500r mb-1">
                   Position
                 </label>
                 <select value={position} onChange={(e) => setPosition(e.target.value)} className={selectCls}>
@@ -238,7 +238,7 @@ export default function AIAddContentModal({
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-gray-500r mb-1">
                   Contenu à créer
                 </label>
                 <textarea

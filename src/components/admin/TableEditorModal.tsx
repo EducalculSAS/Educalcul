@@ -142,7 +142,7 @@ export default function TableEditorModal({
 
         {/* AI generation */}
         <div className="bg-amber-50/50 border border-[rgba(197,161,72,0.25)] rounded-lg p-3 space-y-2">
-          <span className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1">
+          <span className="text-xs font-bold text-gray-500r flex items-center gap-1">
             <Sparkles size={14} /> Générer avec l&apos;IA
           </span>
           <div className="flex gap-2">
@@ -233,7 +233,7 @@ export default function TableEditorModal({
 
         {/* Preview */}
         <div className="border border-[rgba(197,161,72,0.2)] rounded-lg p-2 bg-gray-50">
-          <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">Aperçu</span>
+          <span className="text-xs font-bold text-gray-400r block mb-1">Aperçu</span>
           <div
             className="latex-content overflow-x-auto"
             dangerouslySetInnerHTML={{

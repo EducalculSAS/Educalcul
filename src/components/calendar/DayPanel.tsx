@@ -47,7 +47,7 @@ export default function DayPanel({
         </div>
       }
     >
-      {rel !== title && <p className="text-sm text-[var(--text-muted)] mb-4 first-letter:uppercase">{rel}</p>}
+      {rel !== title && <p className="text-sm text-[var(--text-muted)] mb-4 first-letter:">{rel}</p>}
 
       {events.length === 0 ? (
         <div className="text-center py-10">
@@ -78,7 +78,7 @@ export default function DayPanel({
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full" style={{ background: `color-mix(in srgb, ${meta.color} 16%, transparent)`, color: meta.color.startsWith("var") ? "var(--greek-blue)" : meta.color }}>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: `color-mix(in srgb, ${meta.color} 16%, transparent)`, color: meta.color.startsWith("var") ? "var(--greek-blue)" : meta.color }}>
                         {meta.label}
                       </span>
                       {ev.source === "ai" && (

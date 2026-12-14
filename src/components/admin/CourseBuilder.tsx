@@ -191,7 +191,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
   const addChapter = () => {
     const newChapter: Chapter = {
       id: crypto.randomUUID(),
-      title: "Nouveau Chapitre",
+      title: "Nouveau chapitre",
       lessons: [],
     };
     setChapters([...chapters, newChapter]);
@@ -394,7 +394,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                    <span className="text-xs font-bold text-gray-400r">
                       Chapitre {index + 1}
                     </span>
                   </div>
@@ -480,7 +480,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
                               </select>
 
                               <div className="flex items-center gap-2 text-sm text-gray-500">
-                                <span className="text-xs uppercase whitespace-nowrap">Durée (min)</span>
+                                <span className="text-xs whitespace-nowrap">Durée (min)</span>
                                 <input
                                   type="number"
                                   value={lesson.duration || 0}
@@ -492,7 +492,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
 
                               {chapters.length > 1 && (
                                 <div className="flex items-center gap-2 text-sm text-gray-500">
-                                  <span className="text-xs uppercase whitespace-nowrap">Chapitre</span>
+                                  <span className="text-xs whitespace-nowrap">Chapitre</span>
                                   <select
                                     value={chapter.id}
                                     onChange={(e) => moveLessonToChapter(chapter.id, lesson.id, e.target.value)}
@@ -656,7 +656,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
                         {/* Mini-exercises / Quiz questions for this lesson */}
                         {(lesson.type === "exercise" || lesson.type === "quiz") && (
                         <div className="bg-amber-50/50 border border-[rgba(197,161,72,0.25)] p-3 rounded-lg space-y-3">
-                          <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                          <span className="text-xs font-bold text-gray-500r">
                             {lesson.type === "quiz" ? "Questions du quiz" : "Mini-exercices"} ({(lesson.exercises || []).length})
                           </span>
                           {(lesson.exercises || []).map((ex, exIndex) => (

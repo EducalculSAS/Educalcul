@@ -798,7 +798,7 @@ export default function AdminQuizzesClient({
     <div className="space-y-6">
       <AdminPageHeader
         icon={FileText}
-        title="Gestion des Quiz"
+        title="Gestion des quiz"
         subtitle="Gérez les quiz, les questions et leur organisation"
         actions={
           <>
@@ -818,7 +818,7 @@ export default function AdminQuizzesClient({
               }}
             >
               <FolderPlus size={18} />
-              Nouveau Dossier
+              Nouveau dossier
             </GlassButton>
             <GlassButton size="sm" variant="navy" onClick={() => setIsAiModalOpen(true)}>
               <Sparkles size={18} />
@@ -854,7 +854,7 @@ export default function AdminQuizzesClient({
               }}
             >
               <Plus size={18} />
-              Nouveau Quiz
+              Nouveau quiz
             </GlassButton>
           </>
         }

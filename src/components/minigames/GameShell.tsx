@@ -138,7 +138,7 @@ function StatTile({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 px-3 py-3 text-center min-w-0">
       <div className="text-xl font-bold text-[var(--greek-blue)] tabular-nums flex items-center justify-center gap-1">{value}</div>
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{label}</div>
+      <div className="text-[11px] font-semibold text-gray-500">{label}</div>
     </div>
   );
 }

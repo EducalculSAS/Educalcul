@@ -165,7 +165,7 @@ export default function DailyMinigameGame({ gameType, day, initialStreak, initia
     <GameFrame game={game} sessionId={sessionId} right={<TimerPill seconds={elapsed} />}>
       <div className={GAME_CARD}>
         <ProgressDots total={questions.length} current={currentIndex} />
-        <p className="text-center text-xs font-semibold uppercase tracking-widest text-gray-500 mt-4">Question {currentIndex + 1} sur {questions.length}</p>
+        <p className="text-center text-xs font-semiboldst text-gray-500 mt-4">Question {currentIndex + 1} sur {questions.length}</p>
 
         <div
           className="font-[family-name:var(--font-display)] text-xl md:text-2xl font-bold text-[var(--greek-blue)] text-center my-8 [overflow-wrap:anywhere]"

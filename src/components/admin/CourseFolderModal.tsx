@@ -22,7 +22,7 @@ export default function CourseFolderModal(props: CourseFolderModalProps) {
     <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
       <div className="px-6 py-4 border-b border-[rgba(197,161,72,0.25)] flex justify-between items-center bg-gray-50">
         <h3 className="text-lg font-bold text-gray-800">
-          {editingFolder ? "Modifier le dossier" : "Nouveau Dossier"}
+          {editingFolder ? "Modifier le dossier" : "Nouveau dossier"}
         </h3>
         <GlassCloseButton
           onClick={() => {

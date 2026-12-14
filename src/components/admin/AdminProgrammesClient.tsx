@@ -130,7 +130,7 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
       {/* Upload form */}
       <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] p-6 mb-8">
         <h2 className="font-bold text-[var(--greek-blue)] mb-5 font-[family-name:var(--font-display)]">
-          Ajouter / Remplacer un programme
+          Ajouter ou remplacer un programme
         </h2>
         <form onSubmit={handleUpload} className="space-y-4">
           <div>

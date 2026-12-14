@@ -130,7 +130,7 @@ export default function ExercisesCatalog({
 
         <div className="p-6 flex flex-col flex-grow">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-bold text-[var(--greek-gold)] uppercase tracking-wider">
+            <span className="text-xs font-bold text-[var(--greek-gold)]r">
               {exercise.courses?.title || "Mathématiques"}
             </span>
           </div>

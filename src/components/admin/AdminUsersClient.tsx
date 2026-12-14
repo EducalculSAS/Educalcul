@@ -226,7 +226,7 @@ function buildPDF(users: User[], title: string, loginHistory?: LoginEvent[]): st
     .page{max-width:900px;margin:0 auto;padding:24px}
     .header{background:${NAVY};color:#fff;padding:24px 32px;border-radius:10px;margin-bottom:20px;display:flex;align-items:center;gap:16px}
     .header img{height:40px;width:auto;flex-shrink:0}
-    .brand{font-family:'Cinzel',serif;font-size:10px;color:${GOLD};letter-spacing:5px;text-transform:uppercase;margin-bottom:4px}
+    .brand{font-family:'Cinzel',serif;font-size:10px;color:${GOLD};letter-spacing:5px;text-transform:;margin-bottom:4px}
     .header-title{font-family:'Cinzel',serif;font-size:20px;font-weight:700}
     .header-sub{color:rgba(255,255,255,0.6);font-size:11px;margin-top:3px}
     .section-title{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:${NAVY};margin-bottom:10px;letter-spacing:.05em}

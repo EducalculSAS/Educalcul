@@ -144,7 +144,7 @@ export default function ForumApp({ role }: { role: ForumRole }) {
       <aside className="min-w-0 lg:sticky lg:top-[calc(var(--nav-h)+1rem)]">
         <div className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-3">
           <div className="flex items-center justify-between px-2 pt-1 pb-2">
-            <p className="text-xs font-bold uppercase tracking-widest text-[var(--greek-bronze)]">Catégories</p>
+            <p className="text-xs font-boldst text-[var(--greek-bronze)]">Catégories</p>
             {role === "admin" && (
               <GlassButton onClick={() => setManagerOpen(true)} variant="ghost" size="sm">
                 <Settings2 className="w-3.5 h-3.5" /> Gérer

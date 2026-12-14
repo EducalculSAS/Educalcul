@@ -102,7 +102,7 @@ export default function AdminProfileClient({ initialFormData }: {
       <div className="mb-8">
         <AdminPageHeader
           icon={Crown}
-          title="Mon Profil Admin"
+          title="Mon profil admin"
           subtitle="Gérez votre apparence publique sur la plateforme."
         />
       </div>
@@ -163,7 +163,7 @@ export default function AdminProfileClient({ initialFormData }: {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Email de Contact
+                      E-mail de contact
                     </label>
                     <input
                       type="email"

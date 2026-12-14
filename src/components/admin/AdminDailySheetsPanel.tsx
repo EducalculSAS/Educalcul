@@ -87,7 +87,7 @@ function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, 
   return (
     <div className="border rounded-xl p-3" style={{ borderColor: "rgba(15,30,58,0.1)" }}>
       <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="text-xs font-bold uppercase tracking-wide flex items-center gap-1.5" style={{ color: "var(--greek-blue)" }}>
+        <span className="text-xs font-bold flex items-center gap-1.5" style={{ color: "var(--greek-blue)" }}>
           5 questions du jour
           {sheet?.language && <span className="normal-case font-normal text-gray-400">({sheet.language})</span>}
         </span>

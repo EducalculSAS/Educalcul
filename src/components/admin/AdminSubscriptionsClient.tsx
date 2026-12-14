@@ -430,7 +430,7 @@ export default function AdminSubscriptionsClient({
 
   // ── Input helper ──────────────────────────────────────────────────────────
   const inputCls = "w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
-  const labelCls = "block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5";
+  const labelCls = "block text-xs font-semibold text-gray-600r mb-1.5";
 
   return (
     <div className="space-y-6">
@@ -709,7 +709,7 @@ export default function AdminSubscriptionsClient({
                 <thead className="bg-gray-50 border-b border-[rgba(197,161,72,0.25)]">
                   <tr>
                     {["Code", "Remise", "Utilisation", "Validité", "Statut", ""].map((h) => (
-                      <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
+                      <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500r">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -790,7 +790,7 @@ export default function AdminSubscriptionsClient({
                 <thead className="bg-gray-50 border-b border-[rgba(197,161,72,0.25)]">
                   <tr>
                     {["Utilisateur", "Code", "Remise offerte", "Utilisations", "Statut", "Actions"].map((h) => (
-                      <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
+                      <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500r">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -913,11 +913,11 @@ export default function AdminSubscriptionsClient({
 
               {/* Cosmétiques débloqués */}
               <div className="border-t border-[rgba(197,161,72,0.25)] pt-5">
-                <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider mb-1">Cosmétiques débloqués automatiquement</h3>
+                <h3 className="text-sm font-bold text-gray-700r mb-1">Cosmétiques débloqués automatiquement</h3>
                 <p className="text-xs text-gray-400 mb-4">L&apos;enfant voit ces éléments disponibles dans Trophées → Personnalisation</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Contours d&apos;avatar</p>
+                    <p className="text-xs font-semibold text-gray-500r mb-2">Contours d&apos;avatar</p>
                     <div className="space-y-2">
                       {Object.entries(BORDER_STYLES).filter(([, v]) => v.source === "subscription").map(([key, val]) => (
                         <label key={key} className="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50">
@@ -933,7 +933,7 @@ export default function AdminSubscriptionsClient({
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Couleurs de nom</p>
+                    <p className="text-xs font-semibold text-gray-500r mb-2">Couleurs de nom</p>
                     <div className="space-y-2">
                       {Object.entries(NAME_COLORS).filter(([, v]) => v.source === "subscription").map(([key, val]) => (
                         <label key={key} className="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50">
@@ -952,7 +952,7 @@ export default function AdminSubscriptionsClient({
 
               {/* Features */}
               <div className="border-t border-[rgba(197,161,72,0.25)] pt-5">
-                <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4">Fonctionnalités incluses</h3>
+                <h3 className="text-sm font-bold text-gray-700r mb-4">Fonctionnalités incluses</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className={labelCls}>Nb enfants max</label>

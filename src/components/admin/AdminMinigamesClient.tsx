@@ -17,7 +17,7 @@ function Kpi({ value, label, hint }: { value: string | number; label: string; hi
   return (
     <div className={`${CARD} p-5`}>
       <div className="text-2xl font-bold text-[var(--greek-blue)] tabular-nums">{value}</div>
-      <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</div>
+      <div className="text-xs font-semibold text-gray-500">{label}</div>
       {hint && <div className="text-xs text-gray-400 mt-1">{hint}</div>}
     </div>
   );
@@ -46,7 +46,7 @@ export default function AdminMinigamesClient({ stats, today }: { stats: Stats; t
               <span key={d.day} className="flex-1 rounded-t bg-[var(--greek-gold)]" style={{ height: `${Math.max(6, Math.round((d.plays / peak) * 100))}%`, opacity: d.plays ? 1 : 0.25 }} title={`${d.day} : ${d.plays} partie${d.plays > 1 ? "s" : ""}`} />
             ))}
           </div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mt-2">Parties sur 7 jours</div>
+          <div className="text-xs font-semibold text-gray-500 mt-2">Parties sur 7 jours</div>
         </div>
       </div>
 
@@ -77,7 +77,7 @@ export default function AdminMinigamesClient({ stats, today }: { stats: Stats; t
                 ].map(([v, l]) => (
                   <div key={l as string} className="rounded-xl bg-[var(--greek-cream)]/50 px-2 py-2">
                     <dd className="font-bold text-[var(--greek-blue)] tabular-nums">{v}</dd>
-                    <dt className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">{l}</dt>
+                    <dt className="text-[10px] font-semibold text-gray-500">{l}</dt>
                   </div>
                 ))}
               </dl>

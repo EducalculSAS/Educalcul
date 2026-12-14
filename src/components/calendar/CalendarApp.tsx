@@ -265,7 +265,7 @@ export default function CalendarApp({
             ) : (
               <div className="flex flex-wrap items-center gap-2 max-w-full">
                 <GlassIconButton icon={ChevronLeft} color="gray" size="sm" onClick={() => move(-1)} aria-label="Période précédente" />
-                <h2 className="font-[family-name:var(--font-display)] font-bold text-xl text-[var(--greek-blue)] min-w-[8.5rem] sm:min-w-[11rem] text-center first-letter:uppercase">{periodLabel}</h2>
+                <h2 className="font-[family-name:var(--font-display)] font-bold text-xl text-[var(--greek-blue)] min-w-[8.5rem] sm:min-w-[11rem] text-center first-letter:">{periodLabel}</h2>
                 <GlassIconButton icon={ChevronRight} color="gray" size="sm" onClick={() => move(1)} aria-label="Période suivante" />
                 <GlassButton variant="ghost" size="sm" onClick={() => setCursor(today)}>Aujourd&apos;hui</GlassButton>
               </div>
@@ -341,9 +341,9 @@ export default function CalendarApp({
       <aside className="space-y-4 lg:sticky lg:top-[calc(var(--nav-h)+1rem)]">
         {nextTest && (
           <div className="rounded-3xl p-5 text-white shadow-md" style={{ background: "linear-gradient(135deg, var(--greek-blue), #1e3a6a)" }}>
-            <p className="text-xs font-bold uppercase tracking-widest text-[var(--greek-gold)] flex items-center gap-1.5"><AlarmClock className="w-4 h-4" /> Prochain contrôle</p>
+            <p className="text-xs font-boldst text-[var(--greek-gold)] flex items-center gap-1.5"><AlarmClock className="w-4 h-4" /> Prochain contrôle</p>
             <p className="font-bold text-lg mt-2 leading-snug">{nextTest.title}</p>
-            <p className="text-sm text-white/75 mt-1  first-letter:uppercase">{relativeDay(nextTest.start_date)}{nextTest.ownerName ? ` · ${nextTest.ownerName}` : ""}</p>
+            <p className="text-sm text-white/75 mt-1  first-letter:">{relativeDay(nextTest.start_date)}{nextTest.ownerName ? ` · ${nextTest.ownerName}` : ""}</p>
             <p className="font-[family-name:var(--font-display)] text-4xl font-bold mt-3 tabular-nums">
               J-{Math.max(0, daysUntil(nextTest.start_date))}
             </p>
@@ -351,7 +351,7 @@ export default function CalendarApp({
         )}
 
         <div className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-          <p className="text-xs font-bold uppercase tracking-widest text-[var(--greek-bronze)] mb-3">Cette semaine</p>
+          <p className="text-xs font-boldst text-[var(--greek-bronze)] mb-3">Cette semaine</p>
           {week.total === 0 ? (
             <p className="text-sm text-[var(--text-muted)]">Aucune révision ni devoir prévu.</p>
           ) : (
@@ -368,7 +368,7 @@ export default function CalendarApp({
         </div>
 
         <div className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-          <p className="text-xs font-bold uppercase tracking-widest text-[var(--greek-bronze)] mb-3">Les 15 prochains jours</p>
+          <p className="text-xs font-boldst text-[var(--greek-bronze)] mb-3">Les 15 prochains jours</p>
           {upcoming.length === 0 ? (
             <p className="text-sm text-[var(--text-muted)]">Rien de prévu.</p>
           ) : (
@@ -381,7 +381,7 @@ export default function CalendarApp({
                       <span className="mt-1.5 w-2 h-2 rounded-full shrink-0" style={{ background: meta.color }} />
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-[var(--greek-blue)] truncate">{ev.title}</span>
-                        <span className="block text-xs text-[var(--text-muted)]  first-letter:uppercase">
+                        <span className="block text-xs text-[var(--text-muted)]  first-letter:">
                           {relativeDay(ev.start_date)}{ev.start_time ? ` · ${ev.start_time.slice(0, 5)}` : ""}{ev.ownerName ? ` · ${ev.ownerName}` : ""}
                         </span>
                       </span>
@@ -470,7 +470,7 @@ function MonthGrid({
   return (
     <div className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-3 md:p-4">
       <div className="grid grid-cols-7 mb-1">
-        {DAYS_SHORT.map((n) => <div key={n} className="text-center text-[11px] font-bold uppercase tracking-wide text-[var(--greek-bronze)] py-1.5">{n}</div>)}
+        {DAYS_SHORT.map((n) => <div key={n} className="text-center text-[11px] font-bold text-[var(--greek-bronze)] py-1.5">{n}</div>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
         {cells.map(({ iso, inMonth }) => {
@@ -523,7 +523,7 @@ function WeekGrid({
         return (
           <div key={iso} className={`rounded-3xl border p-3 xl:min-h-[320px] flex flex-col gap-2 bg-white ${isToday ? "border-[var(--greek-gold)] shadow-md" : "border-[rgba(197,161,72,0.22)]"}`}>
             <button type="button" onClick={() => onOpenDay(iso)} className="flex items-baseline justify-between gap-2 text-left">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--greek-bronze)]">{DAYS_SHORT[i]}</span>
+              <span className="text-[11px] font-bold text-[var(--greek-bronze)]">{DAYS_SHORT[i]}</span>
               <span className={`text-lg font-bold ${isToday ? "text-[var(--greek-gold)]" : "text-[var(--greek-blue)]"}`}>{fromIso(iso).getDate()}</span>
             </button>
             {list.length === 0 && <button type="button" onClick={() => onOpenDay(iso)} className="flex-1 min-h-[36px] rounded-2xl border border-dashed border-[rgba(197,161,72,0.25)] text-xs text-[var(--text-muted)] hover:bg-[var(--greek-cream)]">Libre</button>}
@@ -579,9 +579,9 @@ function ListView({ byDay, from, onOpenDay }: { byDay: Map<string, CalendarEvent
       {days.map((iso) => (
         <button key={iso} type="button" onClick={() => onOpenDay(iso)} className="w-full text-left bg-white rounded-[20px] border border-[rgba(197,161,72,0.22)] shadow-sm p-4 flex gap-4 hover:shadow-md transition-shadow">
           <div className="w-14 shrink-0 text-center">
-            <p className="text-[11px] font-bold uppercase text-[var(--greek-bronze)]">{MONTHS_SHORT[fromIso(iso).getMonth()]}</p>
+            <p className="text-[11px] font-bold text-[var(--greek-bronze)]">{MONTHS_SHORT[fromIso(iso).getMonth()]}</p>
             <p className="text-2xl font-bold text-[var(--greek-blue)] leading-none">{fromIso(iso).getDate()}</p>
-            <p className="text-[11px] text-[var(--text-muted)]  first-letter:uppercase">{relativeDay(iso).startsWith("dans") || ["aujourd'hui", "demain"].includes(relativeDay(iso)) ? relativeDay(iso) : ""}</p>
+            <p className="text-[11px] text-[var(--text-muted)]  first-letter:">{relativeDay(iso).startsWith("dans") || ["aujourd'hui", "demain"].includes(relativeDay(iso)) ? relativeDay(iso) : ""}</p>
           </div>
           <div className="flex-1 min-w-0 space-y-1.5">
             {(rows.get(iso) ?? []).map((ev) => {
