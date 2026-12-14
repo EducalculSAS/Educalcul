@@ -46,8 +46,8 @@ export default async function ParentDashboard() {
       <div className="container mx-auto max-w-6xl px-4">
         {/* Section enfants : le suivi d'abord, c'est ce que le parent vient voir. */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-8 mb-6">
-          <h2 className="text-2xl font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)] flex items-center gap-3">
-            <Emblem3D kind="stairs" size={32} float={false} />
+          <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-3">
+            <Emblem3D kind="stairs" size={28} float={false} />
             Suivi de mes enfants
           </h2>
           <GlassButton href="/parent/add-child" variant="navy" size="sm">

@@ -71,7 +71,7 @@ export default async function Tarifs() {
                 <p className="text-sm font-semibold mb-5" style={{ color: "rgba(197,161,72,0.85)" }}>Abonnements</p>
                 <h1 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-5 text-white"
                   style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)" }}>
-                  Nos Formules
+                  Nos formules
                 </h1>
                 <p className="text-white/55 text-lg leading-relaxed mb-8">
                   Sans engagement, sans frais cachés. Annulez à tout moment depuis votre espace.

@@ -2781,10 +2781,10 @@ html[data-theme="dark"] .prose {
 /* Styles écrits en dur dans le JSX (style="…"), avec et sans espaces selon
    qu'ils viennent du rendu serveur ou du navigateur. !important : un style en
    ligne l'emporte sinon. */
-html[data-theme="dark"] [style*="color:var(--greek-blue)"],
-html[data-theme="dark"] [style*="color: var(--greek-blue)"],
-html[data-theme="dark"] [style*="color:#0f1e3a"],
-html[data-theme="dark"] [style*="color: rgb(15, 30, 58)"] { color: var(--dm-ink) !important; }
+html[data-theme="dark"] [style*="color:var(--greek-blue)"]:not([data-keep-light]),
+html[data-theme="dark"] [style*="color: var(--greek-blue)"]:not([data-keep-light]),
+html[data-theme="dark"] [style*="color:#0f1e3a"]:not([data-keep-light]),
+html[data-theme="dark"] [style*="color: rgb(15, 30, 58)"]:not([data-keep-light]) { color: var(--dm-ink) !important; }
 html[data-theme="dark"] [style*="background:#fff"]:not([data-keep-light]),
 html[data-theme="dark"] [style*="background: #fff"]:not([data-keep-light]),
 html[data-theme="dark"] [style*="background:#ffffff"]:not([data-keep-light]),

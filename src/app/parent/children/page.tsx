@@ -1,4 +1,3 @@
-import Link from "@/components/AppLink";
 import Emblem3D from "@/components/Emblem3D";
 import PageHero from "@/components/PageHero";
 import { redirect } from "next/navigation";
@@ -50,12 +49,9 @@ export default async function ManageChildrenPage() {
               Commencez par ajouter un profil pour votre enfant afin de suivre ses
               progrès et lui donner accès aux cours.
             </p>
-            <Link
-              href="/parent/add-child"
-              className="inline-flex items-center text-[var(--greek-blue)] font-bold hover:text-[var(--greek-gold)] transition-colors"
-            >
-              Ajouter mon premier enfant
-            </Link>
+            <GlassButton href="/parent/add-child" variant="navy">
+              <PlusCircle className="w-4 h-4" /> Ajouter mon premier enfant
+            </GlassButton>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

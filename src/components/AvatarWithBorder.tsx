@@ -75,11 +75,13 @@ export default function AvatarWithBorder({
     >
       <span
         className="absolute overflow-hidden flex items-center justify-center font-bold select-none"
+        data-keep-light={onDark || isLogo ? "" : undefined}
         style={{
           inset: rw + gap,
           borderRadius: radius,
           background: isLogo ? "#fff" : onDark ? "#f4efe3" : "rgba(15,30,58,0.08)",
-          color: "var(--greek-blue)",
+          // Fond crème fixe (onDark) : initiales bleu nuit fixes, sinon clair sur clair en mode sombre.
+          color: onDark ? "#0f1e3a" : "var(--greek-blue)",
           fontSize: Math.round(av * 0.36),
         }}
       >
