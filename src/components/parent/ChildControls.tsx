@@ -1,5 +1,6 @@
 "use client";
 
+import Emblem3D from "@/components/Emblem3D";
 import { useState } from "react";
 import { Check, Copy, FileText, Link2, Moon, Target, Unlink } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
@@ -84,7 +85,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
   return (
     <section className="mb-8" aria-label="Objectifs et contrôle">
       <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
-        <h2 className="text-xl font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">Objectifs et contrôle</h2>
+        <h2 className="text-xl font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)] flex items-center gap-2"><Emblem3D kind="target" size={28} float={false} />Objectifs et contrôle</h2>
         <div className="flex items-center gap-2 text-sm">
           {saved && <span className="text-green-600 font-semibold flex items-center gap-1"><Check className="w-4 h-4" /> {saved}</span>}
           <GlassButton href={`/parent/child/${childId}/bulletin`} variant="navy" size="sm">
@@ -97,7 +98,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
       <div className="grid md:grid-cols-3 gap-4">
         {/* Aujourd'hui */}
         <div className={card}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">En ce moment</p>
+          <p className="text-sm font-semibold text-gray-600 mb-3">En ce moment</p>
           <div className="space-y-3 text-sm">
             <div className="flex items-center gap-2"><Target className="w-4 h-4 text-[var(--greek-gold)]" /> Aujourd&apos;hui : <strong className="text-[var(--greek-blue)]">{summary.today}/{prefs.dailyGoal}</strong> activité{prefs.dailyGoal > 1 ? "s" : ""}</div>
             <div className="flex items-center gap-2"><StreakFlame lit={summary.streak > 0} count={summary.streak} size={36} /> Série : <strong className="text-[var(--greek-blue)]">{summary.streak} jour{summary.streak > 1 ? "s" : ""}</strong></div>
@@ -113,7 +114,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
 
         {/* Objectifs */}
         <div className={card}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">Objectifs</p>
+          <p className="text-sm font-semibold text-gray-600 mb-3">Objectifs</p>
           <div className="space-y-4 text-sm">
             <div>
               <p className="font-medium text-gray-700 mb-1.5">Par jour</p>
@@ -135,7 +136,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
 
         {/* Repos */}
         <div className={card}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3 flex items-center gap-1.5"><Moon className="w-3.5 h-3.5" /> Heures de repos</p>
+          <p className="text-sm font-semibold text-gray-600 mb-3 flex items-center gap-1.5"><Moon className="w-3.5 h-3.5" /> Heures de repos</p>
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between gap-3">
               <span className="text-gray-700">Fermer l&apos;accès à {childName}</span>
@@ -167,7 +168,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
       <div className={`${card} mt-4`}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="max-w-xl">
-            <p className="font-bold text-[var(--greek-blue)] flex items-center gap-2"><Link2 className="w-4 h-4 text-[var(--greek-gold)]" /> Partager le suivi</p>
+            <p className="font-bold text-[var(--greek-blue)] flex items-center gap-2"><Emblem3D kind="family" size={28} float={false} /> Partager le suivi</p>
             <p className="text-sm text-gray-500 mt-1">Un lien en lecture seule pour l&apos;autre parent, un grand-parent ou un répétiteur : il voit le bulletin de {childName}, sans compte et sans rien pouvoir modifier. Valable 30 jours, révocable à tout moment.</p>
           </div>
           <div className="flex gap-2">

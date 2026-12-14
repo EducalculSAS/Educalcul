@@ -1,5 +1,7 @@
 "use client";
 
+import Emblem3D from "@/components/Emblem3D";
+import { getLevelLabel } from "@/lib/constants";
 import { useVisiblePolling } from "@/lib/useVisiblePolling";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -8,7 +10,7 @@ import { supabase } from "@/lib/supabaseClient";
 
 import {
   Users, Search, Plus, Trash2, CheckCircle, XCircle,
-  Loader2, Shield, User as UserIcon, Baby, Globe, MapPin,
+  Loader2, Shield, User as UserIcon, Baby, MapPin,
   Eye, EyeOff, Ban, Download, FileText, Table,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -34,6 +36,7 @@ interface User {
   status: "active" | "inactive" | "pending";
   created_at: string;
   grade_level?: string;
+  parent_id?: string | number | null;
   child_age?: number;
   avatar?: string;
   equipped_border?: string | null;
@@ -73,7 +76,7 @@ const isOnline = (u: User) =>
   !!u.last_active_at && Date.now() - new Date(u.last_active_at).getTime() < ONLINE_THRESHOLD_MS;
 
 const inputCls = "w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
-const labelCls = "block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5";
+const labelCls = "block text-xs font-semibold text-gray-600 mb-1.5";
 
 // ─── Export helpers ──────────────────────────────────────────────────────────
 
@@ -458,6 +461,18 @@ export default function AdminUsersClient({
     if (!silent) setLoading(false);
   }
 
+  // Famille en un coup d'œil : la classe et le parent d'un élève, le nombre d'enfants d'un parent.
+  const byId = new Map(users.map((u) => [String(u.id), u]));
+  const kids = new Map<string, number>();
+  for (const u of users) if (u.parent_id != null) kids.set(String(u.parent_id), (kids.get(String(u.parent_id)) ?? 0) + 1);
+  const familyLine = (u: User): string => {
+    if (u.role === "child") {
+      const parent = u.parent_id != null ? byId.get(String(u.parent_id)) : undefined;
+      return [u.grade_level ? getLevelLabel(u.grade_level) : "classe non choisie", parent ? `enfant de ${parent.first_name ?? ""} ${parent.last_name ?? ""}`.trim() : u.parent_id == null ? "sans parent" : ""].filter(Boolean).join(" · ");
+    }
+    if (u.role === "parent") { const c = kids.get(String(u.id)) ?? 0; return c ? `${c} enfant${c > 1 ? "s" : ""}` : "aucun enfant"; }
+    return "";
+  };
   const filteredUsers = users.filter(u => {
     const s = searchTerm.toLowerCase();
     return (u.first_name?.toLowerCase() || "").includes(s) || (u.last_name?.toLowerCase() || "").includes(s) || (u.email?.toLowerCase() || "").includes(s);
@@ -529,7 +544,7 @@ export default function AdminUsersClient({
     <div className="space-y-6">
       <AdminPageHeader
         icon={Users}
-        title="Gestion des Utilisateurs"
+        title="Gestion des utilisateurs"
         subtitle="Gérez les comptes parents, élèves et administrateurs"
         actions={
           <>
@@ -546,36 +561,11 @@ export default function AdminUsersClient({
               variant="navy"
               onClick={() => { setForm({ firstName: "", lastName: "", email: "", password: "", role: "parent", status: "active", gradeLevel: SCHOOL_LEVELS[0].value, username: "", subscriptionPlanId: "", billingMode: "offert" }); setShowFormModal(true); }}
             >
-              <Plus size={18} /> <span className="hidden sm:inline">Nouvel Utilisateur</span><span className="sm:hidden">Nouveau</span>
+              <Plus size={18} /> <span className="hidden sm:inline">Nouvel utilisateur</span><span className="sm:hidden">Nouveau</span>
             </GlassButton>
           </>
         }
       />
-
-      <GradePromotionPanel />
-      <PlacementQuizPanel />
-
-      {/* Map */}
-      <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-4 sm:p-6 relative z-0 overflow-hidden">
-        <div className="flex flex-wrap justify-between items-center gap-2 mb-4 relative z-10">
-          <h2 className="text-lg font-bold text-[var(--greek-blue)] flex items-center gap-2">
-            <Globe className="text-[var(--greek-gold)]" size={20} />Carte des Connexions
-          </h2>
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 bg-green-50 px-3 py-1 rounded-full border border-green-100">
-              <span className="relative flex h-2 w-2">
-                {onlineCount > 0 && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />}
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
-              </span>
-              <span className="text-xs font-bold text-green-700">{onlineCount} en ligne</span>
-            </div>
-            <span className="text-xs text-gray-400 hidden sm:inline">Actif dans les 5 dernières minutes</span>
-          </div>
-        </div>
-        <div className="w-full overflow-hidden rounded-xl" style={{ height: "clamp(220px, 50vw, 400px)" }}>
-          <UserMap users={mapUsers} />
-        </div>
-      </div>
 
       {/* Filters */}
       <div className="bg-white p-4 rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] space-y-4">
@@ -605,7 +595,7 @@ export default function AdminUsersClient({
             <thead className="bg-gray-50 border-b border-[rgba(197,161,72,0.25)]">
               <tr>
                 {["Utilisateur", "Email", "Rôle", "Statut", "Dernière activité", "Actions"].map(h => (
-                  <th key={h} className={`px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${h === "Actions" ? "text-right" : "text-left"}`}>{h}</th>
+                  <th key={h} className={`px-5 py-3 text-xs font-semibold text-gray-600 ${h === "Actions" ? "text-right" : "text-left"}`}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -629,7 +619,8 @@ export default function AdminUsersClient({
                           label=""
                         />
                         <div>
-                          <div className="font-semibold text-gray-800">{user.first_name} {user.last_name}</div>
+                          <button type="button" onClick={() => router.push(`/admin/users/detail?id=${user.id}`)} className="font-semibold text-gray-800 hover:text-[var(--greek-blue)] hover:underline text-left">{user.first_name} {user.last_name}</button>
+                          {familyLine(user) && <div className="text-xs text-gray-500">{familyLine(user)}</div>}
                           {user.last_login_city && <div className="text-xs text-gray-400 flex items-center gap-1"><MapPin className="w-3 h-3" />{user.last_login_city}</div>}
                         </div>
                       </div>
@@ -680,6 +671,31 @@ export default function AdminUsersClient({
               })}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <GradePromotionPanel />
+      <PlacementQuizPanel />
+
+      {/* Map */}
+      <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-4 sm:p-6 relative z-0 overflow-hidden">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-4 relative z-10">
+          <h2 className="text-lg font-bold text-[var(--greek-blue)] flex items-center gap-2">
+            <Emblem3D kind="globe" size={28} float={false} />Carte des connexions
+          </h2>
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 bg-green-50 px-3 py-1 rounded-full border border-green-100">
+              <span className="relative flex h-2 w-2">
+                {onlineCount > 0 && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />}
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+              </span>
+              <span className="text-xs font-bold text-green-700">{onlineCount} en ligne</span>
+            </div>
+            <span className="text-xs text-gray-400 hidden sm:inline">Actif dans les 5 dernières minutes</span>
+          </div>
+        </div>
+        <div className="w-full overflow-hidden rounded-xl" style={{ height: "clamp(220px, 50vw, 400px)" }}>
+          <UserMap users={mapUsers} />
         </div>
       </div>
 

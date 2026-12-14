@@ -124,7 +124,7 @@ export default function TwoFactorToggle({ mandatory = false }: { mandatory?: boo
           ? "Obligatoire pour les comptes administrateur : un code envoyé par email est requis à chaque nouvelle connexion (toutes les 4h)."
           : lockedByParent
             ? "Activée et imposée par un parent : un code envoyé par email est requis à chaque connexion. Seul un parent peut la désactiver, depuis la fiche de ton compte."
-            : "Ajoute un code envoyé par email à chaque nouvelle connexion, en plus du mot de passe."}
+            : "Un code envoyé par email est demandé à chaque nouvelle connexion, en plus du mot de passe."}
       </p>
 
       {message && (

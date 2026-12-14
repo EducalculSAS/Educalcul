@@ -118,7 +118,7 @@ export default function WebAuthnCard() {
       await enable();
       return;
     }
-    if (!window.confirm("Supprimer toutes les clés d'accès enregistrées ? Tu devras utiliser ton mot de passe pour te reconnecter.")) return;
+    if (!window.confirm("Supprimer toutes les clés d'accès enregistrées ? Il faudra ensuite se reconnecter avec le mot de passe.")) return;
     setError(null);
     const headers = await authHeader();
     for (const c of credentials) {
@@ -135,7 +135,7 @@ export default function WebAuthnCard() {
     <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-6">
       <SectionTitle emblem="lock" divider>Clé d&apos;accès (empreinte / Face ID)</SectionTitle>
       <p className="text-sm text-gray-600 mb-4">
-        Une fois activée, ton mot de passe ne suffit plus : à chaque connexion, l&apos;empreinte digitale, la
+        Une fois activée, le mot de passe ne suffit plus : à chaque connexion, l&apos;empreinte digitale, la
         reconnaissance faciale ou le code de cet appareil sera aussi demandé (avant la double authentification
         si elle est active).
       </p>

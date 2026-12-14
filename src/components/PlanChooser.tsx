@@ -890,7 +890,7 @@ export default function PlanChooser({
               </div>
             )
           ) : list.length === 0 ? (
-            <p className="text-center text-[var(--text-muted)] py-20">Aucun plan dans cette période. Glissez-en un ici depuis une autre période.</p>
+            <p className="text-center text-[var(--text-muted)] py-20">{admin ? "Aucun plan dans cette période. Glissez-en un ici depuis une autre période." : "Aucune formule n'est proposée sur cette période pour le moment : choisissez une autre durée."}</p>
           ) : (
             <div className={`grid grid-cols-1 gap-8 ${list.length === 2 ? "md:grid-cols-2 max-w-3xl mx-auto" : list.length === 1 ? "max-w-md mx-auto" : "md:grid-cols-3"}`}>
               {list.map((plan, idx) => (

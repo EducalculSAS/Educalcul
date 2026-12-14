@@ -1,7 +1,8 @@
 "use client";
 
+import Emblem3D from "@/components/Emblem3D";
 import { useState } from "react";
-import { GraduationCap, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { SCHOOL_LEVELS, getLevelLabel } from "@/lib/constants";
 import { EXPERTES_LEVEL, hasSpecialtyChoice } from "@/lib/specialties";
@@ -51,8 +52,8 @@ export default function ChildLevelsCard({
 
   return (
     <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-      <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-1 flex items-center gap-2">
-        <GraduationCap className="w-4 h-4" /> Niveaux visibles
+      <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-1 flex items-center gap-2">
+        <Emblem3D kind="cap" size={28} float={false} /> Niveaux visibles
       </h2>
       <p className="text-xs text-gray-500 mb-3">
         Classe principale : <strong className="text-[var(--greek-blue)]">{gradeLevel ? getLevelLabel(gradeLevel) : "-"}</strong>.

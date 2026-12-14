@@ -9,6 +9,8 @@ export interface AdminUserDetail {
   stats: { exercise_attempts: number; quiz_attempts: number; course_progress: number; minigame_sessions: number };
   subscription: Row<"subscriptions"> | null;
   children: Pick<Row<"users">, "id" | "first_name" | "last_name" | "grade_level" | "avatar" | "equipped_border">[];
+  /** Parent d'un élève (fiche cliquable), null pour un élève sans parent. */
+  parent: Pick<Row<"users">, "id" | "first_name" | "last_name" | "email"> | null;
   notifications: Row<"admin_notifications">[];
   badges: { badge: Named<{ name: string; icon: string | null }> }[];
   forum_posts: (Pick<Row<"forum_posts">, "id" | "title" | "content" | "created_at" | "is_locked"> & { category: Named<{ name: string }> })[];
@@ -69,8 +71,13 @@ export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail 
 
   // Les relations « vers un » (category, post, exercises…) arrivent en objet : le type déduit de la chaîne `select` les annonce à tort en
   // tableau. C'est le seul endroit où l'on tranche ; tout le reste de la page est typé par AdminUserDetail.
+  const { data: parent } = user.parent_id
+    ? await supabaseAdmin.from("users").select("id, first_name, last_name, email").eq("id", user.parent_id).maybeSingle()
+    : { data: null };
+
   return {
     user,
+    parent: parent ?? null,
     stats: { exercise_attempts: ea ?? 0, quiz_attempts: qa ?? 0, course_progress: cp ?? 0, minigame_sessions: mg ?? 0 },
     subscription: sub ?? null, children: children ?? [],
     notifications: notifs ?? [], badges: (bdg ?? []).map((b) => ({ ...b, badge: one(b.badge) ?? null })),

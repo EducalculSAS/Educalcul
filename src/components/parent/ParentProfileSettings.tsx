@@ -353,7 +353,7 @@ export default function ParentProfileSettings({
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Téléphone (Optionnel)
+                  Téléphone (facultatif)
                 </label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />

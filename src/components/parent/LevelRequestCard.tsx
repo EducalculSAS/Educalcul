@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import LoaderDots from "@/components/LoaderDots";
-import { GraduationCap, Send } from "lucide-react";
+import { Send } from "lucide-react";
+import Emblem3D from "@/components/Emblem3D";
 import GlassButton from "@/components/ui/GlassButton";
 import { SCHOOL_LEVELS, getLevelLabel } from "@/lib/constants";
 import { getMyProfile } from "@/lib/updateMyProfile";
@@ -21,7 +22,8 @@ export default function LevelRequestCard({
   extraLevels: string[];
 }) {
   const options = SCHOOL_LEVELS.filter((l) => l.value !== gradeLevel && !extraLevels.includes(l.value));
-  const [level, setLevel] = useState(options[0]?.value ?? "");
+  // Aucun niveau présélectionné : le parent choisit (avant, « CP » était proposé d'office).
+  const [level, setLevel] = useState("");
   const [reason, setReason] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -65,7 +67,7 @@ export default function LevelRequestCard({
   return (
     <div className="rounded-2xl border border-[rgba(197,161,72,0.25)] p-4 space-y-3">
       <p className="text-sm font-semibold text-[var(--greek-blue)] flex items-center gap-2">
-        <GraduationCap className="w-4 h-4 text-[var(--greek-gold)]" /> Voir un autre niveau
+        <Emblem3D kind="cap" size={28} float={false} /> Voir un autre niveau
       </p>
       <p className="text-xs text-gray-500">
         Pour que {childName} voie aussi les cours, exercices et quiz d&apos;un autre niveau (ex. revoir la Première en Terminale), faites-en la demande à l&apos;équipe.
@@ -76,6 +78,7 @@ export default function LevelRequestCard({
       ) : (
         <>
           <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Niveau demandé" className="w-full px-4 py-2 border border-[rgba(197,161,72,0.25)] rounded-lg">
+            <option value="" disabled>Choisir un niveau…</option>
             {options.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
           <textarea

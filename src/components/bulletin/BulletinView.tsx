@@ -47,7 +47,7 @@ export default function BulletinView({ bulletin: b, shared = false }: { bulletin
     <article className="bulletin-sheet bg-white text-[var(--text-dark,#1a1008)] mx-auto max-w-[820px] rounded-2xl border border-[rgba(197,161,72,0.3)] shadow-sm p-8 md:p-10">
       <header className="flex items-start justify-between gap-6 border-b-2 border-[var(--greek-gold)] pb-5 mb-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--greek-gold)]">Educalcul · Bulletin de suivi</p>
+          <p className="text-sm font-semibold text-[var(--greek-gold)]">Educalcul · Bulletin de suivi</p>
           <h1 className="text-3xl font-[family-name:var(--font-display)] font-bold text-[var(--greek-blue)] mt-1">{b.child.firstName}</h1>
           <p className="text-sm text-gray-500 mt-1">
             {b.child.gradeLevel ? getCatalogLevelLabel(b.child.gradeLevel) : "Niveau non défini"} · édité le {fmtDate(b.generatedAt)}
@@ -61,7 +61,7 @@ export default function BulletinView({ bulletin: b, shared = false }: { bulletin
           <div key={k.label} className="rounded-xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream,#faf7f2)]/60 p-4">
             {k.icon === StreakFlame ? <StreakFlame lit={b.kpis.streak > 0} count={b.kpis.streak} size={44} className="mb-1" /> : <k.icon className="w-4 h-4 text-[var(--greek-gold)] mb-1" />}
             <div className="text-2xl font-bold text-[var(--greek-blue)]">{k.value}</div>
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{k.label}</div>
+            <div className="text-xs font-semibold text-gray-500">{k.label}</div>
           </div>
         ))}
       </section>
@@ -106,7 +106,7 @@ export default function BulletinView({ bulletin: b, shared = false }: { bulletin
       </section>
 
       <section className="rounded-xl bg-[var(--greek-cream,#faf7f2)] border border-[rgba(197,161,72,0.3)] p-5">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--greek-blue)] mb-1">Observation</h2>
+        <h2 className="text-base font-bold text-[var(--greek-blue)] mb-1">Observation</h2>
         <p className="text-sm leading-relaxed text-gray-700">{b.comment}</p>
       </section>
 

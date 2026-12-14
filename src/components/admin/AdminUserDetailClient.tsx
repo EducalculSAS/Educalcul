@@ -7,7 +7,7 @@ import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Shield, Baby, Ban, MessageCircle, KeyRound, Trash2, CheckCircle, AlertTriangle, Send, X, Loader2, Edit, CreditCard, User as UserIcon, Trophy, ChevronDown, ChevronUp, Save, Eye, EyeOff, ShieldCheck, UserCog, Gamepad2 } from "lucide-react";
+import { ArrowLeft, Shield, Baby, Ban, MessageCircle, KeyRound, Trash2, CheckCircle, AlertTriangle, Send, X, Loader2, Edit, User as UserIcon, ChevronDown, ChevronUp, Save, Eye, EyeOff, ShieldCheck, UserCog } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { SCHOOL_LEVELS, getLevelLabel } from "@/lib/constants";
 import { validatePassword } from "@/lib/validation";
@@ -25,7 +25,7 @@ const roleBadge = (r: string) => {
 };
 
 const inputCls = "w-full px-3 py-2 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
-const labelCls = "block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1";
+const labelCls = "block text-xs font-semibold text-gray-600 mb-1";
 
 const MINIGAME_LABEL: Record<string, string> = {
   mathador: "Mathador",
@@ -324,7 +324,7 @@ export default function AdminUserDetailClient({
   };
 
   const {
-    user, stats, subscription, children, notifications, badges, forum_posts, forum_comments, reports,
+    user, parent, stats, subscription, children, notifications, badges, forum_posts, forum_comments, reports,
     exercise_attempts = [], quiz_attempts = [], course_progress = [], support_tickets = [],
     minigame_sessions = [],
   } = data;
@@ -381,7 +381,7 @@ export default function AdminUserDetailClient({
               <Edit size={14} /> Modifier
             </GlassButton>
             <GlassButton size="sm" variant="outline" onClick={() => { setNewPassword(""); setShowResetModal(true); }}>
-              <KeyRound size={14} /> Reset MDP
+              <KeyRound size={14} /> Réinitialiser le mot de passe
             </GlassButton>
             {user.role !== "admin" && (
               <GlassButton size="sm" variant="outline" disabled={impersonating} onClick={impersonate}>
@@ -417,9 +417,20 @@ export default function AdminUserDetailClient({
         <div className="space-y-5">
           {/* Info / Edit */}
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-            <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">Informations</h2>
+            <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2"><Emblem3D kind="profile" size={28} float={false} />Informations</h2>
             <div className="space-y-3 text-sm">
               <Row label="Inscrit le" value={dateFr(user.created_at)} />
+              {isChild && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-gray-500">Parent</span>
+                  {parent ? (
+                    <button type="button" onClick={() => router.push(`/admin/users/detail?id=${parent.id}`)} className="font-semibold text-[var(--greek-blue)] hover:underline text-right">
+                      {[parent.first_name, parent.last_name].filter(Boolean).join(" ") || parent.email}
+                    </button>
+                  ) : <span className="font-semibold text-gray-700">Aucun (compte autonome)</span>}
+                </div>
+              )}
+              {!isChild && <Row label="Double authentification" value={user.two_factor_enabled ? "Activée" : "Désactivée"} />}
               {user.last_active_at && <Row label="Dernière activité" value={new Date(user.last_active_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" })} />}
               {user.grade_level && <Row label="Niveau" value={getLevelLabel(user.grade_level)} />}
               {user.last_login_ip && <Row label="IP" value={user.last_login_ip} mono />}
@@ -441,8 +452,8 @@ export default function AdminUserDetailClient({
           {/* Subscription — parents only, pas pour les admins */}
           {user.role !== "admin" && (
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-              <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <CreditCard className="w-4 h-4" />Abonnement
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-3 flex items-center gap-2">
+                <Emblem3D kind="card" size={28} float={false} />Abonnement
               </h2>
               {isChild && (
                 <p className="text-xs text-gray-500 mb-3">
@@ -457,7 +468,7 @@ export default function AdminUserDetailClient({
                   onChange={e => setSelectedPlanId(e.target.value)}
                   className={inputCls}
                 >
-                  <option value=""> : Aucun abonnement, </option>
+                  <option value="">Aucun abonnement</option>
                   {Object.entries(
                     plans
                       .filter((p) => p.is_active)
@@ -568,11 +579,11 @@ export default function AdminUserDetailClient({
           {/* Children — parents only */}
           {isParent && (
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-              <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Enfants ({children.length})</h2>
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-3 flex items-center gap-2"><Emblem3D kind="family" size={28} float={false} />Enfants ({children.length})</h2>
               {children.length > 0 ? children.map((c) => (
                 <button key={c.id} onClick={() => router.push(`/admin/users/detail?id=${c.id}`)} className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50 transition-colors text-left mb-1">
                   <AvatarWithBorder avatar={c.avatar} equippedBorder={c.equipped_border} name={`${c.first_name ?? ""} ${c.last_name ?? ""}`} size="xs" label="" />
-                  <div><p className="text-sm font-semibold text-gray-700">{c.first_name} {c.last_name}</p><p className="text-xs text-gray-400">{c.grade_level}</p></div>
+                  <div><p className="text-sm font-semibold text-gray-700">{c.first_name} {c.last_name}</p><p className="text-xs text-gray-400">{c.grade_level ? getLevelLabel(c.grade_level) : "Classe non choisie"}</p></div>
                 </button>
               )) : <p className="text-sm text-gray-400 italic">Aucun enfant lié</p>}
             </div>
@@ -580,7 +591,7 @@ export default function AdminUserDetailClient({
 
           {badges.length > 0 && (
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-              <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2"><Emblem3D kind="trophy" size={28} float={false} />Badges</h2>
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-3 flex items-center gap-2"><Emblem3D kind="trophy" size={28} float={false} />Badges</h2>
               <div className="flex flex-wrap gap-2">
                 {badges.map((b, i) => <span key={i} className="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-full border border-amber-200">{b.badge?.name}</span>)}
               </div>
@@ -602,7 +613,7 @@ export default function AdminUserDetailClient({
               ].map(s => (
                 <div key={s.label} className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-4">
                   <p className={`text-2xl font-bold mb-1 ${s.color}`}>{s.value}</p>
-                  <p className="text-xs text-gray-400 uppercase font-semibold tracking-wide">{s.label}</p>
+                  <p className="text-xs text-gray-500 font-semibold">{s.label}</p>
                 </div>
               ))}
             </div>
@@ -612,15 +623,15 @@ export default function AdminUserDetailClient({
           {isChild && (
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
               <button onClick={() => setShowAttempts(!showAttempts)} className="w-full flex items-center justify-between">
-                <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
-                  <Trophy className="w-4 h-4" />Détail des tentatives ({exercise_attempts.length + quiz_attempts.length + course_progress.length})
+                <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-2">
+                  <Emblem3D kind="trophy" size={28} float={false} />Détail des tentatives ({exercise_attempts.length + quiz_attempts.length + course_progress.length})
                 </h2>
                 {showAttempts ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
               </button>
               {showAttempts && (
                 <div className="mt-4 space-y-5">
                   <div>
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Exercices ({exercise_attempts.length})</p>
+                    <p className="text-sm font-semibold text-gray-600 mb-2">Exercices ({exercise_attempts.length})</p>
                     {exercise_attempts.length > 0 ? (
                       <div className="space-y-1.5">
                         {exercise_attempts.map((a) => (
@@ -649,7 +660,7 @@ export default function AdminUserDetailClient({
                     ) : <p className="text-xs text-gray-400 italic">Aucune tentative</p>}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Quiz ({quiz_attempts.length})</p>
+                    <p className="text-sm font-semibold text-gray-600 mb-2">Quiz ({quiz_attempts.length})</p>
                     {quiz_attempts.length > 0 ? (
                       <div className="space-y-1.5">
                         {quiz_attempts.map((a) => (
@@ -678,7 +689,7 @@ export default function AdminUserDetailClient({
                     ) : <p className="text-xs text-gray-400 italic">Aucune tentative</p>}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Cours ({course_progress.length})</p>
+                    <p className="text-sm font-semibold text-gray-600 mb-2">Cours ({course_progress.length})</p>
                     {course_progress.length > 0 ? (
                       <div className="space-y-1.5">
                         {course_progress.map((c) => (
@@ -704,8 +715,8 @@ export default function AdminUserDetailClient({
           {isChild && (
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
               <button onClick={() => setShowMinigames(!showMinigames)} className="w-full flex items-center justify-between">
-                <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
-                  <Gamepad2 className="w-4 h-4" />Mini-jeux ({minigame_sessions.length})
+                <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-2">
+                  <Emblem3D kind="gamepad" size={28} float={false} />Mini-jeux ({minigame_sessions.length})
                 </h2>
                 {showMinigames ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
               </button>
@@ -741,10 +752,27 @@ export default function AdminUserDetailClient({
             </div>
           )}
 
+          {/* Ce qui est vide tient sur une ligne, au lieu de cinq cartes vides. */}
+          {(support_tickets.length === 0 || notifications.length === 0 || forum_posts.length === 0 || forum_comments.length === 0 || reports.length === 0) && (
+            <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-2 flex items-center gap-2"><Emblem3D kind="inbox" size={28} float={false} />Échanges</h2>
+              <p className="text-sm text-gray-500">
+                {[
+                  support_tickets.length === 0 && "aucun ticket support",
+                  notifications.length === 0 && "aucun message de l'équipe",
+                  forum_posts.length === 0 && "aucun sujet au forum",
+                  forum_comments.length === 0 && "aucun message au forum",
+                  reports.length === 0 && "aucun signalement",
+                ].filter(Boolean).join(" · ").replace(/^./, (c) => c.toUpperCase())}
+              </p>
+            </div>
+          )}
+
           {/* Tickets support */}
+          {support_tickets.length > 0 && (
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
             <button onClick={() => setShowTickets(!showTickets)} className="w-full flex items-center justify-between">
-              <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2"><Emblem3D kind="chat" size={28} float={false} />Tickets support ({support_tickets.length})</h2>
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-2"><Emblem3D kind="chat" size={28} float={false} />Tickets support ({support_tickets.length})</h2>
               {showTickets ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
             </button>
             {showTickets && (
@@ -763,10 +791,12 @@ export default function AdminUserDetailClient({
               </div>
             )}
           </div>
+          )}
 
           {/* Messages admin (notifications) */}
+          {notifications.length > 0 && (
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-            <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4 flex items-center gap-2"><Emblem3D kind="bell" size={28} float={false} />Messages & actions admin</h2>
+            <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2"><Emblem3D kind="bell" size={28} float={false} />Messages & actions admin</h2>
             {notifications.length > 0 ? (
               <div className="space-y-2">
                 {notifications.map((n) => (
@@ -781,11 +811,13 @@ export default function AdminUserDetailClient({
               </div>
             ) : <p className="text-sm text-gray-400 italic">Aucun message envoyé</p>}
           </div>
+          )}
 
           {/* Forum posts */}
+          {forum_posts.length > 0 && (
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
             <button onClick={() => setShowPosts(!showPosts)} className="w-full flex items-center justify-between">
-              <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2"><Emblem3D kind="chat" size={28} float={false} />Sujets forum ({forum_posts.length})</h2>
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-2"><Emblem3D kind="chat" size={28} float={false} />Sujets forum ({forum_posts.length})</h2>
               {showPosts ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
             </button>
             {showPosts && (
@@ -810,11 +842,13 @@ export default function AdminUserDetailClient({
               </div>
             )}
           </div>
+          )}
 
           {/* Forum comments → "Messages" */}
+          {forum_comments.length > 0 && (
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
             <button onClick={() => setShowComments(!showComments)} className="w-full flex items-center justify-between">
-              <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2"><Emblem3D kind="chat" size={28} float={false} />Messages forum ({forum_comments.length})</h2>
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-2"><Emblem3D kind="chat" size={28} float={false} />Messages forum ({forum_comments.length})</h2>
               {showComments ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
             </button>
             {showComments && (
@@ -839,10 +873,12 @@ export default function AdminUserDetailClient({
               </div>
             )}
           </div>
+          )}
 
           {/* Signalements */}
+          {reports.length > 0 && (
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-            <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+            <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
               <Emblem3D kind="flag" size={28} float={false} />
               Signalements reçus ({reports.filter((r) => r.status === "pending").length} en attente)
             </h2>
@@ -876,6 +912,8 @@ export default function AdminUserDetailClient({
               </div>
             ) : <p className="text-sm text-gray-400 italic">Aucun signalement</p>}
           </div>
+          )}
+
         </div>
       </div>
 
@@ -1051,7 +1089,7 @@ export default function AdminUserDetailClient({
       >
         <div className="space-y-3 text-left">
           <div className="rounded-xl bg-red-50 border border-red-100 px-4 py-3">
-            <p className="text-xs font-bold text-red-700 uppercase tracking-wide mb-1">Motif signalé</p>
+            <p className="text-xs font-bold text-red-700 mb-1">Motif signalé</p>
             <p className="text-sm text-gray-700">{reportModal?.reason}</p>
             <p className="text-xs text-gray-400 mt-1">
               Par {reportModal?.reporter?.first_name || "Anonyme"}
