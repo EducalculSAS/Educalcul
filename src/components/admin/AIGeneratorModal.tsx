@@ -53,7 +53,7 @@ function Card({
 }) {
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--greek-gold)]/40 transition-colors">
-      <label className="flex items-center gap-2 text-xs font-bold text-[var(--greek-blue)]r mb-3">
+      <label className="flex items-center gap-2 text-xs font-bold text-[var(--greek-blue)] mb-3">
         {icon}
         {label}
       </label>

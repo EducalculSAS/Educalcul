@@ -55,7 +55,7 @@ export default function CourseEditorModal(props: CourseEditorModalProps) {
         <div className="flex-1 overflow-y-auto">
           {/* Section 1: Informations */}
           <div className="p-4 sm:p-6 border-b border-[rgba(197,161,72,0.25)]">
-            <h4 className="text-xs font-bold text-[var(--greek-blue)]st mb-4 flex items-center gap-2">
+            <h4 className="text-xs font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[var(--greek-blue)] text-white flex items-center justify-center text-[10px] font-black">
                 1
               </span>
@@ -183,7 +183,7 @@ export default function CourseEditorModal(props: CourseEditorModalProps) {
   
           {/* Section 2: Paramètres */}
           <div className="p-4 sm:p-6 border-b border-[rgba(197,161,72,0.25)] bg-gray-50/50">
-            <h4 className="text-xs font-bold text-[var(--greek-blue)]st mb-4 flex items-center gap-2">
+            <h4 className="text-xs font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[var(--greek-blue)] text-white flex items-center justify-center text-[10px] font-black">
                 2
               </span>
@@ -254,7 +254,7 @@ export default function CourseEditorModal(props: CourseEditorModalProps) {
   
           {/* Section 3: Contenu */}
           <div className="p-4 sm:p-6">
-            <h4 className="text-xs font-bold text-[var(--greek-blue)]st mb-4 flex items-center gap-2">
+            <h4 className="text-xs font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-[var(--greek-blue)] text-white flex items-center justify-center text-[10px] font-black">
                 3
               </span>

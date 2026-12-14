@@ -212,7 +212,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
               { href: "/admin/minigames",     icon: <Gamepad2 size={15} />,      label: "Mini-jeux"      },
               { href: "/admin/reports",       icon: <BarChart2 size={15} />,     label: "Rapports"       },
               { href: "/admin/forum",         icon: <MessageSquare size={15} />, label: "Forum"          },
-              { href: "/admin/emails",        icon: <Mail size={15} />,          label: "E-mails"        },
+              { href: "/admin/emails",        icon: <Mail size={15} />,          label: "Emails"        },
               { href: "/admin/support",       icon: <TicketCheck size={15} />,   label: "Support"        },
               { href: "/admin/subscriptions", icon: <CreditCard size={15} />,    label: "Abonnements"    },
               { href: "/admin/juridique",     icon: <Scale size={15} />,         label: "Juridique"      },

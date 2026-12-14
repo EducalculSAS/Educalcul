@@ -547,7 +547,7 @@ export default function AITutor() {
                 <div className="px-3 pt-2.5 shrink-0">
                   <div className="calia-glass-soft flex items-center gap-2 rounded-xl px-3 py-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-400 shrink-0" />
-                    <span className="text-[10px] font-blackst truncate" style={{ color: "rgba(197,161,72,0.8)" }}>
+                    <span className="text-[10px] font-black truncate" style={{ color: "rgba(197,161,72,0.8)" }}>
                       {contextLabel}
                     </span>
                   </div>

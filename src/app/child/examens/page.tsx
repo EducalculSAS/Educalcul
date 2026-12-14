@@ -50,7 +50,7 @@ export default async function ExamensPage() {
         actions={plan && !plan.past ? (
           <div className="bg-white/10 rounded-2xl px-6 py-4 text-center border border-[rgba(197,161,72,0.25)]">
             <div className="text-4xl font-bold text-[var(--greek-gold)]">J-{plan.daysLeft}</div>
-            <div className="text-xsr opacity-80">{fmt(examDate!)}</div>
+            <div className="text-xs opacity-80">{fmt(examDate!)}</div>
           </div>
         ) : undefined}
       />

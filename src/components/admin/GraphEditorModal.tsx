@@ -69,7 +69,7 @@ export default function GraphEditorModal({
         </div>
 
         <div className="border border-[rgba(197,161,72,0.2)] rounded-lg p-2 bg-gray-50">
-          <span className="text-xs font-bold text-gray-400r block mb-1">Aperçu</span>
+          <span className="text-xs font-bold text-gray-400 block mb-1">Aperçu</span>
           {error ? (
             <p className="text-xs text-red-500 p-2">{error}</p>
           ) : (

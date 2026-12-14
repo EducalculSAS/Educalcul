@@ -245,7 +245,7 @@ export default function ExerciseBatchModal({ onClose, defaultLevel = "3eme", ini
                 <label key={c.id} className="flex items-center gap-3 rounded-xl border border-[rgba(197,161,72,0.25)] bg-white px-3 py-2 cursor-pointer">
                   <GlassCheckbox checked={selected.has(c.id)} onChange={(e) => { const n = new Set(selected); if (e.target.checked) n.add(c.id); else n.delete(c.id); setSelected(n); }} />
                   <span className="text-sm text-[var(--greek-blue)] truncate">{c.title}</span>
-                  {c.status !== "published" && <span className="ml-auto text-[10px]r text-gray-400">brouillon</span>}
+                  {c.status !== "published" && <span className="ml-auto text-[10px] text-gray-400">brouillon</span>}
                 </label>
               ))}
             </div>

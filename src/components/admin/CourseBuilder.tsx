@@ -394,7 +394,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
                 />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-400r">
+                    <span className="text-xs font-bold text-gray-400">
                       Chapitre {index + 1}
                     </span>
                   </div>
@@ -656,7 +656,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
                         {/* Mini-exercises / Quiz questions for this lesson */}
                         {(lesson.type === "exercise" || lesson.type === "quiz") && (
                         <div className="bg-amber-50/50 border border-[rgba(197,161,72,0.25)] p-3 rounded-lg space-y-3">
-                          <span className="text-xs font-bold text-gray-500r">
+                          <span className="text-xs font-bold text-gray-500">
                             {lesson.type === "quiz" ? "Questions du quiz" : "Mini-exercices"} ({(lesson.exercises || []).length})
                           </span>
                           {(lesson.exercises || []).map((ex, exIndex) => (

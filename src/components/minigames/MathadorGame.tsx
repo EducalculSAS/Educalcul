@@ -217,7 +217,7 @@ export default function MathadorGame({ day, initialStreak, initialResult }: { da
       <div className={GAME_CARD}>
         {/* Cible */}
         <div className="text-center mb-6">
-          <span className="text-xs font-semiboldst text-gray-500">Cible</span>
+          <span className="text-xs font-semibold text-gray-500">Cible</span>
           <div className={`mx-auto mt-1 w-32 rounded-[20px] py-3 font-[family-name:var(--font-display)] text-5xl font-black tabular-nums transition-colors ${onTarget ? "bg-green-600 text-white" : "bg-[var(--greek-blue)] text-[var(--greek-gold)]"}`}
             style={{ boxShadow: onTarget ? "0 6px 0 #166534" : "0 6px 0 #060d1c" }}>
             {target}

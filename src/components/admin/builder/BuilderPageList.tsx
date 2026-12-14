@@ -315,7 +315,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                       {(block.content?.includes("$$") ||
                         block.content?.includes("\\")) && (
                         <div className="mt-2 p-3 bg-blue-50/50 border border-blue-100 rounded-lg text-sm">
-                          <span className="text-xs font-bold text-blue-400 block mb-1r">
+                          <span className="text-xs font-bold text-blue-400 block mb-1">
                             Aperçu
                           </span>
                           <div className="latex-content text-gray-800">
@@ -350,7 +350,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                       {(block.content?.includes("$$") ||
                         block.content?.includes("\\")) && (
                         <div className="mt-2 p-3 bg-blue-50/50 border border-blue-100 rounded-lg text-sm">
-                          <span className="text-xs font-bold text-blue-400 block mb-1r">
+                          <span className="text-xs font-bold text-blue-400 block mb-1">
                             Aperçu
                           </span>
                           <div className="latex-content text-gray-800">

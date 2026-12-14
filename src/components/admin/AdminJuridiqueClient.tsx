@@ -26,7 +26,7 @@ const ICON_OPTIONS = [
 ];
 
 const inputCls = "w-full px-3 py-2 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
-const labelCls = "block text-xs font-semibold text-gray-600r mb-1.5";
+const labelCls = "block text-xs font-semibold text-gray-600 mb-1.5";
 
 /** Éditeur des pages juridiques : les 3 pages arrivent déjà chargées du
  * serveur ; toutes les éditions (titre, sections) et la sauvegarde restent
@@ -154,7 +154,7 @@ export default function AdminJuridiqueClient({ initialPages }: { initialPages: R
           {/* Page meta */}
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-[family-name:var(--font-display)] font-bold text-sm text-[var(--greek-blue)]r">
+              <h2 className="font-[family-name:var(--font-display)] font-bold text-sm text-[var(--greek-blue)]">
                 Informations générales
               </h2>
               {page.updated_at && (
@@ -186,7 +186,7 @@ export default function AdminJuridiqueClient({ initialPages }: { initialPages: R
           {/* Sections */}
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-[family-name:var(--font-display)] font-bold text-sm text-[var(--greek-blue)]r">
+              <h2 className="font-[family-name:var(--font-display)] font-bold text-sm text-[var(--greek-blue)]">
                 Sections ({page.sections.length})
               </h2>
               <GlassButton size="sm" variant="navy" onClick={addSection}>
@@ -302,7 +302,7 @@ export default function AdminJuridiqueClient({ initialPages }: { initialPages: R
 
           {/* Format help */}
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-6">
-            <h2 className="font-[family-name:var(--font-display)] font-bold text-sm text-[var(--greek-blue)]r mb-4">
+            <h2 className="font-[family-name:var(--font-display)] font-bold text-sm text-[var(--greek-blue)] mb-4">
               Guide de mise en forme
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

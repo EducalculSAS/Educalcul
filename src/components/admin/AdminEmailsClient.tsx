@@ -274,7 +274,7 @@ export default function AdminEmailsClient({
     <div className="space-y-6">
       <AdminPageHeader
         icon={Mail}
-        title="E-mails"
+        title="Emails"
         subtitle="Gérez les templates et envoyez des campagnes aux utilisateurs"
         actions={
           <GlassButton size="sm" variant="navy" onClick={() => setCreateOpen(true)}>

@@ -15,7 +15,7 @@ interface ImportJsonModalProps {
 }
 
 const SectionTitle = ({ n, children }: { n: number; children: React.ReactNode }) => (
-  <h4 className="text-xs font-bold text-[var(--greek-blue)]st mb-3 flex items-center gap-2">
+  <h4 className="text-xs font-bold text-[var(--greek-blue)] mb-3 flex items-center gap-2">
     <span className="w-5 h-5 rounded-full bg-[var(--greek-blue)] text-white flex items-center justify-center text-[10px] font-black">{n}</span>
     {children}
   </h4>

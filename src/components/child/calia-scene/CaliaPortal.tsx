@@ -163,7 +163,7 @@ export default function CaliaPortal(props: CaliaPortalProps) {
           >
             <div className="flex items-center gap-1.5">
               <GripVertical className="w-3.5 h-3.5" style={{ color: "rgba(238,242,236,0.35)" }} />
-              <span className="text-[10px]st" style={{ color: "#dcb85f" }}>Tableau</span>
+              <span className="text-[10px]" style={{ color: "#dcb85f" }}>Tableau</span>
             </div>
             <button
               type="button"

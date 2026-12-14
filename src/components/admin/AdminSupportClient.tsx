@@ -522,19 +522,19 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
             <table className="w-full text-left border-collapse">
               <thead className="bg-gray-50 border-b border-[rgba(197,161,72,0.25)]">
                 <tr>
-                  <th className="px-6 py-4 text-xs font-bold text-gray-500r">
+                  <th className="px-6 py-4 text-xs font-bold text-gray-500">
                     Sujet
                   </th>
-                  <th className="px-6 py-4 text-xs font-bold text-gray-500r">
+                  <th className="px-6 py-4 text-xs font-bold text-gray-500">
                     Utilisateur
                   </th>
-                  <th className="px-6 py-4 text-xs font-bold text-gray-500r">
+                  <th className="px-6 py-4 text-xs font-bold text-gray-500">
                     Statut
                   </th>
-                  <th className="px-6 py-4 text-xs font-bold text-gray-500r">
+                  <th className="px-6 py-4 text-xs font-bold text-gray-500">
                     Date
                   </th>
-                  <th className="px-6 py-4 text-xs font-bold text-gray-500r text-right">
+                  <th className="px-6 py-4 text-xs font-bold text-gray-500 text-right">
                     Actions
                   </th>
                 </tr>

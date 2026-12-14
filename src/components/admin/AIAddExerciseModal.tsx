@@ -142,7 +142,7 @@ export default function AIAddExerciseModal({
           ) : (
             <>
               <div>
-                <label className="block text-xs font-bold text-gray-500r mb-1">
+                <label className="block text-xs font-bold text-gray-500 mb-1">
                   Que veux-tu ajouter ?
                 </label>
                 <div className="flex gap-2">
@@ -170,7 +170,7 @@ export default function AIAddExerciseModal({
 
               {kind === "block" && (
                 <div>
-                  <label className="block text-xs font-bold text-gray-500r mb-1">
+                  <label className="block text-xs font-bold text-gray-500 mb-1">
                     Dans quelle page ?
                   </label>
                   <select value={targetPageId} onChange={(e) => setTargetPageId(e.target.value)} className={selectCls}>
@@ -182,7 +182,7 @@ export default function AIAddExerciseModal({
               )}
 
               <div>
-                <label className="block text-xs font-bold text-gray-500r mb-1">Position</label>
+                <label className="block text-xs font-bold text-gray-500 mb-1">Position</label>
                 <select value={position} onChange={(e) => setPosition(e.target.value)} className={selectCls}>
                   <option value="start">Au début</option>
                   <option value="end">À la fin</option>
@@ -197,7 +197,7 @@ export default function AIAddExerciseModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-500r mb-1">Contenu à créer</label>
+                <label className="block text-xs font-bold text-gray-500 mb-1">Contenu à créer</label>
                 <textarea
                   value={instruction}
                   onChange={(e) => setInstruction(e.target.value)}

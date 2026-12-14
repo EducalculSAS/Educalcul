@@ -704,7 +704,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, force
             (currentQuestionIndex === 0 ||
               questions[currentQuestionIndex - 1]?.group_id !== currentQuestion.group_id) && (
               <div className="mb-6 rounded-xl border border-[rgba(197,161,72,0.3)] bg-[var(--greek-cream)] p-4">
-                <span className="text-xs font-bold text-[var(--greek-gold)]r block mb-1">
+                <span className="text-xs font-bold text-[var(--greek-gold)] block mb-1">
                   Contexte des questions suivantes
                 </span>
                 <div

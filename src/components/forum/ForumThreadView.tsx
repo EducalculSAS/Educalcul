@@ -261,7 +261,7 @@ export default function ForumThreadView({
       {/* ── Meilleure réponse, remontée en tête ── */}
       {solution && (
         <div className="rounded-[20px] border-2 border-emerald-300 bg-emerald-50/60 p-5">
-          <p className="text-xs font-boldst text-emerald-700 flex items-center gap-1.5 mb-3">
+          <p className="text-xs font-bold text-emerald-700 flex items-center gap-1.5 mb-3">
             <CheckCircle2 className="w-4 h-4" /> Meilleure réponse
           </p>
           <AuthorLine author={solution.author} date={solution.created_at} viewerRole={role} returnTo={returnTo} size="sm" />

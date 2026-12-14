@@ -341,7 +341,7 @@ export default function CalendarApp({
       <aside className="space-y-4 lg:sticky lg:top-[calc(var(--nav-h)+1rem)]">
         {nextTest && (
           <div className="rounded-3xl p-5 text-white shadow-md" style={{ background: "linear-gradient(135deg, var(--greek-blue), #1e3a6a)" }}>
-            <p className="text-xs font-boldst text-[var(--greek-gold)] flex items-center gap-1.5"><AlarmClock className="w-4 h-4" /> Prochain contrôle</p>
+            <p className="text-xs font-bold text-[var(--greek-gold)] flex items-center gap-1.5"><AlarmClock className="w-4 h-4" /> Prochain contrôle</p>
             <p className="font-bold text-lg mt-2 leading-snug">{nextTest.title}</p>
             <p className="text-sm text-white/75 mt-1  first-letter:uppercase">{relativeDay(nextTest.start_date)}{nextTest.ownerName ? ` · ${nextTest.ownerName}` : ""}</p>
             <p className="font-[family-name:var(--font-display)] text-4xl font-bold mt-3 tabular-nums">
@@ -351,7 +351,7 @@ export default function CalendarApp({
         )}
 
         <div className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-          <p className="text-xs font-boldst text-[var(--greek-bronze)] mb-3">Cette semaine</p>
+          <p className="text-xs font-bold text-[var(--greek-bronze)] mb-3">Cette semaine</p>
           {week.total === 0 ? (
             <p className="text-sm text-[var(--text-muted)]">Aucune révision ni devoir prévu.</p>
           ) : (
@@ -368,7 +368,7 @@ export default function CalendarApp({
         </div>
 
         <div className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-          <p className="text-xs font-boldst text-[var(--greek-bronze)] mb-3">Les 15 prochains jours</p>
+          <p className="text-xs font-bold text-[var(--greek-bronze)] mb-3">Les 15 prochains jours</p>
           {upcoming.length === 0 ? (
             <p className="text-sm text-[var(--text-muted)]">Rien de prévu.</p>
           ) : (

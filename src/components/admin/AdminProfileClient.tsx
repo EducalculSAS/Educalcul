@@ -163,7 +163,7 @@ export default function AdminProfileClient({ initialFormData }: {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      E-mail de contact
+                      Email de contact
                     </label>
                     <input
                       type="email"

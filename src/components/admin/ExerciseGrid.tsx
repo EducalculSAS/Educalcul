@@ -135,7 +135,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
               {folder.name}
             </h3>
             {!folder.is_system && (
-              <p className="text-xs text-gray-400 font-mediumr">
+              <p className="text-xs text-gray-400 font-medium">
                 {folder.status === "published"
                   ? "Publié"
                   : folder.status === "archived"

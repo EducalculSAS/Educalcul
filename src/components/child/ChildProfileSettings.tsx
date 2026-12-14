@@ -180,7 +180,7 @@ export default function ChildProfileSettings({
               <label className="block text-xs font-bold mb-1" style={{ color: "var(--greek-blue)" }}>Pseudo</label>
               <div className="relative">
                 <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--text-muted)" }} />
-                <input type="text" value={user.child_username || ""} disabled
+                <input type="text" value={user.child_username || "Aucun (connexion avec l'email)"} disabled
                   className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm outline-none opacity-70 cursor-not-allowed"
                   style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.25)" }} />
               </div>
@@ -195,6 +195,7 @@ export default function ChildProfileSettings({
               </div>
             </div>
           </div>
+          <p className="text-sm text-gray-500 mt-3">Ton pseudo et ton email sont gérés par ton parent depuis son espace.</p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">

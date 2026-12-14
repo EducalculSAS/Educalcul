@@ -107,13 +107,10 @@ export default function ExercisesCatalog({
         className={`group bg-white rounded-[20px] shadow-sm border-2 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full animate-fade-bounce ${isLocked ? "opacity-75" : ""} ${DIFFICULTY_TONES[difficulty].border}`}
         style={{ animationDelay: `${Math.min(indexOffset + index, 6) * 30}ms` }}
       >
-        <div className="relative h-40 bg-[var(--greek-cream)] overflow-hidden flex items-center justify-center">
-          <div className="absolute inset-0 opacity-20 pattern-grid-lg" />
+        <div className={`relative overflow-hidden flex items-center justify-center ${exercise.thumbnail_url ? "h-40 bg-[var(--greek-cream)]" : "h-14"}`}>
           {exercise.thumbnail_url ? (
             <Image src={exercise.thumbnail_url} alt={exercise.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-110 transition-transform duration-500" />
-          ) : (
-            <Image src="/logo.png" alt="Educalcul" width={64} height={64} className="w-16 h-16 object-contain opacity-30" />
-          )}
+          ) : null}
           {isDone && (
             <div className={`absolute top-4 left-4 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${isPassed ? "bg-green-500 text-white" : "bg-red-500 text-white"}`}>
               {isPassed ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
@@ -128,12 +125,10 @@ export default function ExercisesCatalog({
           </div>
         </div>
 
-        <div className="p-6 flex flex-col flex-grow">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-bold text-[var(--greek-gold)]r">
-              {exercise.courses?.title || "Mathématiques"}
-            </span>
-          </div>
+        <div className={`px-6 pb-6 flex flex-col flex-grow ${exercise.thumbnail_url ? "pt-6" : "pt-1"}`}>
+          {exercise.courses?.title && (
+            <p className="mb-2 text-xs font-bold text-[var(--greek-gold)] line-clamp-1">{exercise.courses?.title}</p>
+          )}
           <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2 line-clamp-2"><MathText text={exercise.title} /></h3>
           <p className="text-gray-600 text-sm mb-6 line-clamp-3 flex-grow">
             <MathText text={exercise.description || exercise.question || "Entraîne-toi sur ce sujet."} />

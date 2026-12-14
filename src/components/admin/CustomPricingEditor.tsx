@@ -22,7 +22,7 @@ export const FEATURE_CHOICES: { key: string; label: string }[] = [
 ];
 
 const field = "w-full px-3 py-2 rounded-xl border border-[var(--greek-border)] bg-white text-sm text-[var(--greek-blue)] outline-none focus:border-[var(--greek-gold)]";
-const label = "block text-[11px] font-semiboldr text-gray-500 mb-1";
+const label = "block text-[11px] font-semibold text-gray-500 mb-1";
 
 /** Nombre saisi librement (« 0. », « 1,5 »…) : on garde le texte tant qu'on tape, et on ne remonte que les valeurs valides. */
 function NumField({ value, onChange, step = "0.01", min = 0, max, suffix, ariaLabel }: {
@@ -72,7 +72,7 @@ export default function CustomPricingEditor({ pricing, onChange }: { pricing: Pr
       </div>
 
       <section>
-        <h4 className="text-xs font-boldr text-[var(--greek-bronze)] mb-3">Prix de base et enfants</h4>
+        <h4 className="text-xs font-bold text-[var(--greek-bronze)] mb-3">Prix de base et enfants</h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div><label className={label}>Prix de base (€/mois)</label><NumField ariaLabel="Prix de base" value={pricing.base_price} onChange={(n) => set({ base_price: n })} suffix="€" /></div>
           <div><label className={label}>Enfants maximum</label><NumField ariaLabel="Nombre maximum d'enfants" step="1" min={1} max={999} value={pricing.max_children} onChange={(n) => set({ max_children: Math.floor(n) })} /></div>
@@ -83,7 +83,7 @@ export default function CustomPricingEditor({ pricing, onChange }: { pricing: Pr
       </section>
 
       <section>
-        <h4 className="text-xs font-boldr text-[var(--greek-bronze)] mb-3">IA Calia</h4>
+        <h4 className="text-xs font-bold text-[var(--greek-bronze)] mb-3">IA Calia</h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
           <div><label className={label}>Hausse par enfant en plus</label><NumField ariaLabel="Hausse du prix de l'IA par enfant en plus" value={pricing.ai_child_factor} onChange={(n) => set({ ai_child_factor: n })} suffix="×" /></div>
           <div><label className={label}>Multiplicateur maximum</label><NumField ariaLabel="Multiplicateur maximum du prix de l'IA" min={1} value={pricing.ai_max_multiplier} onChange={(n) => set({ ai_max_multiplier: n })} suffix="×" /></div>
@@ -115,7 +115,7 @@ export default function CustomPricingEditor({ pricing, onChange }: { pricing: Pr
       </section>
 
       <section>
-        <h4 className="text-xs font-boldr text-[var(--greek-bronze)] mb-3">Options à cocher</h4>
+        <h4 className="text-xs font-bold text-[var(--greek-bronze)] mb-3">Options à cocher</h4>
         <div className="space-y-3">
           {pricing.options.map((o, i) => (
             <div key={o.id} className="rounded-xl border border-[var(--greek-border)] p-4 bg-[var(--greek-cream)]/40">
