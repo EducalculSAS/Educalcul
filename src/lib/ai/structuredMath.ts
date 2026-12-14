@@ -351,7 +351,7 @@ export function mathToReadableText(value: unknown): string {
       const previous = text;
       text = text
         .replace(/\\(?:d?frac|tfrac)\{([^{}]*)\}\{([^{}]*)\}/g, (_m, a: string, b: string) => `${recurse(a)}/${recurse(b)}`)
-        .replace(/\\sqrt\{([^{}]*)\}/g, (_m, a: string) => `racine(${recurse(a)})`)
+        .replace(/\\sqrt\{([^{}]*)\}/g, (_m, a: string) => (/^[A-Za-z0-9]+$/.test(a) ? `√${a}` : `√(${recurse(a)})`))
         .replace(/\\(?:vec|overrightarrow)\{([^{}]*)\}/g, (_m, a: string) => `vecteur ${recurse(a)}`)
         .replace(/\\(?:hat|widehat)\{([^{}]*)\}/g, (_m, a: string) => `angle ${recurse(a)}`)
         .replace(/\\(?:text|textbf|textit|mathrm|mathbf|mathit|mathsf|mathbb|mathcal|operatorname|boxed)\{([^{}]*)\}/g, (_m, a: string) => recurse(a));
@@ -360,7 +360,9 @@ export function mathToReadableText(value: unknown): string {
     return text;
   };
 
-  source = recurse(source)
+  source = recurse(source.replace(/\{,\}/g, ",").replace(/\^\s*\{?\s*\\circ\s*\}?/g, "°"))
+    .replace(/\\approx\b/g, " ≈ ")
+    .replace(/\\simeq\b/g, " ≈ ")
     .replace(/\\begin\{(?:array|tabular)\}\{[^{}]*\}/g, " ")
     .replace(/\\hline\b/g, " ")
     .replace(/\\begin\{[^{}]+\}|\\end\{[^{}]+\}/g, " ")

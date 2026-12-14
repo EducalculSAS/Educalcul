@@ -4,6 +4,7 @@ import { requireRole } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { sanitizeErrorMessage } from "@/lib/safeError";
 import { generateStructuredContentWithSchema } from "@/lib/llm";
+import { withProviderRoute } from "@/lib/llmProviders";
 import {
   COURSE_BLOCK_SCHEMA_PROMPT,
   RICH_TEXT_SCHEMA_PROMPT,
@@ -297,14 +298,16 @@ export async function POST(request: NextRequest) {
       maxTokens = 8_000,
       reasoning = false,
     ) =>
-      generateStructuredContentWithSchema<T>(
-        userPrompt,
-        systemPrompt,
-        contract,
-        temperature,
-        maxTokens,
-        reasoning,
-        request.signal,
+      withProviderRoute(() =>
+        generateStructuredContentWithSchema<T>(
+          userPrompt,
+          systemPrompt,
+          contract,
+          temperature,
+          maxTokens,
+          reasoning,
+          request.signal,
+        ),
       );
 
     if (

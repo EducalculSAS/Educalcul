@@ -1,7 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { anthropicConfig, callAnthropic } from "@/lib/llmAnthropic";
 
 /**
- * Aiguillage gratuit pour la génération de contenu : gpt-oss-120b (bon en calcul et en raisonnement) chez Cerebras puis
+ * Aiguillage de la génération de contenu. En premier, Claude Haiku 5.5 quand ANTHROPIC_API_KEY est renseignée
+ * (llmAnthropic.ts). Ensuite, offres gratuites : gpt-oss-120b (bon en calcul et en raisonnement) chez Cerebras puis
  * Groq (offres gratuites), compatibles OpenAI. Quand l'un atteint son quota (429, quota du jour, requête trop
  * grosse), on passe au suivant ; quand tous sont indisponibles, l'appelant retombe sur Mistral. Seuls les fournisseurs
  * dont la clé est renseignée (variables d'environnement Vercel) sont utilisés.
@@ -31,7 +33,7 @@ export function configuredProviders(env: Record<string, string | undefined> = pr
 }
 
 export function hasRoutedProviders(): boolean {
-  return configuredProviders().length > 0;
+  return anthropicConfig() !== null || configuredProviders().length > 0;
 }
 
 /** Active l'aiguillage pour tous les appels IA faits pendant `fn` (génération d'exercices, relecture). */
@@ -69,7 +71,7 @@ export async function callRoutedProviders(
     const result = await tryProvidersOnce(messages, opts);
     if (result) return result;
     // Tous saturés : on attend le premier qui se libère, si c'est assez proche ; sinon repli Mistral.
-    const ids = configuredProviders().map((p) => p.id);
+    const ids = [...(anthropicConfig() ? ["anthropic"] : []), ...configuredProviders().map((p) => p.id)];
     const nextFree = Math.min(...ids.map((id) => blockedUntil.get(id) ?? 0));
     const wait = nextFree - Date.now();
     if (!ids.length || wait <= 0 || Date.now() + wait - startedAt > MAX_ROUTE_WAIT_MS) return null;
@@ -83,6 +85,16 @@ async function tryProvidersOnce(
   opts: { temperature: number; maxTokens?: number; reasoning: boolean; jsonMode: boolean; signal: AbortSignal },
 ): Promise<RoutedResult | null> {
   const now = Date.now();
+  const claude = anthropicConfig();
+  if (claude && (blockedUntil.get("anthropic") ?? 0) <= now) {
+    const result = await callAnthropic(messages as { role: string; content: unknown }[], opts, claude);
+    if (result.ok) return result;
+    // Refus ponctuel ou réponse vide : on laisse le fournisseur suivant répondre sans écarter Claude.
+    if (result.status === 401 || result.status === 403) blockedUntil.set("anthropic", Date.now() + 3_600_000);
+    else if (result.status === 429 || result.status >= 500) {
+      blockedUntil.set("anthropic", Date.now() + cooldownMs(result.status, result.text, result.retryAfter ?? null));
+    }
+  }
   for (const p of configuredProviders()) {
     if ((blockedUntil.get(p.id) ?? 0) > now) continue;
     // gpt-oss raisonne avant de répondre : son raisonnement compte dans max_tokens, d'où la marge.

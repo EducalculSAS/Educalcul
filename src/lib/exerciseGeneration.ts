@@ -29,7 +29,7 @@ import { runStructuredQualityGuard } from "@/lib/ai/qualityGuard";
 import { runPhotoExerciseGeneration } from "@/lib/exerciseFromPhoto";
 import { buildCourseLevelContext } from "@/lib/ai/courseContext";
 import { checkExerciseFigures } from "@/lib/figures/checkContent";
-import { answerShownInStatement, stripStatementLeaks } from "@/lib/ai/statementLeaks";
+import { answerShownInStatement, stripPartMention, stripStatementLeaks } from "@/lib/ai/statementLeaks";
 import { REVIEW_SCHEMA, REVIEW_SYSTEM, collectQuestions, hasBrokenTable, hasChainedCalculation, parseReview, removeQuestions, reviewPrompt } from "@/lib/ai/exerciseReview";
 import { hasRoutedProviders, withProviderRoute } from "@/lib/llmProviders";
 import { generateStructuredContentWithSchema } from "@/lib/llm";
@@ -255,7 +255,7 @@ ${EDUFIG_PROMPT_GUIDE}
   ? "introduction contient 1 à 2 paragraphes RICH_TEXT de mise en situation."
   : "introduction est exactement []."}
 • ${options.firstBatch
-  ? `title et description décrivent l'exercice complet de ${options.totalQuestions} questions.`
+  ? `title et description décrivent l'exercice complet de ${options.totalQuestions} questions, sans jamais parler de « partie » (l'élève voit un seul exercice).`
   : "title et description peuvent être des chaînes vides."}
 • Aucun id n'est produit : le serveur crée des ids uniques.
 • Recalcule toutes les réponses et explications. Ne conserve jamais de texte d'autocorrection.
@@ -333,6 +333,7 @@ async function runExerciseGenerationRouted(
     });
 
     let courseContext = "";
+    let coursePlan = "";
     if (linkedCourseId) {
       const { data: course } = await supabaseAdmin
         .from("courses")
@@ -340,7 +341,9 @@ async function runExerciseGenerationRouted(
         .eq("id", linkedCourseId)
         .single();
       if (course) {
-        courseContext = `\nL'exercice est lié au cours ci-dessous. Reste strictement dans ses notions et ses méthodes, au niveau de ses exercices, sans recopier son texte. Quand une question porte sur une figure (géométrie, repère, statistiques, probabilités), fournis-la au format edufig, conforme aux données de l'énoncé.\n${COURSE_QUALITY_RULES}\n${buildCourseLevelContext(String(course.title || ""), course.content_json)}\n`;
+        const levelContext = buildCourseLevelContext(String(course.title || ""), course.content_json);
+        coursePlan = levelContext.split("\n\nNotions")[0];
+        courseContext = `\nL'exercice est lié au cours ci-dessous. Reste strictement dans ses notions et ses méthodes, au niveau de ses exercices, sans recopier son texte. N'utilise aucune propriété, aucun théorème ni aucune méthode absents de ce cours, même s'ils sont au programme du niveau (par exemple ni Pythagore, ni Thalès, ni trigonométrie si le cours n'en parle pas). Quand une question porte sur une figure (géométrie, repère, statistiques, probabilités), fournis-la au format edufig, conforme aux données de l'énoncé.\n${COURSE_QUALITY_RULES}\n${levelContext}\n`;
         // Exercices déjà créés pour ce cours (lots en parallèle) : l'IA choisit un autre sujet, un autre contexte et un
         // autre titre, au lieu de produire trois fois « Repérage dans le plan ».
         const { data: siblings } = await supabaseAdmin
@@ -361,7 +364,7 @@ async function runExerciseGenerationRouted(
     if (totalQuestions > 1) {
       try {
         const plan = (await generate(
-          `Sujet : ${subject}\nNiveau : ${level}\n${instructions?.trim() ? `Consignes : ${instructions.trim()}` : ""}`,
+          `Sujet : ${subject}\nNiveau : ${level}\n${instructions?.trim() ? `Consignes : ${instructions.trim()}` : ""}${coursePlan ? `\nChaque sous-thème relève uniquement de ce cours (aucune notion d'un autre chapitre) :\n${coursePlan}` : ""}`,
           `Tu conçois une évaluation de mathématiques. Retourne uniquement {"angles":["..."]} avec exactement ${totalQuestions} sous-thèmes distincts, complémentaires, courts et sans HTML ni LaTeX.`,
           topicAnglesSchema(totalQuestions),
           0.3,
@@ -515,7 +518,7 @@ ${courseContext}`;
     const combined = sanitizeStructuredExerciseDraft(
       {
         title: first?.title || `Exercice : ${subject}`,
-        description: first?.description || "",
+        description: stripPartMention(first?.description || ""),
         introduction: first?.introduction || [],
         questions: results
           .flatMap((result) => result.draft.questions)

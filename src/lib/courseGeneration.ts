@@ -1,4 +1,5 @@
 import { getProgrammePromptBlock } from "@/lib/programmes-nationaux";
+import { withProviderRoute } from "@/lib/llmProviders";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import {
@@ -479,7 +480,16 @@ function blockingIssues(
   return lessonIssues;
 }
 
-export async function runCourseGeneration(
+/** Génération aiguillée vers Claude Haiku 5.5 (ou les fournisseurs gratuits) quand leurs clés sont renseignées. */
+export function runCourseGeneration(
+  generationId: string,
+  params: CourseGenerationParams,
+  adminId: number,
+): Promise<void> {
+  return withProviderRoute(() => runCourseGenerationRouted(generationId, params, adminId));
+}
+
+async function runCourseGenerationRouted(
   generationId: string,
   params: CourseGenerationParams,
   adminId: number,

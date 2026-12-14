@@ -1,4 +1,5 @@
 import { EDUFIG_PROMPT_GUIDE } from "@/lib/figures/promptGuide";
+import { withProviderRoute } from "@/lib/llmProviders";
 import { getProgrammePromptBlock } from "@/lib/programmes-nationaux";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { auditLog, AuditAction } from "@/lib/auditLog";
@@ -158,7 +159,16 @@ ${EDUFIG_PROMPT_GUIDE}
 • Réponds uniquement avec le JSON demandé.`;
 }
 
-export async function runQuizGeneration(
+/** Génération aiguillée vers Claude Haiku 5.5 (ou les fournisseurs gratuits) quand leurs clés sont renseignées. */
+export function runQuizGeneration(
+  generationId: string,
+  params: QuizGenerationParams,
+  adminId: number,
+): Promise<void> {
+  return withProviderRoute(() => runQuizGenerationRouted(generationId, params, adminId));
+}
+
+async function runQuizGenerationRouted(
   generationId: string,
   params: QuizGenerationParams,
   adminId: number,

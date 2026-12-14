@@ -52,3 +52,11 @@ export function answerShownInStatement(html: string, answer: unknown): boolean {
   const escaped = a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?:=|≈|est (?:bien |donc |de |égal à )?)\\s*${escaped}(?![0-9])`).test(text);
 }
+
+/** « Partie 1 sur 2 : … », « Première partie de l'exercice… » : la génération se fait par parties, pas l'exercice. */
+export function stripPartMention(text: string): string {
+  return text
+    .replace(/^\s*(?:partie\s*\d+\s*(?:sur|\/)\s*\d+|premi[eè]re\s+partie(?:\s+(?:de\s+l['’]exercice|d['’]un\s+exercice)[^:.,]*)?)\s*[:.,\-–]?\s*/i, "")
+    .replace(/^\p{Ll}/u, (c) => c.toUpperCase())
+    .trim();
+}

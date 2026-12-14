@@ -1,6 +1,7 @@
 import { getClientIp } from "@/lib/apiAuth";
 import { NextRequest } from "next/server";
 import { generateStructuredContent } from "@/lib/llm";
+import { withProviderRoute } from "@/lib/llmProviders";
 import { requireRole } from "@/lib/apiAuth";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
@@ -37,7 +38,7 @@ Réponds UNIQUEMENT avec un JSON de la forme :
 Chaque sous-tableau de "rows" doit avoir le même nombre de colonnes que "headers". Utilise des symboles mathématiques unicode (↗, ↘, ∞, ‖, etc.) directement dans le texte des cellules.`;
 
   try {
-    const result = (await generateStructuredContent(description, systemPrompt, 0.4)) as { rows?: unknown[]; [key: string]: unknown };
+    const result = (await withProviderRoute(() => generateStructuredContent(description, systemPrompt, 0.4))) as { rows?: unknown[]; [key: string]: unknown };
     const headers = Array.isArray(result?.headers) ? result.headers.map(String) : [];
     const rows = Array.isArray(result?.rows)
       ? result.rows.map((r) => (Array.isArray(r) ? r.map(String) : []))
