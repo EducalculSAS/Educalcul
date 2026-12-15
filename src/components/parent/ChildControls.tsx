@@ -86,7 +86,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
   return (
     <section className="mb-8" aria-label="Objectifs et contrôle">
       <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
-        <h2 className="text-xl font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)] flex items-center gap-2"><Emblem3D kind="target" size={28} float={false} />Objectifs et contrôle</h2>
+        <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-2"><Emblem3D kind="target" size={28} float={false} />Objectifs et contrôle</h2>
         <div className="flex items-center gap-2 text-sm">
           {saved && <span className="text-green-600 font-semibold flex items-center gap-1"><Check className="w-4 h-4" /> {saved}</span>}
           <GlassButton href={`/parent/child/${childId}/bulletin`} variant="navy" size="sm">

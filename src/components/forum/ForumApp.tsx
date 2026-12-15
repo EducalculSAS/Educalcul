@@ -26,6 +26,12 @@ const FILTERS: { id: ForumFilter; label: string }[] = [
   { id: "solved", label: "Résolus" },
 ];
 
+/** Libellés courts, téléphone uniquement : les 5 options doivent tenir sur une ligne. */
+const SHORT_FILTER_LABELS: Partial<Record<ForumFilter, string>> = {
+  mine: "Miens",
+  unanswered: "Sans rép.",
+};
+
 const SORTS: { id: ForumSort; label: string }[] = [
   { id: "activity", label: "Activité récente" },
   { id: "new", label: "Nouveaux sujets" },
@@ -197,9 +203,18 @@ export default function ForumApp({ role }: { role: ForumRole }) {
             <GlassSegmentedControl
               size="sm"
               nowrap
+              className="!w-full md:!w-fit [&_button]:flex-1 md:[&_button]:flex-none [&_button]:!px-1 [&_button]:!text-[10px] sm:[&_button]:!px-3.5 sm:[&_button]:!text-xs"
               value={filter}
               onChange={(v) => setParams({ f: v === "all" ? null : v })}
-              options={FILTERS.map((f) => ({ id: f.id, label: f.label }))}
+              options={FILTERS.map((f) => ({
+                id: f.id,
+                label: SHORT_FILTER_LABELS[f.id] ? (
+                  <>
+                    <span className="sm:hidden">{SHORT_FILTER_LABELS[f.id]}</span>
+                    <span className="hidden sm:inline">{f.label}</span>
+                  </>
+                ) : f.label,
+              }))}
             />
             <select
               aria-label="Trier les sujets"

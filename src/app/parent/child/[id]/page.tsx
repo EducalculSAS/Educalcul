@@ -113,7 +113,7 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
         <div className="absolute bottom-0 left-0 w-48 h-48 bg-[var(--greek-gold)]/10 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl" />
         <div className="container mx-auto max-w-6xl relative z-10">
           <div className="mb-6">
-            <GlassButton href="/parent/children" variant="ghost" size="sm">
+            <GlassButton href="/parent/children" variant="light" size="sm">
               <ArrowLeft className="w-4 h-4" /> Mes enfants
             </GlassButton>
           </div>

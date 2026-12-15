@@ -97,7 +97,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
     });
     const data = await res.json();
     if (res.ok) {
-      setToast("Ticket envoyé. Un admin vous répondra bientôt.");
+      setToast("Message envoyé. Un admin vous répondra bientôt.");
       setTimeout(() => setToast(null), 4000);
       setShowForm(false);
       setForm({ subject: "", message: "", priority: "normal" });
@@ -134,6 +134,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
 
       {/* Hero */}
       <PageHero
+        back={{ href: role === "child" ? "/child/dashboard" : "/parent/dashboard", label: "Tableau de bord" }}
         emblem="mail"
         title="Support"
         badge="Aide"
@@ -188,7 +189,10 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
 
         {/* Liste des tickets */}
         <div>
-          <h2 className="font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)] mb-4">Mes tickets ({tickets.length})</h2>
+          <div className="flex items-center gap-3 mb-4">
+            <Emblem3D kind="mail" size={28} float={false} />
+            <h2 className="text-xl font-bold text-[var(--greek-blue)]">Mes messages ({tickets.length})</h2>
+          </div>
           {loading ? (
             <div className="flex justify-center py-12 text-[var(--greek-blue)]"><LoaderDots size="md" /></div>
           ) : tickets.length === 0 ? (

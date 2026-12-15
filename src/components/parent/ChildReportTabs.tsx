@@ -148,9 +148,10 @@ export default function ChildReportTabs({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-[rgba(197,161,72,0.25)]">
-              <h3 className="font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-2">
+                <Emblem3D kind="calendar" size={28} float={false} />
                 Historique d&apos;activité ({activities.length})
-              </h3>
+              </h2>
             </div>
             <div className="divide-y divide-[var(--greek-gold)]/10 max-h-[600px] overflow-y-auto">
               {activities.length === 0 ? (
@@ -162,7 +163,7 @@ export default function ChildReportTabs({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-gray-800 text-sm truncate">{a.title}</p>
-                    <p className="text-xs text-gray-400">{a.type} · {formatDate(a.date)}</p>
+                    <p className="text-xs text-gray-400">{a.title && a.title !== a.type ? `${a.type} · ` : ""}{formatDate(a.date)}</p>
                   </div>
                   {a.score && (
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${a.status === "success" ? "bg-green-100 text-green-700" : a.status === "failure" ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"}`}>
@@ -179,10 +180,10 @@ export default function ChildReportTabs({
 
           <div className="space-y-5">
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-              <h3 className="font-bold text-[var(--greek-blue)] mb-4 font-[family-name:var(--font-display)] flex items-center gap-2">
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
                 <Emblem3D kind="target" size={28} float={false} />
                 Réussite par matière
-              </h3>
+              </h2>
               {subjectStats.length === 0 ? (
                 <p className="text-sm text-gray-400 italic">Aucune donnée disponible</p>
               ) : subjectStats.map((s) => {
@@ -191,25 +192,31 @@ export default function ChildReportTabs({
                   <div key={s.subject} className="mb-4">
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium text-gray-700 truncate">{s.subject}</span>
-                      <span className={`font-bold ml-2 ${pct >= 70 ? "text-green-600" : pct >= 40 ? "text-orange-600" : "text-red-600"}`}>{pct}%</span>
+                      {s.total === 0
+                        ? <span className="ml-2 text-xs text-gray-500">Pas encore de réponse</span>
+                        : <span className={`font-bold ml-2 ${pct >= 70 ? "text-green-600" : pct >= 40 ? "text-orange-600" : "text-red-600"}`}>{pct}%</span>}
                     </div>
-                    <div className="w-full bg-[var(--greek-gold)]/10 rounded-full h-2">
-                      <div className={`h-2 rounded-full transition-all ${pct >= 70 ? "bg-green-500" : pct >= 40 ? "bg-orange-500" : "bg-red-500"}`} style={{ width: `${pct}%` }} />
-                    </div>
-                    <p className="text-xs text-gray-400 mt-0.5">{s.correct}/{s.total} corrects</p>
+                    {s.total > 0 && (
+                      <>
+                        <div className="w-full bg-[var(--greek-gold)]/10 rounded-full h-2">
+                          <div className={`h-2 rounded-full transition-all ${pct >= 70 ? "bg-green-500" : pct >= 40 ? "bg-orange-500" : "bg-red-500"}`} style={{ width: `${pct}%` }} />
+                        </div>
+                        <p className="text-xs text-gray-400 mt-0.5">{s.correct}/{s.total} corrects</p>
+                      </>
+                    )}
                   </div>
                 );
               })}
             </div>
 
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-              <h3 className="font-bold text-[var(--greek-blue)] mb-4 font-[family-name:var(--font-display)] flex items-center gap-2">
+              <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
                 <Emblem3D kind="stairs" size={28} float={false} />
                 Résumé
-              </h3>
+              </h2>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between"><span className="text-gray-500">Total activités</span><span className="font-bold text-gray-800">{stats.totalActivities}</span></div>
-                <div className="flex justify-between"><span className="text-gray-500">Exercices réussis</span><span className="font-bold text-green-600">{Math.round(stats.exercisesDone * stats.successRate / 100)} / {stats.exercisesDone}</span></div>
+                <div className="flex justify-between"><span className="text-gray-500">Exercices réussis</span><span className={`font-bold ${Math.round(stats.exercisesDone * stats.successRate / 100) > 0 ? "text-green-600" : "text-gray-800"}`}>{Math.round(stats.exercisesDone * stats.successRate / 100)} / {stats.exercisesDone}</span></div>
                 <div className="flex justify-between"><span className="text-gray-500">Quiz complétés</span><span className="font-bold text-gray-800">{stats.quizzesTaken}</span></div>
                 {stats.avgScore > 0 && <div className="flex justify-between"><span className="text-gray-500">Score moyen quiz</span><span className={`font-bold ${stats.avgScore >= 70 ? "text-green-600" : stats.avgScore >= 50 ? "text-orange-500" : "text-red-500"}`}>{stats.avgScore}%</span></div>}
               </div>
