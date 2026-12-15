@@ -94,13 +94,6 @@ export default function QuizDetailClient({
     return (
       <div className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] z-50 bg-white flex flex-col overflow-hidden">
         <div className="flex items-center gap-3 p-4 border-b border-[var(--greek-gold)] bg-[var(--greek-blue)] text-white shrink-0">
-          <GlassIconButton
-            icon={ArrowLeft}
-            onClick={() => { if (isPreview) { window.close(); } else { setStarted(false); } }}
-            color="white"
-            className="flex-shrink-0"
-            aria-label="Retour à l'aperçu"
-          />
           <h1 className="text-lg font-bold truncate flex-1"><MathText text={quiz.title} /></h1>
           <GlassCloseButton
             variant="dark"
@@ -111,6 +104,7 @@ export default function QuizDetailClient({
         </div>
         <div className="flex-1 overflow-hidden">
           <QuizViewer
+            embedded
             key={attemptKey}
             quiz={quiz}
             forceNewAttempt={forceNewAttempt}

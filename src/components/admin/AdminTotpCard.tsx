@@ -6,6 +6,8 @@ import { supabase } from "@/lib/supabaseClient";
 import { CheckCircle, KeyRound, Loader2 } from "lucide-react";
 import TwoFactorSessions from "@/components/TwoFactorSessions";
 import { errMessage } from "@/lib/safeError";
+import { useConfirm } from "@/components/ConfirmDialog";
+import GlassButton from "@/components/ui/GlassButton";
 
 /** Carte "Authentification à deux facteurs" du profil admin. */
 export default function AdminTotpCard() {
@@ -15,6 +17,7 @@ export default function AdminTotpCard() {
   const [regenerating, setRegenerating] = useState(false);
   const [newCodes, setNewCodes] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   useEffect(() => {
     (async () => {
@@ -34,6 +37,10 @@ export default function AdminTotpCard() {
   }, []);
 
   const regenerate = async () => {
+    const ok = await confirm("Les codes de secours actuels ne fonctionneront plus. Les nouveaux s'afficheront une seule fois : prépare-toi à les noter.", {
+      title: "Régénérer les codes de secours ?", confirmLabel: "Régénérer",
+    });
+    if (!ok) return;
     setRegenerating(true);
     setError(null);
     try {
@@ -76,7 +83,7 @@ export default function AdminTotpCard() {
               <div className="grid grid-cols-2 gap-2 mb-3 p-3 rounded-lg bg-gray-50 border border-gray-200 font-mono text-xs text-gray-700">
                 {newCodes.map(c => <div key={c}>{c}</div>)}
               </div>
-              <button onClick={() => setNewCodes(null)} className="text-xs font-semibold text-[var(--greek-gold)]">J&apos;ai noté les codes</button>
+              <GlassButton onClick={() => setNewCodes(null)} variant="navy" size="sm">J&apos;ai noté les codes</GlassButton>
             </div>
           ) : (
             <div className="flex items-center justify-between">
@@ -84,14 +91,10 @@ export default function AdminTotpCard() {
                 <KeyRound className="w-3.5 h-3.5" />
                 {remaining ?? "…"} code(s) de secours restant(s)
               </span>
-              <button
-                onClick={regenerate}
-                disabled={regenerating}
-                className="text-xs font-semibold text-[var(--greek-blue)] hover:underline disabled:opacity-50 flex items-center gap-1"
-              >
+              <GlassButton onClick={regenerate} disabled={regenerating} variant="ghost" size="sm">
                 {regenerating && <Loader2 className="w-3 h-3 animate-spin" />}
                 Régénérer
-              </button>
+              </GlassButton>
             </div>
           )}
         </div>

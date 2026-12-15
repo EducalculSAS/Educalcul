@@ -106,7 +106,7 @@ export async function gradeAnswers({ exercise, pages, answers, inlineText }: Gra
                 body: JSON.stringify({ ...(exerciseId === "demo" ? { kind: "exercise" } : {}), items: toGrade.map(({ block, answer }) => ({ block_id: block.id, answer })) }),
               }).then(async (r) => {
                 const d = await r.json();
-                if (!r.ok) throw new Error(d.error || "Correction indisponible, réessaie.");
+                if (!r.ok) throw new Error(r.status === 401 ? "Ta connexion a expiré : recharge la page pour envoyer ta copie (tes réponses restent affichées)." : r.status >= 500 || !d.error ? "Correction indisponible, réessaie." : d.error);
                 return d.results as ExerciseGradeResult[];
               }),
             ],

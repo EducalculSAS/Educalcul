@@ -74,10 +74,12 @@ export interface CourseViewerProps {
   onComplete?: () => void;
   onChapterComplete?: (chapterIndex: number) => void;
   onBack?: () => void;
+  /** Affiché sous une barre qui porte déjà le titre et la croix : pas de second bouton retour ni de titre répété. */
+  embedded?: boolean;
   reviewMode?: boolean;
 }
 
-export default function CourseViewer({ course, onComplete, onChapterComplete, onBack, reviewMode }: CourseViewerProps) {
+export default function CourseViewer({ course, onComplete, onChapterComplete, onBack, embedded = false, reviewMode }: CourseViewerProps) {
   // Calia se pose au-dessus de la barre « Précédent / Suivant » au lieu de la recouvrir.
   const caliaFloorRef = useCaliaFloor();
   const { setPageContext } = useAITutor();
@@ -625,7 +627,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
         {/* Header */}
         <div className="h-14 border-b border-[var(--greek-gold)] flex items-center px-3 md:px-4 gap-1.5 md:gap-2 bg-[var(--greek-cream)] shrink-0 z-10">
           {/* Flèche retour */}
-          {onBack && (
+          {onBack && !embedded && (
             <GlassIconButton icon={ChevronLeft} onClick={onBack} color="navy" size="sm" aria-label="Retour à l'aperçu" />
           )}
           {/* Menu burger */}

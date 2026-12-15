@@ -44,6 +44,20 @@ export function useInlineTextVerify(exercise: ExerciseViewerProps["exercise"], a
           points: block.points,
         }),
       });
+      // Erreur serveur ou session expirée : ce n'est PAS une mauvaise réponse, l'essai n'est pas compté.
+      if (!res.ok) {
+        setInlineText((prev) => ({
+          ...prev,
+          [block.id]: {
+            attempts: attemptsSoFar,
+            status: "unavailable",
+            feedback: res.status === 401
+              ? "Ta connexion a expiré : recharge la page pour continuer (tes réponses restent affichées)."
+              : "Correction indisponible pour le moment. Réessaie dans quelques secondes.",
+          },
+        }));
+        return;
+      }
       const data = await res.json();
       if (data.unavailable) {
         setInlineText((prev) => ({

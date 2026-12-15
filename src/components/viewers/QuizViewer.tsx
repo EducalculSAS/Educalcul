@@ -47,6 +47,8 @@ export interface QuizViewerProps {
   };
   onComplete?: (score: number, totalPoints: number, timeSpent: number) => void;
   onBack?: () => void;
+  /** Affiché sous une barre qui porte déjà le titre et la croix : pas de second bouton retour ni de titre répété. */
+  embedded?: boolean;
   reviewMode?: boolean;
   /** Force le démarrage d'une nouvelle tentative (ignore la progression précédemment terminée) */
   forceNewAttempt?: boolean;
@@ -71,7 +73,7 @@ export interface QuizViewerProps {
   };
 }
 
-export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, forceNewAttempt, bestScorePercent, openCorrection, initialProgress, adminMode }: QuizViewerProps) {
+export default function QuizViewer({ quiz, onComplete, onBack, embedded = false, reviewMode, forceNewAttempt, bestScorePercent, openCorrection, initialProgress, adminMode }: QuizViewerProps) {
   // Calia se pose au-dessus de la barre « Précédent / Suivant » au lieu de la recouvrir.
   const caliaFloorRef = useCaliaFloor();
   const questions = quiz.content_json || [];
@@ -127,6 +129,20 @@ export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, force
           points: q.points,
         }),
       });
+      // Erreur serveur ou session expirée : ce n'est PAS une mauvaise réponse, l'essai n'est pas compté.
+      if (!res.ok) {
+        setInlineText((prev) => ({
+          ...prev,
+          [idx]: {
+            attempts: attemptsSoFar,
+            status: "unavailable",
+            feedback: res.status === 401
+              ? "Ta connexion a expiré : recharge la page pour continuer (tes réponses restent affichées)."
+              : "Correction indisponible pour le moment. Réessaie dans quelques secondes.",
+          },
+        }));
+        return;
+      }
       const data = await res.json();
       if (data.unavailable) {
         setInlineText((prev) => ({
@@ -462,7 +478,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, force
             }),
           }).then(async (r) => {
             const d: QuizGradeResponse = await r.json().catch(() => ({}));
-            if (!r.ok && !d.unavailable) throw new Error(d.error || "Correction indisponible, réessaie.");
+            if (!r.ok && !d.unavailable) throw new Error(r.status === 401 ? "Ta connexion a expiré : recharge la page pour envoyer tes réponses (elles restent affichées)." : r.status >= 500 || !d.error ? "Correction indisponible, réessaie." : d.error);
             return d;
           });
         }),
@@ -646,12 +662,14 @@ export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, force
       <div className="bg-[var(--greek-cream)] border-b border-[var(--greek-gold)] shrink-0">
         <div className="px-4 py-3 md:px-6 md:py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            {onBack && (
+            {onBack && !embedded && (
               <GlassIconButton icon={ArrowLeft} onClick={onBack} color="navy" size="sm" aria-label="Retour" />
             )}
-            <h3 className="font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)] truncate">
-              <MathText text={quiz.title} />
-            </h3>
+            {!embedded && (
+              <h3 className="font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)] truncate">
+                <MathText text={quiz.title} />
+              </h3>
+            )}
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
             <div aria-label="Temps restant" className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold border ${isLowTime ? "bg-red-50 border-red-400 text-red-600 animate-pulse" : "bg-[var(--greek-blue)]/10 border-[var(--greek-gold)] text-[var(--greek-blue)]"}`}>
@@ -683,11 +701,11 @@ export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, force
                 {currentQuestionIndex + 1}
               </span>
               <span className="text-gray-400 font-medium text-sm">
-                / {questions.length} Question{questions.length > 1 ? "s" : ""}
+                / {questions.length} question{questions.length > 1 ? "s" : ""}
               </span>
             </div>
             <div className="px-3 py-1 bg-[var(--greek-cream)] rounded-full text-xs font-bold text-[var(--greek-bronze)] border border-[rgba(197,161,72,0.25)]">
-              {currentQuestion.points} Points
+              {currentQuestion.points} point{currentQuestion.points > 1 ? "s" : ""}
             </div>
           </div>
 
@@ -1025,7 +1043,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, reviewMode, force
                 </>
               ) : (
                 <>
-                  Valider et Terminer
+                  Valider et terminer
                   <CheckCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
                 </>
               )}

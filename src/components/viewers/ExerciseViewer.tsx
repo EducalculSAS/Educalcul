@@ -61,6 +61,8 @@ export interface ExerciseViewerProps {
   };
   onComplete?: (score: number, totalPoints: number) => void;
   onBack?: () => void;
+  /** Affiché sous une barre qui porte déjà le titre et la croix : pas de second bouton retour ni de titre répété. */
+  embedded?: boolean;
   reviewMode?: boolean;
   /** Force le démarrage d'une nouvelle tentative (ignore la progression précédemment terminée) */
   forceNewAttempt?: boolean;
@@ -105,6 +107,7 @@ export default function ExerciseViewer({
   exercise,
   onComplete,
   onBack,
+  embedded = false,
   reviewMode,
   forceNewAttempt,
   bestScorePercent,
@@ -404,12 +407,14 @@ export default function ExerciseViewer({
       {/* Header */}
       <div className="bg-[var(--greek-cream)] border-b border-[var(--greek-gold)] px-4 py-3 md:px-6 md:py-4 flex items-center gap-3 justify-between shrink-0">
         <div className="flex items-center gap-3">
-          {onBack && (
+          {onBack && !embedded && (
             <GlassIconButton icon={ArrowLeft} onClick={() => { saveTimeSpent(); onBack(); }} color="navy" size="sm" aria-label="Retour" />
           )}
-          <h3 className="font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)]">
-            <MathText text={exercise.title} />
-          </h3>
+          {!embedded && (
+            <h3 className="font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)]">
+              <MathText text={exercise.title} />
+            </h3>
+          )}
         </div>
         <div className="text-sm font-medium text-[var(--greek-blue)] bg-[var(--greek-blue)]/10 border border-[var(--greek-gold)] px-3 py-1 rounded-full">
           {/* "questions liées" (voir plan) sont les seules à produire plusieurs
@@ -848,7 +853,7 @@ export default function ExerciseViewer({
             </>
           ) : (
             <>
-              Valider et Terminer <CheckCircle className="w-4 h-4" />
+              Valider et terminer <CheckCircle className="w-4 h-4" />
             </>
           )}
         </GlassButton>
