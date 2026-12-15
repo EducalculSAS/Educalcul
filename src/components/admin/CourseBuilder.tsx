@@ -313,7 +313,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
           </GlassButton>
           <GlassButton size="sm" variant="navy" onClick={addChapter}>
             <Plus size={16} />
-            Ajouter un Chapitre
+            Ajouter un chapitre
           </GlassButton>
         </div>
       </div>

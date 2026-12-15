@@ -356,6 +356,8 @@ export default function ExerciseBuilder({
     };
     setPages([...pages, newPage]);
     setExpandedPages(new Set([...expandedPages, newPage.id]));
+    // Une page vide ne sert à rien : on ouvre directement le choix du type de question.
+    setAddBlockMenuFor(newPage.id);
   };
 
   const updatePage = (id: string, updates: Partial<Page>) => {
@@ -597,10 +599,12 @@ export default function ExerciseBuilder({
 
       {pages.length === 0 ? (
         <div className="text-center py-8 border-2 border-dashed border-[rgba(197,161,72,0.25)] rounded-xl bg-gray-50">
-          <p className="text-gray-500 mb-2">Aucun contenu</p>
-          <p className="text-sm text-gray-400">
-            Ajoutez une page pour commencer
-          </p>
+          <p className="text-gray-500 mb-3">Aucune question pour l&apos;instant</p>
+          <div className="flex justify-center">
+            <GlassButton onClick={addPage} variant="navy" size="sm">
+              <Plus className="w-4 h-4" /> Ajouter la première question
+            </GlassButton>
+          </div>
         </div>
       ) : (
         <div className="space-y-4">

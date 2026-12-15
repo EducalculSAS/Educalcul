@@ -132,7 +132,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
               <span className="w-5 h-5 rounded-full bg-[var(--greek-blue)] text-white flex items-center justify-center text-[10px] font-black">2</span>
               Paramètres pédagogiques
             </h3>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1.5">Niveau scolaire</label>
                 {!editingQuiz && currentFolderLevel ? (
@@ -198,7 +198,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
                 </select>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-4 mt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1.5">Type</label>
                 <select
@@ -212,34 +212,34 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Durée (minutes)</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Temps limite (min)</label>
                 <input
                   type="number" min="0"
-                  value={formData.time_limit_minutes}
+                  value={formData.time_limit_minutes || ""}
                   onChange={(e) => setFormData({ ...formData, time_limit_minutes: parseInt(e.target.value) || 0 })}
                   className="w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20 bg-white"
-                  placeholder="0 = illimité"
+                  placeholder="Sans limite"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Score minimum requis (%)</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Score pour réussir (%)</label>
                 <input
                   type="number" min="0" max="100"
                   inputMode="numeric"
                   value={formData.min_score_percent || ""}
                   onChange={(e) => setFormData({ ...formData, min_score_percent: Math.min(100, parseInt(e.target.value) || 0) })}
                   className="w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20 bg-white"
-                  placeholder="0 = pas de minimum"
+                  placeholder="Aucun minimum"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Essais max</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">Nombre d&apos;essais</label>
                 <input
                   type="number" min="0"
-                  value={formData.max_attempts}
+                  value={formData.max_attempts || ""}
                   onChange={(e) => setFormData({ ...formData, max_attempts: parseInt(e.target.value) || 0 })}
                   className="w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20 bg-white"
-                  placeholder="0 = illimité"
+                  placeholder="Illimité"
                 />
               </div>
             </div>
