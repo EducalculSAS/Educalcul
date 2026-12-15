@@ -12,6 +12,7 @@ const cinzel = Cinzel({
   display: "swap",
 });
 import { ToastProvider } from "@/components/Toast";
+import LabelAutoLink from "@/components/LabelAutoLink";
 import { ConfirmProvider } from "@/components/ConfirmDialog";
 import CookieBanner from "@/components/CookieBanner";
 import SessionStillHereModal from "@/components/SessionStillHereModal";
@@ -197,10 +198,11 @@ export default function RootLayout({
             <AnimationGovernor />
             <VisitBeacon />
             <SeasonalDecor />
-        <PasswordRecoveryRedirect />
+            <PasswordRecoveryRedirect />
             <JsxFigureEnhancer />
             <EduFigEnhancer />
             <NavProgress />
+            <LabelAutoLink />
           </ConfirmProvider>
         </ToastProvider>
       </body>

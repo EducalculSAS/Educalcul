@@ -219,13 +219,17 @@ export default function ConnexionClient() {
         <form onSubmit={handleLogin} className="space-y-4">
           {/* Identifiant */}
           <div>
-            <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
+            <label htmlFor="login-identifier" className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
               Email ou pseudo
             </label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--text-muted)" }} />
               <input
+                id="login-identifier"
                 type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={identifier}
                 onChange={e => setIdentifier(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all outline-none"
@@ -241,7 +245,7 @@ export default function ConnexionClient() {
           {/* Mot de passe */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold" style={{ color: "var(--greek-blue)" }}>Mot de passe</label>
+              <label htmlFor="login-password" className="text-xs font-bold" style={{ color: "var(--greek-blue)" }}>Mot de passe</label>
               <Link href="/auth/forgot-password" className="text-xs font-medium hover:underline transition-colors" style={{ color: "var(--greek-gold-text)" }}>
                 Mot de passe oublié ?
               </Link>
@@ -249,7 +253,9 @@ export default function ConnexionClient() {
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--text-muted)" }} />
               <input
+                id="login-password"
                 type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 className="w-full pl-10 pr-10 py-3 rounded-xl text-sm transition-all outline-none"

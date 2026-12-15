@@ -151,10 +151,12 @@ function TwoFactorVerifyContent() {
 
         <form onSubmit={handleVerify} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
+            <label htmlFor="twofa-code" className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
               Code de vérification
             </label>
             <input
+              id="twofa-code"
+              autoComplete="one-time-code"
               type="text"
               inputMode="text"
               autoFocus

@@ -2,7 +2,7 @@
 
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import LoaderDots from "@/components/LoaderDots";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import PasswordStrength from "@/components/PasswordStrength";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -26,21 +26,23 @@ const GoogleIcon = () => (
 
 /* ── Input helper ── */
 function Field({
-  label, icon, type = "text", value, onChange, placeholder, required, children, rightEl,
+  label, icon, type = "text", value, onChange, placeholder, required, children, rightEl, autoComplete,
 }: {
-  label: string; icon: React.ReactNode; type?: string;
+  label: string; icon: React.ReactNode; type?: string; autoComplete?: string;
   value: string; onChange: (v: string) => void;
   placeholder?: string; required?: boolean;
   children?: React.ReactNode; rightEl?: React.ReactNode;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
+      <label htmlFor={id} className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>
         {label}
       </label>
       <div className="relative">
         <span className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--text-muted)" }}>{icon}</span>
         <input
+          id={id} autoComplete={autoComplete}
           type={type} value={value} onChange={e => onChange(e.target.value)}
           className="w-full pl-10 pr-10 py-3 rounded-xl text-sm outline-none transition-all"
           style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.25)", color: "var(--greek-blue)" }}
@@ -204,20 +206,20 @@ export default function Inscription() {
     /* ── ÉTAPE 1 : Profil ── */
     <div key="s0" className="space-y-5">
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Prénom" icon={<User className="w-4 h-4" />} value={firstName} onChange={setFirstName} placeholder="Marie" required />
-        <Field label="Nom"    icon={<User className="w-4 h-4" />} value={lastName}  onChange={setLastName}  placeholder="Dupont" required />
+        <Field label="Prénom" icon={<User className="w-4 h-4" />} value={firstName} onChange={setFirstName} placeholder="Marie" autoComplete="given-name" required />
+        <Field label="Nom"    icon={<User className="w-4 h-4" />} value={lastName}  onChange={setLastName}  placeholder="Dupont" autoComplete="family-name" required />
       </div>
     </div>,
 
     /* ── ÉTAPE 2 : Sécurité ── */
     <div key="s1" className="space-y-4">
-      <Field label="Email" icon={<Mail className="w-4 h-4" />} type="email" value={email} onChange={setEmail} placeholder="parent@exemple.com" required />
+      <Field label="Email" icon={<Mail className="w-4 h-4" />} type="email" value={email} onChange={setEmail} placeholder="parent@exemple.com" autoComplete="email" required />
 
       <Field
         label="Mot de passe"
         icon={<Lock className="w-4 h-4" />}
         type={showPwd ? "text" : "password"}
-        value={password} onChange={setPassword} placeholder="••••••••" required
+        value={password} onChange={setPassword} placeholder="••••••••" autoComplete="new-password" required
         rightEl={
           <button type="button" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={showPwd} className="opacity-50 hover:opacity-100 transition-opacity" style={{ color: "var(--text-muted)" }}>
             {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -231,7 +233,7 @@ export default function Inscription() {
         label="Confirmer le mot de passe"
         icon={<Lock className="w-4 h-4" />}
         type={showPwd2 ? "text" : "password"}
-        value={confirmPassword} onChange={setConfirmPassword} placeholder="••••••••" required
+        value={confirmPassword} onChange={setConfirmPassword} placeholder="••••••••" autoComplete="new-password" required
         rightEl={
           <button type="button" onClick={() => setShowPwd2(v => !v)} aria-label={showPwd2 ? "Masquer la confirmation" : "Afficher la confirmation"} aria-pressed={showPwd2} className="opacity-50 hover:opacity-100 transition-opacity" style={{ color: "var(--text-muted)" }}>
             {showPwd2 ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

@@ -151,10 +151,11 @@ export default function CompleteGoogleProfile() {
 
           {/* Email (lecture seule) */}
           <div>
-            <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>Email</label>
+            <label htmlFor="google-email" className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>Email</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--text-muted)" }} />
               <input
+                id="google-email"
                 type="email" value={email} readOnly
                 className="w-full pl-10 pr-4 py-3 rounded-xl text-sm"
                 style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.2)", color: "var(--text-muted)", cursor: "not-allowed" }}
@@ -167,11 +168,13 @@ export default function CompleteGoogleProfile() {
           <div className="grid grid-cols-2 gap-3">
             {(["Prénom", "Nom"] as const).map((label, i) => (
               <div key={label}>
-                <label className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>{label}</label>
+                <label htmlFor={`google-name-${i}`} className="block text-xs font-bold mb-1.5" style={{ color: "var(--greek-blue)" }}>{label}</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--text-muted)" }} />
                   <input
+                    id={`google-name-${i}`}
                     type="text"
+                    autoComplete={i === 0 ? "given-name" : "family-name"}
                     value={i === 0 ? firstName : lastName}
                     onChange={e => i === 0 ? setFirstName(e.target.value) : setLastName(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none transition-all"
