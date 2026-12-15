@@ -53,9 +53,9 @@ export default function AdminShell({
       <PresenceTracker />
       <div className="min-h-screen bg-[var(--greek-cream)] flex">
         <AdminSidebar adminLevel={adminLevel} />
-        <div className="flex-1 lg:ml-64 pt-14 lg:pt-6 px-4 md:px-6 lg:px-8 pb-8 transition-all duration-300 min-w-0 overflow-x-hidden">
+        <main className="flex-1 lg:ml-64 pt-14 lg:pt-6 px-4 md:px-6 lg:px-8 pb-8 transition-all duration-300 min-w-0 overflow-x-hidden">
           {children}
-        </div>
+        </main>
         {/* Pastilles en haut à droite : générations unitaires, et un lot d'exercices en une seule pastille. */}
         <div className="fixed top-4 right-4 z-[1400] flex items-start gap-2">
           <ExerciseBatchWidget />

@@ -1,6 +1,7 @@
 "use client";
 
 import Emblem3D from "@/components/Emblem3D";
+import { copyText } from "@/lib/copyText";
 import { type PlanFeatureValues } from "@/types/plans";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import GlassSwitch from "@/components/ui/GlassSwitch";
@@ -415,8 +416,8 @@ export default function AdminSubscriptionsClient({
     if (res.ok) { showToast("success", "Code supprimé"); fetchCodes(); }
   };
 
-  const copyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
+  const copyCode = async (code: string) => {
+    if (!(await copyText(code))) { window.alert("Copie impossible : sélectionnez le code et copiez-le à la main."); return; }
     setCopiedCode(code);
     setTimeout(() => setCopiedCode(null), 2000);
   };

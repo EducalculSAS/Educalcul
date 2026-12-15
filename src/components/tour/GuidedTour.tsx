@@ -249,9 +249,17 @@ export default function GuidedTour({ role, onDone }: { role: TourRole; onDone?: 
           {!step.target && (index === 0 || last) && (
             <div className="flex justify-center mb-2"><Emblem3D kind={last ? "trophy" : "compass"} size={84} /></div>
           )}
-          <p className="text-[11px] font-bold text-[var(--greek-gold-text)] mb-1">
-            Étape {index + 1} sur {steps.length}
-          </p>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <p className="text-[11px] font-bold text-[var(--greek-gold-text)]">
+              Étape {index + 1} sur {steps.length}
+            </p>
+            {/* Sortie toujours visible dans la bulle : le bouton du coin peut être caché (bandeau cookies, clavier). */}
+            {!last && (
+              <GlassButton onClick={finish} variant="ghost" size="sm" className="!text-xs !py-1">
+                Quitter
+              </GlassButton>
+            )}
+          </div>
           <h2 className="text-lg font-bold text-[var(--greek-blue)] mb-1">{title}</h2>
           <p className="text-sm text-gray-600 leading-relaxed">{text}</p>
           <div className="mt-4 flex items-center justify-between gap-3">

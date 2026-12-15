@@ -1,6 +1,7 @@
 "use client";
  
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import { COURSE_FOLDER_COLORS as FOLDER_COLORS, FOLDER_ICONS } from "@/components/admin/folderStyle";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import GlassButton from "@/components/ui/GlassButton";
@@ -17,25 +18,28 @@ type CourseFolderModalProps = {
 
 export default function CourseFolderModal(props: CourseFolderModalProps) {
   const { editingFolder, setIsFolderModalOpen, setEditingFolder, setFolderFormData, handleSaveFolder, folderFormData } = props;
+  // Croix et Échap ferment de la même façon (formulaire remis à zéro).
+  const closeModal = () => {
+    setIsFolderModalOpen(false);
+    setEditingFolder(null);
+    setFolderFormData({
+      name: "",
+      status: "draft",
+      color: FOLDER_COLORS[0],
+      grade_level: "6eme",
+      icon: "",
+    });
+  };
+  useEscapeKey(true, closeModal);
   return (
     <div className="fixed inset-0 z-[1060] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 modal-overlay">
-    <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
+    <div role="dialog" aria-modal="true" aria-label={editingFolder ? "Modifier le dossier" : "Nouveau dossier"} className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
       <div className="px-6 py-4 border-b border-[rgba(197,161,72,0.25)] flex justify-between items-center bg-gray-50">
         <h3 className="text-lg font-bold text-gray-800">
           {editingFolder ? "Modifier le dossier" : "Nouveau dossier"}
         </h3>
         <GlassCloseButton
-          onClick={() => {
-            setIsFolderModalOpen(false);
-            setEditingFolder(null);
-            setFolderFormData({
-              name: "",
-              status: "draft",
-              color: FOLDER_COLORS[0],
-              grade_level: "6eme",
-              icon: "",
-            });
-          }}
+          onClick={closeModal}
         />
       </div>
       <form onSubmit={handleSaveFolder} className="p-6 space-y-4">

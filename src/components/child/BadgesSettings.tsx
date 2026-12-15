@@ -1,6 +1,7 @@
 "use client";
 
 import Emblem3D from "@/components/Emblem3D";
+import { useToast } from "@/components/Toast";
 import PageHero from "@/components/PageHero";
 import LoaderDots from "@/components/LoaderDots";
 import { useMemo, useState, useEffect } from "react";
@@ -38,6 +39,7 @@ export default function BadgesSettings({
     return fb?.length ? [...fb, null, null, null].slice(0, 3) : [null, null, null];
   });
   const [savingFeatured, setSavingFeatured] = useState(false);
+  const toast = useToast();
   const earnedSet = new Set(earnedIds);
 
   // Vérifie/attribue les nouveaux badges à chaque visite (mutation ; lecture
@@ -69,12 +71,14 @@ export default function BadgesSettings({
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return;
     setSavingFeatured(true);
-    await fetch("/api/child/featured-badges", {
+    const res = await fetch("/api/child/featured-badges", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ authId: session.user.id, badgeIds: featuredBadges }),
-    });
+    }).catch(() => null);
     setSavingFeatured(false);
+    if (res?.ok) toast.success("Badges mis en avant enregistrés.");
+    else toast.error("Impossible d'enregistrer tes badges. Réessaie.");
   };
 
   const equip = async (border?: string, color?: string) => {
@@ -84,9 +88,11 @@ export default function BadgesSettings({
     const body: { authId: string; equipped_border?: string; name_color?: string } = { authId: session.user.id };
     if (border !== undefined) body.equipped_border = border;
     if (color !== undefined) body.name_color = color;
-    await fetch("/api/child/equip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    setUser((u) => ({ ...u, ...(border !== undefined ? { equipped_border: border } : {}), ...(color !== undefined ? { name_color: color } : {}) }));
+    const res = await fetch("/api/child/equip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
     setEquipping(false);
+    if (!res?.ok) { toast.error("Impossible d'équiper ce style. Réessaie."); return; }
+    setUser((u) => ({ ...u, ...(border !== undefined ? { equipped_border: border } : {}), ...(color !== undefined ? { name_color: color } : {}) }));
+    toast.success(border !== undefined ? "Contour équipé." : "Couleur équipée.");
   };
 
   const earned = badges.filter((b) => earnedSet.has(b.id));

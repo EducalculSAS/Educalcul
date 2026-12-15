@@ -1,6 +1,7 @@
 "use client";
 
 import Emblem3D from "@/components/Emblem3D";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import { getLevelLabel } from "@/lib/constants";
 import { useVisiblePolling } from "@/lib/useVisiblePolling";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
@@ -292,10 +293,11 @@ function ExportModal({ users, title, onClose }: { users: User[]; title: string; 
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEscapeKey(true, onClose);
 
   return (
     <div className="fixed inset-0 z-[1060] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 modal-overlay">
-      <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-sm">
+      <div role="dialog" aria-modal="true" aria-label="Exporter" className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-sm">
         <div className="border-b border-[rgba(197,161,72,0.25)] px-6 py-4 flex items-center justify-between rounded-t-2xl">
           <h2 className="text-lg font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">Exporter</h2>
           <GlassCloseButton onClick={onClose} />
@@ -539,6 +541,10 @@ export default function AdminUsersClient({
     status: u.status, lat: u.latitude!, lng: u.longitude!, role: u.role,
     city: u.last_login_city, lastActive: u.last_active_at, isOnline: isOnline(u),
   }));
+
+  // Échap ferme les petites fenêtres de confirmation (pas le formulaire de création, pour ne rien perdre).
+  useEscapeKey(showBanModal, () => { setShowBanModal(false); setBanReason(""); setBanDays(null); });
+  useEscapeKey(showDeleteModal, () => setShowDeleteModal(false));
 
   return (
     <div className="space-y-6">
@@ -849,7 +855,7 @@ export default function AdminUsersClient({
       {/* ── MODAL: Ban / Unban ── */}
       {showBanModal && banTarget && (
         <div className="fixed inset-0 z-[1060] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-md">
+          <div role="dialog" aria-modal="true" aria-label="Bannir ou réactiver" className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-md">
             <div className="border-b border-[rgba(197,161,72,0.25)] px-8 py-5 flex items-center justify-between rounded-t-2xl">
               <h2 className={`text-xl font-bold font-[family-name:var(--font-display)] ${banTarget.status === "inactive" ? "text-green-600" : "text-orange-500"}`}>
                 {banTarget.status === "inactive" ? "Réactiver le compte" : "Bannir l'utilisateur"}
@@ -900,7 +906,7 @@ export default function AdminUsersClient({
       {/* ── MODAL: Supprimer ── */}
       {showDeleteModal && deleteTarget && (
         <div className="fixed inset-0 z-[1060] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-md">
+          <div role="dialog" aria-modal="true" aria-label="Supprimer le compte" className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-md">
             <div className="border-b border-[rgba(197,161,72,0.25)] px-8 py-5 flex items-center justify-between rounded-t-2xl">
               <h2 className="text-xl font-bold text-red-600 font-[family-name:var(--font-display)]">Supprimer le compte</h2>
               <GlassCloseButton onClick={() => setShowDeleteModal(false)} />

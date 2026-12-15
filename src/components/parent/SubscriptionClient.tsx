@@ -1,6 +1,7 @@
 "use client";
 
 import Emblem3D from "@/components/Emblem3D";
+import { copyText } from "@/lib/copyText";
 import SectionTitle from "@/components/SectionTitle";
 import { parseOrNull } from "@/lib/validate";
 import LoaderDots from "@/components/LoaderDots";
@@ -279,9 +280,9 @@ function SubscriptionPageContent({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- les fonctions de notification sont stables ; l'effet ne doit réagir qu'à la navigation
   }, [searchParams, isNewSignup, signupData, router]);
 
-  const copyCode = () => {
+  const copyCode = async () => {
     if (!myReferralCode?.code) return;
-    navigator.clipboard.writeText(myReferralCode.code);
+    if (!(await copyText(myReferralCode.code))) { toastError("Copie impossible : sélectionnez le code et copiez-le à la main."); return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

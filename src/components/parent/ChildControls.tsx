@@ -1,6 +1,7 @@
 "use client";
 
 import Emblem3D from "@/components/Emblem3D";
+import { copyText } from "@/lib/copyText";
 import { useState } from "react";
 import { Check, Copy, FileText, Link2, Moon, Target, Unlink } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
@@ -73,7 +74,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
   };
 
   const copy = async () => {
-    await navigator.clipboard.writeText(shareUrl).catch(() => {});
+    if (!(await copyText(shareUrl))) { setError("Copie impossible : sélectionnez le lien et copiez-le à la main."); return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

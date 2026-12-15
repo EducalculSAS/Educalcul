@@ -8,7 +8,7 @@ import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { getEventTypeMeta } from "@/lib/calendarEventTypes";
 import {
-  type CalendarEventItem, DAYS_SHORT, MONTHS, addDaysIso, fromIso, groupByDay, monthCells, relativeDay, toIso, todayIso,
+  type CalendarEventItem, DAYS_SHORT, MONTHS, addDaysIso, fromIso, groupByDay, monthCells, relativeDay, toIso, longDate, todayIso,
 } from "./calendarUtils";
 import DayPanel from "./DayPanel";
 import EventEditor, { type EventDraft } from "./EventEditor";
@@ -135,7 +135,7 @@ export default function MiniCalendarWidget({
               key={iso}
               type="button"
               onClick={() => setDayOpen(iso)}
-              aria-label={`${iso} : ${list.length} élément(s)`}
+              aria-label={`${longDate(iso)} : ${list.length ? `${list.length} élément${list.length > 1 ? "s" : ""}` : "rien de prévu"}`}
               className={`h-9 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all duration-200 hover:bg-[rgba(197,161,72,0.2)] hover:shadow-[0_6px_14px_rgba(197,161,72,0.25)] hover:-translate-y-0.5 hover:scale-105 active:scale-95 ${inMonth ? "" : "opacity-35"} ${isToday ? "bg-[rgba(197,161,72,0.15)] ring-1 ring-[var(--greek-gold)]" : ""}`}
             >
               <span className={`text-[11px] font-semibold ${isToday ? "text-[var(--greek-bronze)]" : "text-[var(--greek-blue)]"}`}>{fromIso(iso).getDate()}</span>

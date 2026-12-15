@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
 import Emblem3D from "@/components/Emblem3D";
+import { copyText } from "@/lib/copyText";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useState, useEffect } from "react";
 import QRCode from "qrcode";
@@ -94,7 +95,7 @@ export default function AdminTotpSetupModal({ onComplete }: { onComplete?: () =>
 
   const copySecret = async () => {
     if (!secret) return;
-    await navigator.clipboard.writeText(secret);
+    if (!(await copyText(secret))) { setError("Copie impossible : sélectionnez la clé et copiez-la à la main."); return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

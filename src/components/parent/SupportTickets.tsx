@@ -133,7 +133,7 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
       ) : (
         <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-6">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">Nouveau ticket</h2>
+            <h2 className="font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">Nouveau message</h2>
             <GlassCloseButton onClick={() => setShowForm(false)} variant="light" size="sm" />
           </div>
           <form onSubmit={submitNewTicket} className="space-y-4">

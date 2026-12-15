@@ -146,12 +146,12 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
         {/* Nouveau ticket */}
         {!showForm ? (
           <GlassButton onClick={() => setShowForm(true)} variant="navy" fullWidth className="font-bold">
-            <Plus size={18} /> Nouveau ticket
+            <Plus size={18} /> Écrire à l&apos;équipe
           </GlassButton>
         ) : (
           <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-6">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">Nouveau ticket</h2>
+              <h2 className="font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">Nouveau message</h2>
               <GlassCloseButton onClick={() => setShowForm(false)} variant="light" size="sm" />
             </div>
             <form onSubmit={submitTicket} className="space-y-4">
@@ -194,7 +194,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
           ) : tickets.length === 0 ? (
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] p-10 text-center text-gray-400">
               <Emblem3D kind="chat" size={72} className="mx-auto mb-3" />
-              <p>Aucun ticket pour le moment.</p>
+              <p>Aucun message pour le moment.</p>
             </div>
           ) : (
             <div className="space-y-3">

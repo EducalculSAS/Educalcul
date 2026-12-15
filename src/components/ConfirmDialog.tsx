@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useCallback, useRef } from "react";
 import { AlertTriangle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 interface ConfirmOptions {
   title?: string;
@@ -32,13 +33,14 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
     resolverRef.current = null;
     setState(null);
   };
+  useEscapeKey(state !== null, () => close(false));
 
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
       {state && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[2000] p-4 overlay-enter">
-          <div className="glass-panel rounded-3xl w-full max-w-md overflow-hidden backdrop-blur-[32px] backdrop-saturate-[1.4] dialog-enter">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-dialog-title" className="glass-panel rounded-3xl w-full max-w-md overflow-hidden backdrop-blur-[32px] backdrop-saturate-[1.4] dialog-enter">
             <div className="p-6 flex flex-col items-center text-center">
               <div
                 className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${
@@ -50,7 +52,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                   className={state.danger === false ? "text-[var(--greek-blue)]" : "text-red-500"}
                 />
               </div>
-              <h3 className="text-lg font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)] mb-2">
+              <h3 id="confirm-dialog-title" className="text-lg font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)] mb-2">
                 {state.title || "Confirmer l'action"}
               </h3>
               <p className="text-sm text-gray-600">{state.description}</p>
