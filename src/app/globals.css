@@ -3481,3 +3481,18 @@ html[data-theme="dark"] .edu-fig > svg { border-color: rgba(226, 196, 110, 0.25)
 html[data-theme="dark"] .edu-fig .ef-t-gray { fill: #a3aec2; }
 html[data-theme="dark"] .edu-fig figcaption { color: #a3aec2; }
 html[data-theme="dark"] .edu-fig figcaption::before { color: #e6ecf7; }
+
+/* Bandeau cookies présent dans le HTML : masqué avant l'affichage quand le choix est déjà fait (voir /api/boot-script). */
+html.has-consent .cookie-banner { display: none !important; }
+
+/* Apparition au défilement (composant Reveal) : fondu + montée + léger zoom, sans bibliothèque JS. */
+.reveal, .reveal-group > .reveal-item {
+  opacity: 0;
+  transform: translate3d(0, var(--rv-y, 24px), 0) scale(var(--rv-scale, 0.97));
+  transition: opacity var(--rv-dur, 0.8s) cubic-bezier(0.16, 1, 0.3, 1) var(--rv-delay, 0s),
+              transform var(--rv-dur, 0.8s) cubic-bezier(0.16, 1, 0.3, 1) var(--rv-delay, 0s);
+}
+.reveal[data-shown], .reveal-group[data-shown] > .reveal-item { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-group > .reveal-item { opacity: 1; transform: none; transition: none; }
+}

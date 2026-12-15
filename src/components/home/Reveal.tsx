@@ -1,7 +1,41 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+
+/**
+ * Apparition au défilement façon Apple : fondu, léger zoom et montée, courbe douce (0.16, 1, 0.3, 1).
+ * Sans bibliothèque d'animation (avant : framer-motion, 44 Ko de JavaScript sur la page d'accueil) :
+ * un IntersectionObserver pose data-shown, et la transition est faite en CSS (voir .reveal dans globals.css).
+ * Mouvement réduit demandé par le système : affichage immédiat, sans animation.
+ */
+
+type Vars = CSSProperties & Record<`--${string}`, string>;
+
+function useReveal(margin: string, once: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.dataset.shown = "";
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.dataset.shown = "";
+          if (once) io.disconnect();
+        } else if (!once) {
+          delete el.dataset.shown;
+        }
+      },
+      { rootMargin: `0px 0px ${margin} 0px` },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [margin, once]);
+  return ref;
+}
 
 interface RevealProps {
   children: ReactNode;
@@ -9,64 +43,30 @@ interface RevealProps {
   style?: CSSProperties;
   /** Décalage vertical de départ (px). */
   y?: number;
-  /** Échelle de départ (1 = pas d'effet). Apple-style : léger zoom-in au scroll. */
+  /** Échelle de départ (1 = pas d'effet). */
   scale?: number;
   delay?: number;
   duration?: number;
-  /** Distance avant l'écran où le déclenchement se produit (négatif = anticipe). */
+  /** Distance avant l'écran où le déclenchement se produit (négatif = attend que l'élément soit bien entré). */
   margin?: string;
   once?: boolean;
 }
 
-/**
- * Apparition au scroll façon Apple : fondu + léger zoom + montée, easing
- * "spring-like" doux plutôt qu'un ease-in-out générique. Contrairement à
- * FadeInSection (IntersectionObserver maison, gardé pour les usages simples),
- * ce composant s'appuie sur framer-motion pour l'easing/scale/stagger.
- */
 export default function Reveal({
-  children,
-  className,
-  style,
-  y = 32,
-  scale = 0.97,
-  delay = 0,
-  duration = 0.9,
-  margin = "-80px",
-  once = true,
+  children, className, style, y = 32, scale = 0.97, delay = 0, duration = 0.9, margin = "-80px", once = true,
 }: RevealProps) {
-  const variants: Variants = {
-    hidden: { opacity: 0, y, scale },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration, delay, ease: [0.16, 1, 0.3, 1] },
-    },
-  };
-
+  const ref = useReveal(margin, once);
+  const vars: Vars = { ...style, "--rv-y": `${y}px`, "--rv-scale": String(scale), "--rv-dur": `${duration}s`, "--rv-delay": `${delay}s` };
   return (
-    <motion.div
-      className={className}
-      style={style}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once, margin: margin }}
-      variants={variants}
-    >
+    <div ref={ref} className={`reveal ${className ?? ""}`} style={vars}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
-/** Conteneur à enfants échelonnés (stagger) — utiliser avec <RevealItem> à l'intérieur. */
+/** Conteneur à enfants échelonnés : utiliser avec <RevealItem> à l'intérieur. */
 export function RevealGroup({
-  children,
-  className,
-  style,
-  stagger = 0.12,
-  margin = "-80px",
-  once = true,
+  children, className, style, stagger = 0.12, margin = "-80px", once = true,
 }: {
   children: ReactNode;
   className?: string;
@@ -75,27 +75,22 @@ export function RevealGroup({
   margin?: string;
   once?: boolean;
 }) {
+  const ref = useReveal(margin, once);
+  useEffect(() => {
+    // Décalage de chaque élément selon sa place : 0, 1 × stagger, 2 × stagger…
+    ref.current?.querySelectorAll<HTMLElement>(":scope > .reveal-item").forEach((el, i) => {
+      el.style.setProperty("--rv-delay", `${i * stagger}s`);
+    });
+  }, [ref, stagger, children]);
   return (
-    <motion.div
-      className={className}
-      style={style}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once, margin: margin }}
-      variants={{ visible: { transition: { staggerChildren: stagger } } }}
-    >
+    <div ref={ref} className={`reveal-group ${className ?? ""}`} style={style}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function RevealItem({
-  children,
-  className,
-  style,
-  y = 24,
-  scale = 0.97,
-  duration = 0.8,
+  children, className, style, y = 24, scale = 0.97, duration = 0.8,
 }: {
   children: ReactNode;
   className?: string;
@@ -104,16 +99,10 @@ export function RevealItem({
   scale?: number;
   duration?: number;
 }) {
+  const vars: Vars = { ...style, "--rv-y": `${y}px`, "--rv-scale": String(scale), "--rv-dur": `${duration}s` };
   return (
-    <motion.div
-      className={className}
-      style={style}
-      variants={{
-        hidden: { opacity: 0, y, scale },
-        visible: { opacity: 1, y: 0, scale: 1, transition: { duration, ease: [0.16, 1, 0.3, 1] } },
-      }}
-    >
+    <div className={`reveal-item ${className ?? ""}`} style={vars}>
       {children}
-    </motion.div>
+    </div>
   );
 }

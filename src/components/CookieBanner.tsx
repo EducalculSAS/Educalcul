@@ -20,10 +20,12 @@ function setCookieConsent(value: "accepted" | "declined") {
 }
 
 export default function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+  // Rendu dès le HTML (affiché avec la page, sans attendre le JavaScript) ; le script de démarrage le masque avant
+  // l'affichage si le choix est déjà fait (classe has-consent), puis on le retire ici.
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    if (!getCookieConsent()) setVisible(true);
+    if (getCookieConsent()) setVisible(false);
   }, []);
 
   const accept = () => {
@@ -40,7 +42,7 @@ export default function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[9998] bg-[var(--greek-blue)] text-white px-4 py-4 shadow-2xl">
+    <div className="cookie-banner fixed bottom-0 left-0 right-0 z-[9998] bg-[var(--greek-blue)] text-white px-4 py-4 shadow-2xl">
       <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <div className="flex items-start gap-3 flex-1">
           <Cookie className="w-5 h-5 text-[var(--greek-gold)] shrink-0 mt-0.5" />
