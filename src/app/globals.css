@@ -3496,3 +3496,9 @@ html.has-consent .cookie-banner { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal-group > .reveal-item { opacity: 1; transform: none; transition: none; }
 }
+
+/* Écrans tactiles : zone de toucher agrandie autour des petits boutons ronds (28 px affichés, ~40 px au doigt),
+   sans changer leur apparence. */
+@media (pointer: coarse) {
+  .glass-icon-btn::before { content: ""; position: absolute; inset: -6px; border-radius: 9999px; }
+}

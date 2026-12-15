@@ -222,6 +222,9 @@ export default function Navbar() {
         {/* Dropdown Menu */}
         <div
           data-glass-bounds
+          // Menu fermé : hors de la tabulation et des lecteurs d'écran (sinon 11 liens invisibles à traverser au clavier).
+          inert={!isOpen}
+          aria-hidden={!isOpen}
           className={`absolute top-[64px] right-0 w-full sm:w-72 flex flex-col z-[1040] transition-all duration-300 ease-in-out origin-top overflow-y-auto overscroll-contain max-h-[calc(100dvh-64px)] border border-white/10 ${isOpen ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0 pointer-events-none"}`}
           style={{
             // Fond plein (pas de flou/transparence) — cohérent avec le

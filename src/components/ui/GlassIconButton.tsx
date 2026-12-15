@@ -229,7 +229,7 @@ export default function GlassIconButton({
   // animé par transform, qui devient son containing block dès que le survol
   // s'active — voir splitPositionClasses.ts pour le détail du bug que ça évite.
   const { position: positionClasses, rest: restClassName } = splitPositionClasses(className);
-  const combinedClassName = `liquid-glass-btn backdrop-blur-[32px] backdrop-saturate-[1.2] rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${sizeClasses} ${COLOR_VARIANTS[color]} ${disabledClass} ${restClassName}`;
+  const combinedClassName = `glass-icon-btn liquid-glass-btn backdrop-blur-[32px] backdrop-saturate-[1.2] rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${sizeClasses} ${COLOR_VARIANTS[color]} ${disabledClass} ${restClassName}`;
 
   return (
     <span
