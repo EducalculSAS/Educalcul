@@ -3502,3 +3502,6 @@ html.has-consent .cookie-banner { display: none !important; }
 @media (pointer: coarse) {
   .glass-icon-btn::before { content: ""; position: absolute; inset: -6px; border-radius: 9999px; }
 }
+
+/* Mobile : pas de rectangle gris/bleu du navigateur au toucher, les boutons du site ont leur propre retour (enfoncement). */
+html { -webkit-tap-highlight-color: transparent; }

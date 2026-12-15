@@ -90,7 +90,7 @@ export default function GoalCard({ today, dailyGoal, streak, last7, weekTotal, w
           )}
         </div>
 
-        <Link href="/child/revisions" className={`rounded-2xl border px-5 py-4 text-center transition-all hover:shadow-md ${dueReviews > 0 ? "bg-orange-50 border-orange-200" : "bg-gray-50 border-gray-200"}`}>
+        <Link href="/child/revisions" className={`rounded-2xl border px-5 py-4 text-center transition-all hover:shadow-md ${dueReviews > 0 ? "bg-orange-50 border-orange-200" : "hidden sm:block bg-gray-50 border-gray-200"}`}>
           <Repeat className={`w-6 h-6 mx-auto mb-1 ${dueReviews > 0 ? "text-[var(--greek-bronze)]" : "text-gray-300"}`} />
           <div className="text-2xl font-bold text-[var(--greek-blue)]">{dueReviews}</div>
           <div className="text-xs font-semibold text-gray-500">à revoir</div>

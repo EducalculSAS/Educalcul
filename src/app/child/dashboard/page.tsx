@@ -136,18 +136,6 @@ export default async function ChildDashboard() {
       />
 
       <div className="container mx-auto max-w-6xl px-4">
-        {/* Navigation */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-10">
-          <DashboardTile href="/child/cours" emblem="book" label="Mes cours" desc="Découvre de nouvelles leçons" action="Commencer" />
-          <DashboardTile href="/child/exercises" emblem="pencil" label="Exercices" desc="Entraîne-toi et progresse" action="S'entraîner" />
-          <DashboardTile href="/child/quiz" emblem="quiz" label="Quiz" desc="Teste tes connaissances" action="Jouer" />
-          <DashboardTile href="/child/minigames" emblem="gamepad" label="Mini-jeux" desc="Défie-toi et grimpe au classement" action="Jouer" />
-          <DashboardTile href="/child/revisions" emblem="clock" label="À revoir" desc={dueReviews > 0 ? `${dueReviews} question${dueReviews > 1 ? "s" : ""} à revoir aujourd'hui` : "Retravaille tes erreurs au bon moment"} action="Réviser" />
-          <DashboardTile href="/child/examens" emblem="cap" label="Examens" desc={examDays !== null && examDays >= 0 ? `J-${examDays} : ton parcours de révision` : "Prépare un contrôle ou un examen"} action="Préparer" />
-          <DashboardTile href="/child/forum" emblem="chat" label="Forum" desc="Pose tes questions" action="Y aller" />
-          <DashboardTile href="/child/badges" emblem="trophy" label="Trophées" desc="Badges, contours et titres" action="Voir" />
-        </div>
-
         <GoalCard
           today={summary.today}
           dailyGoal={summary.dailyGoal}
@@ -198,7 +186,7 @@ export default async function ChildDashboard() {
                   <div>
                     <p className="text-xs text-gray-500 font-semibold mb-0.5">Cours</p>
                     <h4 className="font-bold text-gray-800 text-sm line-clamp-1">{nextCourse.title}</h4>
-                    <p className="text-xs text-gray-500">{nextCourse.subject}</p>
+                    {nextCourse.subject && nextCourse.subject !== "Mathématiques" && <p className="text-xs text-gray-500">{nextCourse.subject}</p>}
                   </div>
                 </div>
                 <GlassButton href={`/child/cours/${nextCourse.id}`} variant="navy" size="sm" className="whitespace-nowrap">
@@ -234,6 +222,18 @@ export default async function ChildDashboard() {
               </div>
             )}
           </div>
+        </div>
+
+        {/* Navigation : après l'action du jour (comme Duolingo ou Khan Academy, on reprend d'abord là où on en était). */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-8">
+          <DashboardTile href="/child/cours" emblem="book" label="Mes cours" desc="Découvre de nouvelles leçons" action="Commencer" />
+          <DashboardTile href="/child/exercises" emblem="pencil" label="Exercices" desc="Entraîne-toi et progresse" action="S'entraîner" />
+          <DashboardTile href="/child/quiz" emblem="quiz" label="Quiz" desc="Teste tes connaissances" action="Jouer" />
+          <DashboardTile href="/child/minigames" emblem="gamepad" label="Mini-jeux" desc="Défie-toi et grimpe au classement" action="Jouer" />
+          <DashboardTile href="/child/revisions" emblem="clock" label="À revoir" desc={dueReviews > 0 ? `${dueReviews} question${dueReviews > 1 ? "s" : ""} à revoir aujourd'hui` : "Retravaille tes erreurs au bon moment"} action="Réviser" />
+          <DashboardTile href="/child/examens" emblem="cap" label="Examens" desc={examDays !== null && examDays >= 0 ? `J-${examDays} : ton parcours de révision` : "Prépare un contrôle ou un examen"} action="Préparer" />
+          <DashboardTile href="/child/forum" emblem="chat" label="Forum" desc="Pose tes questions" action="Y aller" />
+          <DashboardTile href="/child/badges" emblem="trophy" label="Trophées" desc="Badges, contours et titres" action="Voir" />
         </div>
 
         {/* Calendrier */}
