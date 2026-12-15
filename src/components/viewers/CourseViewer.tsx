@@ -524,7 +524,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                       { value: "100%", sub: "progression" },
                     ].map(s => (
                       <div key={s.sub} className="bg-[var(--greek-cream)] rounded-xl p-4 text-center border border-[rgba(197,161,72,0.25)]">
-                        <p className="text-xl font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)]">{s.value}</p>
+                        <p className="text-xl font-bold whitespace-nowrap tabular-nums text-[var(--greek-blue)]">{s.value}</p>
                         <p className="text-xs text-gray-400 mt-0.5">{s.sub}</p>
                       </div>
                     ))}

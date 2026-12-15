@@ -2,7 +2,7 @@
  
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
-import { CheckCircle, Trophy, XCircle, RotateCcw } from "lucide-react";
+import { CheckCircle, Trophy, RotateCcw, Target } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { type Page } from "@/components/admin/ExerciseBuilder";
 
@@ -32,12 +32,13 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
     <div className="container mx-auto px-3 py-4 md:px-4 md:py-6 max-w-5xl">
       <div className="bg-white rounded-[20px] shadow-lg border-2 border-[rgba(197,161,72,0.25)] overflow-hidden">
         {/* Thumbnail header */}
-        <div className={`relative h-64 md:h-80 overflow-hidden flex items-center justify-center ${passed ? "bg-[var(--greek-cream)]" : "bg-red-50"}`}>
-          <Emblem3D kind="pencil" size={120} className="-translate-y-8 md:-translate-y-10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+        {/* Bandeau aux couleurs du site (avant : dégradé blanc → gris-brun, terne derrière le titre blanc). */}
+        <div className="relative h-56 md:h-72 overflow-hidden flex items-center justify-center bg-[var(--greek-blue)]" style={{ backgroundImage: "radial-gradient(circle at 50% 30%, rgba(197,161,72,0.28), transparent 60%)" }}>
+          <Emblem3D kind={passed ? "trophy" : "pencil"} onDark size={112} className="-translate-y-8 md:-translate-y-10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent flex items-end">
             <div className="p-5 md:p-8 text-white w-full">
-              <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-bold rounded-full mb-3 shadow-md ${passed ? "bg-[var(--greek-gold)] text-[var(--greek-blue)]" : "bg-red-500 text-white"}`}>
-                {manual ? <><CheckCircle className="w-3.5 h-3.5" /> Copie envoyée</> : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi</> : <><XCircle className="w-3.5 h-3.5" /> Score insuffisant</>}
+              <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-bold rounded-full mb-3 shadow-md ${passed || manual ? "bg-[var(--greek-gold)] text-[var(--greek-blue)]" : "bg-amber-400 text-amber-950"}`}>
+                {manual ? <><CheckCircle className="w-3.5 h-3.5" /> Copie envoyée</> : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
               </div>
               <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2"><MathText text={exercise.title} /></h1>
             </div>
@@ -50,12 +51,14 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
             <div className="flex-grow">
               <h2 className="text-2xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
                 <Emblem3D kind="trophy" size={32} float={false} />
-                {manual ? "Merci" : passed ? "Félicitations" : "Exercice terminé"}
+                {manual ? "Merci" : passed ? "Félicitations" : "Bel effort"}
               </h2>
               <p className="text-gray-600 leading-relaxed mb-6">
                 {manual
                   ? "Tes réponses sont enregistrées. Ton professeur va les corriger : tu verras ta note dès que ce sera fait."
-                  : <>Tu as terminé cet exercice. Consulte ta correction{onRestart && !restartBlocked ? " ou retente-le pour améliorer ton score" : ""} !</>}
+                  : passed
+                    ? <>Exercice réussi. Consulte ta correction{onRestart && !restartBlocked ? " ou refais-le pour battre ton score" : ""} !</>
+                    : <>{percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction{onRestart && !restartBlocked ? ", puis réessaie : tu vas y arriver" : " pour comprendre tes erreurs"} !</>}
               </p>
               <div className={`grid gap-3 ${manual ? "grid-cols-2" : "grid-cols-3"}`}>
                 {(manual
@@ -69,8 +72,8 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
                       { value: `${percentage}%`, sub: "réussite" },
                     ]
                 ).map((s, i) => (
-                  <div key={s.sub} className={`rounded-xl p-4 text-center border ${i === 2 ? (passed ? "bg-green-50 border-green-300" : "bg-red-50 border-red-300") : "bg-[var(--greek-cream)] border-[rgba(197,161,72,0.25)]"}`}>
-                    <p className={`text-xl font-bold font-[family-name:var(--font-display)] ${i === 2 ? (passed ? "text-green-600" : "text-red-600") : "text-[var(--greek-blue)]"}`}>{s.value}</p>
+                  <div key={s.sub} className={`rounded-xl p-4 text-center border ${i === 2 ? (passed ? "bg-green-50 border-green-300" : "bg-amber-50 border-amber-300") : "bg-[var(--greek-cream)] border-[rgba(197,161,72,0.25)]"}`}>
+                    <p className={`text-xl font-bold whitespace-nowrap tabular-nums ${i === 2 ? (passed ? "text-green-600" : "text-amber-700") : "text-[var(--greek-blue)]"}`}>{s.value}</p>
                     <p className="text-xs text-gray-400 mt-0.5">{s.sub}</p>
                   </div>
                 ))}
@@ -81,9 +84,9 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
                 </p>
               )}
               {!manual && threshold > 0 && (
-                <div className={`mt-4 flex items-center gap-2 text-sm font-bold px-4 py-3 rounded-xl ${passed ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
-                  {passed ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                  {passed ? `Seuil atteint (${threshold}% requis)` : `Seuil non atteint : ${threshold}% requis, tu as eu ${percentage}%`}
+                <div className={`mt-4 flex items-center gap-2 text-sm font-bold px-4 py-3 rounded-xl ${passed ? "bg-green-50 text-green-700 border border-green-200" : "bg-amber-50 text-amber-800 border border-amber-200"}`}>
+                  {passed ? <CheckCircle className="w-4 h-4 shrink-0" /> : <Target className="w-4 h-4 shrink-0" />}
+                  {passed ? `Objectif atteint (${threshold} % demandés)` : `Objectif : ${threshold} % pour valider. Tu as ${percentage} %, encore un effort !`}
                 </div>
               )}
             </div>

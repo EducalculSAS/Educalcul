@@ -5,7 +5,7 @@ import Emblem3D from "@/components/Emblem3D";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import LoaderDots from "@/components/LoaderDots";
 import { useState, useEffect, useRef } from "react";
-import { CheckCircle, XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle } from "lucide-react";
+import { CheckCircle, XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw, Target } from "lucide-react";
 import { Question } from "@/components/admin/QuizBuilder";
 import { supabase } from "@/lib/supabaseClient";
 import { renderLatexInHTML } from "@/lib/katexLoader";
@@ -568,12 +568,12 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
         <div className="container mx-auto px-3 py-4 md:px-4 md:py-6 max-w-5xl">
           <div className="bg-white rounded-[20px] shadow-lg border-2 border-[rgba(197,161,72,0.25)] overflow-hidden">
             {/* Thumbnail header */}
-            <div className={`relative h-64 md:h-80 overflow-hidden flex items-center justify-center ${passed ? "bg-[var(--greek-blue)]" : "bg-red-800"}`}>
-              <Emblem3D kind="trophy" size={120} onDark className="-translate-y-8 md:-translate-y-10" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+            <div className="relative h-56 md:h-72 overflow-hidden flex items-center justify-center bg-[var(--greek-blue)]" style={{ backgroundImage: "radial-gradient(circle at 50% 30%, rgba(197,161,72,0.28), transparent 60%)" }}>
+              <Emblem3D kind={passed ? "trophy" : "quiz"} size={112} onDark className="-translate-y-8 md:-translate-y-10" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent flex items-end">
                 <div className="p-5 md:p-8 text-white w-full">
-                  <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-bold rounded-full mb-3 shadow-md ${passed ? "bg-[var(--greek-gold)] text-[var(--greek-blue)]" : "bg-red-500 text-white"}`}>
-                    {passed ? <><CheckCircle className="w-3.5 h-3.5" /> Quiz réussi</> : <><XCircle className="w-3.5 h-3.5" /> Score insuffisant</>}
+                  <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-bold rounded-full mb-3 shadow-md ${passed ? "bg-[var(--greek-gold)] text-[var(--greek-blue)]" : "bg-amber-400 text-amber-950"}`}>
+                    {passed ? <><CheckCircle className="w-3.5 h-3.5" /> Quiz réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
                   </div>
                   <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2"><MathText text={quiz.title} /></h1>
                 </div>
@@ -586,10 +586,12 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                 <div className="flex-grow">
                   <h2 className="text-2xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
                     <Emblem3D kind="trophy" size={32} float={false} />
-                    Félicitations !
+                    {passed ? "Félicitations !" : "Bel effort"}
                   </h2>
                   <p className="text-gray-600 leading-relaxed mb-6">
-                    Tu as terminé ce quiz. Consulte ta correction ou retourne t&apos;exercer !
+                    {passed
+                      ? "Quiz réussi. Consulte ta correction ou continue sur ta lancée !"
+                      : `${percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction, puis réessaie : tu vas y arriver !`}
                   </p>
                   <div className="grid grid-cols-3 gap-3">
                     {[
@@ -597,8 +599,8 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                       { value: mins > 0 ? `${mins} min` : "< 1 min", sub: "temps passé" },
                       { value: `${percentage}%`, sub: "réussite" },
                     ].map((s, i) => (
-                      <div key={s.sub} className={`rounded-xl p-4 text-center border ${i === 2 ? (passed ? "bg-green-50 border-green-300" : "bg-red-50 border-red-300") : "bg-[var(--greek-cream)] border-[rgba(197,161,72,0.25)]"}`}>
-                        <p className={`text-xl font-bold font-[family-name:var(--font-display)] ${i === 2 ? (passed ? "text-green-600" : "text-red-600") : "text-[var(--greek-blue)]"}`}>{s.value}</p>
+                      <div key={s.sub} className={`rounded-xl p-4 text-center border ${i === 2 ? (passed ? "bg-green-50 border-green-300" : "bg-amber-50 border-amber-300") : "bg-[var(--greek-cream)] border-[rgba(197,161,72,0.25)]"}`}>
+                        <p className={`text-xl font-bold whitespace-nowrap tabular-nums ${i === 2 ? (passed ? "text-green-600" : "text-amber-700") : "text-[var(--greek-blue)]"}`}>{s.value}</p>
                         <p className="text-xs text-gray-400 mt-0.5">{s.sub}</p>
                       </div>
                     ))}
@@ -609,9 +611,9 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                     </p>
                   )}
                   {threshold > 0 && (
-                    <div className={`mt-4 flex items-center gap-2 text-sm font-bold px-4 py-3 rounded-xl ${passed ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
-                      {passed ? <CheckCircle className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                      {passed ? `Seuil atteint (${threshold}% requis)` : `Seuil non atteint : ${threshold}% requis, tu as eu ${percentage}%`}
+                    <div className={`mt-4 flex items-center gap-2 text-sm font-bold px-4 py-3 rounded-xl ${passed ? "bg-green-50 text-green-700 border border-green-200" : "bg-amber-50 text-amber-800 border border-amber-200"}`}>
+                      {passed ? <CheckCircle className="w-4 h-4 shrink-0" /> : <Target className="w-4 h-4 shrink-0" />}
+                      {passed ? `Objectif atteint (${threshold} % demandés)` : `Objectif : ${threshold} % pour valider. Tu as ${percentage} %, encore un effort !`}
                     </div>
                   )}
                 </div>
