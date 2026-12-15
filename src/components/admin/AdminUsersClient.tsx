@@ -17,8 +17,6 @@ import {
 import { useRouter } from "next/navigation";
 import PageLoader from "@/components/PageLoader";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import GradePromotionPanel from "@/components/admin/GradePromotionPanel";
-import PlacementQuizPanel from "@/components/admin/PlacementQuizPanel";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
@@ -54,6 +52,9 @@ interface User {
 }
 
 // Au niveau du module : un composant créé dans le rendu serait recréé (et son état perdu) à chaque affichage.
+// Panneaux repliés par défaut : leur code (dont l'affichage des formules) ne se charge qu'au besoin.
+const GradePromotionPanel = dynamic(() => import("@/components/admin/GradePromotionPanel"), { ssr: false });
+const PlacementQuizPanel = dynamic(() => import("@/components/admin/PlacementQuizPanel"), { ssr: false });
 const UserMap = dynamic(
   () => import("@/components/admin/UserMap"),
   { ssr: false, loading: () => <div className="h-full w-full bg-gray-50 animate-pulse flex items-center justify-center text-gray-400 text-sm">Chargement de la carte...</div> }

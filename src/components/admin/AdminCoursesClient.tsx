@@ -2,6 +2,7 @@
  
 
 import TrashButton from "@/components/admin/TrashButton";
+import dynamic from "next/dynamic";
 import Emblem3D from "@/components/Emblem3D";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -20,7 +21,6 @@ import { compareFolderOrder } from "@/lib/contentOrder";
 import { BookOpen, Search, Plus, Sparkles, FolderPlus, Upload } from "lucide-react";
 import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { COURSE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
-import { compileHandAuthoredCourse } from "@/lib/ai/handAuthoredContent";
 import { Chapter } from "@/components/admin/CourseBuilder";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import SubjectAreasEditor from "@/components/admin/SubjectAreasEditor";
@@ -34,19 +34,20 @@ import {
   setAdminCache,
   invalidateAdminCache,
 } from "@/lib/adminCache";
-import AIGeneratorModal, {
-  AIGenerateParams,
-} from "@/components/admin/AIGeneratorModal";
+import type { AIGenerateParams } from "@/components/admin/AIGeneratorModal";
 import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
-import ImportJsonModal from "@/components/admin/ImportJsonModal";
 import { SCHOOL_CYCLES, getLevelCycle, getEffectiveFolderLevel } from "@/lib/constants";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { errMessage } from "@/lib/safeError";
 import { COURSE_FOLDER_COLORS as FOLDER_COLORS } from "@/components/admin/folderStyle";
 
-import CourseFolderModal from "@/components/admin/CourseFolderModal";
-import CourseEditorModal from "@/components/admin/CourseEditorModal";
 import CourseGrid from "@/components/admin/CourseGrid";
+
+// Fenêtres d'édition et de génération chargées à l'ouverture : la liste s'affiche sans attendre leur code.
+const AIGeneratorModal = dynamic(() => import("@/components/admin/AIGeneratorModal"), { ssr: false });
+const ImportJsonModal = dynamic(() => import("@/components/admin/ImportJsonModal"), { ssr: false });
+const CourseFolderModal = dynamic(() => import("@/components/admin/CourseFolderModal"), { ssr: false });
+const CourseEditorModal = dynamic(() => import("@/components/admin/CourseEditorModal"), { ssr: false });
 export interface Course {
   id: string;
   title: string;
@@ -162,6 +163,7 @@ export default function AdminCoursesClient({
       // avant, il faisait écraser le cours d'origine à l'enregistrement.
       const notices = importIdNotice(data.id, "cours");
       try {
+        const { compileHandAuthoredCourse } = await import("@/lib/ai/handAuthoredContent");
         const result = compileHandAuthoredCourse(data);
         compiledContent = result.content;
         notices.push(...result.warnings);

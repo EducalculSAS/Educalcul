@@ -2,6 +2,7 @@
  
 
 import TrashButton from "@/components/admin/TrashButton";
+import dynamic from "next/dynamic";
 import { compareDisplayOrder } from "@/lib/contentOrder";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useSessionFolderId } from "@/lib/useSessionFolderId";
@@ -18,8 +19,7 @@ import {
 import { compareFolderOrder } from "@/lib/contentOrder";
 import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { QUIZ_JSON_TEMPLATE } from "@/lib/jsonTemplates";
-import { compileHandAuthoredQuiz } from "@/lib/ai/handAuthoredContent";
-import QuizGeneratorModal, { QuizGenParams } from "@/components/admin/QuizGeneratorModal";
+import type { QuizGenParams } from "@/components/admin/QuizGeneratorModal";
 import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
 import { Question } from "@/components/admin/QuizBuilder";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
@@ -29,16 +29,19 @@ import GlassIconButton from "@/components/ui/GlassIconButton";
 import { getAdminCache, setAdminCache, invalidateAdminCache } from "@/lib/adminCache";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { Plus, Search, X, FolderPlus, XCircle, FileText, Sparkles, Upload } from "lucide-react";
-import ImportJsonModal from "@/components/admin/ImportJsonModal";
 import { SCHOOL_CYCLES, getLevelCycle, getEffectiveFolderLevel } from "@/lib/constants";
 import { errMessage } from "@/lib/safeError";
 import { FOLDER_COLORS } from "@/components/admin/folderStyle";
 
 
 
-import QuizEditorModal from "@/components/admin/QuizEditorModal";
-import QuizFolderModal from "@/components/admin/QuizFolderModal";
 import QuizGrid from "@/components/admin/QuizGrid";
+
+// Fenêtres d'édition et de génération chargées à l'ouverture : la liste s'affiche sans attendre leur code.
+const QuizGeneratorModal = dynamic(() => import("@/components/admin/QuizGeneratorModal"), { ssr: false });
+const ImportJsonModal = dynamic(() => import("@/components/admin/ImportJsonModal"), { ssr: false });
+const QuizEditorModal = dynamic(() => import("@/components/admin/QuizEditorModal"), { ssr: false });
+const QuizFolderModal = dynamic(() => import("@/components/admin/QuizFolderModal"), { ssr: false });
 export interface Quiz {
   id: string;
   display_order?: number | null;
@@ -154,6 +157,7 @@ export default function AdminQuizzesClient({
       // avant, il faisait écraser le quiz d'origine à l'enregistrement.
       const notices = importIdNotice(data.id, "quiz");
       try {
+        const { compileHandAuthoredQuiz } = await import("@/lib/ai/handAuthoredContent");
         const result = compileHandAuthoredQuiz(data);
         compiledContent = result.content;
         notices.push(...result.warnings);

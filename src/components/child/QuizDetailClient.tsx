@@ -15,7 +15,14 @@ import {
   BookOpen,
   Eye,
 } from "lucide-react";
-import QuizViewer, { type QuizViewerProps } from "@/components/viewers/QuizViewer";
+import type { QuizViewerProps } from "@/components/viewers/QuizViewer";
+import dynamic from "next/dynamic";
+import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
+
+// Le lecteur (formules, figures, correction) ne sert qu'après « Commencer » : chargé à part pour que la page d'aperçu
+// s'affiche vite sur téléphone, puis préchargé pendant les temps morts pour que le clic reste instantané.
+const loadQuizViewer = () => import("@/components/viewers/QuizViewer");
+const QuizViewer = dynamic(loadQuizViewer, { ssr: false, loading: () => <AppLoader /> });
 import AppLoader from "@/components/AppLoader";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import DifficultyBadge from "@/components/DifficultyBadge";
@@ -43,6 +50,7 @@ export default function QuizDetailClient({
   initialAttemptsHistory: AttemptSummary[];
   initialAlreadyCompleted: boolean;
 }) {
+  useEffect(() => preloadWhenIdle(loadQuizViewer), []);
   const router = useRouter();
   const { setPageContext, clearContext } = useAITutor();
   const isPreview = quizId === "preview";

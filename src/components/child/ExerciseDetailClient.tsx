@@ -10,7 +10,14 @@ import { extractExerciseContent } from "@/lib/exerciseContextText";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
 import { ArrowLeft, Play, Clock, CheckCircle, HelpCircle, Eye } from "lucide-react";
-import ExerciseViewer, { type ExerciseViewerProps } from "@/components/viewers/ExerciseViewer";
+import type { ExerciseViewerProps } from "@/components/viewers/ExerciseViewer";
+import dynamic from "next/dynamic";
+import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
+
+// Le lecteur (formules, figures, correction) ne sert qu'après « Commencer » : chargé à part pour que la page d'aperçu
+// s'affiche vite sur téléphone, puis préchargé pendant les temps morts pour que le clic reste instantané.
+const loadExerciseViewer = () => import("@/components/viewers/ExerciseViewer");
+const ExerciseViewer = dynamic(loadExerciseViewer, { ssr: false, loading: () => <AppLoader /> });
 import AppLoader from "@/components/AppLoader";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import DifficultyBadge from "@/components/DifficultyBadge";
@@ -39,6 +46,7 @@ export default function ExerciseDetailClient({
   initialAttemptsHistory: AttemptSummary[];
   initialAlreadyCompleted: boolean;
 }) {
+  useEffect(() => preloadWhenIdle(loadExerciseViewer), []);
   const router = useRouter();
   const { setPageContext, clearContext } = useAITutor();
   const isPreview = exerciseId === "preview";

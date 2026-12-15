@@ -11,7 +11,13 @@ import { useState, useEffect, useRef } from "react";
 import { ArrowLeft, Play, Clock, BookOpen, CheckCircle } from "lucide-react";
 import AppLoader from "@/components/AppLoader";
 import { useRouter } from "next/navigation";
-import CourseViewer from "@/components/viewers/CourseViewer";
+import dynamic from "next/dynamic";
+import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
+
+// Le lecteur (formules, figures, correction) ne sert qu'après « Commencer » : chargé à part pour que la page d'aperçu
+// s'affiche vite sur téléphone, puis préchargé pendant les temps morts pour que le clic reste instantané.
+const loadCourseViewer = () => import("@/components/viewers/CourseViewer");
+const CourseViewer = dynamic(loadCourseViewer, { ssr: false, loading: () => <AppLoader /> });
 import { useAITutor } from "@/contexts/AITutorContext";
 import GlassButton from "@/components/ui/GlassButton";
 import DifficultyBadge from "@/components/DifficultyBadge";
@@ -43,6 +49,7 @@ export default function CourseDetailClient({
   courseId: string;
   initialCourse: CourseDetail | null;
 }) {
+  useEffect(() => preloadWhenIdle(loadCourseViewer), []);
   const router = useRouter();
   const { setPageContext, clearContext } = useAITutor();
   const isPreview = courseId === "preview";

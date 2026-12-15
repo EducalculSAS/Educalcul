@@ -2,6 +2,7 @@
  
 
 import { compareDisplayOrder } from "@/lib/contentOrder";
+import dynamic from "next/dynamic";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useSessionFolderId } from "@/lib/useSessionFolderId";
 import {
@@ -16,10 +17,9 @@ import {
 } from "@/lib/contentFoldersClient";
 import { compareFolderOrder } from "@/lib/contentOrder";
 import DifficultyBadge from "@/components/DifficultyBadge";
-import ExerciseGeneratorModal, { ExerciseGenParams } from "@/components/admin/ExerciseGeneratorModal";
-import ExerciseBatchModal from "@/components/admin/ExerciseBatchModal";
+import type { ExerciseGenParams } from "@/components/admin/ExerciseGeneratorModal";
 import TrashButton from "@/components/admin/TrashButton";
-import ExerciseFromPhotoModal, { ExerciseFromPhotoParams } from "@/components/admin/ExerciseFromPhotoModal";
+import type { ExerciseFromPhotoParams } from "@/components/admin/ExerciseFromPhotoModal";
 import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
 import { Page } from "@/components/admin/ExerciseBuilder";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -29,19 +29,23 @@ import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { getAdminCache, setAdminCache, invalidateAdminCache } from "@/lib/adminCache";
 import { Plus, Search, X, FolderPlus, XCircle, GraduationCap, Sparkles, Camera, Upload, Layers } from "lucide-react";
-import ImportJsonModal from "@/components/admin/ImportJsonModal";
 import { SCHOOL_CYCLES, getLevelCycle, getEffectiveFolderLevel } from "@/lib/constants";
 import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { EXERCISE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
-import { compileHandAuthoredExercise } from "@/lib/ai/handAuthoredContent";
 import { errMessage } from "@/lib/safeError";
 import { FOLDER_COLORS } from "@/components/admin/folderStyle";
 
 
 
-import ExerciseEditorModal from "@/components/admin/ExerciseEditorModal";
-import ExerciseFolderModal from "@/components/admin/ExerciseFolderModal";
 import ExerciseGrid from "@/components/admin/ExerciseGrid";
+
+// Fenêtres d'édition et de génération chargées à l'ouverture : la liste s'affiche sans attendre leur code.
+const ExerciseGeneratorModal = dynamic(() => import("@/components/admin/ExerciseGeneratorModal"), { ssr: false });
+const ExerciseBatchModal = dynamic(() => import("@/components/admin/ExerciseBatchModal"), { ssr: false });
+const ExerciseFromPhotoModal = dynamic(() => import("@/components/admin/ExerciseFromPhotoModal"), { ssr: false });
+const ImportJsonModal = dynamic(() => import("@/components/admin/ImportJsonModal"), { ssr: false });
+const ExerciseEditorModal = dynamic(() => import("@/components/admin/ExerciseEditorModal"), { ssr: false });
+const ExerciseFolderModal = dynamic(() => import("@/components/admin/ExerciseFolderModal"), { ssr: false });
 
 export interface Exercise {
   id: string;
@@ -205,6 +209,7 @@ export default function AdminExercisesClient({
       // avant, il faisait écraser l'exercice d'origine à l'enregistrement.
       const notices = importIdNotice(data.id, "exercice");
       try {
+        const { compileHandAuthoredExercise } = await import("@/lib/ai/handAuthoredContent");
         const result = compileHandAuthoredExercise(data);
         compiledContent = result.content;
         notices.push(...result.warnings);
