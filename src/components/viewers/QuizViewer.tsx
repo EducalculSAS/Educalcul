@@ -5,7 +5,7 @@ import Emblem3D from "@/components/Emblem3D";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import LoaderDots from "@/components/LoaderDots";
 import { useState, useEffect, useRef } from "react";
-import { CheckCircle, XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw, Target } from "lucide-react";
+import { CheckCircle, XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import { Question } from "@/components/admin/QuizBuilder";
 import { supabase } from "@/lib/supabaseClient";
 import { renderLatexInHTML } from "@/lib/katexLoader";
@@ -16,6 +16,8 @@ import GlassIconButton from "@/components/ui/GlassIconButton";
 import { AdminAttemptControls } from "@/components/viewers/ExerciseViewer";
 import { passThreshold } from "@/lib/scorePercent";
 import { fetchMiniComment } from "@/lib/miniComment";
+import ResultScreen from "@/components/viewers/blocks/ResultScreen";
+import { useInlineVerify } from "@/components/viewers/useInlineVerify";
 import ReadAloudButton from "@/components/ReadAloudButton";
 
 
@@ -96,32 +98,19 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   // proposer la réponse après 2 échecs plutôt que de laisser retenter à
   // l'infini. Une fois résolu, la validation finale réutilise ce verdict
   // au lieu de rappeler l'IA.
-  interface InlineTextState {
-    attempts: number;
-    status: "grading" | "correct" | "wrong" | "revealed" | "unavailable";
-    feedback?: string;
-    resolvedScore?: number;
-    resolvedCorrect?: boolean;
-    revealedAnswer?: string;
-  }
-  const [inlineText, setInlineText] = useState<Record<number, InlineTextState>>({});
+  const { inlineText, verify } = useInlineVerify<number>();
 
-  const verifyTextQuestion = async (idx: number) => {
+  const verifyTextQuestion = (idx: number) => {
     const q = questions[idx];
-    const studentAnswer = answers[idx];
-    if (!studentAnswer) return;
-    const current = inlineText[idx];
-    const attemptsSoFar = current?.attempts || 0;
-    setInlineText((prev) => ({ ...prev, [idx]: { attempts: attemptsSoFar, status: "grading" } }));
-    try {
+    return verify(idx, answers[idx], () => {
       const quizId = quiz.id || "preview";
-      const res = await fetch(quizId === "demo" ? "/api/demo/grade" : `/api/child/quizzes/${quizId}/grade`, {
+      return fetch(quizId === "demo" ? "/api/demo/grade" : `/api/child/quizzes/${quizId}/grade`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...(quizId === "demo" ? { kind: "quiz" } : {}),
           question_id: q.id,
-          answer: studentAnswer,
+          answer: answers[idx],
           level: quiz.level || "6eme",
           question: q.text,
           correctAnswer: q.correctAnswer,
@@ -129,77 +118,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
           points: q.points,
         }),
       });
-      // Erreur serveur ou session expirée : ce n'est PAS une mauvaise réponse, l'essai n'est pas compté.
-      if (!res.ok) {
-        setInlineText((prev) => ({
-          ...prev,
-          [idx]: {
-            attempts: attemptsSoFar,
-            status: "unavailable",
-            feedback: res.status === 401
-              ? "Ta connexion a expiré : recharge la page pour continuer (tes réponses restent affichées)."
-              : "Correction indisponible pour le moment. Réessaie dans quelques secondes.",
-          },
-        }));
-        return;
-      }
-      const data = await res.json();
-      if (data.unavailable) {
-        setInlineText((prev) => ({
-          ...prev,
-          [idx]: { attempts: attemptsSoFar, status: "unavailable", feedback: data.feedback },
-        }));
-        return;
-      }
-      if (data.is_correct) {
-        setInlineText((prev) => ({
-          ...prev,
-          [idx]: {
-            attempts: attemptsSoFar + 1,
-            status: "correct",
-            feedback: data.feedback,
-            resolvedScore: data.score,
-            resolvedCorrect: true,
-          },
-        }));
-      } else {
-        const attempts = attemptsSoFar + 1;
-        if (attempts >= 2) {
-          // La bonne réponse vient de data.reveal (le client n'a jamais
-          // correctAnswer avant d'avoir soumis, comme dans validateAllAnswers).
-          setInlineText((prev) => ({
-            ...prev,
-            [idx]: {
-              attempts,
-              status: "revealed",
-              feedback: data.feedback,
-              resolvedScore: 0,
-              resolvedCorrect: false,
-              revealedAnswer:
-                typeof data.reveal?.correctAnswer === "string" ? data.reveal.correctAnswer : undefined,
-            },
-          }));
-        } else {
-          setInlineText((prev) => ({
-            ...prev,
-            [idx]: { attempts, status: "wrong", feedback: data.feedback },
-          }));
-        }
-        // Verdict et réponse de base déjà affichés : le mini commentaire de l'IA arrive juste après, quand il y en a un.
-        void fetchMiniComment(data.comment_token).then((comment) => {
-          if (!comment) return;
-          setInlineText((prev) => {
-            const cur = prev[idx];
-            return cur && cur.attempts === attempts && (cur.status === "wrong" || cur.status === "revealed") ? { ...prev, [idx]: { ...cur, feedback: comment } } : prev;
-          });
-        });
-      }
-    } catch {
-      setInlineText((prev) => ({
-        ...prev,
-        [idx]: { attempts: attemptsSoFar, status: "unavailable", feedback: "Correction indisponible, réessaie." },
-      }));
-    }
+    });
   };
   const [questionResults, setQuestionResults] = useState<
     Record<number, boolean>
@@ -564,97 +483,54 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     const passed = percentage >= threshold;
 
     return (
-      <div className="flex flex-col h-full overflow-y-auto bg-[var(--greek-cream)]">
-        <div className="container mx-auto px-3 py-4 md:px-4 md:py-6 max-w-5xl">
-          <div className="bg-white rounded-[20px] shadow-lg border-2 border-[rgba(197,161,72,0.25)] overflow-hidden">
-            {/* Thumbnail header */}
-            <div className="relative h-56 md:h-72 overflow-hidden flex items-center justify-center bg-[var(--greek-blue)]" style={{ backgroundImage: "radial-gradient(circle at 50% 30%, rgba(197,161,72,0.28), transparent 60%)" }}>
-              <Emblem3D kind={passed ? "trophy" : "quiz"} size={112} onDark className="-translate-y-8 md:-translate-y-10" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent flex items-end">
-                <div className="p-5 md:p-8 text-white w-full">
-                  <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-bold rounded-full mb-3 shadow-md ${passed ? "bg-[var(--greek-gold)] text-[var(--greek-blue)]" : "bg-amber-400 text-amber-950"}`}>
-                    {passed ? <><CheckCircle className="w-3.5 h-3.5" /> Quiz réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
-                  </div>
-                  <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2"><MathText text={quiz.title} /></h1>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-5 md:p-8">
-              <div className="flex flex-col md:flex-row gap-6 md:gap-8">
-                {/* Left */}
-                <div className="flex-grow">
-                  <h2 className="text-2xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
-                    <Emblem3D kind="trophy" size={32} float={false} />
-                    {passed ? "Félicitations !" : "Bel effort"}
-                  </h2>
-                  <p className="text-gray-600 leading-relaxed mb-6">
-                    {passed
-                      ? "Quiz réussi. Consulte ta correction ou continue sur ta lancée !"
-                      : `${percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction, puis réessaie : tu vas y arriver !`}
-                  </p>
-                  <div className="grid grid-cols-3 gap-3">
-                    {[
-                      { value: `${score}/${totalPoints}`, sub: "points obtenus" },
-                      { value: mins > 0 ? `${mins} min` : "< 1 min", sub: "temps passé" },
-                      { value: `${percentage}%`, sub: "réussite" },
-                    ].map((s, i) => (
-                      <div key={s.sub} className={`rounded-xl p-4 text-center border ${i === 2 ? (passed ? "bg-green-50 border-green-300" : "bg-amber-50 border-amber-300") : "bg-[var(--greek-cream)] border-[rgba(197,161,72,0.25)]"}`}>
-                        <p className={`text-xl font-bold whitespace-nowrap tabular-nums ${i === 2 ? (passed ? "text-green-600" : "text-amber-700") : "text-[var(--greek-blue)]"}`}>{s.value}</p>
-                        <p className="text-xs text-gray-400 mt-0.5">{s.sub}</p>
-                      </div>
-                    ))}
-                  </div>
-                  {typeof bestScorePercent === "number" && bestScorePercent > percentage && (
-                    <p className="mt-3 text-sm text-[var(--greek-blue)] font-bold">
-                      Ton meilleur score reste {bestScorePercent}%
-                    </p>
-                  )}
-                  {threshold > 0 && (
-                    <div className={`mt-4 flex items-center gap-2 text-sm font-bold px-4 py-3 rounded-xl ${passed ? "bg-green-50 text-green-700 border border-green-200" : "bg-amber-50 text-amber-800 border border-amber-200"}`}>
-                      {passed ? <CheckCircle className="w-4 h-4 shrink-0" /> : <Target className="w-4 h-4 shrink-0" />}
-                      {passed ? `Objectif atteint (${threshold} % demandés)` : `Objectif : ${threshold} % pour valider. Tu as ${percentage} %, encore un effort !`}
-                    </div>
-                  )}
-                </div>
-
-                {/* Right CTA */}
-                <div className="w-full md:w-80 flex-shrink-0">
-                  <div className="bg-[var(--greek-cream)] rounded-xl p-6 border border-[rgba(197,161,72,0.25)] sticky top-24 space-y-3">
-                    <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2 text-center">Et maintenant ?</h3>
-                    <GlassButton
-                      onClick={() => {
-                        setQuizCompleted(false);
-                        setShowReview(true);
-                        setCurrentQuestionIndex(0);
-                      }}
-                      variant="navy"
-                      fullWidth
-                      className="font-bold text-base"
-                    >
-                      Voir la correction
-                    </GlassButton>
-                    {quiz.id === "demo" ? (
-                      <GlassButton href="/auth/inscription" variant="outline" fullWidth className="font-bold text-base">
-                        Essayer gratuitement
-                      </GlassButton>
-                    ) : (
-                      <>
-                        <GlassButton href={quiz.course_id ? `/child/exercises?course=${quiz.course_id}` : "/child/exercises"} variant="navy" fullWidth className="font-bold text-base">
-                          Faire les exercices
-                        </GlassButton>
-                        <GlassButton href={quiz.course_id ? `/child/quiz?course=${quiz.course_id}` : "/child/quiz"} variant="outline" fullWidth className="font-bold text-base">
-                          Retour aux quiz
-                        </GlassButton>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ResultScreen
+        title={quiz.title}
+        emblem={passed ? "trophy" : "quiz"}
+        badgeGold={passed}
+        badge={passed ? <><CheckCircle className="w-3.5 h-3.5" /> Quiz réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
+        heading={passed ? "Félicitations !" : "Bel effort"}
+        message={passed
+          ? "Quiz réussi. Consulte ta correction ou continue sur ta lancée !"
+          : `${percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction, puis réessaie : tu vas y arriver !`}
+        stats={[
+          { value: `${score}/${totalPoints}`, sub: "points obtenus" },
+          { value: mins > 0 ? `${mins} min` : "< 1 min", sub: "temps passé" },
+          { value: `${percentage}%`, sub: "réussite" },
+        ]}
+        passed={passed}
+        percentage={percentage}
+        threshold={threshold}
+        bestScorePercent={bestScorePercent}
+        showGoal
+        actions={<>
+          <GlassButton
+            onClick={() => {
+              setQuizCompleted(false);
+              setShowReview(true);
+              setCurrentQuestionIndex(0);
+            }}
+            variant="navy"
+            fullWidth
+            className="font-bold text-base"
+          >
+            Voir la correction
+          </GlassButton>
+          {quiz.id === "demo" ? (
+            <GlassButton href="/auth/inscription" variant="outline" fullWidth className="font-bold text-base">
+              Essayer gratuitement
+            </GlassButton>
+          ) : (
+            <>
+              <GlassButton href={quiz.course_id ? `/child/exercises?course=${quiz.course_id}` : "/child/exercises"} variant="navy" fullWidth className="font-bold text-base">
+                Faire les exercices
+              </GlassButton>
+              <GlassButton href={quiz.course_id ? `/child/quiz?course=${quiz.course_id}` : "/child/quiz"} variant="outline" fullWidth className="font-bold text-base">
+                Retour aux quiz
+              </GlassButton>
+            </>
+          )}
+        </>}
+      />
     );
   }
 

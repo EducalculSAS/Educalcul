@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { configuredBackups, type BackupProvider } from "@/lib/ai/models";
-import { anthropicConfig, callAnthropic } from "@/lib/llmAnthropic";
+import { configuredBackups, generationConfig } from "@/lib/ai/models";
+import { callAnthropic } from "@/lib/llmAnthropic";
 
 /**
  * Aiguillage de la génération de contenu. En premier, Claude quand la clé Anthropic est renseignée
@@ -9,12 +9,8 @@ import { anthropicConfig, callAnthropic } from "@/lib/llmAnthropic";
  * l'appelant retombe sur le modèle de conversation. Fournisseurs, modèles et variables : src/lib/ai/models.ts.
  */
 
-export type RoutedProvider = BackupProvider;
-
-export const configuredProviders = configuredBackups;
-
 export function hasRoutedProviders(): boolean {
-  return anthropicConfig() !== null || configuredProviders().length > 0;
+  return generationConfig() !== null || configuredBackups().length > 0;
 }
 
 /** Active l'aiguillage pour tous les appels IA faits pendant `fn` (génération d'exercices, relecture). */
@@ -52,7 +48,7 @@ export async function callRoutedProviders(
     const result = await tryProvidersOnce(messages, opts);
     if (result) return result;
     // Tous saturés : on attend le premier qui se libère, si c'est assez proche ; sinon repli Mistral.
-    const ids = [...(anthropicConfig() ? ["anthropic"] : []), ...configuredProviders().map((p) => p.id)];
+    const ids = [...(generationConfig() ? ["anthropic"] : []), ...configuredBackups().map((p) => p.id)];
     const nextFree = Math.min(...ids.map((id) => blockedUntil.get(id) ?? 0));
     const wait = nextFree - Date.now();
     if (!ids.length || wait <= 0 || Date.now() + wait - startedAt > MAX_ROUTE_WAIT_MS) return null;
@@ -66,7 +62,7 @@ async function tryProvidersOnce(
   opts: { temperature: number; maxTokens?: number; reasoning: boolean; jsonMode: boolean; signal: AbortSignal },
 ): Promise<RoutedResult | null> {
   const now = Date.now();
-  const claude = anthropicConfig();
+  const claude = generationConfig();
   if (claude && (blockedUntil.get("anthropic") ?? 0) <= now) {
     const result = await callAnthropic(messages as { role: string; content: unknown }[], opts, claude);
     if (result.ok) return result;
@@ -76,7 +72,7 @@ async function tryProvidersOnce(
       blockedUntil.set("anthropic", Date.now() + cooldownMs(result.status, result.text, result.retryAfter ?? null));
     }
   }
-  for (const p of configuredProviders()) {
+  for (const p of configuredBackups()) {
     if ((blockedUntil.get(p.id) ?? 0) > now) continue;
     // gpt-oss raisonne avant de répondre : son raisonnement compte dans max_tokens, d'où la marge.
     const body: Record<string, unknown> = {

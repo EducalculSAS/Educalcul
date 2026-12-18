@@ -1,10 +1,5 @@
 import { AI } from "@/lib/ai/models";
-import { Message, callMistralModel, MISTRAL_MODEL, extractMistralText, parseJSON, MISTRAL_KEY } from "./llmCore";
-
-// Modèle de lecture des images et API OCR : voir AI.chat dans src/lib/ai/models.ts.
-export const MISTRAL_OCR_URL = AI.chat.ocrUrl;
-export const MISTRAL_VISION_MODEL = AI.chat.visionModel;
-
+import { Message, callMistralModel, extractMistralText, parseJSON } from "./llmCore";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -88,7 +83,7 @@ RÈGLES pour le feedback : SOIS TRÈS BREF, c'est la règle la plus importante :
   ];
 
   const { ok, text, status } = await callMistralModel(
-    MISTRAL_MODEL,
+    AI.chat.model,
     msgs,
     0.2,
     800,
@@ -97,7 +92,7 @@ RÈGLES pour le feedback : SOIS TRÈS BREF, c'est la règle la plus importante :
   );
   if (!ok) {
     console.error(
-      `[llm] vision ${MISTRAL_MODEL} error ${status}: ${text.slice(0, 400)}`,
+      `[llm] vision ${AI.chat.model} error ${status}: ${text.slice(0, 400)}`,
     );
     throw new Error(
       "Le modèle de vision IA est indisponible. Réessaie dans quelques secondes.",
@@ -139,9 +134,9 @@ REPONSE: <la réponse finale en LaTeX>`;
       { type: "image_url", image_url: imageDataUrl },
     ] },
   ];
-  const { ok, text, status } = await callMistralModel(MISTRAL_MODEL, msgs, 0, 200, false, false);
+  const { ok, text, status } = await callMistralModel(AI.chat.model, msgs, 0, 200, false, false);
   if (!ok) {
-    console.error(`[llm] vision (transcription) ${MISTRAL_MODEL} error ${status}: ${text.slice(0, 300)}`);
+    console.error(`[llm] vision (transcription) ${AI.chat.model} error ${status}: ${text.slice(0, 300)}`);
     throw new Error("Lecture de la réponse manuscrite indisponible.");
   }
   const parsed = JSON.parse(text);
@@ -178,9 +173,9 @@ Reponds en texte brut, pas de JSON.`;
     },
   ];
 
-  const { ok, text, status } = await callMistralModel(MISTRAL_MODEL, msgs, 0.2, 300, false, false);
+  const { ok, text, status } = await callMistralModel(AI.chat.model, msgs, 0.2, 300, false, false);
   if (!ok) {
-    console.error(`[llm] vision (describeDrawing) ${MISTRAL_MODEL} error ${status}: ${text.slice(0, 400)}`);
+    console.error(`[llm] vision (describeDrawing) ${AI.chat.model} error ${status}: ${text.slice(0, 400)}`);
     throw new Error("Lecture du dessin indisponible.");
   }
   const parsed = JSON.parse(text);
@@ -205,9 +200,9 @@ Légende connue de la figure : ${caption || "aucune"}`;
       ],
     },
   ];
-  const { ok, text, status } = await callMistralModel(MISTRAL_MODEL, msgs, 0.1, 220, false, false);
+  const { ok, text, status } = await callMistralModel(AI.chat.model, msgs, 0.1, 220, false, false);
   if (!ok) {
-    console.error(`[llm] vision (describeCourseFigure) ${MISTRAL_MODEL} error ${status}: ${text.slice(0, 300)}`);
+    console.error(`[llm] vision (describeCourseFigure) ${AI.chat.model} error ${status}: ${text.slice(0, 300)}`);
     throw new Error("Description de la figure indisponible.");
   }
   const parsed = JSON.parse(text);
@@ -277,7 +272,7 @@ export async function readFillFigures(imageDataUrl: string): Promise<SourceFigur
 - N'invente aucune figure et aucun nombre : n'ajoute que ce qui est dessiné. Si l'image n'a aucune figure de ce genre, renvoie une liste vide.
 Réponds UNIQUEMENT en JSON : {"figures":[]}`;
   const { ok, text } = await callMistralModel(
-    MISTRAL_MODEL,
+    AI.chat.model,
     [
       { role: "system", content: system },
       { role: "user", content: [{ type: "text", text: "Lis les figures à cases." }, { type: "image_url", image_url: imageDataUrl }] },
@@ -299,16 +294,16 @@ Réponds UNIQUEMENT en JSON : {"figures":[]}`;
 
 /** Lecture du texte d'une image par l'API OCR de Mistral (si le modèle de vision est un modèle « ocr »). "" si indisponible. */
 export async function ocrImageText(imageDataUrl: string): Promise<string> {
-  if (!MISTRAL_VISION_MODEL || !/ocr/i.test(MISTRAL_VISION_MODEL)) return "";
+  if (!AI.chat.visionModel || !/ocr/i.test(AI.chat.visionModel)) return "";
   try {
-    const resp = await fetch(MISTRAL_OCR_URL, {
+    const resp = await fetch(AI.chat.ocrUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${MISTRAL_KEY}` },
-      body: JSON.stringify({ model: MISTRAL_VISION_MODEL, document: { type: "image_url", image_url: imageDataUrl } }),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${AI.chat.apiKey}` },
+      body: JSON.stringify({ model: AI.chat.visionModel, document: { type: "image_url", image_url: imageDataUrl } }),
       signal: AbortSignal.timeout(60_000),
     });
     if (!resp.ok) {
-      console.warn(`[llm] OCR ${MISTRAL_VISION_MODEL} indisponible (${resp.status})`);
+      console.warn(`[llm] OCR ${AI.chat.visionModel} indisponible (${resp.status})`);
       return "";
     }
     const data = (await resp.json()) as { pages?: { markdown?: string }[] };
@@ -356,7 +351,7 @@ Réponds UNIQUEMENT en JSON : {"title":"","statement":"","subjectArea":"","level
   // JSON mal fermé : jusqu'à trois essais, avec plus de place pour répondre mais la MÊME transcription complète demandée
   // (un essai « plus concis » appauvrissait puis inventait).
   const readOnce = async (temperature: number): Promise<Partial<ExerciseFromImage> | null> => {
-    const models = MISTRAL_VISION_MODEL && !/ocr/i.test(MISTRAL_VISION_MODEL) ? [MISTRAL_VISION_MODEL, MISTRAL_MODEL] : [MISTRAL_MODEL];
+    const models = AI.chat.visionModel && !/ocr/i.test(AI.chat.visionModel) ? [AI.chat.visionModel, AI.chat.model] : [AI.chat.model];
     for (let attempt = 0; attempt < 3; attempt++) {
       const attemptMsgs: Message[] =
         attempt === 0 ? msgs : [...msgs, { role: "user", content: "Ta réponse précédente était coupée ou n'était pas un JSON valide. Recommence la transcription COMPLÈTE et fidèle, en JSON valide, sans pointillés ni caractères répétés." }];

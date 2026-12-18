@@ -8,10 +8,6 @@ import { callRoutedProviders, providerRouteActive } from "@/lib/llmProviders";
  * Fournisseur, modèles, URL et variables d'environnement : voir src/lib/ai/models.ts.
  */
 
-export const MISTRAL_URL = AI.chat.url;
-export const MISTRAL_MODEL = AI.chat.model;
-export const MISTRAL_KEY = AI.chat.apiKey;
-export const MISTRAL_FALLBACK_MODEL = AI.chat.fallbackModel;
 
 
 // ── Priorité aux échanges en direct ──────────────────────────────────────────
@@ -155,9 +151,9 @@ export async function callMistralModel(
     await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt, result.retryAfter ?? null)));
     result = await callMistralModelOnce(model, msgs, temp, maxTokens, reasoning, jsonMode, abortSignal, jsonSchema);
   }
-  if (result.status === 429 && MISTRAL_FALLBACK_MODEL && MISTRAL_FALLBACK_MODEL !== model) {
-    console.warn(`[llm] ${model} saturé (429), bascule sur ${MISTRAL_FALLBACK_MODEL} pour un échange en direct`);
-    result = await callMistralModelOnce(MISTRAL_FALLBACK_MODEL, msgs, temp, maxTokens, reasoning, jsonMode, abortSignal, jsonSchema);
+  if (result.status === 429 && AI.chat.fallbackModel && AI.chat.fallbackModel !== model) {
+    console.warn(`[llm] ${model} saturé (429), bascule sur ${AI.chat.fallbackModel} pour un échange en direct`);
+    result = await callMistralModelOnce(AI.chat.fallbackModel, msgs, temp, maxTokens, reasoning, jsonMode, abortSignal, jsonSchema);
   }
   return result;
 }
@@ -179,7 +175,7 @@ export async function callMistralModelOnce(
     temperature: temp,
   };
   // Le paramètre de raisonnement est propre au modèle principal : le modèle de secours ne le connaît peut-être pas.
-  if (model === MISTRAL_MODEL) body.reasoning_effort = reasoning ? "high" : "none";
+  if (model === AI.chat.model) body.reasoning_effort = reasoning ? "high" : "none";
   if (maxTokens) body.max_tokens = maxTokens;
   // Pour la génération de contenu, le schéma JSON est le contrat unique :
   // le modèle ne peut ni ajouter du HTML ni déplacer les champs
@@ -216,7 +212,7 @@ export async function callMistralModelOnce(
 
   let resp: Response;
   // Génération de contenu aiguillée vers les fournisseurs gratuits (gpt-oss-120b) ; Mistral en dernier recours.
-  if (providerRouteActive() && model === MISTRAL_MODEL) {
+  if (providerRouteActive() && model === AI.chat.model) {
     try {
       const routed = await callRoutedProviders(msgs, { temperature: temp, maxTokens, reasoning, jsonMode: jsonMode || !!jsonSchema, signal: controller.signal });
       if (routed) {
@@ -231,11 +227,11 @@ export async function callMistralModelOnce(
     }
   }
   try {
-    resp = await fetch(MISTRAL_URL, {
+    resp = await fetch(AI.chat.url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${MISTRAL_KEY}`,
+        Authorization: `Bearer ${AI.chat.apiKey}`,
       },
       body: JSON.stringify(body),
       signal: controller.signal,
@@ -261,7 +257,7 @@ export async function callMistral(
   abortSignal?: AbortSignal,
 ): Promise<string> {
   const { ok, text, status } = await callMistralModel(
-    MISTRAL_MODEL,
+    AI.chat.model,
     msgs,
     temp,
     maxTokens,
@@ -276,7 +272,7 @@ export async function callMistral(
       const finishReason = parsed?.choices?.[0]?.finish_reason;
       if (finishReason === "length") {
         console.warn(
-          `[llm] ${MISTRAL_MODEL} hit max_tokens (maxTokens=${maxTokens})`,
+          `[llm] ${AI.chat.model} hit max_tokens (maxTokens=${maxTokens})`,
         );
         throw new Error(
           "Réponse IA tronquée (max_tokens atteint), réessaie avec un contenu plus court, ou réessaie simplement.",
@@ -297,11 +293,11 @@ export async function callMistral(
 
   if (status === 429) {
     console.warn(
-      `[llm] ${MISTRAL_MODEL} rate-limited, nouvelle tentative dans 1.5s`,
+      `[llm] ${AI.chat.model} rate-limited, nouvelle tentative dans 1.5s`,
     );
     await new Promise((r) => setTimeout(r, 1500));
     const retry = await callMistralModel(
-      MISTRAL_MODEL,
+      AI.chat.model,
       msgs,
       temp,
       maxTokens,
@@ -322,12 +318,12 @@ export async function callMistral(
       }
     }
     console.error(
-      `[llm] ${MISTRAL_MODEL} retry error ${retry.status}: ${retry.text.slice(0, 400)}`,
+      `[llm] ${AI.chat.model} retry error ${retry.status}: ${retry.text.slice(0, 400)}`,
     );
   }
 
   console.error(
-    `[llm] ${MISTRAL_MODEL} error ${status}: ${text.slice(0, 400)}`,
+    `[llm] ${AI.chat.model} error ${status}: ${text.slice(0, 400)}`,
   );
   throw new Error(
     "Le modèle IA est indisponible. Réessaie dans quelques secondes.",

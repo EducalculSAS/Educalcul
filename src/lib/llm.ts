@@ -4,7 +4,8 @@
 import "server-only";
 import type { JsonSchemaContract } from "@/lib/ai/schemas";
 import { providerRouteActive } from "./llmProviders";
-import { dispatch, parseJSON, Message, callMistralModel, MISTRAL_MODEL, extractMistralText, MISTRAL_KEY, repairStructuredJSON, MISTRAL_URL, retryDelayMs, MISTRAL_FALLBACK_MODEL } from "./llmCore";
+import { AI } from "@/lib/ai/models";
+import { dispatch, parseJSON, Message, callMistralModel, extractMistralText, repairStructuredJSON, retryDelayMs } from "./llmCore";
 import { runInteractive } from "./llmCore";
 import { extractJSON } from "./llmVision";
 export * from "./llmVision";
@@ -268,7 +269,7 @@ export async function generateStructuredContentWithSchema<T>(
     const choice = envelope.choices?.[0];
     if (choice?.finish_reason === "length") {
       console.warn(
-        `[llm] ${MISTRAL_MODEL} hit max_tokens (maxTokens=${maxTokens})`,
+        `[llm] ${AI.chat.model} hit max_tokens (maxTokens=${maxTokens})`,
       );
       throw new Error(
         `Réponse IA tronquée (max_tokens atteint, maxTokens=${maxTokens}).`,
@@ -291,7 +292,7 @@ ${JSON.stringify(contract.schema)}`;
     ];
 
     let response = await callMistralModel(
-      MISTRAL_MODEL,
+      AI.chat.model,
       compatibilityMessages,
       temperature,
       maxTokens,
@@ -303,7 +304,7 @@ ${JSON.stringify(contract.schema)}`;
     if (response.status === 429) {
       await new Promise((resolve) => setTimeout(resolve, 1_700));
       response = await callMistralModel(
-        MISTRAL_MODEL,
+        AI.chat.model,
         compatibilityMessages,
         temperature,
         maxTokens,
@@ -335,7 +336,7 @@ ${JSON.stringify(contract.schema)}`;
     }
 
     console.error(
-      `[llm] ${MISTRAL_MODEL} JSON mode error ${response.status}: ${response.text.slice(0, 500)}`,
+      `[llm] ${AI.chat.model} JSON mode error ${response.status}: ${response.text.slice(0, 500)}`,
     );
     throw new Error(
       "Le modèle IA est indisponible. Réessaie dans quelques secondes.",
@@ -343,12 +344,12 @@ ${JSON.stringify(contract.schema)}`;
   };
 
   // Fournisseurs aiguillés (gpt-oss) : json_object + contrat écrit dans la consigne, comme pour les modèles Labs.
-  if (!shouldAttemptJsonSchema(MISTRAL_MODEL) || providerRouteActive()) {
+  if (!shouldAttemptJsonSchema(AI.chat.model) || providerRouteActive()) {
     return callJsonObjectMode();
   }
 
   let response = await callMistralModel(
-    MISTRAL_MODEL,
+    AI.chat.model,
     messages,
     temperature,
     maxTokens,
@@ -359,14 +360,14 @@ ${JSON.stringify(contract.schema)}`;
   );
 
   if (response.ok) {
-    jsonSchemaCapabilityByModel.set(MISTRAL_MODEL, "supported");
+    jsonSchemaCapabilityByModel.set(AI.chat.model, "supported");
     return parseResponse(response.text);
   }
 
   if (response.status === 429) {
     await new Promise((resolve) => setTimeout(resolve, 1_700));
     response = await callMistralModel(
-      MISTRAL_MODEL,
+      AI.chat.model,
       messages,
       temperature,
       maxTokens,
@@ -376,18 +377,18 @@ ${JSON.stringify(contract.schema)}`;
       contract,
     );
     if (response.ok) {
-      jsonSchemaCapabilityByModel.set(MISTRAL_MODEL, "supported");
+      jsonSchemaCapabilityByModel.set(AI.chat.model, "supported");
       return parseResponse(response.text);
     }
   }
 
   if ([400, 403, 404, 422].includes(response.status)) {
-    jsonSchemaCapabilityByModel.set(MISTRAL_MODEL, "unsupported");
+    jsonSchemaCapabilityByModel.set(AI.chat.model, "unsupported");
     return callJsonObjectMode();
   }
 
   console.error(
-    `[llm] ${MISTRAL_MODEL} schema error ${response.status}: ${response.text.slice(0, 500)}`,
+    `[llm] ${AI.chat.model} schema error ${response.status}: ${response.text.slice(0, 500)}`,
   );
   throw new Error(
     "Le modèle IA est indisponible. Réessaie dans quelques secondes.",
@@ -467,27 +468,27 @@ export async function streamChatPlain(
       max_tokens: maxTokens,
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     };
-    if (model === MISTRAL_MODEL) body.reasoning_effort = "none";
+    if (model === AI.chat.model) body.reasoning_effort = "none";
     return JSON.stringify(body);
   };
   const open = (model: string) =>
-    fetch(MISTRAL_URL, {
+    fetch(AI.chat.url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${MISTRAL_KEY}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${AI.chat.apiKey}` },
       body: payload(model),
     });
 
-  let resp = await open(MISTRAL_MODEL);
+  let resp = await open(AI.chat.model);
   for (let attempt = 0; attempt < 3 && resp.status === 429; attempt++) {
     await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt, resp.headers.get("retry-after"))));
-    resp = await open(MISTRAL_MODEL);
+    resp = await open(AI.chat.model);
   }
-  if (resp.status === 429 && MISTRAL_FALLBACK_MODEL && MISTRAL_FALLBACK_MODEL !== MISTRAL_MODEL) {
-    console.warn(`[llm] ${MISTRAL_MODEL} saturé (429), bascule sur ${MISTRAL_FALLBACK_MODEL} pour le chat`);
-    resp = await open(MISTRAL_FALLBACK_MODEL);
+  if (resp.status === 429 && AI.chat.fallbackModel && AI.chat.fallbackModel !== AI.chat.model) {
+    console.warn(`[llm] ${AI.chat.model} saturé (429), bascule sur ${AI.chat.fallbackModel} pour le chat`);
+    resp = await open(AI.chat.fallbackModel);
   }
   if (!resp.ok || !resp.body) {
-    console.error(`[llm] stream ${MISTRAL_MODEL} error ${resp.status}: ${(await resp.text().catch(() => "")).slice(0, 300)}`);
+    console.error(`[llm] stream ${AI.chat.model} error ${resp.status}: ${(await resp.text().catch(() => "")).slice(0, 300)}`);
     throw new Error("Le modèle IA est indisponible. Réessaie dans quelques secondes.");
   }
 

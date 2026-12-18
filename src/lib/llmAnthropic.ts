@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { AI, generationConfig, type Effort, type GenerationConfig } from "@/lib/ai/models";
+import { type Effort, type GenerationConfig } from "@/lib/ai/models";
 
 /**
  * Génération de contenu (cours, exercices, quiz) par Claude (modèle et variables d'environnement : src/lib/ai/models.ts), quand la clé est renseignée.
@@ -15,13 +15,8 @@ import { AI, generationConfig, type Effort, type GenerationConfig } from "@/lib/
  * modèle plus fort en cours de rédaction. Désactivé par défaut (coût bien plus élevé, à mesurer avant).
  */
 
-export const ANTHROPIC_DEFAULT_MODEL = AI.generation.defaultModel;
-
 type OpenAIStyleMessage = { role: string; content: unknown };
 
-export type AnthropicConfig = GenerationConfig;
-
-export const anthropicConfig = generationConfig;
 
 /** Petits appels (plan d'angles, classement) : peu de réflexion suffit. */
 export function effortFor(maxTokens: number | undefined, reasoning: boolean, base: Effort): Effort {
@@ -104,7 +99,7 @@ export type AnthropicResult = { ok: boolean; text: string; status: number; retry
 export async function callAnthropic(
   messages: OpenAIStyleMessage[],
   opts: { maxTokens?: number; reasoning: boolean; jsonMode: boolean; signal: AbortSignal },
-  config: AnthropicConfig,
+  config: GenerationConfig,
 ): Promise<AnthropicResult> {
   const effort = effortFor(opts.maxTokens, opts.reasoning, config.effort);
   const { system, messages: msgs } = toAnthropicRequest(messages);

@@ -1,19 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { anthropicConfig, effortFor, maxTokensFor, toAnthropicRequest } from "@/lib/llmAnthropic";
+import { generationConfig } from "@/lib/ai/models";
+import { effortFor, maxTokensFor, toAnthropicRequest } from "@/lib/llmAnthropic";
 import { stripPartMention } from "@/lib/ai/statementLeaks";
 import { mathToReadableText } from "@/lib/ai/structuredMath";
 
-describe("anthropicConfig", () => {
+describe("generationConfig", () => {
   it("reste désactivé sans clé", () => {
-    expect(anthropicConfig({})).toBeNull();
-    expect(anthropicConfig({ ANTHROPIC_API_KEY: "  " })).toBeNull();
+    expect(generationConfig({})).toBeNull();
+    expect(generationConfig({ ANTHROPIC_API_KEY: "  " })).toBeNull();
   });
   it("prend Haiku 5.5 et l'effort élevé par défaut", () => {
-    expect(anthropicConfig({ ANTHROPIC_API_KEY: "k" })).toEqual({ key: "k", model: "claude-haiku-5-5", effort: "high", advisorModel: "" });
+    expect(generationConfig({ ANTHROPIC_API_KEY: "k" })).toEqual({ key: "k", model: "claude-haiku-5-5", effort: "high", advisorModel: "" });
   });
   it("ignore un effort inconnu", () => {
-    expect(anthropicConfig({ ANTHROPIC_API_KEY: "k", ANTHROPIC_EFFORT: "turbo" })?.effort).toBe("high");
-    expect(anthropicConfig({ ANTHROPIC_API_KEY: "k", ANTHROPIC_EFFORT: "max" })?.effort).toBe("max");
+    expect(generationConfig({ ANTHROPIC_API_KEY: "k", ANTHROPIC_EFFORT: "turbo" })?.effort).toBe("high");
+    expect(generationConfig({ ANTHROPIC_API_KEY: "k", ANTHROPIC_EFFORT: "max" })?.effort).toBe("max");
   });
 });
 

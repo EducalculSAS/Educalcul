@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { collectQuestions, hasBrokenTable, hasChainedCalculation, parseReview, removeQuestions } from "@/lib/ai/exerciseReview";
-import { configuredProviders, cooldownMs } from "@/lib/llmProviders";
+import { configuredBackups } from "@/lib/ai/models";
+import { cooldownMs } from "@/lib/llmProviders";
 import { mathToReadableText } from "@/lib/ai/structuredMath";
 import { eduFigHtml } from "@/lib/figures/render";
 
@@ -51,8 +52,8 @@ describe("relecture des exercices", () => {
 
 describe("aiguillage des fournisseurs", () => {
   it("n'utilise que les fournisseurs dont la clé est renseignée", () => {
-    expect(configuredProviders({})).toEqual([]);
-    const list = configuredProviders({ GROQ_API_KEY: "k", CEREBRAS_API_KEY: " " });
+    expect(configuredBackups({})).toEqual([]);
+    const list = configuredBackups({ GROQ_API_KEY: "k", CEREBRAS_API_KEY: " " });
     expect(list.map((p) => p.id)).toEqual(["groq"]);
     expect(list[0].model).toBe("openai/gpt-oss-120b");
   });
