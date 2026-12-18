@@ -2,12 +2,18 @@ import { EDUFIG_PROMPT_GUIDE } from "@/lib/figures/promptGuide";
 import { getProgrammeGuardrails, getProgrammePromptBlock } from "@/lib/programmes-nationaux";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { auditLog, AuditAction } from "@/lib/auditLog";
+import { createGenerationTracker } from "@/lib/backgroundGeneration";
 import {
-  createGenerationTracker,
-  createLlmStartGate,
-  DEFAULT_LLM_MIN_START_INTERVAL_MS,
-  GenerationCancelledError,
-} from "@/lib/backgroundGeneration";
+  batchOffsets,
+  buildBatches,
+  clampCount,
+  createGenerationGate,
+  failGeneration,
+  formatAssignedAngles,
+  logMathRepairReport,
+  logQualityGuardReport,
+  planAngles,
+} from "@/lib/ai/generationShared";
 import {
   RICH_TEXT_SCHEMA_PROMPT,
   STRUCTURED_MATH_OUTPUT_RULES,
@@ -17,10 +23,7 @@ import {
   type StructuredExerciseDraft,
   type StructuredExerciseQuestion,
 } from "@/lib/ai/structuredContent";
-import {
-  exerciseDraftSchema,
-  topicAnglesSchema,
-} from "@/lib/ai/schemas";
+import { exerciseDraftSchema } from "@/lib/ai/schemas";
 import { compileStructuredExerciseDraft } from "@/lib/ai/compiler";
 import {
   sanitizeStructuredExerciseDraft,
@@ -33,8 +36,6 @@ import { answerShownInStatement, stripPartMention, stripStatementLeaks } from "@
 import { REVIEW_SCHEMA, REVIEW_SYSTEM, collectQuestions, hasBrokenTable, hasChainedCalculation, parseReview, removeQuestions, reviewPrompt } from "@/lib/ai/exerciseReview";
 import { hasRoutedProviders, withProviderRoute } from "@/lib/llmProviders";
 import { generateStructuredContentWithSchema } from "@/lib/llm";
-
-const BATCH_SIZE = 2;
 
 export type ExerciseGenerationParams = {
   exerciseType?: "simple" | "contextual";
@@ -63,24 +64,6 @@ const COURSE_QUALITY_RULES = `EXIGENCES DE QUALITÉ (prioritaires) :
 • Titre précis et unique qui dit ce que l'élève va faire (jamais le simple nom du chapitre).
 • Explications rigoureuses : chaque affirmation est mathématiquement vraie (attention aux inégalités entre nombres négatifs, aux arrondis, aux unités). Refais le calcul avant d'écrire la réponse.
 • Pas de répétition : l'énoncé ne recopie pas deux fois les mêmes données.`;
-
-function clampCount(value: unknown, fallback: number, min: number, max: number): number {
-  const parsed = Number(value);
-  return Number.isFinite(parsed)
-    ? Math.min(max, Math.max(min, Math.trunc(parsed)))
-    : fallback;
-}
-
-function buildBatches(total: number): number[] {
-  const batches: number[] = [];
-  let remaining = total;
-  while (remaining > 0) {
-    const size = Math.min(BATCH_SIZE, remaining);
-    batches.push(size);
-    remaining -= size;
-  }
-  return batches;
-}
 
 function richTextHasContent(value: { parts: unknown[] }): boolean {
   return Array.isArray(value.parts) && value.parts.length > 0;
@@ -316,12 +299,7 @@ async function runExerciseGenerationRouted(
 
   const totalQuestions = clampCount(questionCount, 5, 1, 30);
   const batches = buildBatches(totalQuestions);
-  const configuredInterval = Number(process.env.MISTRAL_MIN_REQUEST_INTERVAL_MS);
-  const minInterval =
-    Number.isFinite(configuredInterval) && configuredInterval >= 0
-      ? configuredInterval
-      : DEFAULT_LLM_MIN_START_INTERVAL_MS;
-  const generate = createLlmStartGate(minInterval, () => tracker.isCancelRequested());
+  const generate = createGenerationGate(tracker);
 
   try {
     await tracker.setStatus("running");
@@ -360,34 +338,14 @@ async function runExerciseGenerationRouted(
     }
 
     const programmeBlock = getProgrammePromptBlock(level);
-    let angles: string[] = [];
-    if (totalQuestions > 1) {
-      try {
-        const plan = (await generate(
-          `Sujet : ${subject}\nNiveau : ${level}\n${instructions?.trim() ? `Consignes : ${instructions.trim()}` : ""}${coursePlan ? `\nChaque sous-thème relève uniquement de ce cours (aucune notion d'un autre chapitre) :\n${coursePlan}` : ""}`,
-          `Tu conçois une évaluation de mathématiques. Retourne uniquement {"angles":["..."]} avec exactement ${totalQuestions} sous-thèmes distincts, complémentaires, courts et sans HTML ni LaTeX.`,
-          topicAnglesSchema(totalQuestions),
-          0.3,
-          2_500,
-          false,
-        )) as { angles?: unknown[] };
-        angles = Array.isArray(plan.angles)
-          ? plan.angles
-              .filter((angle): angle is string => typeof angle === "string" && angle.trim().length > 0)
-              .map((angle) => angle.trim())
-              .slice(0, totalQuestions)
-          : [];
-      } catch {
-        angles = [];
-      }
-    }
+    const angles = await planAngles(
+      generate,
+      totalQuestions,
+      `Sujet : ${subject}\nNiveau : ${level}\n${instructions?.trim() ? `Consignes : ${instructions.trim()}` : ""}${coursePlan ? `\nChaque sous-thème relève uniquement de ce cours (aucune notion d'un autre chapitre) :\n${coursePlan}` : ""}`,
+      `Tu conçois une évaluation de mathématiques. Retourne uniquement {"angles":["..."]} avec exactement ${totalQuestions} sous-thèmes distincts, complémentaires, courts et sans HTML ni LaTeX.`,
+    );
 
-    const offsets: number[] = [];
-    let offset = 0;
-    for (const count of batches) {
-      offsets.push(offset);
-      offset += count;
-    }
+    const offsets = batchOffsets(batches);
 
     await tracker.updateProgress({
       step: "chapter",
@@ -418,7 +376,7 @@ async function runExerciseGenerationRouted(
         });
         const userPrompt = `Génère la partie ${batchIndex + 1}/${batches.length} de l'exercice.
 Angles attribués à cette partie :
-${assignedAngles.length > 0 ? assignedAngles.map((angle, index) => `${index + 1}. ${angle}`).join("\n") : "Choisis des angles distincts et pertinents."}
+${formatAssignedAngles(assignedAngles)}
 ${instructions?.trim() ? `Instructions prioritaires de l'enseignant :\n${instructions.trim()}` : ""}
 ${courseContext}`;
 
@@ -480,15 +438,7 @@ ${courseContext}`;
           blockType,
           exerciseType,
         });
-        if (
-          guarded.report.semanticPatches > 0 ||
-          guarded.report.mathTextRepairs > 0 ||
-          guarded.report.removedCurveFigures > 0
-        ) {
-          console.info(
-            `[exercise-ai] Partie ${batchIndex + 1}: ${guarded.report.semanticPatches} correction(s) mathématique(s), ${guarded.report.mathTextRepairs} restructuration(s) LaTeX, ${guarded.report.removedCurveFigures} figure(s) de courbe supprimée(s).`,
-          );
-        }
+        logQualityGuardReport("exercise-ai", batchIndex + 1, guarded.report);
 
         const repaired = await repairInvalidStructuredMath(draft, {
           generate,
@@ -496,11 +446,7 @@ ${courseContext}`;
           enableModelRepair: true,
         });
         draft = repaired.value;
-        if (repaired.report.invalidBefore > 0) {
-          console.info(
-            `[exercise-ai] Partie ${batchIndex + 1}: ${repaired.report.invalidBefore} formule(s) invalides, ${repaired.report.repairedByModel} corrigée(s), ${repaired.report.fallbackCount} repli(s).`,
-          );
-        }
+        logMathRepairReport("exercise-ai", batchIndex + 1, repaired.report);
 
         completed += 1;
         await tracker.updateProgress({
@@ -649,13 +595,6 @@ ${courseContext}`;
 
     await tracker.setStatus("done", { target_id: exerciseRow.id });
   } catch (error: unknown) {
-    if (error instanceof GenerationCancelledError) {
-      await tracker.setStatus("cancelled");
-      return;
-    }
-    console.error("❌ Erreur génération exercice IA structurée:", error);
-    await tracker.setStatus("error", {
-      error: error instanceof Error ? error.message : "Erreur de génération",
-    });
+    await failGeneration(tracker, error, "❌ Erreur génération exercice IA structurée:");
   }
 }

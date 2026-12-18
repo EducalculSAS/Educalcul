@@ -8,9 +8,8 @@ import type { Chapter } from "@/components/admin/CourseBuilder";
 import Image from "next/image";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
-import { ArrowLeft, Play, Clock, BookOpen, CheckCircle } from "lucide-react";
+import { Play, Clock, BookOpen, CheckCircle } from "lucide-react";
 import AppLoader from "@/components/AppLoader";
-import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
 
@@ -18,11 +17,11 @@ import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
 // s'affiche vite sur téléphone, puis préchargé pendant les temps morts pour que le clic reste instantané.
 const loadCourseViewer = () => import("@/components/viewers/CourseViewer");
 const CourseViewer = dynamic(loadCourseViewer, { ssr: false, loading: () => <AppLoader /> });
+import { FullscreenViewer, DetailBackButton, HeroCaption } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
 import GlassButton from "@/components/ui/GlassButton";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
-import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { supabase } from "@/lib/supabaseClient";
 
 /** Page de détail cours : le contenu arrive en props quand id !== "preview"
@@ -50,7 +49,6 @@ export default function CourseDetailClient({
   initialCourse: CourseDetail | null;
 }) {
   useEffect(() => preloadWhenIdle(loadCourseViewer), []);
-  const router = useRouter();
   const { setPageContext, clearContext } = useAITutor();
   const isPreview = courseId === "preview";
 
@@ -120,43 +118,23 @@ export default function CourseDetailClient({
 
   if (started) {
     return (
-      <div className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] z-50 bg-white flex flex-col overflow-hidden">
-        <div className="flex items-center gap-3 p-4 border-b border-[var(--greek-gold)] bg-[var(--greek-blue)] text-white shrink-0">
-          <h1 className="text-lg font-bold truncate flex-1"><MathText text={course.title} /></h1>
-          <GlassCloseButton
-            variant="dark"
-            onClick={() => {
-              if (isPreview) { window.close(); } else { setStarted(false); }
-            }}
-          />
-        </div>
-        <div className="flex-1 overflow-hidden">
-          <CourseViewer
-            embedded
-            course={{ ...course, description: course.description ?? undefined, level: course.level ?? undefined }}
-            reviewMode={resumeInfo?.status === "completed"}
-            onBack={() => { if (!isPreview) setStarted(false); }}
-            onChapterComplete={(chapterIndex) => {
-              console.info(`Chapter ${chapterIndex} completed`);
-            }}
-          />
-        </div>
-      </div>
+      <FullscreenViewer title={course.title} isPreview={isPreview} onClose={() => setStarted(false)}>
+        <CourseViewer
+          embedded
+          course={{ ...course, description: course.description ?? undefined, level: course.level ?? undefined }}
+          reviewMode={resumeInfo?.status === "completed"}
+          onBack={() => { if (!isPreview) setStarted(false); }}
+          onChapterComplete={(chapterIndex) => {
+            console.info(`Chapter ${chapterIndex} completed`);
+          }}
+        />
+      </FullscreenViewer>
     );
   }
 
   return (
     <div className="container mx-auto px-4 py-8 pb-28 md:pb-8 max-w-4xl">
-      <div className="mb-6">
-        <GlassButton
-          onClick={() => { if (isPreview) window.close(); else router.back(); }}
-          variant="ghost"
-          size="sm"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Retour
-        </GlassButton>
-      </div>
+      <DetailBackButton isPreview={isPreview} />
 
       <div
         ref={contentRef}
@@ -174,16 +152,7 @@ export default function CourseDetailClient({
               <Image src="/logo.png" alt="Miniature par défaut du cours" width={96} height={96} className="w-24 h-24 object-contain opacity-20" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
-            <div className="p-8 text-white w-full">
-              <div className="inline-block px-3 py-1 bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold rounded-full mb-3 shadow-md">
-                {course.subject || "Mathématiques"}
-              </div>
-              <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2 text-shadow-sm">
-                <MathText text={course.title} />
-              </h1>
-            </div>
-          </div>
+          <HeroCaption badge={course.subject || "Mathématiques"} title={course.title} />
         </div>
 
         <div className="p-8">

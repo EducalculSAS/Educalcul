@@ -9,7 +9,7 @@ import type { AttemptSummary } from "@/types/attempts";
 import { extractExerciseContent } from "@/lib/exerciseContextText";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
-import { ArrowLeft, Play, Clock, CheckCircle, HelpCircle, Eye } from "lucide-react";
+import { Clock, CheckCircle, HelpCircle } from "lucide-react";
 import type { ExerciseViewerProps } from "@/components/viewers/ExerciseViewer";
 import dynamic from "next/dynamic";
 import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
@@ -22,11 +22,8 @@ import AppLoader from "@/components/AppLoader";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { passThreshold } from "@/lib/scorePercent";
-import { useRouter } from "next/navigation";
+import { FullscreenViewer, DetailBackButton, HeroCaption, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
-import GlassButton from "@/components/ui/GlassButton";
-import GlassIconButton from "@/components/ui/GlassIconButton";
-import GlassCloseButton from "@/components/ui/GlassCloseButton";
 
 /** Exercice tel que chargé par la page serveur : ce que lit le lecteur, plus quelques champs d'affichage (certains viennent d'anciennes versions). */
 export type ExerciseDetail = ExerciseViewerProps["exercise"] & { question?: string | null; course_title?: string; estimated_time?: number | null };
@@ -47,7 +44,6 @@ export default function ExerciseDetailClient({
   initialAlreadyCompleted: boolean;
 }) {
   useEffect(() => preloadWhenIdle(loadExerciseViewer), []);
-  const router = useRouter();
   const { setPageContext, clearContext } = useAITutor();
   const isPreview = exerciseId === "preview";
 
@@ -118,65 +114,39 @@ export default function ExerciseDetailClient({
 
   if (started) {
     return (
-      <div className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] z-50 bg-white flex flex-col overflow-hidden">
-        <div className="flex items-center gap-3 p-4 border-b border-[var(--greek-gold)] bg-[var(--greek-blue)] text-white shrink-0">
-          <h1 className="text-lg font-bold truncate flex-1"><MathText text={exercise.title} /></h1>
-          <GlassCloseButton
-            variant="dark"
-            onClick={() => {
-              if (isPreview) { window.close(); } else { setStarted(false); }
-            }}
-          />
-        </div>
-        <div className="flex-1 overflow-hidden">
-          <ExerciseViewer
-            embedded
-            key={attemptKey}
-            exercise={exercise}
-            forceNewAttempt={forceNewAttempt}
-            openCorrection={openCorrection}
-            onRestart={isPreview ? undefined : () => {
-              if (limitReached) return;
-              setOpenCorrection(false);
-              setForceNewAttempt(true);
-              setAttemptKey((k) => k + 1);
-            }}
-            restartBlocked={limitReached}
-            bestScorePercent={attemptsHistory.length > 0 ? Math.max(...attemptsHistory.map((a) => a.score_percent ?? 0)) : undefined}
-            onBack={() => setStarted(false)}
-            onComplete={(score: number, total: number) => {
-              // Correction manuelle : pas de note tant que l'enseignant n'a pas corrigé.
-              if (exercise.grading_type === "manual") {
-                setSessionAttempts((l) => [...l, { score_percent: null, passed: null, pending: true, completed_at: new Date().toISOString() }]);
-                return;
-              }
-              const pct = total > 0 ? Math.round((score / total) * 100) : 100;
-              setSessionAttempts((l) => [...l, { score_percent: pct, passed: pct >= passThreshold(exercise.min_score_percent), completed_at: new Date().toISOString() }]);
-            }}
-          />
-        </div>
-      </div>
+      <FullscreenViewer title={exercise.title} isPreview={isPreview} onClose={() => setStarted(false)}>
+        <ExerciseViewer
+          embedded
+          key={attemptKey}
+          exercise={exercise}
+          forceNewAttempt={forceNewAttempt}
+          openCorrection={openCorrection}
+          onRestart={isPreview ? undefined : () => {
+            if (limitReached) return;
+            setOpenCorrection(false);
+            setForceNewAttempt(true);
+            setAttemptKey((k) => k + 1);
+          }}
+          restartBlocked={limitReached}
+          bestScorePercent={attemptsHistory.length > 0 ? Math.max(...attemptsHistory.map((a) => a.score_percent ?? 0)) : undefined}
+          onBack={() => setStarted(false)}
+          onComplete={(score: number, total: number) => {
+            // Correction manuelle : pas de note tant que l'enseignant n'a pas corrigé.
+            if (exercise.grading_type === "manual") {
+              setSessionAttempts((l) => [...l, { score_percent: null, passed: null, pending: true, completed_at: new Date().toISOString() }]);
+              return;
+            }
+            const pct = total > 0 ? Math.round((score / total) * 100) : 100;
+            setSessionAttempts((l) => [...l, { score_percent: pct, passed: pct >= passThreshold(exercise.min_score_percent), completed_at: new Date().toISOString() }]);
+          }}
+        />
+      </FullscreenViewer>
     );
   }
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <div className="mb-6">
-        <GlassButton
-          onClick={() => {
-            if (isPreview) {
-              window.close();
-            } else {
-              router.back();
-            }
-          }}
-          variant="ghost"
-          size="sm"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Retour
-        </GlassButton>
-      </div>
+      <DetailBackButton isPreview={isPreview} />
 
       <div
         ref={contentRef}
@@ -185,16 +155,7 @@ export default function ExerciseDetailClient({
         <div className="relative h-64 md:h-80 bg-[var(--greek-cream)] relative overflow-hidden flex items-center justify-center">
           <div className="absolute inset-0 opacity-20 pattern-grid-lg"></div>
           <Emblem3D kind="pencil" size={120} className="-translate-y-8 md:-translate-y-10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
-            <div className="p-8 text-white w-full">
-              <div className="inline-block px-3 py-1 bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold rounded-full mb-3 shadow-md">
-                {exercise.courses?.title || "Mathématiques"}
-              </div>
-              <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2 text-shadow-sm">
-                <MathText text={exercise.title} />
-              </h1>
-            </div>
-          </div>
+          <HeroCaption badge={exercise.courses?.title || "Mathématiques"} title={exercise.title} />
         </div>
 
         <div className="p-8">
@@ -239,31 +200,16 @@ export default function ExerciseDetailClient({
                   Prêt à t&apos;entraîner ?
                 </h3>
 
-                {(() => {
-                  return (
-                    <GlassButton
-                      onClick={() => {
-                        if (limitReached) return;
-                        setForceNewAttempt(completedBefore);
-                        if (completedBefore) setAttemptKey((k) => k + 1);
-                        setStarted(true);
-                      }}
-                      variant={limitReached ? "ghost" : "navy"}
-                      fullWidth
-                      className="text-lg mb-1"
-                      style={limitReached ? { opacity: 0.6, pointerEvents: "none" } : undefined}
-                    >
-                      <Play className="w-6 h-6 fill-current" />
-                      {limitReached ? "Tentatives épuisées" : completedBefore ? "Recommencer l'exercice" : "Commencer l'exercice"}
-                    </GlassButton>
-                  );
-                })()}
-                {!!exercise.max_attempts && (
-                  <p className="text-xs text-gray-500 text-center mb-4">
-                    {attemptsUsed}/{exercise.max_attempts} tentative{exercise.max_attempts > 1 ? "s" : ""} utilisée{attemptsUsed > 1 ? "s" : ""}
-                  </p>
-                )}
-                {!exercise.max_attempts && <div className="mb-4" />}
+                <StartAttemptButton
+                  limitReached={limitReached}
+                  label={completedBefore ? "Recommencer l'exercice" : "Commencer l'exercice"}
+                  onStart={() => {
+                    setForceNewAttempt(completedBefore);
+                    if (completedBefore) setAttemptKey((k) => k + 1);
+                    setStarted(true);
+                  }}
+                />
+                <AttemptsCounter used={attemptsUsed} max={exercise.max_attempts} />
 
                 <div className="space-y-4 text-sm text-gray-600">
                   {!!exercise.estimated_time && (
@@ -284,34 +230,12 @@ export default function ExerciseDetailClient({
                   )}
                 </div>
 
-                {attemptsHistory.length > 0 && (
-                  <div className="mt-6 pt-4 border-t border-[rgba(197,161,72,0.25)]">
-                    <h4 className="text-sm font-bold text-[var(--greek-blue)] mb-3">Tes derniers essais</h4>
-                    <div className="space-y-2">
-                      {attemptsHistory.slice(-5).reverse().map((a, i) => (
-                        <div key={i} className="flex items-center justify-between text-sm bg-white rounded-lg px-3 py-2 border border-[rgba(197,161,72,0.15)]">
-                          <span className="text-gray-500">
-                            {a.completed_at ? new Date(a.completed_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "-"}
-                          </span>
-                          <span className="flex items-center gap-2">
-                            <span className={`font-bold ${a.pending ? "text-gray-400" : a.passed === false ? "text-red-500" : "text-green-600"}`}>
-                              {a.pending ? "En attente" : `${a.score_percent ?? 0}%`}
-                            </span>
-                            {i === 0 && (
-                              <GlassIconButton
-                                icon={Eye}
-                                onClick={() => { setForceNewAttempt(false); setOpenCorrection(true); setStarted(true); }}
-                                color="navy"
-                                size="sm"
-                                aria-label="Voir ma correction"
-                              />
-                            )}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <AttemptsHistory
+                  attempts={attemptsHistory}
+                  rowBgClass="bg-white"
+                  showPending
+                  onViewCorrection={() => { setForceNewAttempt(false); setOpenCorrection(true); setStarted(true); }}
+                />
               </div>
             </div>
           </div>
