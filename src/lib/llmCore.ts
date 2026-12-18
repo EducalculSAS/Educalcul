@@ -1,23 +1,17 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { JsonSchemaContract } from "@/lib/ai/schemas";
+import { AI } from "@/lib/ai/models";
 import { callRoutedProviders, providerRouteActive } from "@/lib/llmProviders";
 
 /**
- * Educalcul — Couche transport IA via l'API Mistral directe (endpoint régional
- * EU — les données ne quittent jamais l'UE/EEE, voir docs.mistral.ai/studio-api/regional-inference).
+ * Educalcul — Couche transport IA de conversation (Mistral, endpoint régional UE).
+ * Fournisseur, modèles, URL et variables d'environnement : voir src/lib/ai/models.ts.
  */
 
-export const MISTRAL_URL = "https://api.eu.mistral.ai/v1/chat/completions";
-
-export const MISTRAL_MODEL = process.env.MISTRAL_MODEL || "labs-leanstral-1-5-1";
-
-export const MISTRAL_KEY = process.env.MISTRAL_API_KEY || "";
-
-// Modèle de secours optionnel des échanges en direct (chat, Calia en classe) quand le
-// modèle principal répond 429 malgré les nouvelles tentatives. Désactivé par défaut :
-// avec la clé actuelle, mistral-small-latest répond lui-même 429 (testé le 2026-10-05).
-// À renseigner (MISTRAL_FALLBACK_MODEL) une fois le plan payant activé.
-export const MISTRAL_FALLBACK_MODEL = process.env.MISTRAL_FALLBACK_MODEL || "";
+export const MISTRAL_URL = AI.chat.url;
+export const MISTRAL_MODEL = AI.chat.model;
+export const MISTRAL_KEY = AI.chat.apiKey;
+export const MISTRAL_FALLBACK_MODEL = AI.chat.fallbackModel;
 
 
 // ── Priorité aux échanges en direct ──────────────────────────────────────────

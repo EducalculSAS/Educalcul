@@ -1,12 +1,9 @@
+import { AI } from "@/lib/ai/models";
 import { Message, callMistralModel, MISTRAL_MODEL, extractMistralText, parseJSON, MISTRAL_KEY } from "./llmCore";
 
-export const MISTRAL_OCR_URL = "https://api.eu.mistral.ai/v1/ocr";
-
-// Modèle de lecture des images (photos d'exercices). Vide = le modèle principal. Un nom contenant « ocr »
-// (mistral-ocr-latest) passe par l'API de lecture de documents, puis le modèle principal structure le texte ;
-// tout autre nom (pixtral-..., mistral-small-latest...) lit l'image en conversation. Refusé ou indisponible
-// (plan gratuit, 429) : on retombe sur le modèle principal.
-export const MISTRAL_VISION_MODEL = process.env.MISTRAL_VISION_MODEL || "";
+// Modèle de lecture des images et API OCR : voir AI.chat dans src/lib/ai/models.ts.
+export const MISTRAL_OCR_URL = AI.chat.ocrUrl;
+export const MISTRAL_VISION_MODEL = AI.chat.visionModel;
 
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -300,7 +297,7 @@ Réponds UNIQUEMENT en JSON : {"figures":[]}`;
 }
 
 
-/** Lecture du texte d'une image par l'API OCR de Mistral (si MISTRAL_VISION_MODEL est un modèle « ocr »). "" si indisponible. */
+/** Lecture du texte d'une image par l'API OCR de Mistral (si le modèle de vision est un modèle « ocr »). "" si indisponible. */
 export async function ocrImageText(imageDataUrl: string): Promise<string> {
   if (!MISTRAL_VISION_MODEL || !/ocr/i.test(MISTRAL_VISION_MODEL)) return "";
   try {

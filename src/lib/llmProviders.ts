@@ -1,36 +1,17 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { configuredBackups, type BackupProvider } from "@/lib/ai/models";
 import { anthropicConfig, callAnthropic } from "@/lib/llmAnthropic";
 
 /**
- * Aiguillage de la génération de contenu. En premier, Claude Haiku 5.5 quand ANTHROPIC_API_KEY est renseignée
- * (llmAnthropic.ts). Ensuite, offres gratuites : gpt-oss-120b (bon en calcul et en raisonnement) chez Cerebras puis
- * Groq (offres gratuites), compatibles OpenAI. Quand l'un atteint son quota (429, quota du jour, requête trop
- * grosse), on passe au suivant ; quand tous sont indisponibles, l'appelant retombe sur Mistral. Seuls les fournisseurs
- * dont la clé est renseignée (variables d'environnement Vercel) sont utilisés.
+ * Aiguillage de la génération de contenu. En premier, Claude quand la clé Anthropic est renseignée
+ * (llmAnthropic.ts), puis les offres gratuites compatibles OpenAI (Cerebras puis Groq). Quand l'un atteint son
+ * quota (429, quota du jour, requête trop grosse), on passe au suivant ; quand tous sont indisponibles,
+ * l'appelant retombe sur le modèle de conversation. Fournisseurs, modèles et variables : src/lib/ai/models.ts.
  */
 
-export interface RoutedProvider {
-  id: string;
-  url: string;
-  key: string;
-  model: string;
-  /** Le fournisseur accepte response_format json_object. */
-  jsonObject: boolean;
-}
+export type RoutedProvider = BackupProvider;
 
-const CANDIDATES: { id: string; url: string; keyEnv: string; modelEnv: string; model: string; jsonObject: boolean }[] = [
-  { id: "cerebras", url: "https://api.cerebras.ai/v1/chat/completions", keyEnv: "CEREBRAS_API_KEY", modelEnv: "CEREBRAS_MODEL", model: "gpt-oss-120b", jsonObject: true },
-  { id: "groq", url: "https://api.groq.com/openai/v1/chat/completions", keyEnv: "GROQ_API_KEY", modelEnv: "GROQ_MODEL", model: "openai/gpt-oss-120b", jsonObject: true },
-  // NVIDIA NIM écarté (novembre 2026) : gpt-oss-120b retiré, autres modèles en délai dépassé ou introuvables.
-];
-
-export function configuredProviders(env: Record<string, string | undefined> = process.env): RoutedProvider[] {
-  return CANDIDATES.flatMap((c) => {
-    const key = env[c.keyEnv]?.trim();
-    if (!key) return [];
-    return [{ id: c.id, url: c.url, key, model: env[c.modelEnv]?.trim() || c.model, jsonObject: c.jsonObject }];
-  });
-}
+export const configuredProviders = configuredBackups;
 
 export function hasRoutedProviders(): boolean {
   return anthropicConfig() !== null || configuredProviders().length > 0;

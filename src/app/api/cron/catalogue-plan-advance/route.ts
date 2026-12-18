@@ -127,8 +127,6 @@ async function handle(req: Request) {
     return NextResponse.json({ done: true });
   }
 
-  process.env.MISTRAL_MODEL = "labs-leanstral-1-5-1";
-
   after(async () => {
     try {
       const sourceLessons = Array.isArray(item.source_lessons) ? item.source_lessons : [];

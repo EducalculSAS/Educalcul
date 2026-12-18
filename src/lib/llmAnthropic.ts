@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { AI, generationConfig, type Effort, type GenerationConfig } from "@/lib/ai/models";
 
 /**
- * Génération de contenu (cours, exercices, quiz) par Claude Haiku 5.5, quand ANTHROPIC_API_KEY est renseignée.
+ * Génération de contenu (cours, exercices, quiz) par Claude (modèle et variables d'environnement : src/lib/ai/models.ts), quand la clé est renseignée.
  *
  * Coût réduit sans perdre en qualité :
  *  - la consigne système (règles, catalogue des figures EduFig, contrat JSON) est identique d'un appel à l'autre : elle
@@ -10,35 +11,17 @@ import Anthropic from "@anthropic-ai/sdk";
  *  - pas de température ni d'autres réglages d'échantillonnage (refusés par ce modèle).
  * La réponse est rendue dans l'enveloppe { choices: [{ message, finish_reason }] } que le reste du code sait déjà lire.
  *
- * Option « Orchestrateur » (outil advisor, bêta) : ANTHROPIC_ADVISOR_MODEL=claude-opus-5-5 laisse Haiku consulter un
+ * Option « Orchestrateur » (outil advisor, bêta) : ANTHROPIC_ADVISOR_MODEL (ex. claude-opus-5-5) laisse le modèle consulter un
  * modèle plus fort en cours de rédaction. Désactivé par défaut (coût bien plus élevé, à mesurer avant).
  */
 
-export const ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5";
+export const ANTHROPIC_DEFAULT_MODEL = AI.generation.defaultModel;
 
-type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 type OpenAIStyleMessage = { role: string; content: unknown };
 
-export interface AnthropicConfig {
-  key: string;
-  model: string;
-  effort: Effort;
-  advisorModel: string;
-}
+export type AnthropicConfig = GenerationConfig;
 
-const EFFORTS: readonly Effort[] = ["low", "medium", "high", "xhigh", "max"];
-
-export function anthropicConfig(env: Record<string, string | undefined> = process.env): AnthropicConfig | null {
-  const key = env.ANTHROPIC_API_KEY?.trim();
-  if (!key) return null;
-  const effort = (env.ANTHROPIC_EFFORT?.trim() || "high") as Effort;
-  return {
-    key,
-    model: env.ANTHROPIC_MODEL?.trim() || ANTHROPIC_DEFAULT_MODEL,
-    effort: EFFORTS.includes(effort) ? effort : "high",
-    advisorModel: env.ANTHROPIC_ADVISOR_MODEL?.trim() || "",
-  };
-}
+export const anthropicConfig = generationConfig;
 
 /** Petits appels (plan d'angles, classement) : peu de réflexion suffit. */
 export function effortFor(maxTokens: number | undefined, reasoning: boolean, base: Effort): Effort {
