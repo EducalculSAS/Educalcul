@@ -12,7 +12,8 @@ import { normalizeStructuredCoursePedagogy } from "@/lib/ai/pedagogy";
 import { sanitizeStructuredResources } from "@/lib/ai/qualityGuard";
 import { compileStructuredCourseChapter } from "@/lib/ai/compiler";
 import { searchCommonsImage } from "@/lib/ai/commonsImages";
-import { cronAuthHeader, cronSecretGuard } from "@/lib/cronAuth";
+import { cronSecretGuard } from "@/lib/cronAuth";
+import { advanceQueue, claimNext, markAttemptFailed, type CronQueue } from "@/lib/cronQueue";
 
 export const maxDuration = 300;
 
@@ -22,61 +23,15 @@ export const maxDuration = 300;
 // lourd blueprint+rédacteurs+relecteurs — hors sujet pour 120 à 900 mots).
 const MAX_ATTEMPTS = 2;
 const STALE_RUNNING_MINUTES = 8;
-const SELF_URL = "https://educalcul.com/api/cron/catalogue-advance";
 
-async function recoverStale() {
-  const cutoff = new Date(Date.now() - STALE_RUNNING_MINUTES * 60 * 1000).toISOString();
-  const { data: stale } = await supabaseAdmin
-    .from("catalogue_import_queue")
-    .select("id, attempts")
-    .eq("status", "running")
-    .lt("updated_at", cutoff);
-
-  for (const row of stale || []) {
-    const nextAttempts = row.attempts + 1;
-    await supabaseAdmin
-      .from("catalogue_import_queue")
-      .update({
-        status: nextAttempts >= MAX_ATTEMPTS ? "failed" : "pending",
-        attempts: nextAttempts,
-        last_error: "Génération interrompue : le processus serveur s'est arrêté avant la fin.",
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", row.id);
-  }
-}
-
-async function claimNext() {
-  await recoverStale();
-  const { data: candidate } = await supabaseAdmin
-    .from("catalogue_import_queue")
-    .select("id")
-    .or(`status.eq.pending,and(status.eq.failed,attempts.lt.${MAX_ATTEMPTS})`)
-    .order("id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (!candidate) return null;
-
-  const { data: claimed } = await supabaseAdmin
-    .from("catalogue_import_queue")
-    .update({ status: "running", updated_at: new Date().toISOString() })
-    .eq("id", candidate.id)
-    .neq("status", "running")
-    .select("*")
-    .maybeSingle();
-  return claimed;
-}
-
-async function advanceQueue() {
-  try {
-    await fetch(SELF_URL, {
-      method: "POST",
-      headers: cronAuthHeader(),
-    });
-  } catch (err) {
-    console.error("[catalogue-advance] Échec de l'auto-relance:", err);
-  }
-}
+const QUEUE: CronQueue = {
+  table: "catalogue_import_queue",
+  maxAttempts: MAX_ATTEMPTS,
+  staleMinutes: STALE_RUNNING_MINUTES,
+  staleMessage: "Génération interrompue : le processus serveur s'est arrêté avant la fin.",
+  logTag: "catalogue-advance",
+  selfUrl: "https://educalcul.com/api/cron/catalogue-advance",
+};
 
 function parseLengthGuidance(text: string | null): { min: number; max: number } {
   const match = (text || "").match(/(\d+)\D+(\d+)/);
@@ -112,7 +67,7 @@ async function handle(req: Request) {
   const denied = cronSecretGuard(req);
   if (denied) return denied;
 
-  const item = await claimNext();
+  const item = await claimNext(QUEUE);
   if (!item) {
     console.info("[catalogue-advance] File vide, rien à faire.");
     return NextResponse.json({ done: true });
@@ -310,18 +265,9 @@ Le champ "title" de la leçon JSON doit être un titre spécifique et parlant qu
       // reclaimer en boucle par claimNext() sans jamais laisser la chaîne
       // avancer vers l'item suivant — observé en prod (36 tentatives sur le
       // même cp-l001 sans progresser).
-      const nextAttempts = item.attempts + 1;
-      await supabaseAdmin
-        .from("catalogue_import_queue")
-        .update({
-          status: nextAttempts >= MAX_ATTEMPTS ? "failed" : "pending",
-          attempts: nextAttempts,
-          last_error: String((err as Error)?.message || err),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", item.id);
+      await markAttemptFailed(QUEUE, item, err);
     } finally {
-      await advanceQueue();
+      await advanceQueue(QUEUE);
     }
   });
 

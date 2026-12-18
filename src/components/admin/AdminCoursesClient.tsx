@@ -1,24 +1,12 @@
 "use client";
- 
 
 import TrashButton from "@/components/admin/TrashButton";
 import dynamic from "next/dynamic";
 import Emblem3D from "@/components/Emblem3D";
 import { useKatexIn } from "@/lib/useKatexIn";
-import { useState, useEffect, useRef, useMemo } from "react";
-import { useSessionFolderId } from "@/lib/useSessionFolderId";
-import {
-  listFolders,
-  createFolder,
-  updateFolder,
-  deleteFolder,
-  isSelfOrDescendant as folderIsSelfOrDescendant,
-  buildBreadcrumbs,
-  reorderFolders as reorderContentFolders,
-  type ContentFolder,
-} from "@/lib/contentFoldersClient";
-import { compareFolderOrder } from "@/lib/contentOrder";
-import { BookOpen, Search, Plus, Sparkles, FolderPlus, Upload } from "lucide-react";
+import { useState, useRef } from "react";
+import { type ContentFolder } from "@/lib/contentFoldersClient";
+import { BookOpen, Plus } from "lucide-react";
 import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { COURSE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
 import { Chapter } from "@/components/admin/CourseBuilder";
@@ -29,17 +17,20 @@ import AdminBreadcrumbs from "@/components/admin/AdminBreadcrumbs";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { compareCourseOrder } from "@/lib/courseOrder";
-import {
-  getAdminCache,
-  setAdminCache,
-  invalidateAdminCache,
-} from "@/lib/adminCache";
 import type { AIGenerateParams } from "@/components/admin/AIGeneratorModal";
 import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
-import { SCHOOL_CYCLES, getLevelCycle, getEffectiveFolderLevel } from "@/lib/constants";
-import { useConfirm } from "@/components/ConfirmDialog";
+import { getLevelCycle } from "@/lib/constants";
 import { errMessage } from "@/lib/safeError";
-import { COURSE_FOLDER_COLORS as FOLDER_COLORS } from "@/components/admin/folderStyle";
+import ContentFiltersBar from "@/components/admin/content/ContentFiltersBar";
+import { NewFolderButton, AiGenerateButton, ImportJsonButton } from "@/components/admin/content/ContentHeaderButtons";
+import { COURSES_KIND } from "@/components/admin/content/contentKinds";
+import { hasNameConflict, nameConflictMessage } from "@/components/admin/content/nameConflict";
+import { getStatusBadge } from "@/components/admin/content/statusBadge";
+import { openContentPreview } from "@/components/admin/content/openContentPreview";
+import { useContentFolders } from "@/components/admin/content/useContentFolders";
+import { useContentList } from "@/components/admin/content/useContentList";
+import { useContentFolderActions } from "@/components/admin/content/useContentFolderActions";
+import { useItemOrder } from "@/components/admin/content/useItemOrder";
 
 import CourseGrid from "@/components/admin/CourseGrid";
 
@@ -69,7 +60,6 @@ export interface Course {
 export type Folder = ContentFolder;
 
 
-
 /** Bibliothèque de cours admin : le dossier racine + tous les cours (filtres
  * par défaut) arrivent déjà chargés du serveur ; naviguer dans les dossiers,
  * changer un filtre, et tout le CRUD restent des allers-retours client,
@@ -83,49 +73,33 @@ export default function AdminCoursesClient({
   initialItems: Course[];
   initialAllFolders: ContentFolder[];
 }) {
-  const confirm = useConfirm();
-  // Navigation State
-  const [currentFolderId, setCurrentFolderId] = useSessionFolderId("admin_courses_folder", initialFolderId);
-
-
-  // Data State
-  const [courses, setCourses] = useState<Course[]>(initialItems);
-  const [allFolders, setAllFolders] = useState<ContentFolder[]>(initialAllFolders);
-  const [loading, setLoading] = useState(false);
+  // Recherche et filtres
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  // Dossiers, fil d'Ariane et compteurs DÉRIVÉS de la liste plate des
-  // dossiers, déjà en mémoire : ils s'affichent au clic, sans attendre le
-  // réseau. Avant, le fil d'Ariane n'était mis à jour qu'à la FIN du
-  // chargement du dossier — d'où son décalage visible.
-  const folders = useMemo(
-    () =>
-      allFolders.filter(
-        (f) => (currentFolderId === null ? f.parent_id === null : f.parent_id === currentFolderId)
-          && (statusFilter === "all" || f.status === statusFilter),
-      ).sort(compareFolderOrder),
-    [allFolders, currentFolderId, statusFilter],
-  );
-  const breadcrumbs = useMemo(
-    () =>
-      (currentFolderId === null ? [] : buildBreadcrumbs(allFolders, currentFolderId)),
-    [allFolders, currentFolderId],
-  );
-  const subfolderCounts = useMemo(() => {
-    const counts = new Map<number, number>();
-    for (const f of allFolders) {
-      if (f.parent_id !== null) counts.set(f.parent_id, (counts.get(f.parent_id) ?? 0) + 1);
-    }
-    return counts;
-  }, [allFolders]);
-  // Niveau imposé par l'espace de publication courant (dossier de niveau parent)
-  const currentFolderLevel = getEffectiveFolderLevel(breadcrumbs);
   const [cycleFilter, setCycleFilter] = useState("all");
-  const isFirstContentsFetch = useRef(true);
 
-  // Drag and Drop State
-  const [draggedCourseId, setDraggedCourseId] = useState<string | null>(null);
-  const [dragOverFolderId, setDragOverFolderId] = useState<number | null>(null);
+  // Dossiers (navigation, fil d'Ariane, fenêtre de dossier), cours du dossier affiché, actions sur les dossiers
+  const folderState = useContentFolders(COURSES_KIND, { initialFolderId, initialAllFolders, folderStatusFilter: statusFilter });
+  const {
+    currentFolderId, setCurrentFolderId, setAllFolders, folders, breadcrumbs, subfolderCounts, currentFolderLevel,
+    setIsFolderModalOpen, isFolderModalOpen, editingFolder, setEditingFolder, folderFormData, setFolderFormData,
+    openNewFolderModal,
+  } = folderState;
+  const { items: courses, setItems: setCourses, loading, reload, getFullItem: getFullCourse, trashItem } = useContentList<Course>(COURSES_KIND, {
+    initialItems,
+    currentFolderId,
+    setAllFolders,
+    apiFilters: { status: statusFilter },
+    cacheKeyParts: [statusFilter],
+    skipFirstFetch: statusFilter === "all",
+    filterDeps: [statusFilter],
+  });
+  const {
+    draggedItemId: draggedCourseId, setDraggedItemId: setDraggedCourseId, dragOverFolderId,
+    handleSaveFolder, handleDeleteFolder, moveFolder,
+    handleDragStart, handleFolderDragStart, handleDragOver, handleDragLeave, handleDrop, handleBreadcrumbDrop,
+  } = useContentFolderActions(COURSES_KIND, folderState, courses, () => reload());
+  const moveCourse = useItemOrder(COURSES_KIND, { items: courses, setItems: setCourses, compare: compareCourseOrder, orderField: "chapter_order" });
 
   // Modal States
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -196,34 +170,11 @@ export default function AdminCoursesClient({
     }
   };
 
-  // Folder Creation State
-  const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
-  const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
-  const [folderFormData, setFolderFormData] = useState({
-    name: "",
-    status: "draft" as "published" | "draft" | "archived",
-    color: FOLDER_COLORS[0],
-    grade_level: "6eme" as string,
-    icon: "" as string,
-  });
-
   // AI States
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
-  const { startGeneration, onContentCreated } = useContentGenerations();
+  const { startGeneration } = useContentGenerations();
   const { areas: subjectAreas, setAreas: setSubjectAreas } = useSubjectAreas();
   const [isAreasEditorOpen, setIsAreasEditorOpen] = useState(false);
-
-  // Une génération lancée depuis cette page (ou une autre, ou avant un
-  // rechargement) rafraîchit la liste dès qu'elle aboutit à un cours créé.
-  // Pas de notification ici : la modale plein écran et le widget affichent
-  // déjà l'état "Cours créé !", une seconde modale ferait doublon.
-  useEffect(() => {
-    return onContentCreated("course", () => {
-      invalidateAdminCache("courses:");
-      fetchContents(true);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onContentCreated]);
   const gridRef = useRef<HTMLDivElement>(null);
 
   // Notification Modal State (replaces alert())
@@ -233,86 +184,10 @@ export default function AdminCoursesClient({
     subtitle: string;
   } | null>(null);
 
-  useEffect(() => {
-    // Le serveur a déjà prérécupéré le dossier racine avec les filtres par
-    // défaut : si c'est exactement l'état au premier rendu (rien restauré
-    // depuis sessionStorage), inutile de refaire cet appel immédiatement.
-    if (isFirstContentsFetch.current) {
-      isFirstContentsFetch.current = false;
-      // La page serveur a déjà chargé le dossier affiché (lu dans le même
-      // cookie) : inutile de refaire la même requête au montage.
-      if (statusFilter === "all") {
-        return;
-      }
-    }
-    fetchContents();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentFolderId, statusFilter]);
-
-  // Contenu créé/modifié ailleurs (autre onglet, autre appareil) : on
-  // rafraîchit silencieusement (sans spinner) quand l'onglet redevient actif,
-  // et périodiquement en arrière-plan tant qu'il l'est déjà.
-  useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState === "visible") fetchContents(true);
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    const interval = setInterval(() => {
-      if (document.visibilityState === "visible") fetchContents(true);
-    }, 60000); // 60 s : assez pour voir un contenu ajouté ailleurs, sans recharger sans arrêt
-    return () => {
-      document.removeEventListener("visibilitychange", onVisible);
-      clearInterval(interval);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentFolderId, statusFilter]);
-
   // Formules des titres/descriptions : rendues en place, sans masquer la
   // grille (avant, elle passait en opacité 0 à chaque mise à jour : clignotement).
   useKatexIn(gridRef, [loading, courses, searchTerm, currentFolderId]);
 
-  // Fetch folders and courses for the current directory
-  async function fetchContents(silent = false) {
-    const cacheKey = `courses:${currentFolderId}:${statusFilter}`;
-    const cached = getAdminCache<{ items: Course[]; allFolders: ContentFolder[] }>(cacheKey);
-    if (!silent) {
-      if (cached) {
-        // Affiche instantanément la dernière version connue — pas d'écran de
-        // chargement — pendant qu'une requête fraîche part en arrière-plan.
-        setCourses(cached.items);
-        setAllFolders(cached.allFolders);
-        setLoading(false);
-      } else {
-        // Pas encore en cache : on vide la liste de l'ancien dossier (sinon
-        // elle restait affichée) ; les sous-dossiers, déjà connus, restent.
-        setCourses([]);
-        setLoading(true);
-      }
-    }
-    try {
-      // Seul le contenu du dossier COURANT est demandé (paramètre `folder`,
-      // filtré côté base). Avant, chaque ouverture de dossier — et un
-      // rafraîchissement toutes les 20 s — retéléchargeait TOUT le contenu
-      // pour n'en garder que quelques lignes : c'était le manque de fluidité
-      // dès qu'il y a beaucoup de cours. La liste des dossiers porte déjà le
-      // nombre d'éléments de chacun (agrégé en base). Les deux partent en
-      // parallèle.
-      let url = `/api/admin/courses?folder=${currentFolderId ?? "root"}`;
-      if (statusFilter !== "all") url += `&status=${statusFilter}`;
-      const [freshFolders, response] = await Promise.all([listFolders("course"), fetch(url)]);
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Failed to fetch contents");
-
-      const items = data as Course[];
-      setAllFolders(freshFolders);
-      setCourses(items);
-      setAdminCache(cacheKey, { items, allFolders: freshFolders });
-    } catch (error: unknown) {
-      console.error("Error fetching contents:", errMessage(error) || error);
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
@@ -380,51 +255,24 @@ export default function AdminCoursesClient({
     });
   };
 
-  // La liste ne charge plus content_json (trop volumineux pour un simple
-  // aperçu de carte) : on le récupère à la demande, seulement quand une
-  // action a besoin du contenu complet (édition, aperçu, export).
-  const getFullCourse = async (course: Course): Promise<Course> => {
-    if (course.content_json) return course;
-    const res = await fetch(`/api/admin/courses?id=${course.id}`);
-    const full = await res.json();
-    if (!res.ok) return course;
-    const merge = (c: Course) => (c.id === course.id ? { ...c, content_json: full.content_json ?? [] } : c);
-    setCourses((cs) => cs.map(merge));
-    return { ...course, content_json: full.content_json ?? [] };
-  };
-
   const handlePreview = async (course: Course, win?: Window | null) => {
-    const previewData = {
-      title: course.title,
-      description: course.description || "",
-      subject: course.subject || "Algèbre",
-      level: course.level || "6eme",
-      estimated_time: course.estimated_time,
-      difficulty_level: course.difficulty_level ?? null,
-      content_json: course.content_json || [],
-    };
-
-    // Aperçu transmis via une ligne DB temporaire (pas de localStorage) —
-    // l'onglet ouvert par window.open la récupère via son id dans l'URL.
-    const res = await fetch("/api/admin/content-preview", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: "course", payload: previewData }),
+    await openContentPreview({
+      type: "course",
+      payload: {
+        title: course.title,
+        description: course.description || "",
+        subject: course.subject || "Algèbre",
+        level: course.level || "6eme",
+        estimated_time: course.estimated_time,
+        difficulty_level: course.difficulty_level ?? null,
+        content_json: course.content_json || [],
+      },
+      previewPath: "/child/cours/preview",
+      win,
+      requireId: true,
     });
-    const data = await res.json();
-    if (!res.ok || !data.id) {
-      win?.close();
-      return;
-    }
-
-    const url = `/child/cours/preview?pid=${data.id}`;
-    // `win` doit avoir été ouvert de façon SYNCHRONE au clic (avant tout
-    // await) : Safari mobile bloque silencieusement un window.open() appelé
-    // après un await, car il n'est plus rattaché au geste utilisateur — vu et
-    // confirmé buggy sur iPhone (l'oeil ne faisait rien, aucune erreur).
-    if (win) win.location.href = url;
-    else window.open(url, "_blank");
   };
+
 
   const handleOpenModal = (mode: "create" | "edit", course?: Course) => {
     setModalMode(mode);
@@ -463,18 +311,11 @@ export default function AdminCoursesClient({
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
 
-    const norm = formData.title.trim().toLowerCase();
-    const folderConflict = folders.some(
-      (f) => f.name.trim().toLowerCase() === norm,
-    );
-    const courseConflict = courses.some(
-      (c) =>
-        c.id !== currentCourse?.id && c.title.trim().toLowerCase() === norm,
-    );
-    if (folderConflict || courseConflict) {
-      alert("Un dossier ou un cours porte déjà ce nom à cet emplacement.");
+    if (hasNameConflict(formData.title, { folders, items: courses, ignoreItemId: currentCourse?.id })) {
+      alert(nameConflictMessage(COURSES_KIND));
       return;
     }
+
 
     setIsSubmitting(true);
 
@@ -518,8 +359,7 @@ export default function AdminCoursesClient({
       }
 
       // Refresh list
-      invalidateAdminCache("courses:");
-      fetchContents();
+      reload();
       setIsModalOpen(false);
     } catch (error: unknown) {
       const errorMessage =
@@ -532,237 +372,19 @@ export default function AdminCoursesClient({
 
   // Une ancienne version a été remise depuis l'historique : ce que l'éditeur affichait n'est plus le contenu enregistré.
   const handleVersionRestored = () => {
-    invalidateAdminCache("courses:");
-    fetchContents();
+    reload();
     setIsModalOpen(false);
   };
 
-  const handleDelete = async (course: Course) => {
-    if (
-      !(await confirm(
-        `Le cours "${course.title}" ira dans la corbeille : tu pourras le restaurer pendant 30 jours.`,
-        { title: "Mettre à la corbeille ?", confirmLabel: "Mettre à la corbeille" },
-      ))
-    )
-      return;
-
-    try {
-      const response = await fetch(`/api/admin/courses?id=${course.id}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.error || "Erreur lors de la suppression");
-      }
-
-      setCourses(courses.filter((c) => c.id !== course.id));
-    } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Erreur lors de la suppression";
-      alert(errorMessage);
-    }
-  };
-
-  const handleDeleteFolder = async (folder: Folder) => {
-    if (
-      !(await confirm(
-        `Supprimer le dossier "${folder.name}" et tout son contenu ?`,
-      ))
-    )
-      return;
-
-    const { ok } = await deleteFolder("course", folder.id);
-    if (!ok) {
-      alert("Erreur lors de la suppression du dossier");
-      return;
-    }
-    invalidateAdminCache("courses:");
-    fetchContents();
-  };
-
-  const handleSaveFolder = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const name = folderFormData.name.trim();
-    if (!name) return;
-
-    const norm = name.toLowerCase();
-    const folderConflict = folders.some(
-      (f) => f.id !== editingFolder?.id && f.name.trim().toLowerCase() === norm,
+  const handleDelete = (course: Course) =>
+    trashItem(
+      course.id,
+      `Le cours "${course.title}" ira dans la corbeille : tu pourras le restaurer pendant 30 jours.`,
     );
-    const courseConflict = courses.some(
-      (c) => c.title.trim().toLowerCase() === norm,
-    );
-    if (folderConflict || courseConflict) {
-      alert("Un dossier ou un cours porte déjà ce nom à cet emplacement.");
-      return;
-    }
 
-    try {
-      const payload = {
-        name: folderFormData.name,
-        status: folderFormData.status,
-        color: folderFormData.color,
-        grade_level: folderFormData.grade_level || null,
-        icon: folderFormData.icon || null,
-      };
-      const { ok, error } = editingFolder
-        ? await updateFolder("course", editingFolder.id, payload)
-        : await createFolder("course", { ...payload, parent_id: currentFolderId });
-      if (!ok) throw new Error(error || "Échec");
-
-      setFolderFormData({
-        name: "",
-        status: "draft",
-        color: FOLDER_COLORS[0],
-        grade_level: "6eme",
-        icon: "",
-      });
-      setEditingFolder(null);
-      setIsFolderModalOpen(false);
-      invalidateAdminCache("courses:");
-      fetchContents();
-    } catch (error: unknown) {
-      console.error("Error saving folder:", error);
-      alert(
-        "Erreur lors de l'enregistrement du dossier: " +
-          (errMessage(error) || JSON.stringify(error)),
-      );
-    }
-  };
-
-  // Drag and Drop Handlers
-  const handleDragStart = (e: React.DragEvent, courseId: string) => {
-    e.dataTransfer.setData("courseId", courseId);
-    setDraggedCourseId(courseId);
-  };
-
-  const handleFolderDragStart = (e: React.DragEvent, folderId: number) => {
-    e.dataTransfer.setData("folderId", String(folderId));
-  };
-
-  const handleDragOver = (e: React.DragEvent, folderId: number) => {
-    e.preventDefault(); // Necessary to allow dropping
-    setDragOverFolderId(folderId);
-  };
-
-  const handleDragLeave = () => {
-    setDragOverFolderId(null);
-  };
-
-  // Checks if `candidateId` is the folder itself or one of its descendants,
-  // by walking up the parent chain of the candidate target.
-  // Moves a course or a folder (depending on dataTransfer payload)
-  // into the target folder (null = root).
-  const moveDroppedItem = async (
-    e: React.DragEvent,
-    targetFolderId: number | null,
-  ) => {
-    const courseId = e.dataTransfer.getData("courseId");
-    const folderId = e.dataTransfer.getData("folderId");
-
-    try {
-      if (courseId) {
-        const response = await fetch("/api/admin/courses", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id: courseId,
-            folder_id: targetFolderId,
-          }),
-        });
-
-        if (!response.ok) throw new Error("Failed to move course");
-        invalidateAdminCache("courses:");
-        fetchContents();
-      } else if (folderId) {
-        if (targetFolderId !== null && Number(folderId) === targetFolderId)
-          return;
-        // Prevent cycles: target must not be the folder itself or a descendant
-        if (folderIsSelfOrDescendant(allFolders, Number(folderId), targetFolderId)) {
-          alert(
-            "Impossible de déplacer un dossier dans lui-même ou un de ses sous-dossiers",
-          );
-          return;
-        }
-        const { ok } = await updateFolder("course", Number(folderId), { parent_id: targetFolderId });
-        if (!ok) throw new Error("Failed to move folder");
-        invalidateAdminCache("courses:");
-        fetchContents();
-      }
-    } catch (error) {
-      console.error("Error moving item:", error);
-      alert("Erreur lors du déplacement");
-    } finally {
-      setDraggedCourseId(null);
-    }
-  };
-
-  const handleDrop = async (e: React.DragEvent, targetFolderId: number) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragOverFolderId(null);
-    await moveDroppedItem(e, targetFolderId);
-  };
-
-  const handleBreadcrumbDrop = async (
-    e: React.DragEvent,
-    targetFolderId: number | null,
-  ) => {
-    e.preventDefault();
-    e.stopPropagation();
-    await moveDroppedItem(e, targetFolderId);
-  };
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "published":
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-            Publié
-          </span>
-        );
-      case "draft":
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-            Brouillon
-          </span>
-        );
-      case "archived":
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-            Archivé
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-            {status}
-          </span>
-        );
-    }
-  };
-
-  // Seuls les dossiers racine portent le niveau scolaire : une fois dans un
-  // dossier de niveau, le cycle est deja determine.
-  // Ordre des dossiers du niveau courant, réglé avec les flèches : c'est celui que verra l'élève. Seulement sans recherche ni
-  // filtre (déplacer dans une liste partielle n'aurait pas de sens). Mise à jour optimiste, annulée en cas d'échec.
+  // Ordre des cours et des dossiers réglé avec les flèches : seulement sans recherche ni filtre.
   const canReorderFolders = !searchTerm && cycleFilter === "all" && statusFilter === "all";
-  const moveFolder = async (folderId: number, direction: -1 | 1) => {
-    const ordered = [...folders];
-    const index = ordered.findIndex((f) => f.id === folderId);
-    const target = index + direction;
-    if (index < 0 || target < 0 || target >= ordered.length) return;
-    [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
-    const ranks = new Map(ordered.map((f, i) => [f.id, (i + 1) * 10]));
-    const previous = allFolders;
-    setAllFolders((all) => all.map((f) => (ranks.has(f.id) ? { ...f, display_order: ranks.get(f.id)! } : f)));
-    const ok = await reorderContentFolders("course", ordered.map((f) => f.id));
-    if (ok) invalidateAdminCache("courses:");
-    else setAllFolders(previous);
-  };
+  const canReorder = !searchTerm && cycleFilter === "all";
 
   const filteredFolders = folders.filter(
     (folder) =>
@@ -771,6 +393,7 @@ export default function AdminCoursesClient({
         currentFolderId !== null ||
         getLevelCycle(folder.grade_level) === cycleFilter),
   );
+
 
   const filteredCourses = courses.filter((course) => {
     const searchLower = searchTerm.toLowerCase();
@@ -783,28 +406,6 @@ export default function AdminCoursesClient({
     return matchesSearch && matchesCycle;
   }).sort(compareCourseOrder);
 
-  // Réordonner les cours d'un dossier : l'ordre affiché ici est exactement
-  // celui que verra l'élève. Mise à jour optimiste, annulée si l'enregistrement
-  // échoue. Désactivé pendant une recherche : déplacer un cours dans une liste
-  // filtrée n'aurait pas de sens.
-  const canReorder = !searchTerm && cycleFilter === "all";
-  const moveCourse = async (courseId: string, direction: -1 | 1) => {
-    const ordered = [...courses].sort(compareCourseOrder);
-    const index = ordered.findIndex((c) => c.id === courseId);
-    const target = index + direction;
-    if (index < 0 || target < 0 || target >= ordered.length) return;
-    [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
-    const renumbered = ordered.map((c, i) => ({ ...c, chapter_order: (i + 1) * 10 }));
-    const previous = courses;
-    setCourses(renumbered);
-    const res = await fetch("/api/admin/courses/reorder", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderedIds: renumbered.map((c) => c.id) }),
-    });
-    if (!res.ok) setCourses(previous);
-  };
-
   return (
     <div className="space-y-6">
       <AdminPageHeader
@@ -813,32 +414,10 @@ export default function AdminCoursesClient({
         subtitle="Organisez vos cours dans des dossiers et sous-dossiers"
         actions={
           <>
-            <GlassButton
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setEditingFolder(null);
-                setFolderFormData({
-                  name: "",
-                  status: "draft",
-                  color: breadcrumbs[0]?.color || FOLDER_COLORS[0],
-                  grade_level: currentFolderLevel || "6eme",
-                  icon: "",
-                });
-                setIsFolderModalOpen(true);
-              }}
-            >
-              <FolderPlus size={18} />
-              Nouveau dossier
-            </GlassButton>
-            <GlassButton size="sm" variant="navy" onClick={() => setIsAiModalOpen(true)}>
-              <Sparkles size={18} />
-              Générer avec IA
-            </GlassButton>
-            <GlassButton size="sm" variant="ghost" onClick={() => setShowImportModal(true)}>
-              <Upload size={16} /> JSON
-            </GlassButton>
-            <TrashButton area="courses" onRestored={() => { invalidateAdminCache("courses:"); fetchContents(true); }} />
+            <NewFolderButton onClick={openNewFolderModal} />
+            <AiGenerateButton onClick={() => setIsAiModalOpen(true)} />
+            <ImportJsonButton onClick={() => setShowImportModal(true)} />
+            <TrashButton area="courses" onRestored={() => reload(true)} />
             <GlassButton size="sm" variant="navy" onClick={() => handleOpenModal("create")}>
               <Plus size={18} />
               Nouveau cours
@@ -846,6 +425,7 @@ export default function AdminCoursesClient({
           </>
         }
       />
+
 
       {/* Fil d'Ariane — dérivé en mémoire, boutons liquid glass */}
       <AdminBreadcrumbs
@@ -856,33 +436,16 @@ export default function AdminCoursesClient({
       />
 
       {/* Filters & Search */}
-      <div className="bg-white p-4 rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] space-y-4">
-        <div className="flex flex-col md:flex-row gap-4 flex-wrap">
-          <div className="flex-1 relative min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-            <input
-              type="text"
-              placeholder="Rechercher un cours..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-gray-50 border-none rounded-xl focus:outline-none"
-            />
-          </div>
-          <div className="flex gap-2 flex-wrap">
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="min-w-[160px]">
-              <option value="all">Tous les statuts</option>
-              <option value="published">Publié</option>
-              <option value="draft">Brouillon</option>
-              <option value="archived">Archivé</option>
-            </select>
+      <ContentFiltersBar
+        searchPlaceholder="Rechercher un cours..."
+        search={searchTerm}
+        onSearchChange={setSearchTerm}
+        statusFilter={statusFilter}
+        onStatusChange={setStatusFilter}
+        cycleFilter={cycleFilter}
+        onCycleChange={setCycleFilter}
+      />
 
-            <select value={cycleFilter} onChange={(e) => setCycleFilter(e.target.value)} className="min-w-[160px]">
-              <option value="all">Tous les niveaux</option>
-              {SCHOOL_CYCLES.map((c) => (<option key={c.value} value={c.value}>{c.label}</option>))}
-            </select>
-          </div>
-        </div>
-      </div>
 
       {/* Content Grid */}
       <CourseGrid gridRef={gridRef} loading={loading} filteredFolders={filteredFolders} filteredCourses={filteredCourses} setIsFolderModalOpen={setIsFolderModalOpen} handleFolderDragStart={handleFolderDragStart} handleDragOver={handleDragOver} handleDragLeave={handleDragLeave} handleDrop={handleDrop} setCurrentFolderId={setCurrentFolderId} setSearchTerm={setSearchTerm} dragOverFolderId={dragOverFolderId} canReorderFolders={canReorderFolders} folders={folders} moveFolder={moveFolder} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleDeleteFolder={handleDeleteFolder} currentFolderId={currentFolderId} subfolderCounts={subfolderCounts} handleDragStart={handleDragStart} setDraggedCourseId={setDraggedCourseId} draggedCourseId={draggedCourseId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveCourse={moveCourse} getFullCourse={getFullCourse} handlePreview={handlePreview} handleOpenModal={handleOpenModal} handleDelete={handleDelete} />

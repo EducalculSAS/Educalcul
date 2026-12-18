@@ -1,7 +1,8 @@
 import { after, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { runCourseGeneration, type CourseGenerationParams } from "@/lib/courseGeneration";
-import { cronAuthHeader, cronSecretGuard } from "@/lib/cronAuth";
+import { cronSecretGuard } from "@/lib/cronAuth";
+import { advanceQueue, claimNext, type CronQueue } from "@/lib/cronQueue";
 
 export const maxDuration = 300;
 
@@ -14,75 +15,26 @@ export const maxDuration = 300;
 const ADMIN_ID = 55; // admin2@educalcul.com (super admin)
 const MAX_ATTEMPTS = 2;
 const STALE_RUNNING_MINUTES = 12;
-const SELF_URL = "https://educalcul.com/api/cron/course-queue-advance";
 
 // Sans Fluid Compute, Vercel peut tuer un after() en plein travail sans
 // lever d'erreur (observé en prod : la ligne course_generations reste
 // "running" pour toujours, et comme la relance en chaîne se fait dans le
 // after() qui vient de mourir, plus rien ne se déclenche — la file entière
-// s'arrête silencieusement). On repère et on relibère ces items "running"
-// trop vieux à chaque appel, pour que le prochain passage (manuel ou via le
-// vrai cron ci-dessous) puisse les reprendre.
-async function recoverStale() {
-  const cutoff = new Date(Date.now() - STALE_RUNNING_MINUTES * 60 * 1000).toISOString();
-  const { data: stale } = await supabaseAdmin
-    .from("course_generation_queue")
-    .select("id, attempts")
-    .eq("status", "running")
-    .lt("updated_at", cutoff);
-
-  for (const row of stale || []) {
-    const nextAttempts = row.attempts + 1;
-    await supabaseAdmin
-      .from("course_generation_queue")
-      .update({
-        status: nextAttempts >= MAX_ATTEMPTS ? "failed" : "pending",
-        attempts: nextAttempts,
-        last_error: "Génération interrompue : le processus serveur s'est arrêté avant la fin (redémarrage, délai maximal dépassé, ou plantage).",
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", row.id);
-  }
-}
-
-async function claimNext() {
-  await recoverStale();
-
-  const { data: candidate } = await supabaseAdmin
-    .from("course_generation_queue")
-    .select("id")
-    .or(`status.eq.pending,and(status.eq.failed,attempts.lt.${MAX_ATTEMPTS})`)
-    .order("id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (!candidate) return null;
-
-  const { data: claimed } = await supabaseAdmin
-    .from("course_generation_queue")
-    .update({ status: "running", updated_at: new Date().toISOString() })
-    .eq("id", candidate.id)
-    .neq("status", "running")
-    .select("*")
-    .maybeSingle();
-
-  return claimed;
-}
-
-async function advanceQueue() {
-  try {
-    await fetch(SELF_URL, {
-      method: "POST",
-      headers: cronAuthHeader(),
-    });
-  } catch (err) {
-    console.error("[course-queue-advance] Échec de l'auto-relance:", err);
-  }
-}
+// s'arrête silencieusement). claimNext() repère et relibère ces items
+// "running" trop vieux à chaque appel, pour que le prochain passage (manuel
+// ou via le vrai cron ci-dessous) puisse les reprendre.
+const QUEUE: CronQueue = {
+  table: "course_generation_queue",
+  maxAttempts: MAX_ATTEMPTS,
+  staleMinutes: STALE_RUNNING_MINUTES,
+  staleMessage: "Génération interrompue : le processus serveur s'est arrêté avant la fin (redémarrage, délai maximal dépassé, ou plantage).",
+  logTag: "course-queue-advance",
+  selfUrl: "https://educalcul.com/api/cron/course-queue-advance",
+};
 
 // GET pour le vrai Vercel Cron (voir vercel.json) — filet de sécurité qui
 // relance la chaîne toutes les 5 min si elle s'est arrêtée (voir
-// recoverStale ci-dessus). POST pour un déclenchement manuel et pour
+// claimNext (cronQueue.ts)). POST pour un déclenchement manuel et pour
 // l'auto-relance en chaîne (advanceQueue).
 export async function GET(req: Request) {
   return handle(req);
@@ -96,7 +48,7 @@ async function handle(req: Request) {
   const denied = cronSecretGuard(req);
   if (denied) return denied;
 
-  const item = await claimNext();
+  const item = await claimNext(QUEUE);
   if (!item) {
     console.info("[course-queue-advance] File vide, rien à faire.");
     return NextResponse.json({ done: true });
@@ -162,7 +114,7 @@ async function handle(req: Request) {
         .update({ status: "failed", last_error: String(err), updated_at: new Date().toISOString() })
         .eq("id", item.id);
     } finally {
-      await advanceQueue();
+      await advanceQueue(QUEUE);
     }
   });
 

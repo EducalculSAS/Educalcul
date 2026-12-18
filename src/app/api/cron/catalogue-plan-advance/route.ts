@@ -2,7 +2,8 @@ import { after, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { createLlmStartGate } from "@/lib/ai/runtime";
 import type { JsonSchemaContract } from "@/lib/ai/schemas";
-import { cronAuthHeader, cronSecretGuard } from "@/lib/cronAuth";
+import { cronSecretGuard } from "@/lib/cronAuth";
+import { advanceQueue, claimNext, markAttemptFailed, type CronQueue } from "@/lib/cronQueue";
 
 export const maxDuration = 300;
 
@@ -16,7 +17,15 @@ export const maxDuration = 300;
 // ensuite le même pipeline de génération de contenu (catalogue-advance).
 const MAX_ATTEMPTS = 2;
 const STALE_RUNNING_MINUTES = 8;
-const SELF_URL = "https://educalcul.com/api/cron/catalogue-plan-advance";
+
+const QUEUE: CronQueue = {
+  table: "catalogue_chapter_plan",
+  maxAttempts: MAX_ATTEMPTS,
+  staleMinutes: STALE_RUNNING_MINUTES,
+  staleMessage: "Planification interrompue : le processus serveur s'est arrêté avant la fin.",
+  logTag: "catalogue-plan-advance",
+  selfUrl: "https://educalcul.com/api/cron/catalogue-plan-advance",
+};
 
 const PLAN_SCHEMA: JsonSchemaContract = {
   name: "educalcul_chapter_lesson_plan",
@@ -49,60 +58,6 @@ const PLAN_SCHEMA: JsonSchemaContract = {
   },
 };
 
-async function recoverStale() {
-  const cutoff = new Date(Date.now() - STALE_RUNNING_MINUTES * 60 * 1000).toISOString();
-  const { data: stale } = await supabaseAdmin
-    .from("catalogue_chapter_plan")
-    .select("id, attempts")
-    .eq("status", "running")
-    .lt("updated_at", cutoff);
-
-  for (const row of stale || []) {
-    const nextAttempts = row.attempts + 1;
-    await supabaseAdmin
-      .from("catalogue_chapter_plan")
-      .update({
-        status: nextAttempts >= MAX_ATTEMPTS ? "failed" : "pending",
-        attempts: nextAttempts,
-        last_error: "Planification interrompue : le processus serveur s'est arrêté avant la fin.",
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", row.id);
-  }
-}
-
-async function claimNext() {
-  await recoverStale();
-  const { data: candidate } = await supabaseAdmin
-    .from("catalogue_chapter_plan")
-    .select("id")
-    .or(`status.eq.pending,and(status.eq.failed,attempts.lt.${MAX_ATTEMPTS})`)
-    .order("id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (!candidate) return null;
-
-  const { data: claimed } = await supabaseAdmin
-    .from("catalogue_chapter_plan")
-    .update({ status: "running", updated_at: new Date().toISOString() })
-    .eq("id", candidate.id)
-    .neq("status", "running")
-    .select("*")
-    .maybeSingle();
-  return claimed;
-}
-
-async function advanceQueue() {
-  try {
-    await fetch(SELF_URL, {
-      method: "POST",
-      headers: cronAuthHeader(),
-    });
-  } catch (err) {
-    console.error("[catalogue-plan-advance] Échec de l'auto-relance:", err);
-  }
-}
-
 function slugifyFragment(value: string): string {
   return value
     .normalize("NFD")
@@ -117,7 +72,7 @@ async function handle(req: Request) {
   const denied = cronSecretGuard(req);
   if (denied) return denied;
 
-  const item = await claimNext();
+  const item = await claimNext(QUEUE);
   if (!item) {
     console.info("[catalogue-plan-advance] File vide, rien à faire.");
     return NextResponse.json({ done: true });
@@ -215,18 +170,9 @@ Produis le plan de micro-leçons pour ce chapitre.`;
         .eq("id", item.id);
     } catch (err) {
       console.error("[catalogue-plan-advance] Échec:", err);
-      const nextAttempts = item.attempts + 1;
-      await supabaseAdmin
-        .from("catalogue_chapter_plan")
-        .update({
-          status: nextAttempts >= MAX_ATTEMPTS ? "failed" : "pending",
-          attempts: nextAttempts,
-          last_error: String((err as Error)?.message || err),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", item.id);
+      await markAttemptFailed(QUEUE, item, err);
     } finally {
-      await advanceQueue();
+      await advanceQueue(QUEUE);
     }
   });
 
