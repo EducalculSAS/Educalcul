@@ -1,3 +1,4 @@
+import { asRecord } from "@/lib/ai/structuredMath";
 import {
   structuredRichTextToPlainText,
   type StructuredCourseBlock,
@@ -58,14 +59,6 @@ export type LessonJob = {
   boundaries: LessonBoundaryContext;
   budget: LessonContentBudget;
 };
-
-type UnknownRecord = Record<string, unknown>;
-
-function asRecord(value: unknown): UnknownRecord | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as UnknownRecord)
-    : null;
-}
 
 function cleanPlain(value: unknown, fallback = ""): string {
   // Filet de sécurité : title/scope/objective s'affichent tels quels partout

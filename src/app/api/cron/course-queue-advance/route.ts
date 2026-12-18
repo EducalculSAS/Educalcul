@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { runCourseGeneration, type CourseGenerationParams } from "@/lib/courseGeneration";
+import { cronAuthHeader, cronSecretGuard } from "@/lib/cronAuth";
 
 export const maxDuration = 300;
 
@@ -72,7 +73,7 @@ async function advanceQueue() {
   try {
     await fetch(SELF_URL, {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` },
+      headers: cronAuthHeader(),
     });
   } catch (err) {
     console.error("[course-queue-advance] Échec de l'auto-relance:", err);
@@ -92,13 +93,8 @@ export async function POST(req: Request) {
 }
 
 async function handle(req: Request) {
-  if (!process.env.CRON_SECRET) {
-    return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
-  }
-  const auth = req.headers.get("authorization");
-  if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronSecretGuard(req);
+  if (denied) return denied;
 
   const item = await claimNext();
   if (!item) {

@@ -1,5 +1,6 @@
 import { StructuredCourseBlock } from "@/lib/ai/structuredContent";
-import { num, escapeHtml, figPaper, FIG, FIG_STROKE, FIGURE_PALETTE, figText, figOpen, figArrowDefs, SHAPE_FILL_OPACITY, figDimension, Pt, geoAux, geoVertex, geoLabel, moneySvg } from "./compilerSvg";
+import { num, figPaper, FIG, FIG_STROKE, FIGURE_PALETTE, figText, figOpen, figArrowDefs, SHAPE_FILL_OPACITY, figDimension, Pt, geoAux, geoVertex, geoLabel, moneySvg } from "./compilerSvg";
+import { escapeHtml } from "@/lib/htmlEscape";
 import { buildGraphSvg } from "@/lib/mathGraph";
 import { evaluate as evaluateMathExpr } from "mathjs";
 import { encodeJsxSpec } from "@/lib/jsxFigure";

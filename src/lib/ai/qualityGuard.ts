@@ -1,3 +1,4 @@
+import { asRecord } from "@/lib/ai/structuredMath";
 import { normalizeStructuredRichText, sanitizeStructuredText, structuredRichTextToPlainText, type StructuredCourseBlock, type StructuredGenerator, type StructuredLearningResource, type StructuredRichText } from "@/lib/ai/structuredContent";
 import type { JsonSchemaContract } from "@/lib/ai/schemas";
 
@@ -56,12 +57,6 @@ const richTextSchema: Record<string, unknown> = {
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
 }
 
 function stringValue(value: unknown): string {

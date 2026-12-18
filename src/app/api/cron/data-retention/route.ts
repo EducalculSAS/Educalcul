@@ -5,6 +5,7 @@ import { selectAllPages } from "@/lib/selectAllPages";
 import { sendEmail } from "@/lib/mailer";
 import { inactivityWarningEmail, renewalReminderEmail } from "@/lib/emailTemplates";
 import { deleteParentAccount } from "@/lib/deleteParentAccount";
+import { cronSecretGuard } from "@/lib/cronAuth";
 
 export const maxDuration = 300;
 
@@ -23,10 +24,8 @@ const frDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", mont
  *    Jamais un compte avec un abonnement payant en cours.
  */
 export async function GET(req: Request) {
-  if (!process.env.CRON_SECRET) return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
-  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronSecretGuard(req);
+  if (denied) return denied;
 
   const now = Date.now();
   const report = { loginHistoryPurged: 0, errorsPurged: 0, renewalReminders: 0, inactivityWarnings: 0, accountsDeleted: 0, cosmeticsChecked: 0, cosmeticsRemoved: 0 };

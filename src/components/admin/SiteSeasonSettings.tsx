@@ -6,7 +6,7 @@ import SectionTitle from "@/components/SectionTitle";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
-import { supabase } from "@/lib/supabaseClient";
+import { authHeaders } from "@/lib/authHeaders";
 import { errMessage } from "@/lib/safeError";
 import {
   DEFAULT_SEASON_CALENDAR,
@@ -102,11 +102,6 @@ export default function SiteSeasonSettings() {
   const [draft, setDraft] = useState<SiteSeason>(DEFAULT_SITE_SEASON);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-
-  const authHeaders = async (extra?: Record<string, string>) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return { Authorization: `Bearer ${session?.access_token || ""}`, ...extra };
-  };
 
   useEffect(() => {
     let alive = true;

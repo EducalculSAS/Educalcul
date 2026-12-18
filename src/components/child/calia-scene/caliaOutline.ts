@@ -265,8 +265,3 @@ export async function figureToDataUrl(el: HTMLElement): Promise<string | null> {
     return null;
   }
 }
-
-
-export function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}

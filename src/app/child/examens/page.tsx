@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { BookOpen, Moon, PenTool, Repeat } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { getChildPrefs, parisDay } from "@/lib/studentStats";
+import { addDays, getChildPrefs, parisDay } from "@/lib/studentStats";
 import { buildExamPlan, examInfo, type PlanSession } from "@/lib/examPlan";
 import ExamControls from "@/components/child/ExamControls";
 
@@ -14,11 +14,6 @@ const DAY_NAMES = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
 
 const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" });
 const dayName = (iso: string) => DAY_NAMES[(new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7];
-const addDays = (iso: string, n: number) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
 
 export default async function ExamensPage() {
   const user = await getServerUser();

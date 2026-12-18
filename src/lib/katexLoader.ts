@@ -3,6 +3,7 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import DOMPurify from "dompurify";
+import { escapeHtml, escapeHtmlText } from "@/lib/htmlEscape";
 import { sanitizeHtmlServer } from "@/lib/htmlSanitizeServer";
 import { mathToReadableText, normalizeStructuredLatex } from "@/lib/ai/structuredContent";
 
@@ -43,15 +44,6 @@ function sanitizeHtml(html: string): string {
   }
   // Rendu serveur (pas de navigateur pour DOMPurify) : liste de tags et d'attributs autorisés, voir htmlSanitizeServer.ts.
   return sanitizeHtmlServer(html);
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 function safeRenderMath(source: string, displayMode: boolean): string {
@@ -121,13 +113,12 @@ export function renderLatexInHTML(html: string): string {
  * Afficher le résultat dans un conteneur `white-space: pre-wrap`.
  */
 export function renderUserText(text: string): string {
-  const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return String(text || "")
     .split(/(\$\$[\s\S]*?\$\$|\$[^$\r\n]+?\$)/g)
     .map((part) =>
       /^\$/.test(part)
         ? renderLatexInHTML(part)
-        : escapeHtml(part).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>"),
+        : escapeHtmlText(part).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>"),
     )
     .join("");
 }

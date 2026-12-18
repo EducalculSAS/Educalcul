@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { RefreshCw, Save, Lock } from "lucide-react";
-import { supabase } from "@/lib/supabaseClient";
+import { authHeaders } from "@/lib/authHeaders";
 import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
 import { RULES_BY_GAME_TYPE, GAME_TYPES, type MinigameType, type AnswerType } from "@/lib/minigames/gameTypes";
@@ -17,11 +17,6 @@ type Sheet = {
   is_archived: boolean;
   language?: string | null;
 };
-
-async function authHeaders() {
-  const { data: { session } } = await supabase.auth.getSession();
-  return { Authorization: `Bearer ${session?.access_token || ""}` };
-}
 
 function todayStr() {
   return new Date().toISOString().slice(0, 10);

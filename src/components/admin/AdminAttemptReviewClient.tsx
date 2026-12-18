@@ -5,16 +5,11 @@ import GlassIconButton from "@/components/ui/GlassIconButton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { supabase } from "@/lib/supabaseClient";
+import { jsonAuthHeaders as authHeaders } from "@/lib/authHeaders";
 import { parseOrNull } from "@/lib/validate";
 import { exerciseProgressSchema, quizProgressSchema } from "@/lib/schemas";
 import ExerciseViewer, { type ExerciseViewerProps } from "@/components/viewers/ExerciseViewer";
 import QuizViewer, { type QuizViewerProps } from "@/components/viewers/QuizViewer";
-
-async function authHeaders() {
-  const { data: { session } } = await supabase.auth.getSession();
-  return { Authorization: `Bearer ${session?.access_token || ""}`, "Content-Type": "application/json" };
-}
 
 interface AttemptRow {
   id: string;

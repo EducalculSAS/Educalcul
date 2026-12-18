@@ -18,7 +18,7 @@ import {
   Ban,
   RotateCcw,
 } from "lucide-react";
-import { supabase } from "@/lib/supabaseClient";
+import { authHeaders } from "@/lib/authHeaders";
 import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -94,11 +94,6 @@ type Finding = {
 
 const ACTIVE_STATUSES = new Set(["pending", "running", "cancel_requested"]);
 const POLL_MS = 2000;
-
-async function authHeaders() {
-  const { data: { session } } = await supabase.auth.getSession();
-  return { Authorization: `Bearer ${session?.access_token || ""}` };
-}
 
 /** Barre de progression animée — largeur en transition CSS fluide, jamais de saut brut. */
 function ProgressBar({ current, total, className = "h-1.5" }: { current: number; total: number; className?: string }) {

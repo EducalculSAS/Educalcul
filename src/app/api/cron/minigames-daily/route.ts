@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { createLlmStartGate, DEFAULT_LLM_MIN_START_INTERVAL_MS } from "@/lib/ai/runtime";
 import { listGameTypes } from "@/lib/minigames/gameTypes";
 import { generateAndUpsertDailySheet } from "@/lib/minigames/runDailySheetGeneration";
+import { cronSecretGuard } from "@/lib/cronAuth";
 
 export const maxDuration = 300;
 
@@ -27,13 +28,8 @@ function toDateStr(d: Date): string {
 // questions aux comptes gratuits (voir dailyGameSession.ts), pas en
 // générant un second lot qui finissait par dupliquer le premier.
 export async function GET(req: Request) {
-  if (!process.env.CRON_SECRET) {
-    return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
-  }
-  const auth = req.headers.get("authorization");
-  if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronSecretGuard(req);
+  if (denied) return denied;
 
   const today = new Date();
   const dates = Array.from({ length: DAYS_AHEAD }, (_, i) => {

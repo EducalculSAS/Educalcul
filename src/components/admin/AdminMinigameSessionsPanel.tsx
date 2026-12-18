@@ -3,7 +3,7 @@
 import { getLevelLabel } from "@/lib/constants";
 import { useEffect, useRef, useState } from "react";
 import { Trash2, Sigma, Calculator, Clock, PuzzleIcon, TrendingUp, Languages } from "lucide-react";
-import { supabase } from "@/lib/supabaseClient";
+import { authHeaders } from "@/lib/authHeaders";
 import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -40,11 +40,6 @@ function formatDuration(seconds: number | null) {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return m > 0 ? `${m}m ${s}s` : `${s}s`;
-}
-
-async function authHeaders() {
-  const { data: { session } } = await supabase.auth.getSession();
-  return { Authorization: `Bearer ${session?.access_token || ""}` };
 }
 
 type SessionGameType = "mathador" | "calcul_mental" | "enigmes" | "suites" | "langues";

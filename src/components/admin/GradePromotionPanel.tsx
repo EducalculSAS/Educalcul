@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { authHeaders } from "@/lib/authHeaders";
 import { ChevronDown, ChevronUp, GraduationCap, Loader2, CheckCircle, AlertCircle, RotateCcw } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
@@ -26,11 +26,6 @@ export default function GradePromotionPanel() {
   const [showUndoConfirm, setShowUndoConfirm] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const authHeaders = async (extra?: Record<string, string>) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return { Authorization: `Bearer ${session?.access_token || ""}`, ...extra };
-  };
-
   const load = async () => {
     const res = await fetch("/api/admin/grade-promotion", { headers: await authHeaders() });
     const data = await res.json();
@@ -42,7 +37,6 @@ export default function GradePromotionPanel() {
     setLoading(false);
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- chargement déclenché par ce seul changement (load est recréée à chaque rendu)
   useEffect(() => { load(); }, []);
 
   const saveDate = async () => {

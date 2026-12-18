@@ -1,3 +1,4 @@
+import { escapeHtmlText } from "@/lib/htmlEscape";
 import { getProgrammePromptBlock } from "@/lib/programmes-nationaux";
 import { getLevelLabel } from "@/lib/constants";
 import { copyFigureBlock, copyGenericBlocks, copyListBlocks, copySystemPrompt, reviewCopyAnswers } from "@/lib/exerciseCopy";
@@ -208,10 +209,6 @@ function str(value: unknown): string {
 /** Texte comparable : sans espaces ni ponctuation, en minuscules. */
 function squash(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9àâäçéèêëîïôöùûüœ+-]/g, "");
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 /** Répartit le nombre de questions voulu entre les sections : variantes des questions de la source d'abord, puis questions nouvelles. */
@@ -1046,7 +1043,7 @@ export async function runPhotoExerciseGeneration(
     const contentJson = compiled.content.map((page: { id: string; title: string; blocks: unknown[] }, i: number) => {
       const section = pages[i].section;
       const intro = section.instruction
-        ? [{ id: `intro-${i + 1}`, type: "text", title: section.title, content: `<p>${escapeHtml(section.instruction.replace(/▢/g, "…"))}</p>` }]
+        ? [{ id: `intro-${i + 1}`, type: "text", title: section.title, content: `<p>${escapeHtmlText(section.instruction.replace(/▢/g, "…"))}</p>` }]
         : [];
       // Exercice « complexe » (un contexte, plusieurs questions) : énoncé et figure fixes à côté des questions ;
       // si les questions s'appuient les unes sur les autres, elles se débloquent une par une.

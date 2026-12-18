@@ -9,7 +9,7 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
-import { supabase } from "@/lib/supabaseClient";
+import { jsonAuthHeaders as authHeaders } from "@/lib/authHeaders";
 import type { ManualReview } from "@/lib/manualReviews";
 import type { ReviewRatingOverride } from "@/lib/reviewRatingOverride";
 
@@ -23,14 +23,6 @@ function ratingColor(rating: number): string {
   if (rating >= 2.5) return "#ffce00";
   if (rating >= 1.5) return "#ff8622";
   return "#ff3722";
-}
-
-async function authHeaders() {
-  const { data: { session } } = await supabase.auth.getSession();
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${session?.access_token || ""}`,
-  };
 }
 
 /** Avis clients affichés sur la page d'accueil : saisis manuellement (copiés

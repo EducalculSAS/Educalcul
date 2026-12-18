@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { pumpQueue } from "@/lib/ai/exerciseBatch";
+import { isCronRequest } from "@/lib/cronAuth";
 
 export const maxDuration = 300;
 
@@ -11,7 +12,7 @@ export const maxDuration = 300;
  * aucune fonction ne s'appelle elle-même (les appels en chaîne s'arrêtaient au bout de quelques tours).
  */
 async function authorized(req: Request): Promise<boolean> {
-  if (process.env.CRON_SECRET && req.headers.get("authorization") === `Bearer ${process.env.CRON_SECRET}`) return true;
+  if (isCronRequest(req)) return true;
   const token = req.headers.get("x-queue-token");
   if (!token) return false;
   const { data } = await supabaseAdmin.rpc("check_exercise_queue_token", { p_token: token });

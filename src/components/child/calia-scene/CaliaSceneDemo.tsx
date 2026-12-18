@@ -18,7 +18,8 @@ import { useMicVolumeMonitor } from "@/components/child/calia-scene/useMicVolume
 import CaliaPortal from "@/components/child/calia-scene/CaliaPortal";
 
 
-import { CaliaCourseContext, OutlineKind, TurnAction, HistoryMsg, HIGHLIGHT_CLASS, splitForSpeech, OUTLINE_SELECTORS, figureSignature, figureToDataUrl, figureTextHints, escapeHtml, buildOutline, buildScript, inViewport, cleanSpokenText, TurnResult, MAX_SILENT_TURNS, SILENCE_MS } from "./caliaOutline";
+import { CaliaCourseContext, OutlineKind, TurnAction, HistoryMsg, HIGHLIGHT_CLASS, splitForSpeech, OUTLINE_SELECTORS, figureSignature, figureToDataUrl, figureTextHints, buildOutline, buildScript, inViewport, cleanSpokenText, TurnResult, MAX_SILENT_TURNS, SILENCE_MS } from "./caliaOutline";
+import { escapeHtmlText } from "@/lib/htmlEscape";
 import CaliaGlobalStyles from "@/components/child/calia-scene/CaliaGlobalStyles";
 export default function CaliaSceneDemo({
   contentRef,
@@ -381,7 +382,7 @@ export default function CaliaSceneDemo({
     if (action.kind === "board_write") {
       if (!action.latex) return;
       const html = renderLatexInHTML(compileCourseBlock({ type: "display_math", latex: action.latex }, [], new Set()));
-      setBoardLines((lines) => [...lines, action.label ? `<p class="calia-board-label">${escapeHtml(action.label)}</p>${html}` : html]);
+      setBoardLines((lines) => [...lines, action.label ? `<p class="calia-board-label">${escapeHtmlText(action.label)}</p>${html}` : html]);
       return;
     }
 

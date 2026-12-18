@@ -2,7 +2,8 @@ import { eduFigHtml } from "@/lib/figures/render";
 import { legacyToEduFig } from "@/lib/figures/legacy";
 import { isStructuredLatexValid, normalizeStructuredLatex, sanitizeStructuredText, structuredRichTextToPlainText, type StructuredCourseBlock, type StructuredCourseChapter, type StructuredExerciseDraft, type StructuredQuizDraft, type StructuredRichText, type StructuredLearningResource } from "@/lib/ai/structuredContent";
 
-import { escapeHtml, figText, figOpen, FIGURE_PALETTE, FIG_STROKE, SHAPE_FILL_OPACITY, renderShape, renderLineChart, renderScatterPlot, renderFlowchart, renderSolid, renderLabeledPolygon, renderProbabilityTree, renderVennDiagram } from "./compilerSvg";
+import { figText, figOpen, FIGURE_PALETTE, FIG_STROKE, SHAPE_FILL_OPACITY, renderShape, renderLineChart, renderScatterPlot, renderFlowchart, renderSolid, renderLabeledPolygon, renderProbabilityTree, renderVennDiagram } from "./compilerSvg";
+import { escapeHtml } from "@/lib/htmlEscape";
 import { escapeAttribute, renderTrigCircle, renderPieChart, renderNumberLine, renderBarChart, renderClock, renderFraction, renderCoinPurse, renderBalanceScale, renderGridPainter, renderPatternMaker, renderRulerMeasurer, renderTapeDiagram, renderBrickPyramid, renderLabeledCircle, renderJsxFigure, renderFillGrid, renderFractionStrips, renderPlaceValueChart, renderRatioMixer, renderNetFolder, renderInteractiveProtractor, renderCompassTool, renderThermometerAxis, renderAreaDecomposer, renderScientificNotationConverter, renderEquationBalancer, renderSlopeTriangle, renderVectorAdditionPad, renderIntervalBuilder, renderTangentScrubber, renderSequenceCobweb, renderIntegralRiemannSlider, renderComplexPlanePolar, renderAlgoSandbox, renderBoxPlot } from "./compilerRender";
 type CompiledCourseExercise = {
   id: string;

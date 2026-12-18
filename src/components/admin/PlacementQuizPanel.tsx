@@ -2,7 +2,7 @@
 
 import { renderUserText } from "@/lib/katexLoader";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { authHeaders } from "@/lib/authHeaders";
 import { ChevronDown, ChevronUp, Brain, Loader2, Plus, Trash2, Save, CheckCircle, AlertCircle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { SCHOOL_LEVELS } from "@/lib/constants";
@@ -26,11 +26,6 @@ export default function PlacementQuizPanel() {
   const [saving, setSaving] = useState<number | "new" | null>(null);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const authHeaders = async (extra?: Record<string, string>) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return { Authorization: `Bearer ${session?.access_token || ""}`, ...extra };
-  };
-
   const load = async () => {
     setLoading(true);
     const res = await fetch("/api/admin/placement-quiz", { headers: await authHeaders() });
@@ -39,7 +34,6 @@ export default function PlacementQuizPanel() {
     setLoading(false);
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- chargement déclenché par ce seul changement (load est recréée à chaque rendu)
   useEffect(() => { if (open) load(); }, [open]);
 
   const flash = (type: "success" | "error", text: string) => {

@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { runCourseGeneration, type CourseGenerationParams } from "@/lib/courseGeneration";
+import { cronSecretGuard } from "@/lib/cronAuth";
 
 export const maxDuration = 300;
 
@@ -12,13 +13,8 @@ export const maxDuration = 300;
 const ADMIN_ID = 55; // admin2@educalcul.com (super admin), attribution des course_generations
 
 export async function POST(req: Request) {
-  if (!process.env.CRON_SECRET) {
-    return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
-  }
-  const auth = req.headers.get("authorization");
-  if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronSecretGuard(req);
+  if (denied) return denied;
 
   // Concurrence par défaut (6 rédacteurs + 6 relecteurs, voir
   // courseGeneration.ts) sature quand même le modèle de conversation dès que

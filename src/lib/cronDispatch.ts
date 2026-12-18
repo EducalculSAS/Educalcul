@@ -1,3 +1,5 @@
+import { cronSecretGuard } from "@/lib/cronAuth";
+
 /**
  * Tâches planifiées groupées. L'offre gratuite de Vercel n'autorise que 2 tâches planifiées, une fois par jour au plus :
  * deux « répartiteurs » (matin et soir, voir vercel.json) enchaînent donc les tâches quotidiennes, qui gardent chacune
@@ -22,10 +24,8 @@ export async function runCronJobs(
   jobs: CronJob[],
   { now = () => Date.now(), deadlineMs = START_DEADLINE_MS }: { now?: () => number; deadlineMs?: number } = {},
 ): Promise<Response> {
-  if (!process.env.CRON_SECRET) return Response.json({ error: "CRON_SECRET not configured" }, { status: 500 });
-  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronSecretGuard(req);
+  if (denied) return denied;
   const start = now();
   const reports: CronJobReport[] = [];
   for (const job of jobs) {

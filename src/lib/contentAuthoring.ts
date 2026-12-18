@@ -1,4 +1,5 @@
 import katex from "katex";
+import { escapeHtml } from "@/lib/htmlEscape";
 import type { BlockType, FigureSpec } from "@/components/admin/ExerciseBuilder";
 import { evaluateExpression, formatFrac, fracEquals, parseNumericAnswer, type Frac } from "@/lib/exprEval";
 import { arithmeticExplanation, arithmeticResult, arithmeticStatement, makeArithmeticVariants, parseArithmeticItem } from "@/lib/primaryExercises";
@@ -35,10 +36,6 @@ export function newId(): string {
 /* ------------------------------------------------------------------ */
 /*  Texte ⇄ HTML                                                       */
 /* ------------------------------------------------------------------ */
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
 
 /** Texte brut avec `$...$` → HTML : le texte est échappé, les formules sont conservées telles quelles. */
 export function plainToHtml(value: string): string {

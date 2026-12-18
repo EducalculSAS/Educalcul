@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { resolveParentRecipients, sendTemplate } from "@/lib/emailCampaign";
 import { sendWeeklyReports } from "@/lib/weeklyReport";
+import { cronSecretGuard } from "@/lib/cronAuth";
 
 export const maxDuration = 300;
 
@@ -19,10 +20,8 @@ const DAY = 24 * 60 * 60 * 1000;
  * tâche est rejouée.
  */
 export async function GET(req: Request) {
-  if (!process.env.CRON_SECRET) return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
-  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronSecretGuard(req);
+  if (denied) return denied;
 
   const now = new Date();
   const paris = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Paris" }));

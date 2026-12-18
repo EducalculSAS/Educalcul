@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { runGradePromotion } from "@/lib/gradePromotionRun";
+import { cronSecretGuard } from "@/lib/cronAuth";
 
 // Traitement par lots de tous les élèves : laisser le temps de finir.
 export const maxDuration = 300;
@@ -11,13 +12,8 @@ const SETTINGS_KEY = "grade_promotion";
 // requête avec CRON_SECRET dans l'en-tête Authorization — toute autre requête
 // est rejetée.
 export async function GET(req: Request) {
-  if (!process.env.CRON_SECRET) {
-    return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 500 });
-  }
-  const auth = req.headers.get("authorization");
-  if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = cronSecretGuard(req);
+  if (denied) return denied;
 
   const { data } = await supabaseAdmin
     .from("app_settings")

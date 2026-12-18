@@ -1,3 +1,4 @@
+import { asRecord } from "@/lib/ai/structuredMath";
 import type { JsonSchemaContract } from "@/lib/ai/schemas";
 import {
   normalizeStructuredLatex,
@@ -431,12 +432,6 @@ function collectReferences(lesson: StructuredCourseLesson): ReviewReference[] {
   collectBlockReferences(lesson.blocks, references, "lesson");
   collectExerciseReferences(lesson.exercises, references);
   return references;
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
 }
 
 function stringValue(value: unknown): string {

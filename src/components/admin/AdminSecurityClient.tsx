@@ -6,21 +6,13 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
-import { supabase } from "@/lib/supabaseClient";
+import { jsonAuthHeaders as authHeaders } from "@/lib/authHeaders";
 
 interface AllowlistEntry {
   id: string;
   cidr: string;
   label: string | null;
   created_at: string;
-}
-
-async function authHeaders() {
-  const { data: { session } } = await supabase.auth.getSession();
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${session?.access_token || ""}`,
-  };
 }
 
 /** Liste blanche IP admin — désactivée tant qu'elle est vide (aucun risque de

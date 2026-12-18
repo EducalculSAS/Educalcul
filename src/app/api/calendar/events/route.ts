@@ -3,16 +3,11 @@ import { selectAllPages } from "@/lib/selectAllPages";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
+import { addDays } from "@/lib/studentStats";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
 import { EVENT_COLUMNS, canAccessOwner, parseEventInput, resolveCalendarUser, safeZone } from "@/lib/calendarServer";
 
 const MAX_REPEAT = 20;
-
-function addDays(iso: string, days: number): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
 
 /** Événements d'un calendrier (le sien ou celui d'un de ses enfants) +
  * vacances scolaires de la zone. */
