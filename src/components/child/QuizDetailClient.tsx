@@ -18,7 +18,7 @@ const QuizViewer = dynamic(loadQuizViewer, { ssr: false, loading: () => <AppLoad
 import AppLoader from "@/components/AppLoader";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import DifficultyBadge from "@/components/DifficultyBadge";
-import { FullscreenViewer, DetailBackButton, HeroCaption, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
+import { FullscreenViewer, useReaderOpen, DetailBackButton, HeroCaption, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
 
 /** Page de détail quiz : le contenu (déjà purgé des réponses côté serveur)
@@ -45,7 +45,7 @@ export default function QuizDetailClient({
 
   const [loading] = useState(false);
   const [quiz] = useState(initialQuiz);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useReaderOpen();
   const attemptsHistory = isPreview ? [] : initialAttemptsHistory;
   const alreadyCompleted = isPreview ? false : initialAlreadyCompleted;
   const [attemptKey, setAttemptKey] = useState(0);
@@ -88,7 +88,7 @@ export default function QuizDetailClient({
 
   if (started) {
     return (
-      <FullscreenViewer title={quiz.title} isPreview={isPreview} onClose={() => setStarted(false)}>
+      <FullscreenViewer isPreview={isPreview} onClose={() => setStarted(false)}>
         <QuizViewer
           embedded
           key={attemptKey}

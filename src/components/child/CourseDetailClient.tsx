@@ -17,7 +17,7 @@ import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
 // s'affiche vite sur téléphone, puis préchargé pendant les temps morts pour que le clic reste instantané.
 const loadCourseViewer = () => import("@/components/viewers/CourseViewer");
 const CourseViewer = dynamic(loadCourseViewer, { ssr: false, loading: () => <AppLoader /> });
-import { FullscreenViewer, DetailBackButton, HeroCaption } from "@/components/child/content/DetailParts";
+import { FullscreenViewer, useReaderOpen, DetailBackButton, HeroCaption } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
 import GlassButton from "@/components/ui/GlassButton";
 import DifficultyBadge from "@/components/DifficultyBadge";
@@ -55,7 +55,8 @@ export default function CourseDetailClient({
   const [loading] = useState(false);
   const [course] = useState(initialCourse);
   const [resumeInfo, setResumeInfo] = useState<{ pct: number; chapterIndex: number; status: string } | null>(null);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useReaderOpen();
+  const [progressKnown, setProgressKnown] = useState(isPreview);
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Progression (serveur) + contexte AI tutor.
@@ -77,6 +78,8 @@ export default function CourseDetailClient({
         if (effectiveStatus !== "not_started" || pct > 0) setResumeInfo({ pct, chapterIndex: chIdx, status: effectiveStatus });
       } catch (e) {
         console.error("Failed to load course progress", e);
+      } finally {
+        setProgressKnown(true);
       }
     })();
 
@@ -116,9 +119,11 @@ export default function CourseDetailClient({
     );
   }
 
+  if (started && !progressKnown) return <AppLoader />;
+
   if (started) {
     return (
-      <FullscreenViewer title={course.title} isPreview={isPreview} onClose={() => setStarted(false)}>
+      <FullscreenViewer isPreview={isPreview} onClose={() => setStarted(false)}>
         <CourseViewer
           embedded
           course={{ ...course, description: course.description ?? undefined, level: course.level ?? undefined }}

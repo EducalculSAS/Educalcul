@@ -19,15 +19,17 @@ export function useHideOnScroll(scrollRef: RefObject<HTMLElement | null>, deps: 
     setHidden(false);
     const onScroll = () => {
       if (!mq.matches) { setHidden(false); return; }
-      const top = el.scrollTop;
+      const max = el.scrollHeight - el.clientHeight;
+      // Borné : le rebond de Safari en haut et en bas ne compte pas comme un changement de sens.
+      const top = Math.min(Math.max(el.scrollTop, 0), Math.max(max, 0));
       const delta = top - last;
       last = top;
-      const nearBottom = el.scrollHeight - top - el.clientHeight < 48;
+      const nearBottom = max - top < 96;
       if (top < 24 || nearBottom) { acc = 0; setHidden(false); return; }
       // Cumul dans le même sens : un petit tremblement du doigt ne doit pas faire clignoter la barre.
       acc = Math.sign(delta) === Math.sign(acc) ? acc + delta : delta;
-      if (acc > 14) setHidden(true);
-      else if (acc < -6) setHidden(false);
+      if (acc > 24) setHidden(true);
+      else if (acc < -12) setHidden(false);
     };
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);

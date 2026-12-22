@@ -30,12 +30,15 @@ export function useCaliaFloor(): (el: HTMLElement | null) => void {
     measure();
     window.addEventListener("scroll", schedule, { passive: true, capture: true });
     window.addEventListener("resize", schedule);
+    // Barre qui glisse (rangée au défilement) : on remesure une fois arrivée.
+    el.addEventListener("transitionend", schedule);
     const ro = new ResizeObserver(schedule);
     ro.observe(el);
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule, { capture: true });
       window.removeEventListener("resize", schedule);
+      el.removeEventListener("transitionend", schedule);
       ro.disconnect();
       root.style.removeProperty("--calia-floor");
     };

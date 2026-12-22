@@ -4,7 +4,7 @@ import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import LoaderDots from "@/components/LoaderDots";
-import MobileCloseButton from "@/components/viewers/MobileCloseButton";
+import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { useState, useEffect, useRef } from "react";
 import { CheckCircle, XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import { Question } from "@/components/admin/QuizBuilder";
@@ -225,6 +225,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
           userId: session.user.id,
           progress: {
             answers,
+            currentQuestionIndex,
             questionResults: extra?.results ?? questionResults,
             questionFeedbacks: extra?.feedbacks ?? questionFeedbacks,
             revealed: extra?.revealed ?? revealed,
@@ -269,6 +270,8 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
           }
         } else if (data?.status === "in_progress" && data?.progress?.answers) {
           setAnswers(data.progress.answers);
+          const at = data.progress.currentQuestionIndex;
+          if (typeof at === "number") setCurrentQuestionIndex(Math.min(at, Math.max(0, questions.length - 1)));
         }
       } catch (e) {
         console.error("Failed to load quiz progress", e);
@@ -290,7 +293,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
       if (saveQuizProgressTimeoutRef.current) clearTimeout(saveQuizProgressTimeoutRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answers]);
+  }, [answers, currentQuestionIndex]);
 
 
 
@@ -558,7 +561,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
             <div className="text-sm font-medium text-[var(--greek-blue)] bg-[var(--greek-blue)]/10 border border-[var(--greek-gold)] px-3 py-1 rounded-full">
               {currentQuestionIndex + 1} / {questions.length}
             </div>
-            <MobileCloseButton />
+            <ViewerCloseButton />
           </div>
         </div>
         <div className="bg-gray-100 h-1.5 w-full overflow-hidden">
@@ -923,7 +926,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                 </>
               ) : (
                 <>
-                  Valider et terminer
+                  <span className="hidden md:inline">Valider et terminer</span><span className="md:hidden">Terminer</span>
                   <CheckCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
                 </>
               )}

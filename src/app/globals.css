@@ -2267,18 +2267,20 @@ html[data-theme="dark"] :is(input, textarea, select).bg-white { background-color
 .course-step-reveal-btn {
   align-self: flex-start;
   border-radius: 9999px;
-  background: var(--greek-blue, #0f1e3a);
+  background: rgba(15, 30, 58, 0.72);
   color: #fff;
-  padding: 0.5rem 1rem;
+  padding: 0.6rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(15, 30, 58, 0.1);
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.course-step-reveal-btn:hover {
-  opacity: 0.9;
+.course-step-reveal-btn:active {
+  transform: scale(0.93);
+}
+html[data-theme="dark"] .course-step {
+  background: var(--dm-surface);
 }
 
 .g-reset-btn {

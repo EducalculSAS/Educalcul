@@ -21,7 +21,7 @@ import { renderLatexInHTML } from "@/lib/katexLoader";
 import { renderMathGraphPlaceholders, enhanceMathGraphs } from "@/lib/mathGraph";
 import { MathInputHandle, subscribeMathKeyboardVisibility } from "@/components/MathInput";
 import GlassButton from "@/components/ui/GlassButton";
-import MobileCloseButton from "@/components/viewers/MobileCloseButton";
+import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -406,7 +406,7 @@ export default function ExerciseViewer({
   }
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden border border-[var(--greek-gold)]">
+    <div className="relative flex flex-col h-full bg-white overflow-hidden border border-[var(--greek-gold)]">
       {/* Header */}
       <div className="bg-[var(--greek-cream)] border-b border-[var(--greek-gold)] px-3 py-2 md:px-6 md:py-4 flex items-center gap-3 justify-between shrink-0">
         <div className="flex items-center gap-3">
@@ -425,7 +425,7 @@ export default function ExerciseViewer({
               "Page" dans ce cas, sans rien changer au fonctionnement. */}
           {screens.length > 1 ? "Étape" : "Page"} {currentScreenIndex + 1} / {screens.length}
         </div>
-        <MobileCloseButton />
+        <ViewerCloseButton />
       </div>
 
       {/* Content */}
@@ -777,7 +777,7 @@ export default function ExerciseViewer({
 
       {gradingError && (
         <div
-          className="mx-4 mb-3 p-3 rounded-xl flex items-start gap-2 shrink-0"
+          className="mx-4 mb-24 md:mb-3 p-3 rounded-xl flex items-start gap-2 shrink-0"
           style={{ background: "#fffbeb", color: "#92400e" }}
         >
           <Loader2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
@@ -789,7 +789,7 @@ export default function ExerciseViewer({
       )}
 
       {/* Footer Navigation */}
-      <div ref={caliaFloorRef} className={`bg-[var(--greek-cream)] border-t border-[var(--greek-gold)] p-3 md:p-4 flex justify-between shrink-0 transition-[transform,margin] duration-300 ease-out ${footerHidden ? "translate-y-full -mb-[68px] md:translate-y-0 md:mb-0" : ""}`}>
+      <div ref={caliaFloorRef} className={`bg-[var(--greek-cream)] border-t border-[var(--greek-gold)] p-3 md:p-4 flex justify-between absolute inset-x-0 bottom-0 z-10 md:static md:shrink-0 transition-transform duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform motion-reduce:transition-none ${footerHidden ? "translate-y-full md:translate-y-0" : ""}`}>
         <GlassButton
           onClick={handlePrevPage}
           disabled={currentScreenIndex === 0}
@@ -857,7 +857,7 @@ export default function ExerciseViewer({
             </>
           ) : (
             <>
-              Valider et terminer <CheckCircle className="w-4 h-4" />
+              <span className="hidden md:inline">Valider et terminer</span><span className="md:hidden">Terminer</span> <CheckCircle className="w-4 h-4" />
             </>
           )}
         </GlassButton>

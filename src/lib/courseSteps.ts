@@ -24,7 +24,9 @@ export function enhanceCourseSteps(root: ParentNode | null | undefined) {
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "course-step-reveal-btn";
+    // Même « verre liquide » que GlassButton (variante navy) : le bouton est posé dans le HTML du cours, hors React.
+    button.className = "course-step-reveal-btn liquid-glass-btn backdrop-blur-[32px] backdrop-saturate-[1.2]";
+    button.dataset.variant = "navy";
 
     let revealed = 1;
     const updateButton = () => {

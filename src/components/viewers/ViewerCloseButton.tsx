@@ -7,11 +7,11 @@ import GlassCloseButton from "@/components/ui/GlassCloseButton";
  * la croix est alors reprise par la barre du lecteur lui-même. */
 export const FullscreenCloseContext = createContext<(() => void) | null>(null);
 
-export default function MobileCloseButton() {
+export default function ViewerCloseButton() {
   const close = useContext(FullscreenCloseContext);
   if (!close) return null;
   return (
-    <div className="md:hidden flex-shrink-0">
+    <div className="flex-shrink-0">
       <GlassCloseButton onClick={close} size="sm" />
     </div>
   );

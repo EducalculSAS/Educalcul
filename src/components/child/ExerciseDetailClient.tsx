@@ -22,7 +22,7 @@ import AppLoader from "@/components/AppLoader";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { passThreshold } from "@/lib/scorePercent";
-import { FullscreenViewer, DetailBackButton, HeroCaption, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
+import { FullscreenViewer, useReaderOpen, DetailBackButton, HeroCaption, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
 
 /** Exercice tel que chargé par la page serveur : ce que lit le lecteur, plus quelques champs d'affichage (certains viennent d'anciennes versions). */
@@ -49,7 +49,7 @@ export default function ExerciseDetailClient({
 
   const [loading] = useState(false);
   const [exercise] = useState(initialExercise);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useReaderOpen();
   const savedAttempts = isPreview ? [] : initialAttemptsHistory;
   const alreadyCompleted = isPreview ? false : initialAlreadyCompleted;
   const [attemptKey, setAttemptKey] = useState(0);
@@ -114,7 +114,7 @@ export default function ExerciseDetailClient({
 
   if (started) {
     return (
-      <FullscreenViewer title={exercise.title} isPreview={isPreview} onClose={() => setStarted(false)}>
+      <FullscreenViewer isPreview={isPreview} onClose={() => setStarted(false)}>
         <ExerciseViewer
           embedded
           key={attemptKey}

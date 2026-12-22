@@ -218,12 +218,15 @@ export async function POST(req: Request) {
     let result;
     // Un cours qui passe à « terminé » pour la première fois : le parent en est prévenu (voir parentAlerts).
     let courseCompletedTitle: string | null = null;
+    // Relire un cours terminé enregistre la position sans changer sa date de fin.
+    let completedSince: string | null = null;
     if (type === "course" && status === "completed") {
       const [{ data: before }, { data: course }] = await Promise.all([
-        supabaseAdmin.from("user_course_progress").select("status").eq("user_id", internalId).eq("course_id", itemId).maybeSingle(),
+        supabaseAdmin.from("user_course_progress").select("status, completed_at").eq("user_id", internalId).eq("course_id", itemId).maybeSingle(),
         supabaseAdmin.from("courses").select("title").eq("id", itemId).maybeSingle(),
       ]);
       if (before?.status !== "completed") courseCompletedTitle = course?.title || "Cours";
+      else completedSince = before.completed_at;
     }
     if (type === "exercise") {
       let attemptsHistory: unknown[] = [];
@@ -328,7 +331,7 @@ export async function POST(req: Request) {
           lastLessonIndex: lastLessonIndex ?? 0,
           timeSpent: timeSpent || 0,
         },
-        completed_at: new Date().toISOString()
+        completed_at: completedSince ?? new Date().toISOString()
       }, { onConflict: 'user_id, course_id' });
     }
 

@@ -20,7 +20,7 @@ import { enhanceNewPlugins } from "@/lib/newPluginsInteractive";
 import { enhanceAlgoSandboxes } from "@/lib/pyodideInteractive";
 import { subscribeMathKeyboardVisibility } from "@/components/MathInput";
 import GlassButton from "@/components/ui/GlassButton";
-import MobileCloseButton from "@/components/viewers/MobileCloseButton";
+import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -297,7 +297,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
 
   // Dynamic progress tracking
   const saveProgress = async (status: 'in_progress' | 'completed', chapterIndex: number, extraCompletedLessons?: Set<string>) => {
-    if (isPreviewCourse) return;
+    if (isPreviewCourse || (courseCompleted && status === 'in_progress')) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
     const timeSpent = saveTimeSpent() ?? getAccumulatedSeconds();
@@ -329,9 +329,9 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   // Charge la progression sauvegardée en base (reprise après déconnexion) —
   // seule source de vérité pour la position/progression, plus de double
   // écriture locale en parallèle.
-  const progressLoadedFromDbRef = useRef(false);
+  const [progressLoaded, setProgressLoaded] = useState(false);
   useEffect(() => {
-    if (isPreviewCourse || reviewMode) { progressLoadedFromDbRef.current = true; return; }
+    if (isPreviewCourse) return;
     (async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
@@ -351,39 +351,26 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
         if (typeof p?.timeSpent === "number") {
           accumulatedSecondsRef.current = p.timeSpent;
         }
-        if (data?.status === "completed") {
+        if (data?.status === "completed" && !reviewMode) {
           setCourseCompleted(true);
         }
       } catch (e) {
         console.error("Failed to load course progress", e);
       } finally {
-        progressLoadedFromDbRef.current = true;
+        setProgressLoaded(true);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Track initial start (après chargement de la progression depuis la base)
+  // Position enregistrée sur le serveur à l'ouverture puis à chaque changement de leçon ou de chapitre (jamais avant
+  // que la position déjà enregistrée soit relue, sinon elle serait écrasée par la leçon 1).
   useEffect(() => {
-    if (isPreviewCourse || reviewMode) return;
-    let cancelled = false;
-    (async () => {
-      while (!progressLoadedFromDbRef.current && !cancelled) {
-        await new Promise((r) => setTimeout(r, 50));
-      }
-      if (!cancelled) saveProgress('in_progress', currentChapterIndex);
-    })();
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Track chapter changes
-  useEffect(() => {
-    if (!progressLoadedFromDbRef.current || reviewMode) return;
-    saveProgress('in_progress', currentChapterIndex);
+    if (!progressLoaded) return;
+    // En relecture le cours reste « terminé » : seule la position change.
+    saveProgress(reviewMode ? 'completed' : 'in_progress', currentChapterIndex);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances volontairement limitées : l'effet ne doit se relancer que sur son déclencheur
-  }, [currentChapterIndex]);
-
+  }, [progressLoaded, currentChapterIndex, currentLessonIndex]);
 
   // Hide popup when lesson changes
   useEffect(() => {
@@ -678,7 +665,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
               </text>
             </svg>
           </div>
-          <MobileCloseButton />
+          <ViewerCloseButton />
         </div>
 
         {/* Content Viewer */}
@@ -875,7 +862,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
         </div>
 
         {/* Footer Navigation */}
-        <div ref={caliaFloorRef} className={`h-16 md:h-20 border-t border-[var(--greek-gold)] bg-[var(--greek-cream)] md:bg-[var(--greek-cream)]/95 md:backdrop-blur-sm flex items-center justify-between px-4 md:px-8 z-10 absolute inset-x-0 bottom-0 md:static md:shrink-0 transition-transform duration-300 ease-out ${footerHidden ? "translate-y-full md:translate-y-0" : ""}`}>
+        <div ref={caliaFloorRef} className={`h-16 md:h-20 border-t border-[var(--greek-gold)] bg-[var(--greek-cream)] md:bg-[var(--greek-cream)]/95 md:backdrop-blur-sm flex items-center justify-between px-4 md:px-8 z-10 absolute inset-x-0 bottom-0 md:static md:shrink-0 transition-transform duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform motion-reduce:transition-none ${footerHidden ? "translate-y-full md:translate-y-0" : ""}`}>
           <GlassButton
             onClick={handlePrev}
             disabled={currentChapterIndex === 0 && currentLessonIndex === 0}
@@ -899,7 +886,11 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
               reviewMode ? (
                 <>Continuer <ChevronRight className="w-5 h-5" /></>
               ) : !checklistComplete ? (
-                <>Coche la checklist pour terminer <CheckCircle className="w-5 h-5" /></>
+                <>
+                  <span className="hidden md:inline">Coche la checklist pour terminer</span>
+                  <span className="md:hidden">Terminer</span>
+                  <CheckCircle className="w-5 h-5" />
+                </>
               ) : (
                 <>Terminer le cours <CheckCircle className="w-5 h-5" /></>
               )

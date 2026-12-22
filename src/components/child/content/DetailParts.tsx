@@ -1,36 +1,40 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Play, Eye } from "lucide-react";
 import MathText from "@/components/MathText";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
-import GlassCloseButton from "@/components/ui/GlassCloseButton";
-import { FullscreenCloseContext } from "@/components/viewers/MobileCloseButton";
+import { FullscreenCloseContext } from "@/components/viewers/ViewerCloseButton";
 import type { AttemptSummary } from "@/types/attempts";
 
-/** Lecteur plein écran sous la barre de navigation : bandeau titre + croix, puis le lecteur (`children`).
- * La croix ferme l'onglet en aperçu admin, sinon revient à la page d'aperçu. */
-export function FullscreenViewer({ title, isPreview, onClose, children }: {
-  title: string;
+/** « Lecteur ouvert », gardé dans l'adresse (`?lire=1`) : après un rechargement, l'élève reste dans le contenu au lieu
+ * de revenir à sa page d'accueil. La position (leçon, question) vient ensuite de la progression enregistrée. */
+export function useReaderOpen(): [boolean, (open: boolean) => void] {
+  const params = useSearchParams();
+  const [open, setOpen] = useState(() => params.get("lire") === "1");
+  const set = (value: boolean) => {
+    setOpen(value);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("lire", "1");
+    else url.searchParams.delete("lire");
+    window.history.replaceState(window.history.state, "", url);
+  };
+  return [open, set];
+}
+
+/** Lecteur plein écran sous la barre de navigation (logo et menu restent visibles). Sans bandeau titre :
+ * la croix est dans la barre du lecteur (`children`), fournie par le contexte. */
+export function FullscreenViewer({ isPreview, onClose, children }: {
   isPreview: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
   const close = () => { if (isPreview) { window.close(); } else { onClose(); } };
   return (
-    <div className="fixed inset-x-0 bottom-0 top-0 z-[1100] md:top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] md:z-50 bg-white flex flex-col overflow-hidden">
-      <div className="hidden md:flex items-center gap-3 p-4 border-b border-[var(--greek-gold)] bg-[var(--greek-blue)] text-white shrink-0">
-        <h1 className="text-lg font-bold truncate flex-1"><MathText text={title} /></h1>
-        <GlassCloseButton
-          variant="dark"
-          onClick={() => {
-            if (isPreview) { window.close(); } else { onClose(); }
-          }}
-        />
-      </div>
-      <div className="flex-1 overflow-hidden pt-[env(safe-area-inset-top)] md:pt-0">
+    <div className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] z-50 bg-white flex flex-col overflow-hidden">
+      <div className="flex-1 overflow-hidden">
         <FullscreenCloseContext.Provider value={close}>{children}</FullscreenCloseContext.Provider>
       </div>
     </div>
