@@ -125,12 +125,10 @@ export default function NotificationBell() {
     <div ref={panelRef} className="relative">
       <GlassPopover
         open={open}
-        onDark
         className="w-80 max-w-[calc(100vw-1.5rem)] max-sm:-right-8 z-[9999]"
-        trigger={(glass) => (
+        trigger={
       <span className="relative inline-block">
         <GlassIconButton
-          glass={glass}
           icon={Bell}
           color="white"
           aria-label={unread > 0 ? `Notifications (${unread} non lues)` : "Notifications"}
@@ -142,7 +140,7 @@ export default function NotificationBell() {
           </span>
         )}
       </span>
-        )}
+        }
       >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-[rgba(197,161,72,0.15)]">

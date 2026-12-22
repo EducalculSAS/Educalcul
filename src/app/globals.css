@@ -3593,21 +3593,9 @@ html[data-theme="dark"] .glass-segmented-option { color: var(--dm-ink); }
 /* Piste qui déborde : le doigt fait défiler les options au lieu de tirer la loupe. */
 .glass-segmented-track[data-overflowing] { touch-action: pan-x pan-y !important; }
 
-/* ── Menu qui sort de son bouton (façon Apple) : il naît du coin du bouton, grandit avec un léger rebond, puis devient net ── */
-.menu-from-button { transform-origin: top right; animation: menu-from-button 0.38s cubic-bezier(0.32, 1.28, 0.6, 1) both; }
-@keyframes menu-from-button {
-  from { opacity: 0; transform: translateY(-2.75rem) scale(0.14); border-radius: 999px; filter: blur(6px); }
-  55% { opacity: 1; filter: blur(0); }
-  to { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) { .menu-from-button { animation: none; } }
-/* Posés sur du texte, ces panneaux doivent rester lisibles : fond presque plein. */
-.menu-from-button.glass-panel { background: rgba(252, 250, 244, 0.97); }
-html[data-theme="dark"] .menu-from-button.glass-panel { background: rgba(17, 26, 46, 0.97); }
-/* Panneau qui sort de son bouton (GlassPopover) : couleurs lues par le moteur de verre. */
-.glass-popover-root { --glass-card-tint: #fcfaf4; --glass-card-cover: 0.9; }
-.glass-popover-root.on-dark { --glass-control-tint: #ffffff; --glass-control-cover: 0.14; }
-html[data-theme="dark"] .glass-popover-root { --glass-card-tint: #111a2c; --glass-card-cover: 0.92; }
+/* ── Panneau qui sort de son bouton (GlassPopover) : fond presque plein, posé sur du texte. L'animation est dans le composant. ── */
+.glass-popover.glass-panel { background: rgba(252, 250, 244, 0.97); }
+html[data-theme="dark"] .glass-popover.glass-panel { background: rgba(17, 26, 46, 0.97); }
 /* Fond réel d'une fenêtre dessinée par le moteur, pour les boutons posés dessus. */
 [data-glass-surface] { --glass-surface: #fcfaf4; }
 html[data-theme="dark"] [data-glass-surface] { --glass-surface: #111a2c; }

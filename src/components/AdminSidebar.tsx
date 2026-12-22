@@ -35,6 +35,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { trackLogout } from "@/lib/trackLogout";
 import { useRouter } from "next/navigation";
 import GlassIconButton from "@/components/ui/GlassIconButton";
+import { LiquidSleep } from "@/components/ui/LiquidGlass";
 import GlassButton from "@/components/ui/GlassButton";
 
 // Un admin "support" (accès restreint) ne voit que ce qui touche à son
@@ -134,6 +135,8 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
           clampGlassTranslate retombe sur le viewport entier et un bouton
           fullWidth collé au bord (ex. Déconnexion) déborde visuellement dans
           le contenu principal dès que le survol l'étire. */}
+      {/* Fond plein : verre teinté, sans rien à déformer derrière (voir LiquidSleep). Jamais en veille : toujours visible sur ordinateur. */}
+      <LiquidSleep asleep={false}>
       <div
         data-glass-bounds
         className={`fixed left-0 w-64 bg-[var(--greek-blue)] text-white z-[1040] transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col ${
@@ -208,6 +211,7 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
           </GlassButton>
         </div>
       </div>
+      </LiquidSleep>
     </>
   );
 }

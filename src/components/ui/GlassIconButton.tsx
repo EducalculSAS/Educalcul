@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import LoaderDots from "@/components/LoaderDots";
 import Link from "@/components/AppLink";
 import { type LucideIcon } from "lucide-react";
@@ -36,8 +35,6 @@ interface GlassIconButtonProps {
   disabled?: boolean;
   /** Affiche un spinner à la place de l'icône et bloque le clic. */
   loading?: boolean;
-  /** Verre fourni par GlassPopover, dont ce bouton ouvre le panneau. */
-  glass?: ReactNode;
   "aria-label": string;
 }
 
@@ -52,7 +49,6 @@ export default function GlassIconButton({
   className = "",
   disabled = false,
   loading = false,
-  glass: ownGlass,
   "aria-label": ariaLabel,
 }: GlassIconButtonProps) {
   const isDisabled = disabled || loading;
@@ -63,7 +59,7 @@ export default function GlassIconButton({
   const { position: positionClasses, rest: restClassName } = splitPositionClasses(className);
   const combinedClassName = `glass-icon-btn liquid-glass-btn relative isolate select-none rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${sizeClasses} ${COLOR_VARIANTS[color]} ${disabledClass} ${restClassName}`;
 
-  const glass = ownGlass ?? (color === "white" ? <LiquidLayer tint={0.14} optics={WHITE_OPTICS} /> : <LiquidLayer material="tinted" />);
+  const glass = color === "white" ? <LiquidLayer tint={0.14} optics={WHITE_OPTICS} /> : <LiquidLayer material="tinted" />;
 
   return (
     <span className={`liquid-glass-wrap inline-block ${positionClasses}`}>

@@ -115,8 +115,8 @@ export default function ContentGenerationsWidget() {
   return (
     <>
       <div>
-          <GlassPopover open={open} className="w-80 z-50" trigger={(glass) => (
-          <GlassButton glass={glass} variant="outline" size="sm" onClick={() => setOpen((o) => !o)}>
+          <GlassPopover open={open} className="w-80 z-50" trigger={
+          <GlassButton variant="outline" size="sm" onClick={() => setOpen((o) => !o)}>
             {active.length > 0 ? (
               <Loader2 size={16} className="animate-spin text-[var(--greek-gold)]" />
             ) : (
@@ -127,7 +127,7 @@ export default function ContentGenerationsWidget() {
               : "Générations récentes"}
             <ChevronDown size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
           </GlassButton>
-          )}>
+          }>
             <div className="max-h-96 overflow-y-auto py-2">
               {visible.map((g) => (
                 <GenerationRow

@@ -80,8 +80,6 @@ interface GlassButtonProps {
   /** "submit" dans un <form> : la touche Entrée d'un champ valide le
    * formulaire (sinon rien ne se passe, faute de bouton d'envoi). */
   type?: "button" | "submit";
-  /** Verre fourni par GlassPopover, dont ce bouton ouvre le panneau. */
-  glass?: ReactNode;
   /** Lien externe : s'ouvre dans un nouvel onglet. */
   external?: boolean;
 }
@@ -103,7 +101,6 @@ export default function GlassButton({
   size = "md",
   disabled = false,
   type = "button",
-  glass: ownGlass,
 }: GlassButtonProps) {
   const preset = VARIANTS[variant];
   const radiusClass = rounded === "xl" ? "rounded-xl" : "rounded-full";
@@ -118,7 +115,7 @@ export default function GlassButton({
   const combinedClassName = `liquid-glass-btn relative isolate select-none inline-flex items-center justify-center ${disabledClass} ${radiusClass} ${sizeClass} font-[family-name:var(--font-body)] ${fullWidth ? "w-full" : ""} ${restClassName}`;
   const combinedStyle: CSSProperties = { ...preset, ...style };
 
-  const glass = ownGlass ?? (variant === "light" ? <LiquidLayer tint={0.16} optics={LIGHT_OPTICS} /> : <LiquidLayer material="tinted" />);
+  const glass = variant === "light" ? <LiquidLayer tint={0.16} optics={LIGHT_OPTICS} /> : <LiquidLayer material="tinted" />;
 
   return (
     <span

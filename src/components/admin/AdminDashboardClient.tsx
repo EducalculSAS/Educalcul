@@ -9,6 +9,7 @@ import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useCallback } from "react";
 import { Users, CreditCard, BookOpen, Calculator, Brain, MessageSquare, TicketCheck, BarChart2, Shield, RefreshCw, ChevronRight, Clock, Keyboard, Gamepad2, Mail, Scale, GraduationCap, Calendar, Star, History, ScanSearch, ShieldCheck, Flag, User, Trash2 } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import Link from "@/components/AppLink";
 import GlassButton from "@/components/ui/GlassButton";
 import { formatParisDayMonth } from "@/lib/parisDate";
 
@@ -244,12 +245,10 @@ function StatCard({ title, value, sub, icon, href, alert }: {
   icon: EmblemKind; href: string; alert?: boolean;
 }) {
   return (
-    <GlassButton
+    // Même carte que DashboardTile : un verre de bouton sur une aussi grande surface devient gris.
+    <Link
       href={href}
-      variant={alert ? "danger" : "outline"}
-      rounded="xl"
-      fullWidth
-      style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "flex-start", padding: "20px", gap: 0, height: "100%" }}
+      className={`block h-full rounded-[20px] p-5 border shadow-sm hover:shadow-xl active:scale-[0.98] transition-[scale,box-shadow] duration-300 ${alert ? "bg-red-50 border-red-200" : "bg-white border-[rgba(197,161,72,0.25)]"}`}
     >
       <div className="flex items-center justify-between w-full mb-3">
         <Emblem3D kind={icon} size={40} float={false} />
@@ -257,6 +256,6 @@ function StatCard({ title, value, sub, icon, href, alert }: {
       </div>
       <p className="text-sm font-semibold text-gray-600">{title}</p>
       {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
-    </GlassButton>
+    </Link>
   );
 }

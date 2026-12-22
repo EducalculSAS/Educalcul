@@ -4,6 +4,7 @@
 - Ne jamais créer un nouveau contrôle quand le site en a déjà un. Réutiliser :
   - `src/components/ui/GlassSegmentedControl.tsx` pour tout sélecteur à onglets / curseur (« slider » liquid glass) ;
   - `GlassButton`, `GlassIconButton`, `GlassCloseButton`, `GlassSwitch`, `GlassCheckbox`, `GlassRange` (curseur), `GlassDialog` (fenêtres), `GlassPopover` (panneau qui sort de son bouton) ;
+  - champs de saisie : aucun style à écrire, la règle « Zones de texte verre » de `globals.css` s'applique dès qu'il y a une classe `rounded-*` (ou `.glass-field`) ;
   - `CheckMark` pour toute coche : le symbole seul, jamais dans un carré ou un rond ;
   - verre liquide : passer par ces composants (moteur dans `src/components/liquid-glass`, chargé par `ui/LiquidGlass.tsx`). Sans carte graphique, le même style est fait en CSS : garder les deux versions identiques ;
   - `PageHero` (en-tête des pages élève/parent, avec `emblem`), `AvatarWithBorder` (avatars), `StreakFlame` (flamme) ;
@@ -16,6 +17,7 @@
 - Tout doit être beau et utilisable sur téléphone ET ordinateur, en mode clair et sombre.
 
 ## Fluidité
+- Animations d'ouverture à 60 images/s : seulement `transform` et `opacity` (voir `GlassPopover`), jamais de flou ni de verre redessiné à chaque image. Le menu ☰ garde son ouverture simple.
 - Pas d'animation infinie hors écran : les contours et titres animés sont mis en pause hors de la fenêtre (voir `AnimationGovernor`).
 - Éviter les `backdrop-blur` sur de grandes surfaces qui défilent.
 
