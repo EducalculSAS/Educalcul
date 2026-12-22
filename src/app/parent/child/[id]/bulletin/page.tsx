@@ -29,7 +29,7 @@ export default async function BulletinPage({ params }: { params: Promise<{ id: s
   if (!bulletin) redirect("/parent/children");
 
   return (
-    <div className="min-h-screen bg-[var(--greek-cream)] pt-24 pb-12 px-4">
+    <div className="min-h-screen bg-[var(--greek-cream)] pt-8 pb-12 px-4">
       <style>{`@media print {
         body:has(.bulletin-sheet) nav, body:has(.bulletin-sheet) footer, .no-print { display: none !important; }
         body:has(.bulletin-sheet) main, body:has(.bulletin-sheet) .bulletin-page { padding-top: 0 !important; background: #fff !important; }

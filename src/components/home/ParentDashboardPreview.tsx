@@ -67,14 +67,15 @@ const CHILDREN: ChildPreview[] = [
 ];
 
 /** Les 7 derniers jours se terminent aujourd'hui : on construit les dates à l'affichage, côté client. */
-function lastSevenDays(counts: number[]) {
-  const now = new Date();
+function lastSevenDays(counts: number[], now = new Date()) {
   return counts.map((count, i) => {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (counts.length - 1 - i), 12);
     const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     return { day, count };
   });
 }
+
+const PLACEHOLDER_TODAY = new Date(2026, 0, 4, 12);
 
 /** Aperçu du tableau de bord parent (section « Suivi Parents » de l'accueil) : EXACTEMENT la fiche de l'espace parent
  * (FamilyCardShell), avec quatre enfants fictifs. Îlot client pour le choix de l'enfant et le remplissage des barres. */
@@ -126,7 +127,9 @@ export default function ParentDashboardPreview() {
     streak: child.streak,
     exerciseCount: child.exerciseCount,
     successRate: child.successRate,
-    last7: week ?? lastSevenDays(child.week.map(() => 0)),
+    // Avant l'affichage côté client : une date fixe. La page est mise en cache des heures, « aujourd'hui » différerait
+    // entre le serveur et le navigateur (erreur d'affichage React #418).
+    last7: week ?? lastSevenDays(child.week.map(() => 0), PLACEHOLDER_TODAY),
     weekTotal: child.week.reduce((a, b) => a + b, 0),
     weeklyTarget: child.weeklyTarget,
     chapters: child.chapters,

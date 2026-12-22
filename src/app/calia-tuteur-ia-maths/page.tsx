@@ -1,7 +1,8 @@
+import Emblem3D from "@/components/Emblem3D";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Camera, CheckCircle, GraduationCap, MessageCircle, ShieldCheck, Users, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle, ShieldCheck, XCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
@@ -25,10 +26,10 @@ export const metadata: Metadata = {
 };
 
 const FEATURES = [
-  { icon: MessageCircle, title: "Pendant les exercices", subtitle: "Une bulle d'aide toujours là", text: "L'élève explique où il bloque, Calia l'aide à avancer, sans faire à sa place." },
-  { icon: GraduationCap, title: "Le mode classe", subtitle: "Une séance vocale au tableau", text: "Calia explique, l'élève répond et peut dessiner sa démarche, puis reçoit un résumé." },
-  { icon: Camera, title: "Les devoirs par photo", subtitle: "Son propre exercice", text: "L'élève photographie son exercice ; Calia le lit et l'aide à le résoudre lui-même, étape par étape." },
-  { icon: Users, title: "Pour les parents", subtitle: "Un bilan de progression", text: "Le parent peut obtenir une analyse de la progression de son enfant depuis son espace." },
+  { icon: "chat" as const, title: "Pendant les exercices", subtitle: "Une bulle d'aide toujours là", text: "L'élève explique où il bloque, Calia l'aide à avancer, sans faire à sa place." },
+  { icon: "cap" as const, title: "Le mode classe", subtitle: "Une séance vocale au tableau", text: "Calia explique, l'élève répond et peut dessiner sa démarche, puis reçoit un résumé." },
+  { icon: "video" as const, title: "Les devoirs par photo", subtitle: "Son propre exercice", text: "L'élève photographie son exercice ; Calia le lit et l'aide à le résoudre lui-même, étape par étape." },
+  { icon: "family" as const, title: "Pour les parents", subtitle: "Un bilan de progression", text: "Le parent peut obtenir une analyse de la progression de son enfant depuis son espace." },
 ];
 
 const DOES = [
@@ -72,10 +73,10 @@ export default function CaliaPage() {
           aside={
             <HeroRows rows={[
               { icon: <Image src="/logoAI.png" alt="" width={16} height={16} className="w-4 h-4 object-contain" />, text: "Méthode socratique : des questions, pas des réponses" },
-              { icon: <MessageCircle className="w-4 h-4" />, text: "Aide pendant les cours et les exercices" },
-              { icon: <GraduationCap className="w-4 h-4" />, text: "Mode classe vocal, au tableau" },
-              { icon: <Camera className="w-4 h-4" />, text: "Aide aux devoirs à partir d'une photo" },
-              { icon: <Users className="w-4 h-4" />, text: "Bilan de progression pour les parents" },
+              { icon: <Emblem3D kind="chat" size={26} float={false} onDark />, text: "Aide pendant les cours et les exercices" },
+              { icon: <Emblem3D kind="cap" size={26} float={false} onDark />, text: "Mode classe vocal, au tableau" },
+              { icon: <Emblem3D kind="video" size={26} float={false} onDark />, text: "Aide aux devoirs à partir d'une photo" },
+              { icon: <Emblem3D kind="family" size={26} float={false} onDark />, text: "Bilan de progression pour les parents" },
             ]} />
           }
         />
@@ -96,7 +97,7 @@ export default function CaliaPage() {
         <PublicSection eyebrow="Ce que fait Calia" title="Quatre façons d'être aidé," highlight="une seule règle." intro="Comprendre plutôt que recopier : c'est l'élève qui trouve, Calia l'y amène.">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {FEATURES.map((f, i) => (
-              <FeatureCard key={f.title} icon={<f.icon className="w-6 h-6" />} title={f.title} subtitle={f.subtitle} delayMs={i * 80}>{f.text}</FeatureCard>
+              <FeatureCard key={f.title} icon={<Emblem3D kind={f.icon} size={48} float={false} />} title={f.title} subtitle={f.subtitle} delayMs={i * 80}>{f.text}</FeatureCard>
             ))}
           </div>
         </PublicSection>

@@ -214,7 +214,7 @@ export default function GlassSegmentedControl({
     window.addEventListener("pointercancel", onCancel);
   };
 
-  const padding = size === "sm" ? "px-3.5 py-1.5 text-xs" : "px-5 py-2 text-sm";
+  const padding = size === "sm" ? "px-3.5 py-1.5 text-xs" : "px-2 sm:px-5 py-2 text-[11px] sm:text-sm";
 
   return (
     <div

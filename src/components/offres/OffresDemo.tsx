@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import type { CourseViewerProps } from "@/components/viewers/CourseViewer";
@@ -27,8 +27,22 @@ export default function OffresDemo({ courses, exercise, quiz }: {
   const [tab, setTab] = useState<Tab>("exercice");
   const [run, setRun] = useState(0);
   const [courseIdx, setCourseIdx] = useState(0);
+  // Les lecteurs (1,5 Mo avec le moteur maths) ne se chargent qu'à l'approche de la démonstration, plus bas dans la page.
+  const [near, setNear] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      setNear(true);
+    }, { rootMargin: "100px" });
+    seen.observe(node);
+    return () => seen.disconnect();
+  }, []);
   return (
-    <div>
+    <div ref={root}>
       <div className="flex justify-center mb-6">
         <GlassSegmentedControl
           value={tab}
@@ -49,9 +63,9 @@ export default function OffresDemo({ courses, exercise, quiz }: {
       {/* Le liseré doré est dessiné PAR-DESSUS le lecteur : il suit l'arrondi sans être rogné par le contenu. */}
       <div className="relative h-[640px] max-h-[80vh] rounded-[20px] shadow-xl">
         <div className="absolute inset-0 rounded-[20px] overflow-hidden bg-white [transform:translateZ(0)]">
-          {tab === "cours" && <CourseViewer key={`c${run}-${courseIdx}`} course={courses[courseIdx].course} />}
-          {tab === "exercice" && <ExerciseViewer key={`e${run}`} exercise={exercise} onRestart={() => setRun((r) => r + 1)} />}
-          {tab === "quiz" && <QuizViewer key={`q${run}`} quiz={quiz} />}
+          {near && tab === "cours" && <CourseViewer key={`c${run}-${courseIdx}`} course={courses[courseIdx].course} />}
+          {near && tab === "exercice" && <ExerciseViewer key={`e${run}`} exercise={exercise} onRestart={() => setRun((r) => r + 1)} />}
+          {near && tab === "quiz" && <QuizViewer key={`q${run}`} quiz={quiz} />}
         </div>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 rounded-[20px] border-2 border-[rgba(197,161,72,0.55)]" />
       </div>

@@ -61,6 +61,9 @@ const PYODIDE_VERSION = "0.26.4";
 const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
 let pyodidePromise: Promise<PyodideInterface> | null = null;
+let ready = false;
+
+export const isPythonReady = () => ready;
 
 function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -76,12 +79,20 @@ function loadScript(src: string): Promise<void> {
   });
 }
 
+/** Télécharge Python à l'avance (un éditeur est à l'écran), sauf si l'élève économise ses données. */
+export function preloadPython() {
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  getPyodide().catch(() => {});
+}
+
 async function getPyodide(): Promise<PyodideInterface> {
   if (!pyodidePromise) {
     pyodidePromise = (async () => {
       await loadScript(`${PYODIDE_CDN}pyodide.js`);
       if (!window.loadPyodide) throw new Error("Pyodide indisponible après chargement du script.");
-      return window.loadPyodide({ indexURL: PYODIDE_CDN });
+      const pyodide = await window.loadPyodide({ indexURL: PYODIDE_CDN });
+      ready = true;
+      return pyodide;
     })();
     // Échec (réseau coupé…) : le prochain clic réessaie au lieu de garder l'erreur.
     pyodidePromise.catch(() => { pyodidePromise = null; });

@@ -1,6 +1,7 @@
+import Emblem3D from "@/components/Emblem3D";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Code2, GraduationCap, Mail, Sparkles, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
@@ -33,14 +34,14 @@ const TEAM = [
     name: "Ruben Combe-Tamain",
     role: "Co-fondateur · conception et développement de la plateforme",
     school: "Étudiant en école d'ingénieurs",
-    icon: Code2,
+    icon: "blocks" as const,
     text: "Ruben a conçu et développé Educalcul : le site, l'espace élève, l'espace parent et Calia. Il veut un outil aussi agréable qu'efficace, qui donne envie de revenir faire des maths.",
   },
   {
     name: "Alexandre Tamain-Gloz",
     role: "Co-fondateur · contenus et pédagogie",
     school: "Étudiant en école de commerce",
-    icon: BookOpen,
+    icon: "book" as const,
     text: "Alexandre pilote l'ensemble des contenus : cours, exercices et quiz, niveau par niveau, en suivant les programmes officiels. Il veille à ce que chaque notion soit expliquée clairement.",
   },
 ];
@@ -88,10 +89,10 @@ export default async function AProposPage() {
           }
           aside={
             <HeroRows rows={[
-              { icon: <Users className="w-4 h-4" />, text: `Fondé par ${FOUNDERS.map((f) => f.name).join(" et ")}` },
-              { icon: <GraduationCap className="w-4 h-4" />, text: "Du CP à la Terminale, d'après les programmes officiels" },
-              { icon: <Sparkles className="w-4 h-4" />, text: "Calia, un tuteur IA qui guide sans donner la réponse" },
-              { icon: <Mail className="w-4 h-4" />, text: CONTACT_EMAIL },
+              { icon: <Emblem3D kind="family" size={26} float={false} onDark />, text: `Fondé par ${FOUNDERS.map((f) => f.name).join(" et ")}` },
+              { icon: <Emblem3D kind="cap" size={26} float={false} onDark />, text: "Du CP à la Terminale, d'après les programmes officiels" },
+              { icon: <Emblem3D kind="sparkles" size={26} float={false} onDark />, text: "Calia, un tuteur IA qui guide sans donner la réponse" },
+              { icon: <Emblem3D kind="mail" size={26} float={false} onDark />, text: CONTACT_EMAIL },
             ]} />
           }
         />
@@ -131,7 +132,7 @@ export default async function AProposPage() {
         <PublicSection eyebrow="L'équipe" title="Qui sommes-nous ?">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {TEAM.map((m, i) => (
-              <FeatureCard key={m.name} icon={<m.icon className="w-6 h-6" />} title={m.name} subtitle={`${m.role} · ${m.school}`} delayMs={i * 100}>{m.text}</FeatureCard>
+              <FeatureCard key={m.name} icon={<Emblem3D kind={m.icon} size={48} float={false} />} title={m.name} subtitle={`${m.role} · ${m.school}`} delayMs={i * 100}>{m.text}</FeatureCard>
             ))}
           </div>
         </PublicSection>

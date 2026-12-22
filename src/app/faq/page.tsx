@@ -49,7 +49,7 @@ export default function FAQ() {
       <Navbar />
       <main className="flex-grow pt-[64px]">
         {/* HERO — split, aperçu questions à droite */}
-        <section className="relative overflow-hidden bg-[var(--greek-blue)] text-white py-32">
+        <section className="relative overflow-hidden bg-[var(--greek-blue)] text-white pt-12 pb-16 md:py-24">
           {SYM.map((cfg, i) => (
             <span key={i} className="absolute font-bold animate-float-symbol select-none pointer-events-none"
               style={{ left: `${cfg.x}%`, top: `${cfg.y}%`, fontSize: `${cfg.z}px`, fontFamily: "Georgia,serif", color: "var(--greek-gold)", opacity: 0.1, animationDuration: `${cfg.t}s`, animationDelay: `${cfg.d}s` }}

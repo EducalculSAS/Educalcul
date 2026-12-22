@@ -79,7 +79,7 @@ export default async function PublicProfilePage({
   return (
     <div className="min-h-screen bg-[var(--greek-cream)] pb-12">
       <Navbar />
-      <div className="bg-[var(--greek-blue)] text-white pt-24 pb-16 px-4 rounded-b-[40px] shadow-lg mb-8 relative overflow-hidden">
+      <div className="bg-[var(--greek-blue)] text-white pt-8 md:pt-12 pb-16 px-4 rounded-b-[40px] shadow-lg mb-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl" />
         <div className="container mx-auto max-w-2xl relative z-10">
           <ProfileHeaderActions userId={user.id} userRole={user.role} returnTo={returnTo ? safeRedirectPath(returnTo, "") || null : null} />

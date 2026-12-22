@@ -117,6 +117,8 @@ function CourseSandbox({ id, code, language, readOnly, caption }: { id: string }
       <CodeEditor
         language={language}
         readOnly={readOnly}
+        // Un exemple de cours prend juste la place de ses lignes (et une de plus pour essayer).
+        minLines={code.split("\n").length + 1}
         value={value}
         ariaLabel={caption || "Programme d'exemple"}
         onChange={(next) => {

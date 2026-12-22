@@ -1,7 +1,7 @@
 import Emblem3D from "@/components/Emblem3D";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Compass, Repeat, Target } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
@@ -25,10 +25,10 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  { icon: BookOpen, title: "Comprendre", subtitle: "Étape 1", text: "Un cours court et clair par notion : une définition, des exemples, les pièges à éviter. Pas de pavé à lire, l'essentiel." },
-  { icon: Target, title: "S'entraîner", subtitle: "Étape 2", text: "Des exercices du plus simple au plus exigeant. Chaque réponse est corrigée tout de suite, avec l'explication de l'erreur." },
-  { icon: Repeat, title: "Retenir", subtitle: "Étape 3", text: "Des quiz courts et des révisions : une notion ratée revient plus tard, jusqu'à ce qu'elle soit acquise." },
-  { icon: Compass, title: "Se situer", subtitle: "Étape 4", text: "Une checklist « je sais faire » à la fin des cours, des objectifs du jour et une progression visible." },
+  { icon: "book" as const, title: "Comprendre", subtitle: "Étape 1", text: "Un cours court et clair par notion : une définition, des exemples, les pièges à éviter. Pas de pavé à lire, l'essentiel." },
+  { icon: "target" as const, title: "S'entraîner", subtitle: "Étape 2", text: "Des exercices du plus simple au plus exigeant. Chaque réponse est corrigée tout de suite, avec l'explication de l'erreur." },
+  { icon: "clock" as const, title: "Retenir", subtitle: "Étape 3", text: "Des quiz courts et des révisions : une notion ratée revient plus tard, jusqu'à ce qu'elle soit acquise." },
+  { icon: "compass" as const, title: "Se situer", subtitle: "Étape 4", text: "Une checklist « je sais faire » à la fin des cours, des objectifs du jour et une progression visible." },
 ];
 
 const PRINCIPLES = [
@@ -72,7 +72,7 @@ export default function MethodePage() {
               <GlassButton href="/programmes" variant="light" className="font-[family-name:var(--font-display)] font-semibold text-sm">Voir les programmes</GlassButton>
             </>
           }
-          aside={<HeroRows rows={STEPS.map((s, i) => ({ icon: <s.icon className="w-4 h-4" />, text: <><strong className="font-semibold text-white/85">{i + 1}. {s.title}</strong> · {s.text.split(".")[0]}</> }))} />}
+          aside={<HeroRows rows={STEPS.map((s, i) => ({ icon: <Emblem3D kind={s.icon} size={26} float={false} onDark />, text: <><strong className="font-semibold text-white/85">{i + 1}. {s.title}</strong> · {s.text.split(".")[0]}</> }))} />}
         />
 
         <PublicSection tight>
@@ -90,7 +90,7 @@ export default function MethodePage() {
         <PublicSection eyebrow="Le parcours" title="Quatre temps" highlight="pour chaque notion." intro="Du CP à la Terminale, la même méthode, adaptée au niveau de chaque élève.">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {STEPS.map((s, i) => (
-              <FeatureCard key={s.title} icon={<s.icon className="w-6 h-6" />} title={s.title} subtitle={s.subtitle} delayMs={i * 80}>{s.text}</FeatureCard>
+              <FeatureCard key={s.title} icon={<Emblem3D kind={s.icon} size={48} float={false} />} title={s.title} subtitle={s.subtitle} delayMs={i * 80}>{s.text}</FeatureCard>
             ))}
           </div>
         </PublicSection>

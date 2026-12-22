@@ -9,7 +9,7 @@ import { CODE_KEYBOARD } from "@/components/viewers/codeKeyboard";
 import { decrementMathKeyboardOpen, incrementMathKeyboardOpen } from "@/lib/mathKeyboardVisibility";
 import { applyCodeKey, highlightCode, shiftLines, type CodeEdit } from "@/lib/codeEditing";
 import { codeLanguage, summarizeError } from "@/lib/codeLanguages";
-import type { PythonRun } from "@/lib/pyodideInteractive";
+import { isPythonReady, preloadPython, type PythonRun } from "@/lib/pyodideInteractive";
 import { runCode } from "@/lib/runCode";
 
 /** En style direct : la typographie des cours (.prose) et les règles globales ne doivent pas décaler les numéros,
@@ -22,7 +22,7 @@ const TEXT: CSSProperties = {
 const OUTPUT = "m-0 mx-3 my-2 rounded-lg px-3 py-2 bg-[var(--code-out)] text-[var(--code-text)] font-mono text-sm whitespace-pre-wrap max-h-60 overflow-auto";
 
 /** Petit éditeur de code : numéros de ligne, couleurs, indentation automatique, touches utiles et exécution. */
-export default function CodeEditor({ value, onChange, disabled, starter = "", language = "python", ariaLabel = "Ton code", flush, readOnly, onRun, footer }: {
+export default function CodeEditor({ value, onChange, disabled, starter = "", language = "python", ariaLabel = "Ton code", flush, readOnly, minLines = 10, onRun, footer }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -33,6 +33,8 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
   flush?: boolean;
   /** Exemple à lire seulement : ni saisie ni exécution. */
   readOnly?: boolean;
+  /** Hauteur de départ, en lignes ; la zone grandit avec le programme. */
+  minLines?: number;
   /** Appelé après chaque exécution (correction). */
   onRun?: (result: PythonRun) => Promise<void> | void;
   /** Sous l'affichage du programme (verdict). */
@@ -42,6 +44,8 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
   const caret = useRef<CodeEdit | null>(null);
   const [run, setRun] = useState<PythonRun | null>(null);
   const [running, setRunning] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const [keyboard, setKeyboard] = useState(false);
   const closing = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lang = codeLanguage(language);
@@ -80,6 +84,19 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
     const timer = setTimeout(reveal, 260);
     return () => clearTimeout(timer);
   }, [keyboard, value]);
+
+  // Python (quelques Mo) est préparé dès qu'un éditeur approche de l'écran : le premier « Exécuter » répond vite.
+  useEffect(() => {
+    const node = root.current;
+    if (!node || readOnly || lang.id !== "python" || typeof IntersectionObserver === "undefined") return;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      preloadPython();
+    }, { rootMargin: "200px" });
+    seen.observe(node);
+    return () => seen.disconnect();
+  }, [lang.id, readOnly]);
 
   const current = (): CodeEdit => ({ value: code, start: area.current?.selectionStart ?? code.length, end: area.current?.selectionEnd ?? code.length });
   const commit = (next: CodeEdit) => {
@@ -120,6 +137,7 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
       return;
     }
     setRunning(true);
+    setLoading(lang.id === "python" && !isPythonReady());
     const result = await runCode(lang.id, code);
     setRun(result);
     await onRun?.(result);
@@ -132,7 +150,7 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
 
   return (
     <>
-    <div className={`not-prose overflow-hidden text-left bg-[var(--code-bg)] ${flush ? "" : "border border-[rgba(197,161,72,0.35)] rounded-2xl"}`} data-code-editor>
+    <div ref={root} className={`not-prose overflow-hidden text-left bg-[var(--code-bg)] ${flush ? "" : "border border-[rgba(197,161,72,0.35)] rounded-2xl"}`} data-code-editor>
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <span className="flex items-center gap-2 text-sm font-bold text-[var(--code-text)]">
           <Emblem3D kind={lang.emblem} size={34} float={false} /> {lang.label}
@@ -140,17 +158,17 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
         {!readOnly && (lang.runnable || onRun) && (
           <GlassButton onClick={execute} disabled={running || !code.trim()} variant="gold" size="sm">
             <Play className="w-3.5 h-3.5 fill-current" />
-            {lang.runnable ? (running ? "Exécution…" : "Exécuter") : running ? "Correction…" : "Corriger"}
+            {lang.runnable ? (running ? (loading ? "Chargement de Python…" : "Exécution…") : "Exécuter") : running ? "Correction…" : "Corriger"}
           </GlassButton>
         )}
       </div>
 
       <div className="flex">
         <div aria-hidden="true" className="select-none shrink-0 w-9 text-right text-[var(--code-gutter)]" style={{ ...TEXT, padding: "12px 8px 12px 0" }}>
-          {Array.from({ length: Math.max(lines, 10) }, (_, i) => <div key={i} style={{ height: 24 }} className={failure?.line === i + 1 ? "font-bold text-[var(--code-error)]" : undefined}>{i + 1}</div>)}
+          {Array.from({ length: Math.max(lines, minLines) }, (_, i) => <div key={i} style={{ height: 24 }} className={failure?.line === i + 1 ? "font-bold text-[var(--code-error)]" : undefined}>{i + 1}</div>)}
         </div>
         <div className="flex-1 min-w-0 overflow-x-auto">
-          <div className="relative w-max min-w-full min-h-[264px]">
+          <div className="relative w-max min-w-full" style={{ minHeight: minLines * 24 + 24 }}>
             {failure?.line && <div aria-hidden="true" className="absolute inset-x-0 h-6 bg-[var(--code-error-bg)]" style={{ top: 12 + (failure.line - 1) * 24 }} />}
             <pre aria-hidden="true" className="relative text-[var(--code-text)] pointer-events-none" style={{ ...TEXT, background: "transparent" }} dangerouslySetInnerHTML={{ __html: highlightCode(code, lang.id) + "\n" }} />
             <textarea

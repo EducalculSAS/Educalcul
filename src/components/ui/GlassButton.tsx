@@ -49,7 +49,7 @@ const VARIANTS: Record<GlassButtonVariant, CSSProperties> = {
   // Sur fond blanc (cartes tarifs) — pilule navy translucide, assez opaque
   // pour garder sa teinte (trop transparente sur fond blanc, elle vire gris).
   navy: {
-    background: "rgba(15,30,58,0.72)",
+    background: "rgba(15,30,58,0.94)",
     color: "#fff",
     borderColor: "rgba(255,255,255,0.18)",
   },

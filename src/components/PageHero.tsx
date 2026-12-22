@@ -35,7 +35,7 @@ export default function PageHero({
   width?: "4xl" | "6xl";
 }) {
   return (
-    <div className="bg-[var(--greek-blue)] text-white pt-24 pb-12 px-4 rounded-b-[40px] shadow-lg mb-8 relative overflow-hidden">
+    <div className="bg-[var(--greek-blue)] text-white pt-8 md:pt-12 pb-12 px-4 rounded-b-[40px] shadow-lg mb-8 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl" aria-hidden="true" />
       <div className="absolute bottom-0 left-0 w-48 h-48 bg-[var(--greek-gold)]/10 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl" aria-hidden="true" />
       <div className={`relative z-10 mx-auto ${width === "4xl" ? "max-w-4xl" : "max-w-6xl"}`}>

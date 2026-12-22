@@ -1,7 +1,8 @@
+import Emblem3D from "@/components/Emblem3D";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Brain, Check, ExternalLink, GraduationCap, PenLine } from "lucide-react";
+import { ArrowLeft, ArrowRight, Brain, Check, ExternalLink, PenLine } from "lucide-react";
 import FadeInSection from "@/components/home/FadeInSection";
 import { HeroRows, PUBLIC_CARD, PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
 import Navbar from "@/components/Navbar";
@@ -95,7 +96,7 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
           }
           aside={
             <HeroRows rows={level.domains.map((d) => ({
-              icon: <GraduationCap className="w-4 h-4" />,
+              icon: <Emblem3D kind="cap" size={26} float={false} onDark />,
               text: <><strong className="font-semibold text-white/85">{d.name}</strong> · {d.chapters.length} notion{d.chapters.length > 1 ? "s" : ""}</>,
             }))} />
           }

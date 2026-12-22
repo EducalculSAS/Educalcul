@@ -23,8 +23,6 @@ const SYM = [
 
 /** Carte blanche des pages publiques (même rendu que les piliers d'Offres). */
 export const PUBLIC_CARD = "rounded-2xl p-7 bg-white border border-[var(--greek-border)] shadow-[0_2px_16px_rgba(15,30,58,0.05)]";
-/** Pastille dorée qui porte l'icône d'une carte. */
-export const PUBLIC_ICON_TILE = "w-12 h-12 rounded-2xl flex items-center justify-center mb-5 bg-[rgba(197,161,72,0.1)] border border-[rgba(197,161,72,0.18)]";
 
 export function PublicPage({ children }: { children: ReactNode }) {
   return <div className="flex flex-col min-h-screen" style={{ background: "var(--greek-blue)" }}>{children}</div>;
@@ -57,7 +55,7 @@ export function PublicHero({ eyebrow, title, highlight, intro, actions, aside }:
   aside?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden py-32" style={{ background: "var(--greek-blue)" }}>
+    <section className="relative overflow-hidden pt-12 pb-16 md:py-24" style={{ background: "var(--greek-blue)" }}>
       {SYM.map((c, i) => (
         <span
           key={i}
@@ -151,7 +149,7 @@ export function FeatureCard({ icon, title, subtitle, children, delayMs = 0 }: {
 }) {
   return (
     <FadeInSection delayMs={delayMs} className={`${PUBLIC_CARD} flex flex-col`}>
-      <div className={PUBLIC_ICON_TILE} style={{ color: "var(--greek-gold)" }}>{icon}</div>
+      <div className="mb-4">{icon}</div>
       <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mb-1" style={{ color: "var(--greek-blue)" }}>{title}</h3>
       {subtitle && <p className="text-xs font-semibold mb-3" style={{ color: "var(--greek-gold-text)" }}>{subtitle}</p>}
       {children && <div className="text-sm leading-relaxed mt-1" style={{ color: "var(--text-muted)" }}>{children}</div>}

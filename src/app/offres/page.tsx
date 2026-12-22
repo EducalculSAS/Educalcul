@@ -1,14 +1,7 @@
+import Emblem3D from "@/components/Emblem3D";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import {
-  BookOpen,
-  Trophy,
-  Users,
-  ShieldCheck,
-  BarChart3,
-  ArrowRight,
-  Check,
-} from "lucide-react";
+import { Users, BarChart3, ArrowRight, Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import FadeInSection from "@/components/home/FadeInSection";
@@ -35,7 +28,7 @@ const SYM = [
 
 const PILLARS = [
   {
-    icon: BookOpen,
+    icon: "book" as const,
     title: "Apprendre",
     subtitle: "Du CP à la Terminale, voie générale",
     items: [
@@ -46,7 +39,7 @@ const PILLARS = [
     ],
   },
   {
-    icon: Trophy,
+    icon: "trophy" as const,
     title: "Progresser",
     subtitle: "Une progression qui se voit",
     items: [
@@ -57,7 +50,7 @@ const PILLARS = [
     ],
   },
   {
-    icon: ShieldCheck,
+    icon: "shield" as const,
     title: "En confiance",
     subtitle: "Sans publicité, données protégées",
     items: [
@@ -79,7 +72,7 @@ export default function Offres() {
       <main className="flex-grow pt-[64px]">
         {/* ── HERO — layout split, aligné à gauche ── */}
         <section
-          className="relative overflow-hidden py-32"
+          className="relative overflow-hidden pt-12 pb-16 md:py-24"
           style={{ background: "var(--greek-blue)" }}
         >
           {SYM.map((cfg, i) => (
@@ -149,7 +142,7 @@ export default function Offres() {
               <div className="hidden md:flex flex-col gap-3">
                 {[
                   {
-                    icon: <BookOpen className="w-4 h-4" />,
+                    icon: <Emblem3D kind="book" size={26} float={false} onDark />,
                     text: "Cours du CP à la Terminale",
                   },
                   {
@@ -165,15 +158,15 @@ export default function Offres() {
                     text: "Calia : IA pédagogique",
                   },
                   {
-                    icon: <BarChart3 className="w-4 h-4" />,
+                    icon: <Emblem3D kind="target" size={26} float={false} onDark />,
                     text: "Suivi pour les parents",
                   },
                   {
-                    icon: <Users className="w-4 h-4" />,
+                    icon: <Emblem3D kind="family" size={26} float={false} onDark />,
                     text: "Jusqu'à 5 enfants par compte",
                   },
                   {
-                    icon: <ShieldCheck className="w-4 h-4" />,
+                    icon: <Emblem3D kind="shield" size={26} float={false} onDark />,
                     text: "Sans publicité · conforme RGPD",
                   },
                 ].map((row, i) => (
@@ -307,18 +300,7 @@ export default function Offres() {
                   }}
                 >
                   <div>
-                    <div
-                      className="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
-                      style={{
-                        background: "rgba(197,161,72,0.1)",
-                        border: "1px solid rgba(197,161,72,0.18)",
-                      }}
-                    >
-                      <p.icon
-                        className="w-6 h-6"
-                        style={{ color: "var(--greek-gold)" }}
-                      />
-                    </div>
+                    <span className="block mb-4"><Emblem3D kind={p.icon} size={48} float={false} /></span>
                     <h3
                       className="font-[family-name:var(--font-display)] font-bold text-xl mb-1"
                       style={{ color: "var(--greek-blue)" }}
@@ -410,21 +392,16 @@ export default function Offres() {
             {/* Garanties */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { icon: ShieldCheck, text: "7 jours d'essai gratuit" },
-                { icon: Check, text: "Sans engagement, résiliable à tout moment" },
-                { icon: BookOpen, text: "Contenu aligné sur le programme officiel" },
+                { icon: "shield" as const, text: "7 jours d'essai gratuit" },
+                { icon: "check" as const, text: "Sans engagement, résiliable à tout moment" },
+                { icon: "book" as const, text: "Contenu aligné sur le programme officiel" },
               ].map((g, i) => (
                 <div
                   key={i}
                   className="flex items-center gap-3 p-4 rounded-xl"
                   style={{ background: "#fff", border: "1px solid var(--greek-border)" }}
                 >
-                  <span
-                    className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ background: "rgba(197,161,72,0.1)", color: "var(--greek-gold)" }}
-                  >
-                    <g.icon className="w-4 h-4" />
-                  </span>
+                  <span className="shrink-0"><Emblem3D kind={g.icon} size={26} float={false} /></span>
                   <span className="text-sm font-medium" style={{ color: "var(--greek-blue)" }}>
                     {g.text}
                   </span>

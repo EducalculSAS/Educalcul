@@ -1,8 +1,8 @@
+import Emblem3D from "@/components/Emblem3D";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Image from "next/image";
-import { BookOpen, GraduationCap } from "lucide-react";
 import { HeroRows, PublicCta, PublicHero, PublicPage } from "@/components/public/PublicPage";
 import FadeInSection from "@/components/home/FadeInSection";
 import LevelPicker from "@/components/programmes/LevelPicker";
@@ -50,10 +50,10 @@ export default async function ProgrammesPage() {
         actions={<LevelPicker align="start" />}
         aside={
           <HeroRows rows={[
-            { icon: <GraduationCap className="w-4 h-4" />, text: <><strong className="font-semibold text-white/85">Primaire</strong> · CP, CE1, CE2, CM1, CM2</> },
-            { icon: <GraduationCap className="w-4 h-4" />, text: <><strong className="font-semibold text-white/85">Collège</strong> · 6e, 5e, 4e, 3e</> },
-            { icon: <GraduationCap className="w-4 h-4" />, text: <><strong className="font-semibold text-white/85">Lycée</strong> · Seconde, Première, Terminale</> },
-            { icon: <BookOpen className="w-4 h-4" />, text: "D'après les programmes publiés sur Éduscol" },
+            { icon: <Emblem3D kind="cap" size={26} float={false} onDark />, text: <><strong className="font-semibold text-white/85">Primaire</strong> · CP, CE1, CE2, CM1, CM2</> },
+            { icon: <Emblem3D kind="cap" size={26} float={false} onDark />, text: <><strong className="font-semibold text-white/85">Collège</strong> · 6e, 5e, 4e, 3e</> },
+            { icon: <Emblem3D kind="cap" size={26} float={false} onDark />, text: <><strong className="font-semibold text-white/85">Lycée</strong> · Seconde, Première, Terminale</> },
+            { icon: <Emblem3D kind="book" size={26} float={false} onDark />, text: "D'après les programmes publiés sur Éduscol" },
           ]} />
         }
       />

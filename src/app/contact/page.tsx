@@ -1,6 +1,6 @@
+import Emblem3D from "@/components/Emblem3D";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Mail, Clock, MessageSquare, ShieldCheck } from "lucide-react";
 import FadeInSection from "@/components/home/FadeInSection";
 import ContactForm from "@/components/contact/ContactForm";
 import { SUBJECTS } from "@/lib/contactSubjects";
@@ -21,10 +21,10 @@ const SYM = [
 ];
 
 const INFO_ITEMS = [
-  { icon: Mail, title: "Email", desc: "contact@educalcul.com" },
-  { icon: Clock, title: "Réponse par e-mail", desc: "En général sous deux jours ouvrés" },
-  { icon: MessageSquare, title: "En français", desc: "Les fondateurs vous répondent eux-mêmes" },
-  { icon: ShieldCheck, title: "RGPD & confidentialité", desc: "Vos données ne sont jamais partagées" },
+  { icon: "mail" as const, title: "Email", desc: "contact@educalcul.com" },
+  { icon: "clock" as const, title: "Réponse par e-mail", desc: "En général sous deux jours ouvrés" },
+  { icon: "chat" as const, title: "En français", desc: "Les fondateurs vous répondent eux-mêmes" },
+  { icon: "shield" as const, title: "RGPD & confidentialité", desc: "Vos données ne sont jamais partagées" },
 ];
 
 export default function Contact() {
@@ -33,7 +33,7 @@ export default function Contact() {
       <Navbar />
       <main className="flex-grow pt-[64px]">
         {/* HERO — split, panneau message à droite */}
-        <section className="relative overflow-hidden bg-[var(--greek-blue)] text-white py-32">
+        <section className="relative overflow-hidden bg-[var(--greek-blue)] text-white pt-12 pb-16 md:py-24">
           {SYM.map((cfg, i) => (
             <span key={i} className="absolute font-bold animate-float-symbol select-none pointer-events-none"
               style={{ left: `${cfg.x}%`, top: `${cfg.y}%`, fontSize: `${cfg.z}px`, fontFamily: "Georgia,serif", color: "var(--greek-gold)", opacity: 0.1, animationDuration: `${cfg.t}s`, animationDelay: `${cfg.d}s` }}
@@ -83,10 +83,7 @@ export default function Contact() {
                     className="flex items-start gap-4 p-5 bg-white rounded-2xl"
                     style={{ border: "1px solid rgba(197,161,72,0.18)", boxShadow: "0 2px 12px rgba(15,30,58,0.04)" }}
                   >
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                      style={{ background: "rgba(197,161,72,0.10)", border: "1px solid rgba(197,161,72,0.2)" }}>
-                      <item.icon className="w-5 h-5" style={{ color: "var(--greek-gold)" }} />
-                    </div>
+                    <span className="shrink-0"><Emblem3D kind={item.icon} size={40} float={false} /></span>
                     <div>
                       <p className="font-[family-name:var(--font-display)] font-semibold text-sm" style={{ color: "var(--greek-blue)" }}>{item.title}</p>
                       <p className="text-xs mt-0.5 leading-relaxed" style={{ color: "var(--text-muted)" }}>{item.desc}</p>
