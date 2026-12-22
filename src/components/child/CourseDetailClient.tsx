@@ -5,7 +5,6 @@ import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import StateScreen from "@/components/StateScreen";
 import type { Chapter } from "@/components/admin/CourseBuilder";
-import Image from "next/image";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
 import { Play, Clock, BookOpen, CheckCircle } from "lucide-react";
@@ -145,7 +144,7 @@ export default function CourseDetailClient({
         ref={contentRef}
         className={`bg-white rounded-[20px] shadow-lg border-2 ${difficultyBorderClass(course.difficulty_level)} overflow-hidden`}
       >
-        <div className="relative h-64 md:h-80 bg-gray-100">
+        <div className="relative h-64 md:h-80 bg-[var(--greek-blue)] overflow-hidden">
           {course.thumbnail_url ? (
             <img
               src={course.thumbnail_url}
@@ -153,8 +152,9 @@ export default function CourseDetailClient({
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-[var(--greek-blue)]/10">
-              <Image src="/logo.png" alt="Miniature par défaut du cours" width={96} height={96} className="w-24 h-24 object-contain opacity-20" />
+            <div className="w-full h-full flex items-center justify-center">
+              <div className="absolute inset-0 opacity-10 pattern-grid-lg" />
+              <Emblem3D kind="book" size={120} onDark className="-translate-y-8 md:-translate-y-10" />
             </div>
           )}
           <HeroCaption badge={course.subject || "Mathématiques"} title={course.title} />
@@ -171,7 +171,7 @@ export default function CourseDetailClient({
                 <MathText text={course.description || "Aucune description disponible."} />
               </div>
 
-              <div className="mt-8 p-6 bg-blue-50 rounded-xl border border-blue-100">
+              <div className="mt-8 p-6 bg-[var(--greek-cream)] rounded-xl border border-[rgba(197,161,72,0.25)]">
                 <h3 className="text-lg font-bold text-[var(--greek-blue)] mb-2">
                   Objectifs pédagogiques
                 </h3>

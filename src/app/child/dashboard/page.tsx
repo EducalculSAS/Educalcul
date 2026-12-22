@@ -180,7 +180,7 @@ export default async function ChildDashboard() {
           <div className="grid md:grid-cols-2 gap-4">
             {/* Prochain cours */}
             {nextCourse ? (
-              <div className="bg-blue-50 rounded-2xl p-5 border border-[rgba(197,161,72,0.25)] flex items-center justify-between gap-4">
+              <div className="bg-[var(--greek-cream)] rounded-2xl p-5 border border-[rgba(197,161,72,0.25)] flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <span className="shrink-0"><Emblem3D kind="book" size={52} float={false} /></span>
                   <div>

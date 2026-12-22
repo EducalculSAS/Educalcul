@@ -6,10 +6,10 @@ import { getFolderIcon } from "@/lib/folderIcons";
  * Illustration d'un dossier (catalogue élève et grilles de l'admin) : le dossier en relief du site, avec en pastille
  * l'icône et la couleur que l'équipe a choisies pour ce dossier (on garde son repère sans casser l'unité visuelle).
  */
-export default function FolderEmblem({ icon, color, size = 84 }: { icon?: string | null; color?: string | null; size?: number }) {
+export default function FolderEmblem({ icon, color, size = 84, className = "mb-3" }: { icon?: string | null; color?: string | null; size?: number; className?: string }) {
   const badge = Math.round(size * 0.38);
   return (
-    <span className="relative inline-block mb-3 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">
+    <span className={`relative inline-block shrink-0 ${className} transition-transform duration-300 group-hover:scale-110`} aria-hidden="true">
       <Emblem3D kind="folder" size={size} float={false} />
       {/* La pastille n'apparaît que si l'équipe a choisi une icône propre au dossier : l'icône « dossier » par défaut ferait doublon. */}
       {icon && icon !== "folder" && (

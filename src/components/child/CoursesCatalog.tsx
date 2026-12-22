@@ -87,7 +87,9 @@ export default function CoursesCatalog({
               {course.thumbnail_url ? (
                 <Image src={course.thumbnail_url} alt={course.title} fill sizes="(max-width: 768px) 100vw, 33vw" className={`object-cover transition-transform duration-500 ${isLocked ? "grayscale" : "group-hover:scale-110"}`} />
               ) : (
-                <Image src="/logo.png" alt="Vignette par défaut du cours" width={80} height={80} className="w-20 h-20 object-contain opacity-30 m-auto" />
+                <div className="absolute inset-0 flex items-center justify-center bg-[var(--greek-blue)]">
+                  <Emblem3D kind="book" size={88} float={false} onDark />
+                </div>
               )}
               <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-[var(--greek-blue)] shadow-sm">
                 {course.subject || "Mathématiques"}

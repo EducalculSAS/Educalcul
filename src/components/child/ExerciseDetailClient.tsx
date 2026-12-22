@@ -152,9 +152,10 @@ export default function ExerciseDetailClient({
         ref={contentRef}
         className={`bg-white rounded-[20px] shadow-lg border-2 ${difficultyBorderClass(exercise.difficulty_level)} overflow-hidden`}
       >
-        <div className="relative h-64 md:h-80 bg-[var(--greek-cream)] relative overflow-hidden flex items-center justify-center">
+        <div className="relative h-64 md:h-80 bg-[var(--greek-blue)] overflow-hidden flex items-center justify-center">
           <div className="absolute inset-0 opacity-20 pattern-grid-lg"></div>
-          <Emblem3D kind="pencil" size={120} className="-translate-y-8 md:-translate-y-10" />
+          <div className="absolute inset-0 opacity-10 pattern-grid-lg" />
+          <Emblem3D kind="pencil" size={120} onDark className="-translate-y-8 md:-translate-y-10" />
           <HeroCaption badge={exercise.courses?.title || "Mathématiques"} title={exercise.title} />
         </div>
 
@@ -169,7 +170,7 @@ export default function ExerciseDetailClient({
                 <MathText text={exercise.description || "Entraîne-toi sur ce sujet pour maîtriser tes compétences."} />
               </div>
 
-              <div className="mt-8 p-6 bg-blue-50 rounded-xl border border-blue-100">
+              <div className="mt-8 p-6 bg-[var(--greek-cream)] rounded-xl border border-[rgba(197,161,72,0.25)]">
                 <h3 className="text-lg font-bold text-[var(--greek-blue)] mb-4">
                   Ce que tu vas pratiquer :
                 </h3>

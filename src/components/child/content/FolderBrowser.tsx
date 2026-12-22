@@ -52,7 +52,7 @@ export default function FolderBrowser({
       {currentFolders.length === 0 && !hasItems ? (
         <CatalogEmptyState emblem={emptyEmblem} title="Dossier vide">{emptyText}</CatalogEmptyState>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
           {currentFolders.map((folder, index) => (
             <div
               key={folder.id}
@@ -65,12 +65,14 @@ export default function FolderBrowser({
                   navigateToFolder(folder.id, folder.name);
                 }
               }}
-              className="group bg-white rounded-[20px] p-6 shadow-sm border border-[rgba(197,161,72,0.25)] transition-all cursor-pointer hover:shadow-xl hover:-translate-y-1 flex flex-col items-center justify-center text-center animate-fade-bounce"
+              className="group bg-white rounded-[20px] p-6 shadow-sm border border-[rgba(197,161,72,0.25)] transition-all cursor-pointer hover:shadow-xl hover:-translate-y-1 flex flex-row items-center gap-4 text-left max-md:py-4 md:flex-col md:justify-center md:gap-0 md:text-center animate-fade-bounce"
               style={{ animationDelay: `${Math.min(index, 6) * 30}ms` }}
             >
-              <FolderEmblem icon={folder.icon} color={folder.color} />
-              <h3 className="font-bold text-[var(--greek-blue)] text-xl w-full px-2">{folder.name}</h3>
-              <FolderLevelBadge gradeLevel={folder.grade_level} color={folder.color} />
+              <FolderEmblem icon={folder.icon} color={folder.color} className="md:mb-3" />
+              <div className="min-w-0 flex-1 md:w-full">
+                <h3 className="font-bold text-[var(--greek-blue)] text-lg md:text-xl md:px-2">{folder.name}</h3>
+                <FolderLevelBadge gradeLevel={folder.grade_level} color={folder.color} />
+              </div>
             </div>
           ))}
           {children}
