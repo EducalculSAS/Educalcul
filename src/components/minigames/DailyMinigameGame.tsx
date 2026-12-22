@@ -168,7 +168,8 @@ export default function DailyMinigameGame({ gameType, day, initialStreak, initia
         <p className="text-center text-xs font-semibold text-gray-500 mt-4">Question {currentIndex + 1} sur {questions.length}</p>
 
         <div
-          className="font-[family-name:var(--font-display)] text-xl md:text-2xl font-bold text-[var(--greek-blue)] text-center my-8 [overflow-wrap:anywhere]"
+          // Un calcul court se lit en grand ; une énigme garde une taille de texte.
+          className={`font-[family-name:var(--font-display)] ${(question?.prompt.length ?? 0) <= 20 ? "text-4xl md:text-5xl" : "text-xl md:text-2xl"} font-bold text-[var(--greek-blue)] text-center my-8 [overflow-wrap:anywhere]`}
           dangerouslySetInnerHTML={{ __html: renderLatexInHTML(question?.prompt || "") }}
         />
 

@@ -225,7 +225,7 @@ export default function MathadorGame({ day, initialStreak, initialResult }: { da
         </div>
 
         {/* Nombres : des touches en relief */}
-        <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-5" role="group" aria-label="Nombres disponibles">
+        <div className="flex flex-wrap justify-center gap-1.5 sm:gap-3 mb-5" role="group" aria-label="Nombres disponibles">
           {tiles.map((tile) => {
             const on = selectedA === tile.id;
             const hit = tile.value === target;
@@ -235,7 +235,7 @@ export default function MathadorGame({ day, initialStreak, initialResult }: { da
                 type="button"
                 onClick={() => handleTileClick(tile)}
                 aria-pressed={on}
-                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl font-bold text-xl sm:text-2xl tabular-nums flex items-center justify-center transition-transform active:translate-y-1 ${on ? "-translate-y-1" : ""}`}
+                className={`w-12 h-14 sm:w-16 sm:h-16 rounded-2xl font-bold text-xl sm:text-2xl tabular-nums flex items-center justify-center transition-transform active:translate-y-1 ${on ? "-translate-y-1" : ""}`}
                 style={{
                   background: hit ? "#dcfce7" : on ? "linear-gradient(180deg,#f8e3a0,#dcb650)" : "linear-gradient(180deg,#ffffff,#f1e6cc)",
                   color: "var(--greek-blue)",

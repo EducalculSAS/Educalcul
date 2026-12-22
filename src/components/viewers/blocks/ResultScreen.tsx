@@ -58,8 +58,8 @@ export default function ResultScreen({ title, emblem, badge, badgeGold, heading,
                 <p className="text-gray-600 leading-relaxed mb-6">{message}</p>
                 <div className={`grid gap-3 ${stats.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
                   {stats.map((s, i) => (
-                    <div key={s.sub} className={`rounded-xl p-4 text-center border ${i === 2 ? (passed ? "bg-green-50 border-green-300" : "bg-amber-50 border-amber-300") : "bg-[var(--greek-cream)] border-[rgba(197,161,72,0.25)]"}`}>
-                      <p className={`text-xl font-bold whitespace-nowrap tabular-nums ${i === 2 ? (passed ? "text-green-600" : "text-amber-700") : "text-[var(--greek-blue)]"}`}>{s.value}</p>
+                    <div key={s.sub} className={`rounded-xl px-1 py-3 sm:p-4 text-center border ${i === 2 ? (passed ? "bg-green-50 border-green-300" : "bg-amber-50 border-amber-300") : "bg-[var(--greek-cream)] border-[rgba(197,161,72,0.25)]"}`}>
+                      <p className={`text-lg sm:text-xl font-bold whitespace-nowrap tabular-nums ${i === 2 ? (passed ? "text-green-600" : "text-amber-700") : "text-[var(--greek-blue)]"}`}>{s.value}</p>
                       <p className="text-xs text-gray-400 mt-0.5">{s.sub}</p>
                     </div>
                   ))}

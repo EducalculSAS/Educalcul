@@ -556,8 +556,8 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                       { value: mins > 0 ? `${mins} min` : "< 1 min", sub: "temps passé" },
                       { value: "100%", sub: "progression" },
                     ].map(s => (
-                      <div key={s.sub} className="bg-[var(--greek-cream)] rounded-xl p-4 text-center border border-[rgba(197,161,72,0.25)]">
-                        <p className="text-xl font-bold whitespace-nowrap tabular-nums text-[var(--greek-blue)]">{s.value}</p>
+                      <div key={s.sub} className="bg-[var(--greek-cream)] rounded-xl px-1 py-3 sm:p-4 text-center border border-[rgba(197,161,72,0.25)]">
+                        <p className="text-lg sm:text-xl font-bold whitespace-nowrap tabular-nums text-[var(--greek-blue)]">{s.value}</p>
                         <p className="text-xs text-gray-400 mt-0.5">{s.sub}</p>
                       </div>
                     ))}
