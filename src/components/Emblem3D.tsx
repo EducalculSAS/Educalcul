@@ -13,6 +13,7 @@ export type EmblemKind =
   | "target" | "puzzle" | "stairs" | "globe" | "blocks" | "star" | "flag"
   | "gift" | "clock" | "bell" | "speaker" | "cap"
   | "lock" | "shield" | "folder"
+  | "python" | "javascript" | "algo"
   | "check" | "alert" | "bulb" | "video" | "card" | "tag" | "inbox" | "sparkles" | "map" | "key";
 
 interface Props {
@@ -68,6 +69,35 @@ export default function Emblem3D({ kind, size = 96, className = "", float = true
         <ellipse cx="48" cy="88" rx="26" ry="5" fill={g("ground")} />
 
         <g className={float ? "emblem3d" : undefined}>
+          {kind === "python" && (
+            <>
+              {/* deux serpents enlacés, bleu nuit et or */}
+              <path d="M34 14 H54 Q64 14 64 24 V38 Q64 47 55 47 H38 Q28 47 28 57 V62 H22 Q12 62 12 47 Q12 32 22 32 H46 V28 H30 V24 Q30 14 34 14 Z" fill={g("navy")} />
+              <path d="M62 80 H42 Q32 80 32 70 V58 Q32 49 41 49 H58 Q68 49 68 39 V32 H74 Q84 32 84 47 Q84 62 74 62 H50 V66 H66 V70 Q66 80 62 80 Z" fill={g("gold")} />
+              <circle cx="39" cy="22" r="3.2" fill="#fff" />
+              <circle cx="57" cy="72" r="3.2" fill="#fff" />
+            </>
+          )}
+
+          {kind === "javascript" && (
+            <>
+              <rect x="16" y="18" width="64" height="64" rx="12" fill={g("goldDark")} />
+              <rect x="16" y="14" width="64" height="64" rx="12" fill={g("gold")} />
+              <text x="72" y="68" textAnchor="end" fontSize="30" fontWeight="800" fontFamily="system-ui, sans-serif" fill={g("navy")}>JS</text>
+              <path d="M24 22 H56" stroke="#fff" strokeOpacity="0.6" strokeWidth="3.5" strokeLinecap="round" />
+            </>
+          )}
+
+          {kind === "algo" && (
+            <>
+              <path d="M48 28 V66 M48 46 H70 V60" fill="none" stroke={g("goldDark")} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+              <rect x="26" y="12" width="44" height="20" rx="10" fill={g("navy")} />
+              <path d="M48 34 L66 48 L48 62 L30 48 Z" fill={g("gold")} />
+              <rect x="24" y="64" width="34" height="18" rx="4" fill={g("navy")} />
+              <rect x="60" y="56" width="24" height="16" rx="4" fill={g("cream")} />
+            </>
+          )}
+
           {kind === "trophy" && (
             <>
               {/* anses */}

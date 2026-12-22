@@ -3,8 +3,11 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { IndentDecrease, IndentIncrease, Play } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
-import { applyCodeKey, highlightPython, shiftLines, type CodeEdit } from "@/lib/codeEditing";
-import { runPython, type PythonRun } from "@/lib/pyodideInteractive";
+import Emblem3D from "@/components/Emblem3D";
+import { applyCodeKey, highlightCode, shiftLines, type CodeEdit } from "@/lib/codeEditing";
+import { codeLanguage, summarizeError } from "@/lib/codeLanguages";
+import type { PythonRun } from "@/lib/pyodideInteractive";
+import { runCode } from "@/lib/runCode";
 
 /** Symboles pénibles à trouver sur un clavier de téléphone. */
 const KEYS = [":", "(", ")", "=", '"', "+", "-", "*", "/", "<", ">", "[", "]", "_"];
@@ -16,13 +19,15 @@ const TEXT: CSSProperties = {
 };
 
 /** Petit éditeur de code : numéros de ligne, couleurs, indentation automatique, touches utiles et exécution. */
-export default function CodeEditor({ value, onChange, disabled, starter = "", language = "python", ariaLabel = "Ton code", onRun, footer }: {
+export default function CodeEditor({ value, onChange, disabled, starter = "", language = "python", ariaLabel = "Ton code", flush, onRun, footer }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   starter?: string;
   language?: string;
   ariaLabel?: string;
+  /** Fondu dans la fiche qui le porte : ni cadre ni coins arrondis. */
+  flush?: boolean;
   /** Appelé après chaque exécution (correction). */
   onRun?: (result: PythonRun) => Promise<void> | void;
   /** Sous l'affichage du programme (verdict). */
@@ -32,7 +37,9 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
   const caret = useRef<CodeEdit | null>(null);
   const [run, setRun] = useState<PythonRun | null>(null);
   const [running, setRunning] = useState(false);
-  const isPython = language.toLowerCase() === "python";
+  const lang = codeLanguage(language);
+  // Erreur du dernier essai (effacée dès qu'on modifie le programme).
+  const failure = run?.failed && !run.unavailable ? summarizeError(run.text) : null;
   const code = value || starter;
   const lines = code.split("\n").length;
 
@@ -49,7 +56,7 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
       return;
     }
     caret.current = next;
-    onChange(next.value);
+    edit(next.value);
   };
   const type = (key: string) => {
     const state = current();
@@ -62,37 +69,51 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
     commit(shiftLines(state, back));
   };
   const execute = async () => {
+    // Scratch et pseudo-code ne s'exécutent pas : la réponse part directement en correction.
+    if (!lang.runnable) {
+      setRunning(true);
+      await onRun?.({ text: "", failed: false, inputs: [] });
+      setRunning(false);
+      return;
+    }
     setRunning(true);
-    const result = await runPython(code);
+    const result = await runCode(lang.id, code);
     setRun(result);
     await onRun?.(result);
     setRunning(false);
   };
+  const edit = (next: string) => {
+    setRun(null);
+    onChange(next);
+  };
 
   return (
-    <div className="not-prose overflow-hidden border border-[rgba(197,161,72,0.35)] rounded-2xl bg-[#0f1a30] text-left" data-code-editor>
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-white/10">
-        <span className="text-xs font-semibold text-[#e2c46e]">{isPython ? "Python" : language}</span>
-        {isPython && (
+    <div className={`not-prose overflow-hidden text-left bg-[var(--code-bg)] ${flush ? "" : "border border-[rgba(197,161,72,0.35)] rounded-2xl"}`} data-code-editor>
+      <div className="flex items-center justify-between gap-2 px-3 py-2">
+        <span className="flex items-center gap-2 text-sm font-bold text-[var(--code-text)]">
+          <Emblem3D kind={lang.emblem} size={26} float={false} /> {lang.label}
+        </span>
+        {(lang.runnable || onRun) && (
           <GlassButton onClick={execute} disabled={running || !code.trim()} variant="gold" size="sm">
             <Play className="w-3.5 h-3.5 fill-current" />
-            {running ? "Exécution…" : "Exécuter"}
+            {lang.runnable ? (running ? "Exécution…" : "Exécuter") : running ? "Correction…" : "Corriger"}
           </GlassButton>
         )}
       </div>
 
       <div className="flex">
-        <div aria-hidden="true" className="select-none shrink-0 w-9 text-right text-white/30" style={{ ...TEXT, padding: "12px 8px 12px 0" }}>
-          {Array.from({ length: Math.max(lines, 10) }, (_, i) => <div key={i} style={{ height: 24 }}>{i + 1}</div>)}
+        <div aria-hidden="true" className="select-none shrink-0 w-9 text-right text-[var(--code-gutter)]" style={{ ...TEXT, padding: "12px 8px 12px 0" }}>
+          {Array.from({ length: Math.max(lines, 10) }, (_, i) => <div key={i} style={{ height: 24 }} className={failure?.line === i + 1 ? "font-bold text-[var(--code-error)]" : undefined}>{i + 1}</div>)}
         </div>
         <div className="flex-1 min-w-0 overflow-x-auto">
           <div className="relative w-max min-w-full min-h-[264px]">
-            <pre aria-hidden="true" className="text-[#e8eefb] pointer-events-none" style={{ ...TEXT, background: "transparent" }} dangerouslySetInnerHTML={{ __html: highlightPython(code) + "\n" }} />
+            {failure?.line && <div aria-hidden="true" className="absolute inset-x-0 h-6 bg-[var(--code-error-bg)]" style={{ top: 12 + (failure.line - 1) * 24 }} />}
+            <pre aria-hidden="true" className="relative text-[var(--code-text)] pointer-events-none" style={{ ...TEXT, background: "transparent" }} dangerouslySetInnerHTML={{ __html: highlightCode(code, lang.id) + "\n" }} />
             <textarea
               ref={area}
               value={code}
               disabled={disabled}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(e) => edit(e.target.value)}
               onKeyDown={(e) => {
                 // Échap rend la touche Tab au navigateur (navigation au clavier).
                 if (e.key === "Escape") return area.current?.blur();
@@ -103,7 +124,7 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
                 commit(next);
               }}
               className="absolute inset-0 w-full h-full resize-none overflow-hidden outline-none"
-              style={{ ...TEXT, color: "transparent", caretColor: "#fff", background: "transparent", WebkitTextFillColor: "transparent" }}
+              style={{ ...TEXT, color: "transparent", caretColor: "var(--code-text)", background: "transparent", WebkitTextFillColor: "transparent" }}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
@@ -117,17 +138,20 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
 
       {!disabled && (
         // preventDefault : toucher un bouton ne doit pas refermer le clavier du téléphone.
-        <div className="flex gap-1.5 overflow-x-auto px-2 py-2 border-t border-white/10" onMouseDown={(e) => e.preventDefault()}>
-          <GlassButton onClick={() => indent(true)} variant="navy" size="sm" className="shrink-0"><IndentDecrease className="w-4 h-4" /><span className="sr-only">Reculer la ligne</span></GlassButton>
-          <GlassButton onClick={() => indent(false)} variant="navy" size="sm" className="shrink-0"><IndentIncrease className="w-4 h-4" /><span className="sr-only">Décaler la ligne</span></GlassButton>
+        <div className="flex gap-1.5 overflow-x-auto px-2 py-2" onMouseDown={(e) => e.preventDefault()}>
+          <GlassButton onClick={() => indent(true)} variant="outline" size="sm" className="shrink-0"><IndentDecrease className="w-4 h-4" /><span className="sr-only">Reculer la ligne</span></GlassButton>
+          <GlassButton onClick={() => indent(false)} variant="outline" size="sm" className="shrink-0"><IndentIncrease className="w-4 h-4" /><span className="sr-only">Décaler la ligne</span></GlassButton>
           {KEYS.map((key) => (
-            <GlassButton key={key} onClick={() => type(key)} variant="navy" size="sm" className="shrink-0 font-mono min-w-10">{key}</GlassButton>
+            <GlassButton key={key} onClick={() => type(key)} variant="outline" size="sm" className="shrink-0 font-mono min-w-10">{key}</GlassButton>
           ))}
         </div>
       )}
 
-      {run && (
-        <pre className={`m-0 rounded-none px-3 py-2 border-t border-white/10 bg-[#0b1424] font-mono text-sm whitespace-pre-wrap overflow-x-auto ${run.failed ? "text-[#fca5a5]" : "text-[#a5f3c0]"} max-h-60 overflow-y-auto`}>{run.text || "(aucune sortie)"}</pre>
+      {failure && <p role="alert" className="m-0 px-3 py-2 text-sm font-bold text-[var(--code-error)] bg-[var(--code-error-bg)]">{failure.message}</p>}
+      {run?.unavailable && <p role="alert" className="m-0 px-3 py-2 text-sm text-[var(--code-error)]">Impossible de lancer le programme, réessaie.</p>}
+      {/* Rien à signaler : seul ce que le programme affiche apparaît. */}
+      {run && !run.failed && run.text && (
+        <pre className="m-0 mx-3 mb-2 rounded-lg px-3 py-2 bg-[var(--code-out)] text-[var(--code-text)] font-mono text-sm whitespace-pre-wrap max-h-60 overflow-auto">{run.text}</pre>
       )}
       {footer}
     </div>

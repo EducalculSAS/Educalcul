@@ -7,6 +7,7 @@
  */
 
 import { applyCodeKey } from "@/lib/codeEditing";
+import { summarizeError } from "@/lib/codeLanguages";
 
 declare global {
   interface Window {
@@ -154,9 +155,10 @@ function wireAlgoSandbox(figure: HTMLElement) {
     button.disabled = true;
     button.textContent = "Exécution…";
     const { text, failed } = await runPython(textarea.value);
-    output.textContent = text || "(aucune sortie)";
+    // Une erreur se résume à sa ligne ; sinon seul ce que le programme affiche apparaît.
+    output.textContent = failed ? summarizeError(text).message : text;
     output.classList.toggle("algo-sandbox-output-error", failed);
-    output.hidden = false;
+    output.hidden = !output.textContent;
     button.disabled = false;
     button.textContent = label;
   });

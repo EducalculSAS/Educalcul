@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyCodeKey, highlightPython, isCodeQuestion, shiftLines } from "./codeEditing";
+import { applyCodeKey, highlightCode, isCodeQuestion, shiftLines } from "./codeEditing";
 
 const at = (value: string) => ({ value, start: value.length, end: value.length });
 
@@ -40,8 +40,8 @@ describe("isCodeQuestion", () => {
   });
 });
 
-describe("highlightPython", () => {
+describe("highlightCode", () => {
   it("échappe le HTML", () => {
-    expect(highlightPython('if a < 2: print("<b>")')).not.toContain("<b>");
+    expect(highlightCode('if a < 2: print("<b>")')).not.toContain("<b>");
   });
 });

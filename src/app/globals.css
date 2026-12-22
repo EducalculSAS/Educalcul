@@ -3499,6 +3499,19 @@ html[data-theme="dark"] .edu-fig .ef-t-gray { fill: #a3aec2; }
 html[data-theme="dark"] .edu-fig figcaption { color: #a3aec2; }
 html[data-theme="dark"] .edu-fig figcaption::before { color: #e6ecf7; }
 
+/* Éditeur de code (CodeEditor) : clair sur le site clair, sombre sur le site sombre. */
+[data-code-editor] {
+  --code-bg: #f7f5ef; --code-out: #ffffff; --code-text: #14213d; --code-gutter: #99a1b3;
+  --code-error: #b91c1c; --code-error-bg: rgba(220, 38, 38, 0.12);
+  --tk-c: #6b7385; --tk-s: #15803d; --tk-k: #92600a; --tk-b: #1d4ed8; --tk-n: #b4530a;
+}
+html[data-theme="dark"] [data-code-editor] {
+  --code-bg: #0f1a30; --code-out: #0b1424; --code-text: #e8eefb; --code-gutter: #66718c;
+  --code-error: #fca5a5; --code-error-bg: rgba(248, 113, 113, 0.18);
+  --tk-c: #7f8ca8; --tk-s: #9be39b; --tk-k: #e2c46e; --tk-b: #8cc4ff; --tk-n: #ffb08a;
+}
+.tk-c { color: var(--tk-c); } .tk-s { color: var(--tk-s); } .tk-k { color: var(--tk-k); font-weight: inherit; }
+.tk-b { color: var(--tk-b); } .tk-n { color: var(--tk-n); }
 /* iPhone : Safari ajoute 3 px de marge dans les zones de texte, le curseur se décalait du code coloré (CodeEditor). */
 @supports (-webkit-touch-callout: none) {
   [data-code-editor] textarea { padding-left: 5px !important; padding-right: 21px !important; }

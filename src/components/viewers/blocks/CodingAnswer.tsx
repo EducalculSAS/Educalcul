@@ -28,7 +28,7 @@ export default function CodingAnswer(props: CodingAnswerProps) {
     )}
     {exercise.grading_type === "ai" && !isSubmitted && (
       <div
-        className="absolute right-3 bottom-16 text-white/50 pointer-events-none"
+        className="absolute right-3 bottom-16 text-[var(--greek-blue)]/50 pointer-events-none"
         title="Correction par IA"
       >
         <Sparkles className="w-5 h-5" />

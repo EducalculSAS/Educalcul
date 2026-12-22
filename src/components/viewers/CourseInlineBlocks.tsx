@@ -13,7 +13,9 @@ import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
 import { judgeRun, plainCode } from "@/lib/judgeCode";
-import { runPython, type PythonRun } from "@/lib/pyodideInteractive";
+import { codeLanguage, guessLanguage } from "@/lib/codeLanguages";
+import { runCode } from "@/lib/runCode";
+import type { PythonRun } from "@/lib/pyodideInteractive";
 import DrawingCanvas from "@/components/DrawingCanvas";
 import MathInput from "@/components/MathInput";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
@@ -261,7 +263,9 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
   const handleRun = async (ex: Exercise, shown: PythonRun) => {
     const state = states[ex.id];
     if (!state || shown.unavailable) return;
-    const right = await judgeRun(ex.answer, state.input, shown, runPython);
+    const lang = codeLanguage(ex.language ?? guessLanguage(ex.question, ex.answer));
+    if (!lang.runnable) return handleVerify(ex);
+    const right = await judgeRun(ex.answer, state.input, shown, (code, replay) => runCode(lang.id, code, replay));
     if (right === null) return handleVerify(ex);
     const attempts = right ? state.attempts : state.attempts + 1;
     updateState(ex.id, { status: right ? "correct" : attempts >= 2 ? "revealed" : "wrong", attempts, feedback: undefined });
@@ -309,7 +313,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
             <div
               key={ex.id}
               data-mini-exercise
-              className={`bg-white rounded-2xl ${codey ? "p-3 md:p-5" : "p-5"} border border-gray-200 shadow-sm transition-all`}
+              className={`bg-white rounded-2xl ${codey ? "p-3 md:p-5 overflow-hidden" : "p-5"} border border-gray-200 shadow-sm transition-all`}
               style={{
                 borderColor: isCorrect
                   ? "var(--greek-gold)"
@@ -365,17 +369,19 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
               )}
 
               {codey && (
-                <div data-exercise-answer-block>
+                <div className="-mx-3 -mb-3 md:-mx-5 md:-mb-5" data-exercise-answer-block>
                   <CodeEditor
+                    flush
+                    language={ex.language ?? guessLanguage(ex.question, ex.answer)}
                     disabled={isGrading}
                     value={s.input.startsWith("data:image") ? "" : s.input}
                     // Modifier le programme efface l'ancien verdict.
                     onChange={(code) => updateState(ex.id, { input: code, status: "idle", feedback: undefined })}
                     onRun={(run) => handleRun(ex, run)}
                     footer={isGrading || isCorrect || isWrong || isRevealed || isUnavailable ? (
-                      <div className="p-3 border-t border-white/10">
+                      <div className="p-3">
                         {isGrading ? (
-                          <div className="flex items-center gap-2 text-sm text-white"><LoaderDots /><span>Correction...</span></div>
+                          <div className="flex items-center gap-2 text-sm text-[var(--code-text)]"><LoaderDots /><span>Correction...</span></div>
                         ) : (
                           <>
                             <AnswerFeedback
@@ -384,9 +390,9 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                               tryAgain={isWrong}
                             />
                             {isRevealed && (
-                              <div className="mt-2 text-xs font-semibold text-white/70">
+                              <div className="mt-2 text-xs font-semibold text-[var(--code-gutter)]">
                                 Une solution possible
-                                <pre className="m-0 mt-1 rounded-lg bg-[#0b1424] p-3 font-mono text-sm font-normal text-[#e8eefb] whitespace-pre overflow-x-auto">{plainCode(ex.answer)}</pre>
+                                <pre className="m-0 mt-1 rounded-lg bg-[var(--code-out)] p-3 font-mono text-sm font-normal text-[var(--code-text)] whitespace-pre overflow-x-auto">{plainCode(ex.answer)}</pre>
                               </div>
                             )}
                           </>

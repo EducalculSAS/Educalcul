@@ -7,6 +7,7 @@ import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
 import AISectionEditModal from "./AISectionEditModal";
 import AIAddContentModal from "./AIAddContentModal";
 import LessonContentEditor from "./LessonContentEditor";
+import type { CodeLanguage } from "@/lib/codeLanguages";
 import CodeModeSwitch from "./CodeModeSwitch";
 import SingleBlockEditor from "./SingleBlockEditor";
 import { deriveLegacyFields } from "@/lib/lessonBlocks";
@@ -24,6 +25,8 @@ export interface Exercise {
   explanation?: string;
   /** Mini-exercice de code (éditeur + exécution). Absent : reconnu automatiquement d'après l'énoncé. */
   code?: boolean;
+  /** Langage de cet éditeur (voir codeLanguages.ts). Absent : deviné. */
+  language?: CodeLanguage;
 }
 
 export interface Lesson {
@@ -695,7 +698,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
                                 className="w-full p-2 border border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
                                 placeholder="Indice (optionnel)"
                               />
-                              <CodeModeSwitch exercise={ex} onChange={(code) => updateExercise(chapter.id, lesson.id, ex.id, { code })} />
+                              <CodeModeSwitch exercise={ex} onChange={(patch) => updateExercise(chapter.id, lesson.id, ex.id, patch)} />
                             </div>
                           ))}
                           <GlassButton

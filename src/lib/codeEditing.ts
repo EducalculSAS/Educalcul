@@ -38,7 +38,7 @@ export function applyCodeKey(state: CodeEdit, key: string, shift = false): CodeE
   if (key === "Enter") {
     const indent = before.match(/^[ \t]*/)![0];
     // Après « : » un bloc s'ouvre ; après return/pass/break/continue il se termine.
-    const opens = /:\s*(#.*)?$/.test(before);
+    const opens = /[:{]\s*(#.*|\/\/.*)?$/.test(before);
     const closes = /^\s*(return|pass|break|continue)\b/.test(before);
     const next = opens ? indent + INDENT : closes ? indent.slice(0, -INDENT.length) : indent;
     return insert(value, start, end, "\n" + next);
@@ -77,17 +77,31 @@ export function isCodeQuestion(question: string, answer = ""): boolean {
     || /^\s*[a-zA-Z_]\w*\s*(\+|-|\*)?=[^=]/.test(a);
 }
 
-const TOKENS = /(#.*)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|\b(def|return|if|elif|else|for|while|in|not|and|or|import|from|as|break|continue|pass|class|True|False|None)\b|\b(print|input|range|int|float|str|len|abs|round|min|max|sum|sqrt|randint)\b|(\b\d+(?:\.\d+)?\b)/g;
-const COLORS = ["#7f8ca8", "#9be39b", "#e2c46e", "#8cc4ff", "#ffb08a"];
+const COMMENT = { python: "#.*", javascript: "\\/\\/.*", other: "(?!)" };
+const KEYWORDS = {
+  python: "def|return|if|elif|else|for|while|in|not|and|or|import|from|as|break|continue|pass|class|True|False|None",
+  javascript: "const|let|var|function|return|if|else|for|while|of|in|new|break|continue|true|false|null|undefined",
+  other: "si|alors|sinon|pour|tant que|répéter|faire|fin|afficher|lire|retourner|avancer|tourner",
+};
+const BUILTINS = {
+  python: "print|input|range|int|float|str|len|abs|round|min|max|sum|sqrt|randint",
+  javascript: "console|log|prompt|print|Math|Number|String|push|length",
+  other: "(?!)",
+};
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Coloration Python (HTML échappé) pour le calque affiché sous la zone de saisie. */
-export function highlightPython(code: string): string {
+/** Coloration (HTML échappé) du calque affiché sous la zone de saisie ; les couleurs sont dans globals.css (.tk-*). */
+export function highlightCode(code: string, language = "python"): string {
+  const l = language === "python" || language === "javascript" ? language : "other";
+  const tokens = new RegExp(
+    `(${COMMENT[l]})|("(?:[^"\\\\\\n]|\\\\.)*"?|'(?:[^'\\\\\\n]|\\\\.)*'?)|(?<![\\wÀ-ÿ])(${KEYWORDS[l]})(?![\\wÀ-ÿ])|(?<![\\wÀ-ÿ])(${BUILTINS[l]})(?![\\wÀ-ÿ])|(\\b\\d+(?:\\.\\d+)?\\b)`,
+    l === "other" ? "gi" : "g",
+  );
   let out = "";
   let last = 0;
-  for (const m of code.matchAll(TOKENS)) {
+  for (const m of code.matchAll(tokens)) {
     const group = m.slice(1).findIndex((g) => g !== undefined);
-    out += esc(code.slice(last, m.index)) + `<span style="color:${COLORS[group]}">${esc(m[0])}</span>`;
+    out += esc(code.slice(last, m.index)) + `<span class="tk-${"cskbn"[group]}">${esc(m[0])}</span>`;
     last = m.index + m[0].length;
   }
   return out + esc(code.slice(last));

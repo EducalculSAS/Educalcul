@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { guessLanguage, summarizeError } from "./codeLanguages";
+
+describe("summarizeError", () => {
+  it("garde la ligne du programme de l'élève, pas celles de Python", () => {
+    const trace = 'PythonError: Traceback:\n  File "/lib/_base.py", line 523\n  File "<exec>", line 3\nNameError: x';
+    expect(summarizeError(trace)).toEqual({ line: 3, message: "Erreur ligne 3" });
+    expect(summarizeError("SyntaxError line:2")).toEqual({ line: 2, message: "Erreur ligne 2" });
+    expect(summarizeError("TimeoutError: boucle sans fin ?").message).toBe("Erreur : boucle sans fin");
+  });
+});
+
+describe("guessLanguage", () => {
+  it("reconnaît Scratch et le pseudo-code à la réponse attendue", () => {
+    expect(guessLanguage("Dessine un carré.", "Répéter 4 fois: avancer de 50")).toBe("scratch");
+    expect(guessLanguage("Écris un algorithme.", "Si n > 0 alors afficher n")).toBe("algo");
+    expect(guessLanguage("Écris un programme Python.", "afficher")).toBe("python");
+    expect(guessLanguage("Écris une boucle.", "1, 2, 3")).toBe("python");
+  });
+});

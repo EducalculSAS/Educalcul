@@ -312,7 +312,7 @@ export default function LessonContentEditor({
                   className="w-full p-2 border border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
                   placeholder="Indice (optionnel)"
                 />
-                <CodeModeSwitch exercise={block.exercise} onChange={(code) => updateBlock(block.id, { exercise: { ...block.exercise!, code } })} />
+                <CodeModeSwitch exercise={block.exercise} onChange={(patch) => updateBlock(block.id, { exercise: { ...block.exercise!, ...patch } })} />
               </div>
             )}
           </div>
