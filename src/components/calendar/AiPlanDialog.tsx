@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import { useState } from "react";
 import LoaderDots from "@/components/LoaderDots";
@@ -168,12 +169,9 @@ export default function AiPlanDialog({
                 const on = selected.has(i);
                 return (
                   <li key={i}>
-                    <button
-                      type="button"
+                    <GlassChoice
                       onClick={() => toggle(i)}
-                      aria-pressed={on}
-                      className={`w-full text-left rounded-2xl border p-4 flex gap-3 transition-colors ${on ? "border-[var(--greek-gold)] bg-white" : "border-[rgba(15,30,58,0.1)] bg-gray-50 opacity-70"}`}
-                    >
+                      aria-pressed={on} tone={on ? "soft" : "idle"} shape="tile" className={`w-full text-left p-4 flex gap-3 ${on ? "" : "opacity-70"}`}>
                       <CheckMark checked={on} className="w-5 h-5 shrink-0" />
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-[var(--greek-bronze)] first-letter:uppercase">
@@ -184,7 +182,7 @@ export default function AiPlanDialog({
                         <p className="text-xs text-[var(--text-muted)] mt-2 inline-flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" /> {s.course_title}</p>
                         {s.reason && <p className="text-xs text-[var(--greek-bronze)] mt-1 inline-flex items-start gap-1.5"><Target className="w-3.5 h-3.5 mt-0.5 shrink-0" /> {s.reason}</p>}
                       </div>
-                    </button>
+                    </GlassChoice>
                   </li>
                 );
               })}

@@ -1,5 +1,6 @@
 "use client";
  
+import GlassRadio from "@/components/ui/GlassRadio";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { Trash2, Plus } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -20,12 +21,10 @@ export default function ClickErrorEditor(props: ClickErrorEditorProps) {
     </label>
     {(block.steps || []).map((step, i) => (
       <div key={i} className="flex items-center gap-2">
-        <input
-          type="radio"
+        <GlassRadio
           name={`click-error-${block.id}`}
           checked={block.correctAnswer === String(i)}
           onChange={() => updateBlock(page.id, block.id, { correctAnswer: String(i) })}
-          className="shrink-0"
           aria-label={`Étape ${i + 1} incorrecte`}
         />
         <input

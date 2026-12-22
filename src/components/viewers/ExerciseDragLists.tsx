@@ -1,8 +1,12 @@
 "use client";
 import { useState, useRef, useMemo } from "react";
+import GlassChoice, { type GlassTone } from "@/components/ui/GlassChoice";
 import { ArrowRight } from "lucide-react";
 import { renderLatexInHTML } from "@/lib/katexLoader";
 import "katex/dist/katex.min.css";
+
+/** La couleur de correction que donne le parent (classes) devient l'état de l'étiquette de verre. */
+const itemTone = (cls: string): GlassTone => (cls.includes("green") ? "right" : cls.includes("red") ? "wrong" : "idle");
 
 interface OrderingToken { id: number; text: string }
 interface OrderingDragState {
@@ -160,9 +164,6 @@ export function OrderingDragList({
     }
   };
 
-  const chipClassName =
-    "px-3 py-2 rounded-lg border-2 border-[rgba(197,161,72,0.35)] bg-white text-sm font-medium text-gray-700 cursor-grab active:cursor-grabbing hover:border-[var(--greek-blue)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors";
-
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
@@ -170,7 +171,7 @@ export function OrderingDragList({
           <div
             key={i}
             ref={(el) => { slotRefs.current[i] = el; }}
-            className={`min-w-[72px] min-h-[44px] flex items-center justify-center px-2 rounded-lg border-2 ${
+            className={`min-w-[72px] min-h-[44px] flex items-center justify-center px-1.5 py-1 rounded-full border-2 ${
               tokenId === null
                 ? `border-dashed ${hoverSlot === i ? "border-[var(--greek-blue)] bg-[var(--greek-blue)]/5" : "border-gray-300 bg-gray-50"}`
                 : `border-solid ${getItemClass(tokens[tokenId].text, i)}`
@@ -179,19 +180,16 @@ export function OrderingDragList({
             {tokenId === null ? (
               <span className="text-xs font-bold text-gray-300">{i + 1}</span>
             ) : (
-              <button
-                type="button"
+              <GlassChoice
                 disabled={disabled}
                 onPointerDown={(e) => handlePointerDown(e, tokenId, { type: "slot", index: i })}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerCancel}
                 onClick={() => handleClick(tokenId, { type: "slot", index: i })}
-                style={{ touchAction: "none" }}
-                className={`${chipClassName} border-0 bg-transparent hover:border-0`}
-              >
+                style={{ touchAction: "none" }} shape="pill" lite className="px-4 py-2 text-sm font-medium cursor-grab active:cursor-grabbing">
                 <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(tokens[tokenId].text) }} />
-              </button>
+              </GlassChoice>
             )}
           </div>
         ))}
@@ -199,7 +197,7 @@ export function OrderingDragList({
 
       <div
         ref={bankRef}
-        className={`flex flex-wrap gap-2 p-3 rounded-lg border-2 border-dashed min-h-[60px] transition-colors ${
+        className={`flex flex-wrap gap-2 p-3 rounded-2xl border-2 border-dashed min-h-[60px] transition-colors ${
           drag && drag.from.type === "slot" && hoverSlot === null ? "border-[var(--greek-blue)] bg-[var(--greek-blue)]/5" : "border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]"
         }`}
       >
@@ -207,20 +205,17 @@ export function OrderingDragList({
           <span className="text-xs text-gray-400 italic self-center">Tout est placé</span>
         ) : (
           state.bank.map((tokenId) => (
-            <button
+            <GlassChoice
               key={tokenId}
-              type="button"
               disabled={disabled}
               onPointerDown={(e) => handlePointerDown(e, tokenId, { type: "bank" })}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerCancel}
               onClick={() => handleClick(tokenId, { type: "bank" })}
-              style={{ touchAction: "none" }}
-              className={chipClassName}
-            >
+              style={{ touchAction: "none" }} shape="pill" lite className="px-4 py-2 text-sm font-medium cursor-grab active:cursor-grabbing">
               <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(tokens[tokenId].text) }} />
-            </button>
+            </GlassChoice>
           ))
         )}
       </div>
@@ -228,7 +223,7 @@ export function OrderingDragList({
       {drag && drag.moved && (
         <div
           style={{ position: "fixed", left: drag.x, top: drag.y, transform: "translate(-50%, -50%)", pointerEvents: "none", zIndex: 60 }}
-          className="px-3 py-2 rounded-lg border-2 border-[var(--greek-blue)] bg-white shadow-xl text-sm font-medium"
+          className="liquid-glass-btn glass-choice is-on glass-choice-pill px-4 py-2 text-sm font-medium"
         >
           <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(tokens[drag.tokenId].text) }} />
         </div>
@@ -352,9 +347,6 @@ export function MatchingDragList({
     }
   };
 
-  const chipClassName =
-    "px-3 py-2 rounded-lg border-2 border-[rgba(197,161,72,0.35)] bg-white text-sm font-medium text-gray-700 cursor-grab active:cursor-grabbing hover:border-[var(--greek-blue)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors";
-
   return (
     <div className="space-y-3">
       <div className="space-y-2">
@@ -369,26 +361,23 @@ export function MatchingDragList({
               <ArrowRight size={14} className="text-gray-300 shrink-0" />
               <div
                 ref={(el) => { slotRefs.current[i] = el; }}
-                className={`flex-1 min-h-[44px] flex items-center px-1 rounded-lg border-2 ${
+                className={`flex-1 min-h-[44px] flex items-center px-1.5 py-1 rounded-full border-2 ${
                   tokenId === null
                     ? `border-dashed ${hoverSlot === i ? "border-[var(--greek-blue)] bg-[var(--greek-blue)]/5" : "border-gray-300 bg-gray-50"}`
                     : `border-solid ${getItemClass(tokens[tokenId].text, i)}`
                 }`}
               >
                 {tokenId !== null && (
-                  <button
-                    type="button"
+                  <GlassChoice
                     disabled={disabled}
                     onPointerDown={(e) => handlePointerDown(e, tokenId, { type: "slot", index: i })}
                     onPointerMove={handlePointerMove}
                     onPointerUp={handlePointerUp}
                     onPointerCancel={handlePointerCancel}
                     onClick={() => handleClick(tokenId, { type: "slot", index: i })}
-                    style={{ touchAction: "none" }}
-                    className={`${chipClassName} border-0 bg-transparent hover:border-0 w-full text-left`}
-                  >
+                    style={{ touchAction: "none" }} shape="pill" lite className="px-4 py-2 text-sm font-medium cursor-grab active:cursor-grabbing">
                     <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(tokens[tokenId].text) }} />
-                  </button>
+                  </GlassChoice>
                 )}
               </div>
             </div>
@@ -398,7 +387,7 @@ export function MatchingDragList({
 
       <div
         ref={bankRef}
-        className={`flex flex-wrap gap-2 p-3 rounded-lg border-2 border-dashed min-h-[60px] transition-colors ${
+        className={`flex flex-wrap gap-2 p-3 rounded-2xl border-2 border-dashed min-h-[60px] transition-colors ${
           drag && drag.from.type === "slot" && hoverSlot === null ? "border-[var(--greek-blue)] bg-[var(--greek-blue)]/5" : "border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]"
         }`}
       >
@@ -406,20 +395,17 @@ export function MatchingDragList({
           <span className="text-xs text-gray-400 italic self-center">Tout est associé</span>
         ) : (
           state.bank.map((tokenId) => (
-            <button
+            <GlassChoice
               key={tokenId}
-              type="button"
               disabled={disabled}
               onPointerDown={(e) => handlePointerDown(e, tokenId, { type: "bank" })}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerCancel}
               onClick={() => handleClick(tokenId, { type: "bank" })}
-              style={{ touchAction: "none" }}
-              className={chipClassName}
-            >
+              style={{ touchAction: "none" }} shape="pill" lite className="px-4 py-2 text-sm font-medium cursor-grab active:cursor-grabbing">
               <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(tokens[tokenId].text) }} />
-            </button>
+            </GlassChoice>
           ))
         )}
       </div>
@@ -427,7 +413,7 @@ export function MatchingDragList({
       {drag && drag.moved && (
         <div
           style={{ position: "fixed", left: drag.x, top: drag.y, transform: "translate(-50%, -50%)", pointerEvents: "none", zIndex: 60 }}
-          className="px-3 py-2 rounded-lg border-2 border-[var(--greek-blue)] bg-white shadow-xl text-sm font-medium"
+          className="liquid-glass-btn glass-choice is-on glass-choice-pill px-4 py-2 text-sm font-medium"
         >
           <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(tokens[drag.tokenId].text) }} />
         </div>
@@ -551,9 +537,8 @@ export function CategorizeDragList({
   };
 
   const renderChip = (originalIndex: number, text: string) => (
-    <button
+    <GlassChoice
       key={originalIndex}
-      type="button"
       disabled={disabled}
       onPointerDown={(e) => handlePointerDown(e, originalIndex)}
       onPointerMove={handlePointerMove}
@@ -561,18 +546,13 @@ export function CategorizeDragList({
       onPointerCancel={handlePointerCancel}
       onClick={(e) => handleChipClick(e, originalIndex)}
       style={{ touchAction: "none" }}
-      className={
-        disabled
-          ? `px-3 py-2 rounded-lg border-2 text-sm font-medium ${getItemClass(originalIndex)}`
-          : `px-3 py-2 rounded-lg border-2 text-sm font-medium cursor-grab active:cursor-grabbing transition-colors ${
-              selected === originalIndex
-                ? "border-[var(--greek-blue)] bg-[var(--greek-blue)]/10"
-                : "border-[rgba(197,161,72,0.35)] bg-white hover:border-[var(--greek-blue)]"
-            }`
-      }
+      shape="pill"
+      lite
+      tone={disabled ? itemTone(getItemClass(originalIndex)) : selected === originalIndex ? "on" : "idle"}
+      className="px-4 py-2 text-sm font-medium cursor-grab active:cursor-grabbing"
     >
       <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(text) }} />
-    </button>
+    </GlassChoice>
   );
 
   const bankItems = displayItems.filter(
@@ -588,7 +568,7 @@ export function CategorizeDragList({
             key={cat}
             ref={(el) => { binRefs.current[catIdx] = el; }}
             onClick={() => handleBinClick(catIdx)}
-            className={`rounded-lg border-2 border-dashed p-3 min-h-[90px] transition-colors ${
+            className={`rounded-2xl border-2 border-dashed p-3 min-h-[90px] transition-colors ${
               hoverBin === catIdx ? "border-[var(--greek-blue)] bg-[var(--greek-blue)]/5" : "border-[rgba(197,161,72,0.3)]"
             }`}
           >
@@ -604,7 +584,7 @@ export function CategorizeDragList({
 
       <div
         ref={bankRef}
-        className={`flex flex-wrap gap-2 p-3 rounded-lg border-2 border-dashed min-h-[60px] transition-colors ${
+        className={`flex flex-wrap gap-2 p-3 rounded-2xl border-2 border-dashed min-h-[60px] transition-colors ${
           drag && hoverBin === null ? "border-[var(--greek-blue)] bg-[var(--greek-blue)]/5" : "border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]"
         }`}
       >
@@ -618,7 +598,7 @@ export function CategorizeDragList({
       {drag && drag.moved && draggedText !== undefined && (
         <div
           style={{ position: "fixed", left: drag.x, top: drag.y, transform: "translate(-50%, -50%)", pointerEvents: "none", zIndex: 60 }}
-          className="px-3 py-2 rounded-lg border-2 border-[var(--greek-blue)] bg-white shadow-xl text-sm font-medium"
+          className="liquid-glass-btn glass-choice is-on glass-choice-pill px-4 py-2 text-sm font-medium"
         >
           <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(draggedText) }} />
         </div>
@@ -677,7 +657,7 @@ export function NumberLinePoint({
     <div className="py-6 px-2">
       <div
         ref={trackRef}
-        className="relative h-2 bg-gray-200 rounded-full cursor-pointer"
+        className="relative h-2.5 rounded-full border border-[var(--field-line)] bg-[var(--field-bg)] shadow-[var(--field-glass)] cursor-pointer"
         style={{ touchAction: "none" }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -698,13 +678,11 @@ export function NumberLinePoint({
           />
         )}
         <div
-          className={`absolute top-1/2 w-5 h-5 rounded-full border-2 border-white shadow-lg ${disabled ? "" : "cursor-grab active:cursor-grabbing"} ${
-            correctness ? (correctness.correct ? "bg-green-500" : "bg-red-500") : "bg-[var(--greek-blue)]"
-          }`}
-          style={{ left: `${pct}%`, transform: "translate(-50%, -50%)" }}
+          className={`liquid-glass-btn glass-choice glass-bead !absolute top-1/2 w-8 h-8 rounded-full ${disabled ? "" : "cursor-grab active:cursor-grabbing"}`}
+          style={{ left: `${pct}%`, transform: "translate(-50%, -50%)", "--bead": correctness ? (correctness.correct ? "#16a34a" : "#dc2626") : "#c5a148" } as React.CSSProperties}
         />
       </div>
-      <div className="flex justify-between text-xs text-gray-400 mt-1">
+      <div className="flex justify-between text-xs text-gray-400 mt-4">
         <span>{min}</span>
         <span className="font-bold text-[var(--greek-blue)]">{value}</span>
         <span>{max}</span>

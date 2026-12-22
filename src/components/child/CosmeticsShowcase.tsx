@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useMemo, useState } from "react";
@@ -73,15 +74,11 @@ function Card({ card, kind, equipped, busy, avatar, firstName, onPick }: {
 }) {
   const status = statusOf(card, equipped);
   return (
-    <button
-      type="button"
+    <GlassChoice
       onClick={onPick}
       disabled={busy}
       aria-label={`${card.unlocked ? "Équiper" : "Comment obtenir"} : ${card.label}`}
-      aria-pressed={equipped}
-      className={`cosmetic-card relative h-full w-full flex flex-col items-center justify-between gap-2 rounded-2xl border-2 px-3 py-4 text-center transition-[border-color,box-shadow,transform] duration-200 cursor-pointer hover:-translate-y-0.5 motion-reduce:hover:translate-y-0
-        ${equipped ? "border-[var(--greek-blue)] bg-blue-50/70 shadow-sm" : "border-[rgba(197,161,72,0.25)] bg-white hover:border-[var(--greek-gold)] hover:shadow-sm"}`}
-    >
+      aria-pressed={equipped} tone={equipped ? "soft" : "idle"} shape="tile" className="cosmetic-card h-full w-full flex flex-col items-center justify-between gap-2 px-3 py-4 text-center">
       <span className={`flex items-center justify-center h-[92px] ${card.unlocked ? "" : "opacity-55"}`}>
         {kind === "border" ? (
           <AvatarWithBorder avatar={avatar} equippedBorder={card.key} name={firstName || "?"} size="lg" still={!equipped} />
@@ -98,7 +95,7 @@ function Card({ card, kind, equipped, busy, avatar, firstName, onPick }: {
       )}
       {equipped && <CheckMark className="absolute top-2 right-2 w-5 h-5" />}
       {!card.unlocked && <Lock className="absolute top-2 right-2 w-4 h-4 text-gray-400" />}
-    </button>
+    </GlassChoice>
   );
 }
 

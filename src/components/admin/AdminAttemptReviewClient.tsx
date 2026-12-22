@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import type { AnswerValue } from "@/types/answers";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { useState } from "react";
@@ -100,33 +101,21 @@ export default function AdminAttemptReviewClient(props: ReviewProps) {
       {history.length > 0 && (
         <div className="p-3 border-b border-gray-100 overflow-x-auto shrink-0">
           <div className="flex gap-2 w-fit">
-            <button
-              onClick={() => setSelected("latest")}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors ${
-                selected === "latest" ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]" : "text-gray-600 border-gray-200 hover:border-[var(--greek-blue)]"
-              }`}
-            >
+            <GlassChoice
+              onClick={() => setSelected("latest")} tone={selected === "latest" ? "on" : "idle"} className="px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap">
               Dernière tentative ({attemptData.score}/{attemptData.total_points})
-            </button>
+            </GlassChoice>
             {history.map((h, i: number) => {
               const disabled = !h.detail;
               const label = `${new Date(h.completed_at ?? 0).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} : ${h.score}/${h.total_points}${disabled ? " (résumé seulement)" : ""}`;
               return (
-                <button
+                <GlassChoice
                   key={i}
                   disabled={disabled}
                   onClick={() => setSelected(i)}
-                  title={disabled ? "Détail non disponible pour cette tentative (antérieure à cette fonctionnalité)" : undefined}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors ${
-                    selected === i
-                      ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]"
-                      : disabled
-                      ? "text-gray-300 border-gray-100 cursor-not-allowed"
-                      : "text-gray-600 border-gray-200 hover:border-[var(--greek-blue)]"
-                  }`}
-                >
+                  title={disabled ? "Détail non disponible pour cette tentative (antérieure à cette fonctionnalité)" : undefined} tone={selected === i ? "on" : "idle"} className="px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap">
                   {label}
-                </button>
+                </GlassChoice>
               );
             })}
           </div>

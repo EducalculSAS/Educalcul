@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import Emblem3D from "@/components/Emblem3D";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -64,16 +65,13 @@ export default function ChildLevelsCard({
         {SCHOOL_LEVELS.filter((l) => l.value !== gradeLevel).map((l) => {
           const on = extras.includes(l.value);
           return (
-            <button
+            <GlassChoice
               key={l.value}
-              type="button"
               onClick={() => toggle(l.value)}
-              aria-pressed={on}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${on ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]" : "border-[rgba(197,161,72,0.35)] text-[var(--greek-blue)] hover:bg-[var(--greek-cream)]"}`}
-            >
+              aria-pressed={on} tone={on ? "on" : "idle"} className="px-3.5 py-1.5 text-xs font-semibold">
               {l.label}
               {l.value === EXPERTES_LEVEL && on ? " · option" : ""}
-            </button>
+            </GlassChoice>
           );
         })}
       </div>

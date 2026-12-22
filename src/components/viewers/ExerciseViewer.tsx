@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import { isVirtualExercise, useExerciseProgress } from "@/components/viewers/useExerciseProgress";
@@ -21,6 +22,7 @@ import { useAITutor } from "@/contexts/AITutorContext";
 import { renderLatexInHTML } from "@/lib/katexLoader";
 import { renderMathGraphPlaceholders, enhanceMathGraphs } from "@/lib/mathGraph";
 import { MathInputHandle, subscribeMathKeyboardVisibility } from "@/components/MathInput";
+import type { GlassTone } from "@/components/ui/GlassChoice";
 import GlassButton from "@/components/ui/GlassButton";
 import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
@@ -546,35 +548,31 @@ export default function ExerciseViewer({
                     <div className="space-y-2">
                       {(block.options?.length ? block.options : block.type === "true_false" ? ["Vrai", "Faux"] : []).map((option, idx) => {
                         const isSelected = answer === option;
-                        let btnClass =
-                          "border-gray-200 hover:bg-[var(--greek-gold)]/10";
+                        let tone: GlassTone = "idle";
 
                         if (isSubmitted) {
                           if (option === revealed[block.id]?.correctAnswer)
-                            btnClass =
-                              "bg-green-50 border-green-500 text-green-700";
+                            tone = "right";
                           else if (isSelected)
-                            btnClass = "bg-red-50 border-red-500 text-red-700";
+                            tone = "wrong";
+                          else tone = "dim";
                         } else if (isSelected) {
-                          btnClass =
-                            "bg-[var(--greek-blue)]/10 border-[var(--greek-blue)] text-[var(--greek-blue)] font-medium shadow-sm";
+                          tone = "on";
                         }
 
                         return (
-                          <button
+                          <GlassChoice
                             key={idx}
                             disabled={isSubmitted}
                             onClick={() =>
                               handleBlockAnswerChange(block.id, option)
-                            }
-                            className={`w-full text-left p-3 rounded-xl border-2 transition-all ${btnClass}`}
-                          >
+                            } tone={tone} shape="row" aria-pressed={isSelected} className="w-full px-4 py-3 font-medium">
                             <span
                               dangerouslySetInnerHTML={{
                                 __html: renderLatexInHTML(option),
                               }}
                             />
-                          </button>
+                          </GlassChoice>
                         );
                       })}
                     </div>
@@ -588,8 +586,7 @@ export default function ExerciseViewer({
                           : [];
                         const isSelected = currentSelected.includes(option);
 
-                        let btnClass =
-                          "border-gray-200 hover:bg-[var(--greek-gold)]/10";
+                        let tone: GlassTone = "idle";
                         if (isSubmitted) {
                           const revealedAnswer = revealed[block.id]?.correctAnswer;
                           const correctArr = Array.isArray(revealedAnswer)
@@ -598,17 +595,16 @@ export default function ExerciseViewer({
                             ? [revealedAnswer]
                             : [];
                           if (correctArr.includes(option))
-                            btnClass =
-                              "bg-green-50 border-green-500 text-green-700";
+                            tone = "right";
                           else if (isSelected)
-                            btnClass = "bg-red-50 border-red-500 text-red-700";
+                            tone = "wrong";
+                          else tone = "dim";
                         } else if (isSelected) {
-                          btnClass =
-                            "bg-[var(--greek-blue)]/10 border-[var(--greek-blue)] text-[var(--greek-blue)] font-medium shadow-sm";
+                          tone = "on";
                         }
 
                         return (
-                          <button
+                          <GlassChoice
                             key={idx}
                             disabled={isSubmitted}
                             onClick={() => {
@@ -619,15 +615,13 @@ export default function ExerciseViewer({
                                   )
                                 : [...currentSelected, option];
                               handleBlockAnswerChange(block.id, newSelected);
-                            }}
-                            className={`w-full text-left p-3 rounded-xl border-2 transition-all ${btnClass}`}
-                          >
+                            }} tone={tone} shape="row" aria-pressed={isSelected} className="w-full px-4 py-3 font-medium">
                             <span
                               dangerouslySetInnerHTML={{
                                 __html: renderLatexInHTML(option),
                               }}
                             />
-                          </button>
+                          </GlassChoice>
                         );
                       })}
                     </div>

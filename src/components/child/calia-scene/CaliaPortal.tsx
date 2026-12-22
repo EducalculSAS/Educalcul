@@ -1,9 +1,10 @@
 "use client";
  
+import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { createPortal } from "react-dom";
 import { renderLatexInHTML } from "@/lib/katexLoader";
 import Image from "next/image";
-import { X, Mic, MicOff, Send, GripVertical, Pencil, Keyboard, Brush } from "lucide-react";
+import { Mic, MicOff, Send, GripVertical, Pencil, Keyboard, Brush } from "lucide-react";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import DrawingCanvas from "@/components/DrawingCanvas";
@@ -112,14 +113,7 @@ export default function CaliaPortal(props: CaliaPortalProps) {
                 <Image src="/logoAI.png" alt="Calia" width={30} height={30} className="object-contain" />
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => stop()}
-              aria-label="Fermer Calia en classe"
-              className="calia-glass backdrop-blur-xl absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center text-white"
-            >
-              <X className="w-3 h-3" />
-            </button>
+            <GlassCloseButton variant="dark" size="sm" className="absolute -top-2 -right-2" onClick={() => stop()} aria-label="Fermer Calia en classe" />
           </div>
   
           {speechSupported && (
@@ -165,15 +159,7 @@ export default function CaliaPortal(props: CaliaPortalProps) {
               <GripVertical className="w-3.5 h-3.5" style={{ color: "rgba(238,242,236,0.35)" }} />
               <span className="text-[10px]" style={{ color: "#dcb85f" }}>Tableau</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setBoardWriteOpen((v) => !v)}
-              aria-label={boardWriteOpen ? "Fermer l'écriture" : "Écrire au tableau"}
-              className="p-1 rounded-lg hover:bg-white/10 transition-colors"
-              style={{ color: boardWriteOpen ? "var(--greek-gold)" : "rgba(238,242,236,0.5)" }}
-            >
-              <Pencil className="w-3.5 h-3.5" />
-            </button>
+            <GlassIconButton icon={Pencil} size="sm" color={boardWriteOpen ? "gold" : "white"} onClick={() => setBoardWriteOpen((v) => !v)} aria-label={boardWriteOpen ? "Fermer l'écriture" : "Écrire au tableau"} />
           </div>
   
           <div className="px-4 py-3 space-y-1.5 max-h-[40vh] overflow-y-auto" style={{ color: "#eef2ec" }}>

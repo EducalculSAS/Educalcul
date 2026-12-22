@@ -1,5 +1,6 @@
 "use client";
 
+import GlassRadio from "@/components/ui/GlassRadio";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import type { AdminUserDetail } from "@/lib/adminUserDetail";
@@ -493,22 +494,18 @@ export default function AdminUserDetailClient({
                 {selectedPlanId && (
                   <div className="flex flex-col gap-1.5 text-sm text-gray-700">
                     <label className="flex items-start gap-2 cursor-pointer">
-                      <input
-                        type="radio"
+                      <GlassRadio
                         name="planBillingMode"
                         checked={planBillingMode === "offert"}
                         onChange={() => setPlanBillingMode("offert")}
-                        className="mt-1"
                       />
                       <span><strong>Offert</strong>, accès immédiat, aucune facturation.</span>
                     </label>
                     <label className="flex items-start gap-2 cursor-pointer">
-                      <input
-                        type="radio"
+                      <GlassRadio
                         name="planBillingMode"
                         checked={planBillingMode === "stripe"}
                         onChange={() => setPlanBillingMode("stripe")}
-                        className="mt-1"
                       />
                       <span><strong>Facturé</strong>, exige un client Stripe existant, sinon refusé.</span>
                     </label>

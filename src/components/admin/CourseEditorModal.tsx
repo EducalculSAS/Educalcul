@@ -81,9 +81,7 @@ export default function CourseEditorModal(props: CourseEditorModalProps) {
                 <div>
                   <label className="flex items-center justify-between text-sm font-semibold text-gray-700 mb-1.5">
                     Domaine
-                    <button type="button" onClick={() => setIsAreasEditorOpen(true)} className="text-xs font-semibold text-[var(--greek-blue)] hover:underline">
-                      Modifier la liste
-                    </button>
+                    <GlassButton size="sm" variant="outline" onClick={() => setIsAreasEditorOpen(true)}>Modifier la liste</GlassButton>
                   </label>
                   <select
                     value={formData.subject}

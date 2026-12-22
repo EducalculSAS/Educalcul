@@ -1,5 +1,7 @@
 "use client";
 
+import GlassIconButton from "@/components/ui/GlassIconButton";
+import GlassButton from "@/components/ui/GlassButton";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
@@ -179,7 +181,7 @@ function ElementCard({
               }}>{refOptions}</select>
             ))}
             {field.count === 0 && (
-              <button type="button" className="text-xs px-2 rounded-md border border-dashed border-[rgba(197,161,72,0.5)]" onClick={() => set(field.key, [...list, ""])}>+</button>
+              <GlassIconButton icon={Plus} size="sm" onClick={() => set(field.key, [...list, ""])} aria-label="Ajouter" />
             )}
           </div>
         );
@@ -245,10 +247,10 @@ function ElementCard({
                     }} />
                   ),
                 )}
-                <button type="button" className="p-1 text-red-400 hover:text-red-600" onClick={() => update(rows.filter((_, k) => k !== ri))} aria-label="Retirer la ligne"><Trash2 size={12} /></button>
+                <GlassIconButton icon={Trash2} size="sm" color="red" onClick={() => update(rows.filter((_, k) => k !== ri))} aria-label="Retirer la ligne" />
               </div>
             ))}
-            <button type="button" className="text-[11px] px-2 py-0.5 rounded border border-dashed border-[rgba(197,161,72,0.5)]" onClick={() => update([...rows, {}])}>+ Ajouter</button>
+            <GlassButton size="sm" variant="outline" onClick={() => update([...rows, {}])}><Plus size={12} /> Ajouter</GlassButton>
           </div>
         );
       }
@@ -265,9 +267,9 @@ function ElementCard({
         <span className="text-xs font-semibold text-gray-700">{def.label}</span>
         <input className={`${inputCls} !w-16`} value={el.id ?? ""} placeholder="nom" onChange={(e) => onChange({ ...el, id: e.target.value.trim() || undefined })} title="Nom de référence : les autres éléments s'y réfèrent" />
         <span className="flex-1" />
-        <button type="button" disabled={index === 0} onClick={() => onMove(-1)} className="p-1 text-gray-400 hover:text-gray-700 disabled:opacity-30" aria-label="Monter"><ArrowUp size={14} /></button>
-        <button type="button" disabled={index === total - 1} onClick={() => onMove(1)} className="p-1 text-gray-400 hover:text-gray-700 disabled:opacity-30" aria-label="Descendre"><ArrowDown size={14} /></button>
-        <button type="button" onClick={onRemove} className="p-1 text-red-400 hover:text-red-600" aria-label="Supprimer"><Trash2 size={14} /></button>
+        <GlassIconButton icon={ArrowUp} size="sm" color="gray" disabled={index === 0} onClick={() => onMove(-1)} aria-label="Monter" />
+        <GlassIconButton icon={ArrowDown} size="sm" color="gray" disabled={index === total - 1} onClick={() => onMove(1)} aria-label="Descendre" />
+        <GlassIconButton icon={Trash2} size="sm" color="red" onClick={onRemove} aria-label="Supprimer" />
       </div>
       <div className="grid grid-cols-2 gap-x-2 gap-y-1">
         {def.fields.map((field) => (
@@ -451,9 +453,7 @@ export default function JsxFigureEditor({ value, onChange }: { value: Record<str
             onRemove={() => setElements(spec.elements.filter((_, k) => k !== i))}
           />
         ))}
-        <button type="button" onClick={() => addElement("point")} className="inline-flex items-center gap-1 text-xs text-gray-500 border border-dashed border-[rgba(197,161,72,0.5)] rounded-md px-2 py-1">
-          <Plus size={12} /> Point
-        </button>
+        <GlassButton size="sm" variant="outline" onClick={() => addElement("point")}><Plus size={12} /> Point</GlassButton>
       </div>
     </div>
   );

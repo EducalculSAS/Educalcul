@@ -1,6 +1,7 @@
 "use client";
 
-import CheckMark from "@/components/ui/CheckMark";
+import GlassChoice from "@/components/ui/GlassChoice";
+import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import Emblem3D from "@/components/Emblem3D";
 import { useMemo, useState } from "react";
 import {
@@ -462,15 +463,12 @@ function PeriodEditor({
           <span className="block text-sm font-semibold text-[var(--greek-blue)] mb-1.5">Type</span>
           <div className="flex flex-wrap gap-2">
             {GLOBAL_TYPES.map((t) => (
-              <button
+              <GlassChoice
                 key={t.value}
-                type="button"
                 onClick={() => setType(t.value)}
-                aria-pressed={type === t.value}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm border transition-all ${type === t.value ? "border-[var(--greek-blue)] bg-[rgba(15,30,58,0.05)] font-semibold text-[var(--greek-blue)]" : "border-[rgba(197,161,72,0.3)] text-[var(--text-muted)] hover:bg-[var(--greek-cream)]"}`}
-              >
+                aria-pressed={type === t.value} tone={type === t.value ? "on" : "idle"} className="inline-flex items-center gap-2 px-3.5 py-2 text-sm">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ background: getEventTypeMeta(t.value).color }} /> {t.label}
-              </button>
+              </GlassChoice>
             ))}
           </div>
         </div>
@@ -491,15 +489,12 @@ function PeriodEditor({
             {ZONE_OPTIONS.map((z) => {
               const on = z.value === "all" ? allZones : zones.has(z.value);
               return (
-                <button
+                <GlassChoice
                   key={z.value}
-                  type="button"
                   onClick={() => toggleZone(z.value)}
-                  aria-pressed={on}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${on ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]" : "border-[rgba(197,161,72,0.35)] text-[var(--greek-blue)] hover:bg-[var(--greek-cream)]"}`}
-                >
+                  aria-pressed={on} tone={on ? "on" : "idle"} className="px-3.5 py-1.5 text-xs font-semibold">
                   {z.label}
-                </button>
+                </GlassChoice>
               );
             })}
           </div>
@@ -625,29 +620,18 @@ function ImportDialog({
               const on = open.length > 0 && open.every((k) => selected.has(k));
               return (
                 <li key={`${p.title}${p.start}`} className="rounded-2xl border border-[rgba(197,161,72,0.25)] p-3 flex gap-3">
-                  <button type="button" onClick={() => open.length && toggle(open)} disabled={!open.length} aria-pressed={on} aria-label={`Sélectionner ${p.title}`} className="shrink-0 disabled:opacity-40">
-                    <CheckMark checked={on} className="w-5 h-5" />
-                  </button>
+                  <GlassCheckbox checked={on} disabled={!open.length} onChange={() => toggle(open)} aria-label={`Sélectionner ${p.title}`} />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-[var(--greek-blue)]">{p.title}</p>
                     <p className="text-xs text-[var(--text-muted)]">{rangeLabel(p.start, p.end)}</p>
                     <div className="flex flex-wrap gap-1 mt-2">
                       {p.items.map((h) => (
-                        <button
+                        <GlassChoice
                           key={h.import_key}
-                          type="button"
                           disabled={h.exists}
-                          onClick={() => toggle([h.import_key])}
-                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border transition-colors ${
-                            h.exists
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700 cursor-default"
-                              : selected.has(h.import_key)
-                                ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]"
-                                : "border-[rgba(197,161,72,0.35)] text-[var(--greek-blue)]"
-                          }`}
-                        >
+                          onClick={() => toggle([h.import_key])} tone={h.exists ? "right" : selected.has(h.import_key) ? "on" : "idle"} className="text-[11px] font-semibold px-2.5 py-1">
                           {getZoneLabel(h.zone)}{h.exists ? " · déjà là" : ""}
-                        </button>
+                        </GlassChoice>
                       ))}
                     </div>
                   </div>

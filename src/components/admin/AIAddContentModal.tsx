@@ -1,8 +1,10 @@
 "use client";
 
+import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
+import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import Emblem3D from "@/components/Emblem3D";
 import { useState, useEffect, useRef } from "react";
-import { X, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import PageLoader from "@/components/PageLoader";
 import { useSmoothPercent } from "./useSmoothPercent";
@@ -142,9 +144,7 @@ export default function AIAddContentModal({
             <Emblem3D kind="sparkles" size={30} float={false} onDark />
             <h3 className="font-bold text-lg">Ajouter du contenu avec l&apos;IA</h3>
           </div>
-          <button onClick={handleClose} className="group text-white/80 hover:text-white transition-colors">
-            <X size={20} className="transition-transform group-hover:scale-125" />
-          </button>
+          <GlassCloseButton variant="dark" onClick={handleClose} />
         </div>
 
         <div className="p-4 space-y-3">
@@ -172,31 +172,14 @@ export default function AIAddContentModal({
                 <label className="block text-xs font-bold text-gray-500 mb-1">
                   Que veux-tu ajouter ?
                 </label>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setKind("lesson")}
-                    disabled={chapters.length === 0}
-                    className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium border transition-colors disabled:opacity-40 ${
-                      kind === "lesson"
-                        ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]"
-                        : "bg-white text-gray-600 border-[rgba(197,161,72,0.3)] hover:bg-gray-50"
-                    }`}
-                  >
-                    Une leçon
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setKind("chapter")}
-                    className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
-                      kind === "chapter"
-                        ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]"
-                        : "bg-white text-gray-600 border-[rgba(197,161,72,0.3)] hover:bg-gray-50"
-                    }`}
-                  >
-                    Un chapitre
-                  </button>
-                </div>
+                <GlassSegmentedControl
+                  options={[
+                    ...(chapters.length ? [{ id: "lesson", label: "Une leçon" }] : []),
+                    { id: "chapter", label: "Un chapitre" },
+                  ]}
+                  value={kind}
+                  onChange={(id) => setKind(id as typeof kind)}
+                />
               </div>
 
               {/* Où l'insérer */}

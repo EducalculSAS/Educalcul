@@ -8,5 +8,6 @@ Ajouts Educalcul, repérés par « Educalcul: » dans le code (à reporter en ca
 - `data-glass-surface` et `data-glass-alone` (engine.ts) ;
 - `prepareGlassEngine` : le programme graphique est compilé à côté de la page, sans la bloquer ;
 - `QUALITY` : quelques dessins par image à l'ouverture d'une page, et moins de pixels si l'appareil ne suit pas (aussi dans controls/glass/runtime.ts).
-- `COHESION.on: false` : les boutons voisins ne fusionnent plus entre eux (formes cassées sur iPhone).
+- `sameRow` dans `cohere` : la fusion se fait seulement entre boutons côte à côte d'une même rangée ; jamais dans un menu (`data-glass-alone`) ni sur un panneau (`data-glass-surface`).
 - `glass-popup.tsx` n'est pas repris : redessiner le panneau à chaque image tombait à 30 images/s sur iPhone. Voir `ui/GlassPopover.tsx`.
+- `surfaceColorOf` superpose les fonds translucides (avant, un voile blanc à 5 % sur une carte sombre donnait un verre blanc) ; relecture des couleurs 700 ms après un changement de thème.

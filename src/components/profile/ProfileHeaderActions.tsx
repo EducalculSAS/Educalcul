@@ -78,7 +78,7 @@ export default function ProfileHeaderActions({
               {reportMessage.type === "error" ? <AlertTriangle className="w-4 h-4" /> : <CheckMark className="w-4 h-4" />}
               <span>{reportMessage.text}</span>
             </div>
-            <button onClick={() => setReportMessage(null)} className="font-bold">&times;</button>
+            <GlassCloseButton size="sm" onClick={() => setReportMessage(null)} aria-label="Fermer le message" />
           </div>
         </div>
       )}

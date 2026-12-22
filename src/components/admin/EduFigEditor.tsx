@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import { useMemo, useState } from "react";
 import { AlertTriangle, ArrowLeft, ArrowRight, ChevronDown, Code2, Copy, RotateCcw } from "lucide-react";
@@ -168,21 +169,12 @@ export default function EduFigEditor({
         <div className="min-w-0 space-y-4">
           <nav aria-label="Étapes" className="flex flex-wrap gap-1.5">
             {STEPS.map((s, i) => (
-              <button
+              <GlassChoice
                 key={s.id}
-                type="button"
                 onClick={() => setStep(s.id)}
-                aria-current={s.id === step ? "step" : undefined}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                  s.id === step
-                    ? "bg-[var(--greek-blue)] text-white"
-                    : i < stepIndex
-                      ? "bg-[var(--greek-cream)] text-[var(--greek-blue)]"
-                      : "border border-[rgba(197,161,72,0.35)] text-gray-500"
-                }`}
-              >
+                aria-current={s.id === step ? "step" : undefined} tone={s.id === step ? "on" : i < stepIndex ? "soft" : "idle"} className="px-3.5 py-1.5 text-xs font-semibold">
                 {s.label}
-              </button>
+              </GlassChoice>
             ))}
           </nav>
 
@@ -201,14 +193,9 @@ export default function EduFigEditor({
                 {EDUFIG_PRESETS.filter((p) => p.family === family).map((p) => {
                   const active = source.kind === "preset" && source.preset.id === p.id;
                   return (
-                    <button
+                    <GlassChoice
                       key={p.id}
-                      type="button"
-                      onClick={() => choose(p)}
-                      className={`group flex flex-col overflow-hidden rounded-2xl border text-left transition-colors ${
-                        active ? "border-[var(--greek-blue)] ring-2 ring-[var(--greek-blue)]/20" : "border-[rgba(197,161,72,0.3)] hover:border-[var(--greek-gold)]"
-                      }`}
-                    >
+                      onClick={() => choose(p)} tone={active ? "soft" : "idle"} shape="tile" lite className="group flex flex-col overflow-hidden text-left">
                       <span
                         aria-hidden
                         className="edu-fig ef-thumb !m-0 flex h-24 items-center justify-center bg-white p-1.5 dark:bg-[#111c31]"
@@ -218,7 +205,7 @@ export default function EduFigEditor({
                         <span className="block text-sm font-bold leading-tight text-[var(--greek-blue)]">{p.label}</span>
                         <span className="mt-0.5 block text-xs leading-snug text-gray-500 line-clamp-2">{p.description}</span>
                       </span>
-                    </button>
+                    </GlassChoice>
                   );
                 })}
               </div>
@@ -234,9 +221,7 @@ export default function EduFigEditor({
                       <h3 className="text-base font-bold text-[var(--greek-blue)]">{source.preset.label}</h3>
                       <p className="text-sm text-gray-500">{source.preset.description}</p>
                     </div>
-                    <button type="button" onClick={() => setStep("type")} className="shrink-0 text-xs font-semibold text-[var(--greek-blue)] underline-offset-2 hover:underline">
-                      Changer de figure
-                    </button>
+                    <GlassButton size="sm" variant="outline" onClick={() => setStep("type")}>Changer de figure</GlassButton>
                   </div>
                   {source.preset.params.length === 0 ? (
                     <p className="text-sm text-gray-500">Ce modèle n&apos;a pas de réglage. Passe à la présentation, ou modifie son code.</p>
@@ -277,10 +262,7 @@ export default function EduFigEditor({
                 <div className="rounded-2xl border border-[rgba(197,161,72,0.25)] p-4">
                   <p className="text-sm text-[var(--greek-blue)]">Cette figure est décrite par son code (étape 3).</p>
                   <p className="mt-1 text-xs text-gray-500">Pour la refaire avec des réglages simples, choisis un modèle : la figure actuelle sera remplacée.</p>
-                  <button type="button" onClick={() => setStep("type")} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--greek-blue)] hover:underline">
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Repartir d&apos;un modèle
-                  </button>
+                  <GlassButton size="sm" variant="outline" onClick={() => setStep("type")}><RotateCcw className="h-3.5 w-3.5" /> Repartir d&apos;un modèle</GlassButton>
                 </div>
               )}
             </section>

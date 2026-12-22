@@ -1,5 +1,6 @@
 "use client";
 
+import GlassIconButton from "@/components/ui/GlassIconButton";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -49,7 +50,7 @@ export default function SubjectAreasEditor({ areas, onSaved, onClose }: Props) {
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[1080] p-4 modal-overlay">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden border border-[rgba(197,161,72,0.25)]">
-        <div className="px-6 py-4 bg-gradient-to-r from-[var(--greek-blue)] to-blue-900 text-white flex justify-between items-center flex-shrink-0">
+        <div className="px-6 py-4 bg-gradient-to-r from-[var(--greek-blue)] to-[#1e3a8a] text-white flex justify-between items-center flex-shrink-0">
           <div>
             <h2 className="text-lg font-bold">Liste des domaines</h2>
             <p className="text-xs text-white/70">Proposés dans les cours et la génération</p>
@@ -67,14 +68,12 @@ export default function SubjectAreasEditor({ areas, onSaved, onClose }: Props) {
                 className="flex-1 px-3 py-2 border border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
                 aria-label={`Domaine ${i + 1}`}
               />
-              <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="p-1.5 text-gray-500 hover:text-[var(--greek-blue)] disabled:opacity-30" aria-label="Monter"><ArrowUp size={16} /></button>
-              <button type="button" onClick={() => move(i, i + 1)} disabled={i === draft.length - 1} className="p-1.5 text-gray-500 hover:text-[var(--greek-blue)] disabled:opacity-30" aria-label="Descendre"><ArrowDown size={16} /></button>
-              <button type="button" onClick={() => setDraft(draft.filter((_, k) => k !== i))} className="p-1.5 text-red-500 hover:text-red-700" aria-label="Supprimer"><Trash2 size={16} /></button>
+              <GlassIconButton icon={ArrowUp} size="sm" color="gray" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label="Monter" />
+              <GlassIconButton icon={ArrowDown} size="sm" color="gray" disabled={i === draft.length - 1} onClick={() => move(i, i + 1)} aria-label="Descendre" />
+              <GlassIconButton icon={Trash2} size="sm" color="red" onClick={() => setDraft(draft.filter((_, k) => k !== i))} aria-label="Supprimer" />
             </div>
           ))}
-          <button type="button" onClick={() => setDraft([...draft, ""])} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--greek-blue)] hover:underline pt-1">
-            <Plus size={14} /> Ajouter un domaine
-          </button>
+          <GlassButton size="sm" variant="outline" onClick={() => setDraft([...draft, ""])}><Plus size={14} /> Ajouter un domaine</GlassButton>
           <p className="text-xs text-gray-500 pt-2">
             Les cours déjà enregistrés gardent leur domaine, même s&apos;il n&apos;est plus dans la liste. Renommer un domaine ne change pas les cours existants.
           </p>

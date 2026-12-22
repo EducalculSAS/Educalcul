@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import GlassSwitch from "@/components/ui/GlassSwitch";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Megaphone, Pencil, Plus, Trash2 } from "lucide-react";
@@ -139,9 +140,7 @@ export default function CategoryManager({
             <span className="block text-sm font-semibold text-[var(--greek-blue)] mb-1.5">Couleur</span>
             <div className="flex gap-2 flex-wrap">
               {COLORS.map((c) => (
-                <button key={c} type="button" onClick={() => setDraft({ ...draft, color: c })} aria-label={`Couleur ${c}`} aria-pressed={draft.color === c}
-                  className={`w-8 h-8 rounded-full transition-transform ${draft.color === c ? "ring-2 ring-offset-2 ring-[var(--greek-blue)] scale-110" : "hover:scale-105"}`}
-                  style={{ background: c }} />
+                <GlassChoice key={c} onClick={() => setDraft({ ...draft, color: c })} aria-label={`Couleur ${c}`} aria-pressed={draft.color === c} tone={draft.color === c ? "on" : "idle"} lite style={{ "--bead": c } as React.CSSProperties} className="glass-bead w-8 h-8" />
               ))}
             </div>
           </div>

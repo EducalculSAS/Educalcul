@@ -3639,3 +3639,93 @@ html[data-theme="dark"] {
   --field-glass: inset 0 2px 6px rgba(0, 0, 0, 0.38), inset 0 -1px 1px rgba(255, 255, 255, 0.14);
 }
 :is(input, textarea):is([class*=" border-red-"], [class*=" border-green-"])[class] { border-color: revert-layer; }
+
+/* ── GlassChoice : réponses, étiquettes, filtres, tuiles, touches. Une couleur par état, la même partout ; le verre WebGL lit
+   `background-color`, la version CSS vient de `.liquid-glass-btn`. ── */
+.glass-choice {
+  --c-bg: rgba(15, 30, 58, 0.04);
+  --c-line: rgba(15, 30, 58, 0.2);
+  --c-ink: var(--greek-blue);
+  background-color: var(--c-bg);
+  border: 1px solid var(--c-line);
+  color: var(--c-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.glass-choice.is-on { --c-bg: rgba(15, 30, 58, 0.94); --c-line: rgba(255, 255, 255, 0.18); --c-ink: #fff; }
+.glass-choice.is-soft { --c-bg: rgba(197, 161, 72, 0.18); --c-line: var(--greek-gold); }
+.glass-choice.is-right { --c-bg: rgba(22, 163, 74, 0.16); --c-line: rgba(22, 163, 74, 0.7); --c-ink: #166534; }
+.glass-choice.is-wrong { --c-bg: rgba(220, 38, 38, 0.13); --c-line: rgba(220, 38, 38, 0.6); --c-ink: #b91c1c; }
+.glass-choice.is-dim { opacity: 0.5; }
+.glass-choice:is(.is-on, .is-right, .is-wrong) :is(.prose, .prose *, .katex, .katex *, .glass-choice-ink) { color: inherit !important; }
+.glass-choice:disabled { cursor: not-allowed; }
+.glass-choice:is(.is-idle, .is-on, .is-soft):disabled { opacity: 0.45; }
+.glass-choice:focus-visible { outline: 2px solid var(--greek-gold); outline-offset: 2px; }
+.glass-choice-pill { border-radius: 9999px; }
+.glass-choice-row { border-radius: var(--glass-r-field); text-align: left; }
+.glass-choice-tile { border-radius: var(--glass-r-card); }
+.glass-choice-key { border-radius: 0.8rem; touch-action: manipulation; }
+/* Une ligne ou une tuile gonfle de quelques points, pas de 3 % de sa largeur. */
+.glass-choice:is(.glass-choice-row, .glass-choice-tile):not([data-glass-ready]):is(:hover, :active) { scale: 1.012; }
+.glass-choice:disabled:not([data-glass-ready]) { scale: none; }
+.glass-choice-key:not([data-glass-ready]):active { scale: 1.12; z-index: 2; }
+html[data-theme="dark"] .glass-choice { --c-bg: rgba(255, 255, 255, 0.055); --c-line: rgba(255, 255, 255, 0.2); --c-ink: var(--dm-ink); }
+html[data-theme="dark"] .glass-choice.is-on { --c-bg: #254f93; --c-line: rgba(255, 255, 255, 0.24); --c-ink: #fff; }
+html[data-theme="dark"] .glass-choice.is-soft { --c-bg: rgba(197, 161, 72, 0.2); --c-line: rgba(222, 188, 104, 0.75); }
+html[data-theme="dark"] .glass-choice.is-right { --c-bg: rgba(34, 197, 94, 0.18); --c-line: rgba(74, 222, 128, 0.6); --c-ink: #86efac; }
+html[data-theme="dark"] .glass-choice.is-wrong { --c-bg: rgba(239, 68, 68, 0.18); --c-line: rgba(248, 113, 113, 0.6); --c-ink: #fca5a5; }
+/* Pastille de couleur (stylo, dossier, rubrique) : une bille de verre teintée. La couleur vient de `--bead`. */
+.glass-choice.glass-bead, html[data-theme="dark"] .glass-choice.glass-bead { --c-bg: var(--bead); --c-line: rgba(255, 255, 255, 0.55); }
+.glass-choice.glass-bead.is-on { box-shadow: 0 0 0 2px var(--greek-ivory, #fff), 0 0 0 4px var(--greek-gold); }
+
+/* Bouton radio : même verre creusé que les champs, un point doré quand il est choisi. */
+.glass-radio {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  border: 1px solid var(--field-line);
+  background-color: var(--field-bg);
+  box-shadow: var(--field-glass);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.glass-radio::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: radial-gradient(circle at 35% 28%, #f3dc9c, #c5a148 60%, #a07d28);
+  box-shadow: 0 1px 3px rgba(15, 30, 58, 0.35);
+  transform: scale(0);
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.glass-radio:checked { border-color: var(--greek-gold); }
+.glass-radio:checked::before { transform: scale(0.62); }
+.glass-radio:active::before { transform: scale(0.75); }
+.glass-radio:focus-visible { outline: 2px solid var(--greek-gold); outline-offset: 2px; }
+.glass-radio:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .glass-radio::before { transition: none; } }
+
+/* Trous à compléter (dans une phrase, un tableau ou une figure) : même verre que les champs. `is-figure` : le dessin reste clair en mode sombre. */
+.glass-slot {
+  outline: none;
+  color: var(--greek-blue);
+  background-color: var(--field-bg);
+  border: 1px solid var(--greek-gold);
+  box-shadow: var(--field-glass);
+  transition: background-color 0.2s ease, box-shadow 0.25s ease;
+}
+.glass-slot.is-figure {
+  color: #0f1e3a;
+  background-color: rgba(255, 252, 243, 0.95);
+  box-shadow: inset 0 2px 4px rgba(15, 30, 58, 0.14), inset 0 -1px 1px #fff;
+}
+.glass-slot:focus { box-shadow: var(--field-glass), 0 0 0 3px rgba(197, 161, 72, 0.28); }
+.glass-slot.is-ok { background-color: rgba(22, 163, 74, 0.18); border-color: #16a34a; }
+.glass-slot.is-ko { background-color: rgba(220, 38, 38, 0.15); border-color: #dc2626; }
+.glass-slot.is-figure.is-ok { background-color: #dcfce7; }
+.glass-slot.is-figure.is-ko { background-color: #fee2e2; }

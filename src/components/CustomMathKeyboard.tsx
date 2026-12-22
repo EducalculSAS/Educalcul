@@ -1,5 +1,7 @@
 "use client";
 
+import GlassIconButton from "@/components/ui/GlassIconButton";
+import GlassChoice from "@/components/ui/GlassChoice";
 import { useEffect, useRef, useState } from "react";
 import { Delete, ArrowLeft, ArrowRight, ChevronDown, CornerDownLeft, ArrowBigUp } from "lucide-react";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -281,16 +283,7 @@ export default function CustomMathKeyboard({
               onChange={setActiveTabId}
             />
           </div>
-          <button
-            type="button"
-            aria-label="Fermer le clavier"
-            onPointerDown={(e) => e.preventDefault()}
-            onClick={handleClose}
-            className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-transform hover:scale-110"
-            style={{ color: style.keyText }}
-          >
-            <ChevronDown className="w-5 h-5" />
-          </button>
+          <GlassIconButton icon={ChevronDown} onClick={handleClose} color={dark ? "white" : "navy"} aria-label="Fermer le clavier" />
         </div>
 
         {/* Touches */}
@@ -305,76 +298,62 @@ export default function CustomMathKeyboard({
               ? AZERTY_ROWS.map((row, i) => (
                   <div key={i} className="flex gap-1.5">
                     {i === 2 && (
-                      <button
-                        type="button"
+                      <GlassChoice
                         aria-label="Majuscule"
                         onPointerDown={(e) => e.preventDefault()}
                         onClick={() => setShiftOn((v) => !v)}
-                        className="flex-[1.4] h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
                         style={{
                           background: shiftOn ? style.accent : sideKeyBg,
                           color: shiftOn ? "#fff" : style.keyText,
-                        }}
-                      >
+                        }} shape="key" lite className="flex-[1.4] h-11 flex items-center justify-center">
                         <ArrowBigUp className="w-4 h-4" />
-                      </button>
+                      </GlassChoice>
                     )}
                     {row.map((letter) => {
                       const char = shiftOn ? letter.toUpperCase() : letter;
                       return (
-                        <button
+                        <GlassChoice
                           key={letter}
-                          type="button"
                           onPointerDown={handleLetterPointerDown(letter)}
                           onPointerMove={handleLetterPointerMove}
                           onPointerUp={handleLetterPointerUp}
                           onClick={handleLetterClick(letter)}
-                          className="flex-1 h-11 rounded-xl text-base font-semibold flex items-center justify-center transition-transform duration-100 active:scale-90 touch-none"
                           style={{
                             background: style.keyBg,
                             color: style.keyText,
-                            boxShadow: dark ? "0 1px 2px rgba(0,0,0,0.4)" : "0 1px 2px rgba(15,30,58,0.08), 0 1px 0 rgba(255,255,255,0.7) inset",
                             fontFamily: "var(--font-display)",
-                          }}
-                        >
+                          }} shape="key" lite className="flex-1 h-11 text-base font-semibold flex items-center justify-center touch-none">
                           {char}
-                        </button>
+                        </GlassChoice>
                       );
                     })}
                     {/* Effacer juste après la dernière lettre, comme Majuscule
                        juste avant la première, même rangée, même hauteur. */}
                     {i === 2 && (
-                      <button
-                        type="button"
+                      <GlassChoice
                         aria-label="Effacer"
                         onPointerDown={(e) => e.preventDefault()}
                         onClick={() => onKey({ label: "⌫", cmd: "deleteBackward" })}
-                        className="flex-[1.4] h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
-                        style={{ background: sideKeyBg, color: style.keyText }}
-                      >
+                        style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="flex-[1.4] h-11 flex items-center justify-center">
                         <Delete className="w-4 h-4" />
-                      </button>
+                      </GlassChoice>
                     )}
                   </div>
                 ))
               : (activeTab?.rows || []).map((row, i) => (
                   <div key={i} className="flex gap-1.5">
                     {row.map((key, j) => (
-                      <button
+                      <GlassChoice
                         key={j}
-                        type="button"
                         onPointerDown={(e) => e.preventDefault()}
                         onClick={() => onKey(key)}
-                        className={`flex-1 h-11 rounded-xl text-base font-semibold flex items-center justify-center transition-transform duration-100 active:scale-90 ${key.wide ? "flex-[2]" : ""}`}
                         style={{
                           background: style.keyBg,
                           color: style.keyText,
-                          boxShadow: dark ? "0 1px 2px rgba(0,0,0,0.4)" : "0 1px 2px rgba(15,30,58,0.08), 0 1px 0 rgba(255,255,255,0.7) inset",
                           fontFamily: "var(--font-display)",
-                        }}
-                      >
+                        }} shape="key" lite className={`flex-1 h-11 text-base font-semibold flex items-center justify-center ${key.wide ? "flex-[2]" : ""}`}>
                         {key.label}
-                      </button>
+                      </GlassChoice>
                     ))}
                   </div>
                 ))}
@@ -385,59 +364,44 @@ export default function CustomMathKeyboard({
              "Effacer" vit ici UNIQUEMENT pour les onglets non-ABC (pour ABC
              il est déjà dans la rangée de lettres, à côté de la dernière). */}
           <div className="flex gap-1.5">
-            <button
-              type="button"
+            <GlassChoice
               aria-label="Caractère précédent"
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => onKey({ label: "←", cmd: "moveToPreviousChar" })}
-              className="flex-1 h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
-              style={{ background: sideKeyBg, color: style.keyText }}
-            >
+              style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="flex-1 h-11 flex items-center justify-center">
               <ArrowLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
+            </GlassChoice>
+            <GlassChoice
               aria-label="Caractère suivant"
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => onKey({ label: "→", cmd: "moveToNextChar" })}
-              className="flex-1 h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
-              style={{ background: sideKeyBg, color: style.keyText }}
-            >
+              style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="flex-1 h-11 flex items-center justify-center">
               <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
+            </GlassChoice>
+            <GlassChoice
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => onKey({ label: "espace", text: " " })}
-              className={`h-11 rounded-xl text-sm font-semibold flex items-center justify-center transition-transform duration-100 active:scale-95 ${
+              style={{ background: style.keyBg, color: style.keyText }} shape="key" lite className={`h-11 text-sm font-semibold flex items-center justify-center ${
                 activeTab?.special === "abc" ? "flex-[4]" : "flex-[3]"
-              }`}
-              style={{ background: style.keyBg, color: style.keyText }}
-            >
+              }`}>
               espace
-            </button>
+            </GlassChoice>
             {activeTab?.special !== "abc" && (
-              <button
-                type="button"
+              <GlassChoice
                 aria-label="Effacer"
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => onKey({ label: "⌫", cmd: "deleteBackward" })}
-                className="flex-1 h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
-                style={{ background: sideKeyBg, color: style.keyText }}
-              >
+                style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="flex-1 h-11 flex items-center justify-center">
                 <Delete className="w-4 h-4" />
-              </button>
+              </GlassChoice>
             )}
-            <button
-              type="button"
+            <GlassChoice
               aria-label="Retour à la ligne"
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => onKey({ label: "↵", cmd: "addRowAfter" })}
-              className="flex-1 h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
-              style={{ background: style.accent, color: "#fff" }}
-            >
+              style={{ background: style.accent, color: "#fff" }} shape="key" lite className="flex-1 h-11 flex items-center justify-center">
               <CornerDownLeft className="w-4 h-4" />
-            </button>
+            </GlassChoice>
           </div>
         </div>
       </div>

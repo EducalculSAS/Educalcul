@@ -1,7 +1,10 @@
 "use client";
 
+import GlassIconButton from "@/components/ui/GlassIconButton";
+import GlassCloseButton from "@/components/ui/GlassCloseButton";
+import GlassButton from "@/components/ui/GlassButton";
 import { useMemo, useState } from "react";
-import { Table2, Shapes, Pencil, X } from "lucide-react";
+import { Table2, Shapes, Pencil } from "lucide-react";
 import TableEditorModal from "./TableEditorModal";
 import { decodeJsxSpec } from "@/lib/jsxFigure";
 import EduFigEditor from "./EduFigEditor";
@@ -44,39 +47,20 @@ export default function ContentInsertToolbar({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setShowTable(true)}
-          className="px-2 py-1 text-xs rounded-lg border border-[rgba(197,161,72,0.3)] text-gray-500 hover:bg-amber-50 flex items-center gap-1"
-        >
-          <Table2 size={12} /> Tableau
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowEduFig(true)}
-          className="px-2 py-1 text-xs rounded-lg border border-[var(--greek-blue)] bg-[var(--greek-blue)] text-white hover:opacity-90 flex items-center gap-1 font-semibold"
-        >
-          <Shapes size={12} /> Figure
-        </button>
+        <GlassButton size="sm" variant="outline" onClick={() => setShowTable(true)}><Table2 size={13} /> Tableau</GlassButton>
+        <GlassButton size="sm" variant="navy" onClick={() => setShowEduFig(true)}><Shapes size={13} /> Figure</GlassButton>
         {eduFigs.map((f, index) => (
           <span key={`edu-${index}`} className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 text-[11px] rounded-lg bg-blue-50 border border-blue-200 text-gray-600">
             Figure {index + 1}{f.fig.caption ? ` : ${f.fig.caption.slice(0, 24)}` : ""}
-            <button type="button" aria-label="Modifier la figure" className="p-0.5 hover:text-blue-600" onClick={() => setEditingEdu(index)}><Pencil size={11} /></button>
-            <button type="button" aria-label="Retirer la figure" className="p-0.5 hover:text-red-600" onClick={() => content && onReplace?.(content.replace(f.html, ""))}><X size={11} /></button>
+            <GlassIconButton icon={Pencil} size="sm" color="navy" onClick={() => setEditingEdu(index)} aria-label="Modifier la figure" />
+            <GlassCloseButton size="sm" onClick={() => content && onReplace?.(content.replace(f.html, ""))} aria-label="Retirer la figure" />
           </span>
         ))}
 
         {figures.map((figure, index) => (
           <span key={index} className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 text-[11px] rounded-lg bg-amber-50 border border-[rgba(197,161,72,0.3)] text-gray-600">
             Ancienne figure {index + 1} (à remplacer){figure.caption ? ` : ${figure.caption.slice(0, 24)}` : ""}
-            <button
-              type="button"
-              aria-label="Retirer la figure"
-              className="p-0.5 hover:text-red-600"
-              onClick={() => content && onReplace?.(content.replace(figure.html, ""))}
-            >
-              <X size={11} />
-            </button>
+            <GlassCloseButton size="sm" onClick={() => content && onReplace?.(content.replace(figure.html, ""))} aria-label="Retirer la figure" />
           </span>
         ))}
       </div>

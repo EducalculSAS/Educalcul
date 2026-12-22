@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import { useState } from "react";
 import LoaderDots from "@/components/LoaderDots";
 import { Clock, Repeat } from "lucide-react";
@@ -99,15 +100,12 @@ export default function EventEditor({
               const meta = getEventTypeMeta(t.value);
               const active = type === t.value;
               return (
-                <button
+                <GlassChoice
                   key={t.value}
-                  type="button"
                   onClick={() => setType(t.value)}
-                  aria-pressed={active}
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm border transition-all ${active ? "border-[var(--greek-blue)] bg-[rgba(15,30,58,0.05)] font-semibold text-[var(--greek-blue)]" : "border-[rgba(197,161,72,0.3)] text-[var(--text-muted)] hover:bg-[var(--greek-cream)]"}`}
-                >
+                  aria-pressed={active} tone={active ? "on" : "idle"} className="inline-flex items-center gap-2 px-3.5 py-2 text-sm">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ background: meta.color }} /> {t.label}
-                </button>
+                </GlassChoice>
               );
             })}
           </div>

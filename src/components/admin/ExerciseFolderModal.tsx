@@ -1,5 +1,6 @@
 "use client";
  
+import GlassChoice from "@/components/ui/GlassChoice";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { useEscapeKey } from "@/lib/useEscapeKey";
 import { FOLDER_COLORS, FOLDER_ICONS } from "@/components/admin/folderStyle";
@@ -100,19 +101,11 @@ export default function ExerciseFolderModal(props: ExerciseFolderModalProps) {
           </label>
           <div className="flex flex-wrap gap-2">
             {FOLDER_COLORS.map((color) => (
-              <button
+              <GlassChoice
                 key={color}
-                type="button"
                 onClick={() =>
                   setFolderFormData({ ...folderFormData, color })
-                }
-                className={`w-8 h-8 rounded-full transition-transform hover:scale-110 ${
-                  folderFormData.color === color
-                    ? "ring-2 ring-offset-2 ring-gray-400 scale-110"
-                    : ""
-                }`}
-                style={{ backgroundColor: color }}
-              />
+                } tone={folderFormData.color === color ? "on" : "idle"} lite style={{ "--bead": color } as React.CSSProperties} aria-label={`Couleur ${color}`} className="glass-bead w-8 h-8" />
             ))}
           </div>
         </div>
@@ -122,20 +115,13 @@ export default function ExerciseFolderModal(props: ExerciseFolderModalProps) {
           </label>
           <div className="flex flex-wrap gap-2">
             {FOLDER_ICONS.map(({ name, Icon }) => (
-              <button
+              <GlassChoice
                 key={name}
-                type="button"
                 onClick={() =>
                   setFolderFormData({ ...folderFormData, icon: name })
-                }
-                className={`w-9 h-9 rounded-full flex items-center justify-center bg-gray-50 transition-transform hover:scale-110 ${
-                  (folderFormData.icon || "folder") === name
-                    ? "ring-2 ring-[var(--greek-blue)] scale-110"
-                    : ""
-                }`}
-              >
+                } tone={(folderFormData.icon || "folder") === name ? "soft" : "idle"} lite aria-label={`Icône ${name}`} className="w-10 h-10 flex items-center justify-center">
                 <Icon size={18} style={{ color: folderFormData.color }} />
-              </button>
+              </GlassChoice>
             ))}
           </div>
         </div>

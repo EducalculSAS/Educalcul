@@ -600,8 +600,8 @@ export const PULL = {
  * every frame: do not tune them casually.
  */
 export const COHESION = {
-  // Educalcul: off. Stacked buttons (menus) turned into broken shapes on iPhone, and buttons melted into others hidden beneath a panel.
-  on: false,
+  // Educalcul: only between buttons side by side in the same row (see `sameRow`), never in a menu or on a pane.
+  on: true,
   /**
    * How soft the bridge is: `reach ×` the shorter glass's height, between `reachMin` and
    * `reachMax` px. Two glasses begin to melt once the gap between them is under this (it eases in
@@ -930,17 +930,50 @@ export const rgbCss = (c: Rgb) => `rgb(${Math.round(c[0] * 255)} ${Math.round(c[
 const isVisibleColor = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
 /** The colour an element sits on: the first ancestor with a painted background. */
+// Educalcul: see-through fills are laid over one another as the page shows them. A white veil at 5 % on a dark card is a dark surface:
+// taken alone, it turned the glass on it white.
+let layersCtx: CanvasRenderingContext2D | null | undefined
+const layered = new Map<string, string>()
+function composeLayers(layers: string[]): string {
+  const key = layers.join('|')
+  const known = layered.get(key)
+  if (known) return known
+  layersCtx ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
+  if (!layersCtx) return layers[0]
+  layersCtx.clearRect(0, 0, 1, 1)
+  for (const c of [...layers].reverse()) {
+    layersCtx.fillStyle = c
+    layersCtx.fillRect(0, 0, 1, 1)
+  }
+  const [r, g, b] = layersCtx.getImageData(0, 0, 1, 1).data
+  const out = `rgb(${r}, ${g}, ${b})`
+  if (layered.size > 400) layered.clear()
+  layered.set(key, out)
+  return out
+}
+/** `rgb(…)` with no alpha: nothing beneath it shows. Any other notation is laid over what is beneath, which changes nothing if it is opaque. */
+const OPAQUE = /^rgb\((?!.*\/)/
+
 export function surfaceColorOf(el: Element | null): string {
+  const layers: string[] = []
+  const add = (c: string) => {
+    layers.push(c)
+    return OPAQUE.test(c)
+  }
   for (let a = el; a; a = a.parentElement) {
     const c = getComputedStyle(a).backgroundColor
-    if (isVisibleColor(c)) return c
+    if (isVisibleColor(c) && add(c)) return composeLayers(layers)
     // Educalcul: a pane drawn by the engine, or a gradient, says which colour it amounts to.
     if (a.hasAttribute('data-glass-surface')) {
       const own = getComputedStyle(a).getPropertyValue('--glass-surface').trim()
-      if (own) return own
+      if (own) {
+        layers.push(own)
+        return composeLayers(layers)
+      }
     }
   }
-  return getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'black' : 'white'
+  layers.push(getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'black' : 'white')
+  return composeLayers(layers)
 }
 
 /** The lens is designed 120 units tall; every optic below is in those units. */
@@ -2534,6 +2567,21 @@ function createEngine(): GlassEngine | null {
     out.push((under !== over ? over > under : a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING) ? 1 : 0, join)
   }
   /**
+   * Educalcul: buttons melt only with their neighbours in the same row of the same small group. Stacked buttons turned into broken
+   * shapes on iPhone, and a button could melt into one hidden beneath a panel.
+   */
+  const sameRow = (a: Melt, b: Melt, gap: number) => {
+    // Overlapping by more than a swell: one lies over the other (a bar over the scrolled page), they are not neighbours.
+    if (gap < -12 || Math.abs(a.y - b.y) > Math.min(a.hy, b.hy) * 0.5) return false
+    let group: Element | null = a.host
+    // Two steps up: the button's own wrapper, then the row.
+    for (let up = 0; up < 2 && group; up++) {
+      group = group.parentElement
+      if (group?.contains(b.host)) return true
+    }
+    return false
+  }
+  /**
    * Measures every button on screen and works out each one's neighbours. `lensOf` holds the lenses
    * already read this frame; any other is read now. Returns the views whose neighbours (as their
    * shaders take them) changed, and those whose `near` changed, which must paint what lies behind again.
@@ -2566,7 +2614,7 @@ function createEngine(): GlassEngine | null {
         const k = soft * (1 - smooth(0.5, 1, gap / soft))
         // Joined from the moment the bridge forms (half of `soft` apart), fully once it has some body
         // (a quarter of `soft` apart); for the light, by as much as COHESION.light lets it run on.
-        if (k > 0.05) found.push({ b, gap, k, join: (1 - smooth(soft / 4, soft / 2, gap)) * clamp(COHESION.light) })
+        if (k > 0.05 && sameRow(a, b, gap)) found.push({ b, gap, k, join: (1 - smooth(soft / 4, soft / 2, gap)) * clamp(COHESION.light) })
       }
       found.sort((p, q) => p.gap - q.gap)
       const values: number[] = []
@@ -3563,7 +3611,14 @@ function createEngine(): GlassEngine | null {
     true,
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
-  new MutationObserver(invalidateAll).observe(document.documentElement, {
+  // Educalcul: and once more when the page's own colour transitions are over, or the glass keeps a colour from halfway.
+  let settled = 0
+  const themeChanged = () => {
+    invalidateAll()
+    window.clearTimeout(settled)
+    settled = window.setTimeout(invalidateAll, 700)
+  }
+  new MutationObserver(themeChanged).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })

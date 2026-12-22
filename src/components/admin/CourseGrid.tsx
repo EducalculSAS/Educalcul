@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import GlassButton from "@/components/ui/GlassButton";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import FolderEmblem from "@/components/child/FolderEmblem";
@@ -70,12 +71,7 @@ export default function CourseGrid(props: CourseGridProps) {
           <div className="flex flex-col items-center justify-center">
             <Emblem3D kind="folder" size={72} className="mb-3" />
             <p>Ce dossier est vide</p>
-            <button
-              onClick={() => setIsFolderModalOpen(true)}
-              className="mt-4 text-[var(--greek-blue)] font-medium hover:underline"
-            >
-              Créer un dossier
-            </button>
+            <GlassButton size="sm" variant="outline" onClick={() => setIsFolderModalOpen(true)}>Créer un dossier</GlassButton>
           </div>
         </div>
       )}

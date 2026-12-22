@@ -351,12 +351,7 @@ function OptionRow({ option, selected, onToggle, edit }: {
           {edit && (
             <GlassIconButton icon={Trash2} onClick={edit.onDelete} color="red" size="sm" aria-label="Supprimer l'option" />
           )}
-          <button type="button" onClick={() => onToggle(!selected)}
-            className="relative w-11 h-6 rounded-full transition-colors"
-            style={{ background: selected ? "var(--greek-gold)" : "rgba(15,30,58,0.12)" }}>
-            <span className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform"
-              style={{ transform: selected ? "translateX(20px)" : "translateX(0)" }} />
-          </button>
+          <GlassSwitch checked={selected} onChange={onToggle} label={option.label} />
         </div>
       </div>
       {edit && (
@@ -386,7 +381,6 @@ function Configurator({ onChoose, processing, ctaLabel, pricing, edit }: {
   const total = configPrice(cfg, pricing);
   const aiOption = pricing.ai_options.find(o => o.id === cfg.ai) ?? pricing.ai_options[0];
   const aiActualPrice = Math.round(aiOption.basePrice * mult * 100) / 100;
-  const aiIdx = pricing.ai_options.findIndex(o => o.id === cfg.ai);
 
   const updateOption = (idx: number, patch: Partial<PricingOption>) => {
     const opts = [...pricing.options];
@@ -437,20 +431,7 @@ function Configurator({ onChoose, processing, ctaLabel, pricing, edit }: {
               </span>
             )}
           </div>
-          <div className="flex rounded-xl overflow-hidden" style={{ border: "1.5px solid var(--greek-border)" }}>
-            {pricing.ai_options.map((o, i) => (
-              <button key={o.id} onClick={() => setCfg(c => ({ ...c, ai: o.id as AIId }))}
-                className="flex-1 py-2.5 text-center transition-all"
-                style={{
-                  background: i <= aiIdx ? "var(--greek-blue)" : "#fff",
-                  color: i <= aiIdx ? (i === aiIdx ? "var(--greek-gold)" : "rgba(255,255,255,0.6)") : "var(--text-muted)",
-                  fontSize: "0.7rem", fontWeight: 600,
-                  borderRight: i < pricing.ai_options.length - 1 ? "1px solid rgba(255,255,255,0.15)" : "none",
-                }}>
-                {o.label}
-              </button>
-            ))}
-          </div>
+          <GlassSegmentedControl size="sm" className="w-full" options={pricing.ai_options.map((o) => ({ id: o.id, label: o.label }))} value={cfg.ai} onChange={(id) => setCfg((c) => ({ ...c, ai: id as AIId }))} />
           {edit && (
             <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
               {pricing.ai_options.map((o, i) => (

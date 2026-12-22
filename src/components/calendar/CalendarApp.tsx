@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import type { Proposal } from "@/components/calendar/AiPlanDialog";
@@ -295,16 +296,12 @@ export default function CalendarApp({
                 const meta = getEventTypeMeta(f.id);
                 const on = !hidden.has(f.id);
                 return (
-                  <button
+                  <GlassChoice
                     key={f.id}
-                    type="button"
                     aria-pressed={on}
-                    onClick={() => setHidden((h) => { const n = new Set(h); if (n.has(f.id)) n.delete(f.id); else n.add(f.id); return n; })}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${on ? "border-transparent" : "border-gray-200 opacity-50 line-through"}`}
-                    style={on ? { background: `color-mix(in srgb, ${meta.color} 14%, transparent)`, color: meta.color.startsWith("var") ? "var(--greek-blue)" : meta.color } : undefined}
-                  >
+                    onClick={() => setHidden((h) => { const n = new Set(h); if (n.has(f.id)) n.delete(f.id); else n.add(f.id); return n; })} className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium ${on ? "" : "opacity-50 line-through"}`}>
                     <span className="w-2 h-2 rounded-full" style={{ background: meta.color }} /> {f.label}
-                  </button>
+                  </GlassChoice>
                 );
               })}
               <GlassButton onClick={() => setHideDone((v) => !v)} variant={hideDone ? "navy" : "ghost"} size="sm">
@@ -527,7 +524,7 @@ function WeekGrid({
               <span className="text-[11px] font-bold text-[var(--greek-bronze)]">{DAYS_SHORT[i]}</span>
               <span className={`text-lg font-bold ${isToday ? "text-[var(--greek-gold)]" : "text-[var(--greek-blue)]"}`}>{fromIso(iso).getDate()}</span>
             </button>
-            {list.length === 0 && <button type="button" onClick={() => onOpenDay(iso)} className="flex-1 min-h-[36px] rounded-2xl border border-dashed border-[rgba(197,161,72,0.25)] text-xs text-[var(--text-muted)] hover:bg-[var(--greek-cream)]">Libre</button>}
+            {list.length === 0 && <GlassChoice onClick={() => onOpenDay(iso)} shape="row" lite className="flex-1 min-h-[36px] text-xs !text-center">Libre</GlassChoice>}
             {list.map((ev) => {
               const meta = getEventTypeMeta(ev.event_type);
               const tickable = !ev.isVirtual && ["revision", "devoir", "event"].includes(ev.event_type);

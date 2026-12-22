@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import { useState } from "react";
 import { Flag, Send, Undo2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -230,21 +231,12 @@ export default function MathadorGame({ day, initialStreak, initialResult }: { da
             const on = selectedA === tile.id;
             const hit = tile.value === target;
             return (
-              <button
+              <GlassChoice
                 key={tile.id}
-                type="button"
                 onClick={() => handleTileClick(tile)}
-                aria-pressed={on}
-                className={`w-12 h-14 sm:w-16 sm:h-16 rounded-2xl font-bold text-xl sm:text-2xl tabular-nums flex items-center justify-center transition-transform active:translate-y-1 ${on ? "-translate-y-1" : ""}`}
-                style={{
-                  background: hit ? "#dcfce7" : on ? "linear-gradient(180deg,#f8e3a0,#dcb650)" : "linear-gradient(180deg,#ffffff,#f1e6cc)",
-                  color: "var(--greek-blue)",
-                  border: `2px solid ${hit ? "#16a34a" : on ? "#a8842c" : "rgba(197,161,72,0.55)"}`,
-                  boxShadow: `0 5px 0 ${hit ? "#16a34a" : on ? "#a8842c" : "#c9b27c"}`,
-                }}
-              >
+                aria-pressed={on} tone={hit ? "right" : on ? "on" : "idle"} shape="tile" className="w-12 h-14 sm:w-16 sm:h-16 font-bold text-xl sm:text-2xl tabular-nums flex items-center justify-center">
                 {tile.value}
-              </button>
+              </GlassChoice>
             );
           })}
         </div>
@@ -254,24 +246,15 @@ export default function MathadorGame({ day, initialStreak, initialResult }: { da
           {OPS.map(({ op, label, name, points }) => {
             const on = selectedOp === op;
             return (
-              <button
+              <GlassChoice
                 key={op}
-                type="button"
                 disabled={selectedA === null}
                 onClick={() => { setSelectedOp(op); setHint(null); }}
                 aria-pressed={on}
-                aria-label={`${name}, ${points} point${points > 1 ? "s" : ""}`}
-                className="w-14 h-14 rounded-full font-bold text-2xl flex flex-col items-center justify-center leading-none disabled:opacity-35 transition-transform active:translate-y-0.5"
-                style={{
-                  background: on ? "var(--greek-blue)" : "#fff",
-                  color: on ? "var(--greek-gold)" : "var(--greek-blue)",
-                  border: "2px solid var(--greek-blue)",
-                  boxShadow: on ? "0 3px 0 #060d1c" : "0 3px 0 rgba(15,30,58,0.35)",
-                }}
-              >
+                aria-label={`${name}, ${points} point${points > 1 ? "s" : ""}`} tone={on ? "on" : "idle"} className="w-14 h-14 font-bold text-2xl flex flex-col items-center justify-center leading-none">
                 <span>{label}</span>
                 <span className="text-[9px] font-semibold opacity-80 mt-0.5">{points} pt{points > 1 ? "s" : ""}</span>
-              </button>
+              </GlassChoice>
             );
           })}
         </div>

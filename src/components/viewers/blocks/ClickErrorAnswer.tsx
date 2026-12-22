@@ -1,5 +1,6 @@
 "use client";
  
+import GlassChoice, { type GlassTone } from "@/components/ui/GlassChoice";
 import type { AnswerValue } from "@/types/answers";
 import { renderLatexInHTML } from "@/lib/katexLoader";
 import { type Block } from "@/components/admin/ExerciseBuilder";
@@ -19,25 +20,18 @@ export default function ClickErrorAnswer(props: ClickErrorAnswerProps) {
     <div className="space-y-2">
     {(block.steps || []).map((step, i) => {
       const selected = answer === i;
-      let cls = selected
-        ? "border-[var(--greek-blue)] bg-[var(--greek-blue)]/5"
-        : "border-gray-200 bg-white hover:border-[var(--greek-blue)]";
+      let tone: GlassTone = selected ? "on" : "idle";
       if (isSubmitted) {
         const correctIdx = parseInt(String(revealed[block.id]?.correctAnswer ?? ""), 10);
-        if (i === correctIdx) cls = "border-green-500 bg-green-50";
-        else if (selected) cls = "border-red-500 bg-red-50";
-        else cls = "border-gray-200 bg-white opacity-60";
+        tone = i === correctIdx ? "right" : selected ? "wrong" : "dim";
       }
       return (
-        <button
+        <GlassChoice
           key={i}
-          type="button"
           disabled={isSubmitted}
-          onClick={() => handleBlockAnswerChange(block.id, i)}
-          className={`w-full text-left px-3 py-2.5 rounded-lg border-2 text-sm font-mono transition-colors disabled:cursor-not-allowed ${cls}`}
-        >
+          onClick={() => handleBlockAnswerChange(block.id, i)} tone={tone} shape="row" aria-pressed={selected} className="w-full px-4 py-3 text-sm font-mono">
           <span dangerouslySetInnerHTML={{ __html: renderLatexInHTML(step) }} />
-        </button>
+        </GlassChoice>
       );
     })}
   </div>

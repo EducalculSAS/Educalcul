@@ -1,10 +1,12 @@
 "use client";
 
+import GlassCloseButton from "@/components/ui/GlassCloseButton";
+import GlassChoice from "@/components/ui/GlassChoice";
 import { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Eye, Heart, Lock, Megaphone, MessageCircle, Pin, Plus, Search, Settings2, Sparkles, X } from "lucide-react";
+import { Eye, Heart, Lock, Megaphone, MessageCircle, Pin, Plus, Search, Settings2, Sparkles } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import { relativeTime } from "@/lib/relativeTime";
@@ -191,9 +193,7 @@ export default function ForumApp({ role }: { role: ForumRole }) {
                 className="w-full pl-10 pr-9 py-2.5 rounded-full border border-[rgba(197,161,72,0.3)] bg-[var(--greek-cream)]/60 text-sm outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/25"
               />
               {search && (
-                <button type="button" onClick={() => setSearch("")} aria-label="Effacer la recherche" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                  <X className="w-4 h-4" />
-                </button>
+                <GlassCloseButton size="sm" className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setSearch("")} aria-label="Effacer la recherche" />
               )}
             </label>
             <GlassButton variant="navy" size="sm" onClick={() => setComposerOpen(true)}>
@@ -300,20 +300,15 @@ function CategoryButton({
   active: boolean; onClick: () => void; label: string; count: number; color: string | null; locked?: boolean; audience?: string;
 }) {
   return (
-    <button
-      type="button"
+    <GlassChoice
       onClick={onClick}
-      aria-current={active ? "page" : undefined}
-      className={`shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-sm text-left transition-colors ${
-        active ? "bg-[var(--greek-cream)] ring-1 ring-[var(--greek-gold)] text-[var(--greek-blue)] font-semibold" : "text-[var(--greek-blue)] hover:bg-[var(--greek-cream)]/70"
-      }`}
-    >
+      aria-current={active ? "page" : undefined} tone={active ? "soft" : "idle"} className={`shrink-0 lg:w-full flex items-center gap-2.5 px-3.5 py-2 text-sm text-left ${active ? "font-semibold" : ""}`}>
       <span className="w-2 h-2 rounded-full shrink-0" style={{ background: color || "var(--greek-gold)" }} />
       <span className="flex-1 font-medium whitespace-nowrap lg:whitespace-normal">{label}</span>
       {locked && <Megaphone className="w-3.5 h-3.5 shrink-0 text-[var(--greek-bronze)]" aria-label="Publication réservée à l'équipe" />}
       {audience && <span className="text-[10px] font-semibold shrink-0 text-[var(--text-muted)]">{audience}</span>}
       <span className="text-xs tabular-nums shrink-0 text-[var(--text-muted)]">{count}</span>
-    </button>
+    </GlassChoice>
   );
 }
 

@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import { CALIA_OPTICS, LiquidLayer } from "@/components/ui/LiquidGlass";
 import { getSpeechRecognitionCtor, type SpeechRecognitionLike } from "@/types/speech";
 import React, { useState, useRef, useEffect, useCallback } from "react";
@@ -622,7 +623,7 @@ export default function AITutor() {
                   {homework && (
                     <div className="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-[11px]" style={{ background: "rgba(197,161,72,0.12)", color: "rgba(240,237,232,0.85)" }}>
                       <span className="truncate">Devoir en photo : Calia te guide sans donner la réponse</span>
-                      <button type="button" onClick={leaveHomework} className="shrink-0 underline opacity-80 hover:opacity-100">Quitter</button>
+                      <GlassChoice onClick={leaveHomework} className="shrink-0 px-3 py-1 text-xs !text-inherit">Quitter</GlassChoice>
                     </div>
                   )}
                   <div className="flex gap-2">

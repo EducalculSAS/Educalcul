@@ -1,5 +1,6 @@
 "use client";
 
+import GlassIconButton from "@/components/ui/GlassIconButton";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { Minus, Sparkles, X } from "lucide-react";
@@ -58,18 +59,7 @@ export default function ContentGenerationFullModal() {
               </p>
             </div>
           </div>
-          <button
-            onClick={isFinished ? () => dismiss(generation.id) : minimize}
-            className="group text-white/70 hover:text-white transition-colors p-2 relative z-10 flex-shrink-0"
-            aria-label={isFinished ? "Fermer" : "Réduire"}
-            title={isFinished ? "Fermer" : "Réduire (la génération continue en arrière-plan)"}
-          >
-            {isFinished ? (
-              <X size={22} className="transition-transform group-hover:scale-125" />
-            ) : (
-              <Minus size={22} className="transition-transform group-hover:scale-125" />
-            )}
-          </button>
+          <GlassIconButton icon={isFinished ? X : Minus} color="white" className="relative z-10" onClick={isFinished ? () => dismiss(generation.id) : minimize} aria-label={isFinished ? "Fermer" : "Réduire (la génération continue en arrière-plan)"} />
         </div>
 
         <div className="p-12 flex flex-col items-center justify-center min-h-[400px] bg-gray-50 flex-1">

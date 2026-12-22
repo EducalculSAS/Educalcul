@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import GlassRange from "@/components/ui/GlassRange";
 import Emblem3D from "@/components/Emblem3D";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -287,7 +288,7 @@ export default function ExerciseFromPhotoModal({ onGenerate, onGenerateBatch, on
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[1060] p-4 modal-overlay">
       <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-[rgba(197,161,72,0.25)]">
-        <div className="px-8 py-6 bg-gradient-to-r from-[var(--greek-blue)] to-blue-900 text-white flex justify-between items-center flex-shrink-0">
+        <div className="px-8 py-6 bg-gradient-to-r from-[var(--greek-blue)] to-[#1e3a8a] text-white flex justify-between items-center flex-shrink-0">
           <div className="flex items-center gap-3">
             <Emblem3D kind="sparkles" size={48} float={false} onDark />
             <div>
@@ -331,9 +332,7 @@ export default function ExerciseFromPhotoModal({ onGenerate, onGenerateBatch, on
                     ))}
                   </ul>
                   {batch.every((it) => it.status === "done" || it.status === "error") && (
-                    <button type="button" onClick={() => setBatch(null)} className="text-xs font-semibold text-[var(--greek-blue)] hover:underline">
-                      Envoyer d&apos;autres photos
-                    </button>
+                    <GlassButton size="sm" variant="outline" onClick={() => setBatch(null)}>Envoyer d&apos;autres photos</GlassButton>
                   )}
                 </div>
               ) : reading ? (
@@ -343,20 +342,17 @@ export default function ExerciseFromPhotoModal({ onGenerate, onGenerateBatch, on
                   <p className="text-sm text-gray-600">Lecture de l&apos;exercice en cours...</p>
                 </div>
               ) : (
-                <button
-                  type="button"
+                <GlassChoice
                   onClick={() => fileRef.current?.click()}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
                     e.preventDefault();
                     pickFiles(Array.from(e.dataTransfer.files ?? []));
-                  }}
-                  className="w-full flex flex-col items-center gap-3 py-14 rounded-2xl border-2 border-dashed border-[rgba(197,161,72,0.5)] bg-white hover:border-[var(--greek-gold)] hover:shadow-lg transition-all"
-                >
+                  }} shape="tile" lite className="w-full flex flex-col items-center gap-3 py-14 !border-2 !border-dashed">
                   <Upload className="text-[var(--greek-blue)]" size={32} />
                   <span className="font-bold text-[var(--greek-blue)]">{onGenerateBatch ? "Choisir une ou plusieurs photos, ou les déposer ici" : "Choisir une photo ou déposer une image"}</span>
                   <span className="text-sm text-gray-500">Tu peux aussi coller une capture d&apos;écran avec Ctrl+V</span>
-                </button>
+                </GlassChoice>
               )}
               <p className="text-xs text-gray-500">
                 Cadre bien l&apos;énoncé, les consignes et les questions. Par défaut, l&apos;exercice est une copie fidèle (rien
@@ -370,9 +366,7 @@ export default function ExerciseFromPhotoModal({ onGenerate, onGenerateBatch, on
                 <div className="flex-1">
                   <label className={labelClass}>Titre</label>
                   <input className={fieldClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Aire et périmètre" />
-                  <button type="button" onClick={reset} className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--greek-blue)] hover:underline">
-                    <RefreshCw size={12} /> Choisir une autre image
-                  </button>
+                  <GlassButton size="sm" variant="outline" onClick={reset}><RefreshCw size={12} /> Choisir une autre image</GlassButton>
                 </div>
               </div>
 
@@ -424,20 +418,12 @@ export default function ExerciseFromPhotoModal({ onGenerate, onGenerateBatch, on
                     [true, "Copie fidèle", "Mêmes énoncés, mêmes nombres, mêmes figures : rien n'est inventé. Tu modifies ensuite."],
                     [false, "Variante", "Mêmes types de questions mais d'autres valeurs, des questions en plus."],
                   ] as const).map(([value, label, hint]) => (
-                    <button
+                    <GlassChoice
                       key={label}
-                      type="button"
-                      onClick={() => setCopyMode(value)}
-                      style={{
-                        background: copyMode === value ? "var(--greek-blue)" : "#fff",
-                        color: copyMode === value ? "#fff" : "var(--greek-blue)",
-                        borderColor: copyMode === value ? "var(--greek-blue)" : "rgba(197,161,72,0.25)",
-                      }}
-                      className="text-left px-4 py-3 rounded-xl border-2 transition-all"
-                    >
+                      onClick={() => setCopyMode(value)} tone={copyMode === value ? "on" : "idle"} shape="row" className="px-4 py-3">
                       <span className="block text-sm font-bold">{label}</span>
                       <span className="block text-xs opacity-80 mt-0.5">{hint}</span>
-                    </button>
+                    </GlassChoice>
                   ))}
                 </div>
               </div>
@@ -468,19 +454,11 @@ export default function ExerciseFromPhotoModal({ onGenerate, onGenerateBatch, on
                 <label className={labelClass}>Difficulté</label>
                 <div className="flex gap-2">
                   {([["easy", "Facile"], ["medium", "Moyen"], ["hard", "Difficile"]] as const).map(([v, l]) => (
-                    <button
+                    <GlassChoice
                       key={v}
-                      type="button"
-                      onClick={() => setParams({ ...params, difficulty: v })}
-                      style={{
-                        background: params.difficulty === v ? "var(--greek-blue)" : "#fff",
-                        color: params.difficulty === v ? "#fff" : "var(--greek-blue)",
-                        borderColor: params.difficulty === v ? "var(--greek-blue)" : "rgba(197,161,72,0.25)",
-                      }}
-                      className="flex-1 py-2.5 text-sm font-bold rounded-xl border-2 transition-all"
-                    >
+                      onClick={() => setParams({ ...params, difficulty: v })} tone={params.difficulty === v ? "on" : "idle"} className="flex-1 py-2.5 text-sm font-bold">
                       {l}
-                    </button>
+                    </GlassChoice>
                   ))}
                 </div>
               </div>
@@ -507,19 +485,11 @@ export default function ExerciseFromPhotoModal({ onGenerate, onGenerateBatch, on
                 <label className={labelClass}>Énoncé commun</label>
                 <div className="flex gap-2">
                   {([["contextual", "Avec mise en situation"], ["simple", "Questions directes"]] as const).map(([v, l]) => (
-                    <button
+                    <GlassChoice
                       key={v}
-                      type="button"
-                      onClick={() => setParams({ ...params, exerciseType: v })}
-                      style={{
-                        background: params.exerciseType === v ? "var(--greek-blue)" : "#fff",
-                        color: params.exerciseType === v ? "#fff" : "var(--greek-blue)",
-                        borderColor: params.exerciseType === v ? "var(--greek-blue)" : "rgba(197,161,72,0.25)",
-                      }}
-                      className="flex-1 py-2.5 text-sm font-bold rounded-xl border-2 transition-all"
-                    >
+                      onClick={() => setParams({ ...params, exerciseType: v })} tone={params.exerciseType === v ? "on" : "idle"} className="flex-1 py-2.5 text-sm font-bold">
                       {l}
-                    </button>
+                    </GlassChoice>
                   ))}
                 </div>
               </div>

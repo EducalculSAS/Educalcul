@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import { useState } from "react";
 import { Plus, Minus, Sparkles, Loader2 } from "lucide-react";
 import { renderLatexInHTML } from "@/lib/katexLoader";
@@ -125,18 +126,11 @@ export default function TableEditorModal({
         {/* Type selector */}
         <div className="flex flex-wrap gap-2">
           {(Object.keys(TYPE_LABELS) as TableType[]).map((t) => (
-            <button
+            <GlassChoice
               key={t}
-              type="button"
-              onClick={() => changeType(t)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                tableType === t
-                  ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]"
-                  : "border-[rgba(197,161,72,0.3)] text-gray-600 hover:bg-amber-50"
-              }`}
-            >
+              onClick={() => changeType(t)} tone={tableType === t ? "on" : "idle"} className="px-3.5 py-1.5 text-xs font-medium">
               {TYPE_LABELS[t]}
-            </button>
+            </GlassChoice>
           ))}
         </div>
 
@@ -196,14 +190,11 @@ export default function TableEditorModal({
                       {(tableType === "sign" || tableType === "variation") && (
                         <div className="flex flex-wrap gap-0.5 mt-1 justify-center">
                           {SYMBOLS.map((s) => (
-                            <button
+                            <GlassChoice
                               key={s}
-                              type="button"
-                              onClick={() => insertSymbol(rIdx, cIdx, s)}
-                              className="text-[10px] px-1 rounded hover:bg-amber-100 text-gray-500"
-                            >
+                              onClick={() => insertSymbol(rIdx, cIdx, s)} lite className="text-[11px] min-w-6 px-1.5 py-0.5">
                               {s}
-                            </button>
+                            </GlassChoice>
                           ))}
                         </div>
                       )}
@@ -217,18 +208,10 @@ export default function TableEditorModal({
 
         {/* Row/column controls */}
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={addColumn} aria-label="Ajouter une colonne" className="px-2 py-1 text-xs rounded-lg border border-[rgba(197,161,72,0.3)] hover:bg-amber-50 flex items-center gap-1">
-            <Plus size={12} /> Colonne
-          </button>
-          <button type="button" onClick={removeColumn} aria-label="Supprimer une colonne" className="px-2 py-1 text-xs rounded-lg border border-[rgba(197,161,72,0.3)] hover:bg-amber-50 flex items-center gap-1">
-            <Minus size={12} /> Colonne
-          </button>
-          <button type="button" onClick={addRow} aria-label="Ajouter une ligne" className="px-2 py-1 text-xs rounded-lg border border-[rgba(197,161,72,0.3)] hover:bg-amber-50 flex items-center gap-1">
-            <Plus size={12} /> Ligne
-          </button>
-          <button type="button" onClick={removeRow} aria-label="Supprimer une ligne" className="px-2 py-1 text-xs rounded-lg border border-[rgba(197,161,72,0.3)] hover:bg-amber-50 flex items-center gap-1">
-            <Minus size={12} /> Ligne
-          </button>
+          <GlassButton size="sm" variant="outline" onClick={addColumn}><Plus size={12} aria-label="Ajouter" /> Colonne</GlassButton>
+          <GlassButton size="sm" variant="outline" onClick={removeColumn}><Minus size={12} aria-label="Supprimer" /> Colonne</GlassButton>
+          <GlassButton size="sm" variant="outline" onClick={addRow}><Plus size={12} aria-label="Ajouter" /> Ligne</GlassButton>
+          <GlassButton size="sm" variant="outline" onClick={removeRow}><Minus size={12} aria-label="Supprimer" /> Ligne</GlassButton>
         </div>
 
         {/* Preview */}

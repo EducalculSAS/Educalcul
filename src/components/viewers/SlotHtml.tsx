@@ -114,14 +114,14 @@ export default function SlotHtml({ html, values, disabled, expected, submitted, 
         return (
           <input
             key={b.n}
-            data-keep-light
+            data-keep-light={b.inSvg ? "" : undefined}
             type="text"
             autoComplete="off"
             disabled={disabled}
             value={value}
             onChange={(e) => setValue(b.n, e.target.value)}
             aria-label={`Réponse ${b.n}`}
-            className="absolute text-center font-bold outline-none transition-colors"
+            className={`glass-slot absolute text-center font-bold ${b.inSvg ? "is-figure" : ""} is-${state}`}
             style={{
               left: b.left,
               top: b.top,
@@ -129,12 +129,8 @@ export default function SlotHtml({ html, values, disabled, expected, submitted, 
               height: b.height,
               minWidth: 0,
               padding: "0 2px",
-              borderRadius: b.inSvg ? 6 : 8,
+              borderRadius: b.inSvg ? 7 : 11,
               fontSize: b.inSvg ? Math.max(12, Math.min(17, b.height * 0.62)) : "inherit",
-              color: "#0f1e3a",
-              border: `${state === "idle" ? "1.5px dashed" : "2px solid"} ${state === "ok" ? "#16a34a" : state === "ko" ? "#dc2626" : "#c89f36"}`,
-              background: state === "ok" ? "#dcfce7" : state === "ko" ? "#fee2e2" : "rgba(255,255,255,0.92)",
-              boxShadow: "0 1px 4px rgba(15,30,58,0.08)",
             }}
           />
         );

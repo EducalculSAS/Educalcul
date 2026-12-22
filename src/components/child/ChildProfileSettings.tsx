@@ -1,5 +1,6 @@
 "use client";
 
+import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import CheckMark from "@/components/ui/CheckMark";
 import DashboardHero from "@/components/DashboardHero";
 import Emblem3D from "@/components/Emblem3D";
@@ -149,7 +150,7 @@ export default function ChildProfileSettings({
         <div className={`p-4 rounded-xl flex items-center gap-3 text-sm font-medium mb-6 ${message.type === "success" ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
           {message.type === "success" ? <CheckMark className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
           {message.text}
-          <button className="ml-auto font-bold text-lg leading-none" onClick={() => setMessage(null)} aria-label="Fermer le message">×</button>
+          <GlassCloseButton size="sm" className="ml-auto" onClick={() => setMessage(null)} aria-label="Fermer le message" />
         </div>
       )}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import GlassIconButton from "@/components/ui/GlassIconButton";
 import CheckMark from "@/components/ui/CheckMark";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import LoaderDots from "@/components/LoaderDots";
@@ -219,9 +220,7 @@ export default function Inscription() {
         type={showPwd ? "text" : "password"}
         value={password} onChange={setPassword} placeholder="••••••••" autoComplete="new-password" required
         rightEl={
-          <button type="button" onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={showPwd} className="opacity-50 hover:opacity-100 transition-opacity" style={{ color: "var(--text-muted)" }}>
-            {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
+          <GlassIconButton size="sm" color="gray" icon={showPwd ? EyeOff : Eye} onClick={() => setShowPwd(v => !v)} aria-label={showPwd ? "Masquer le mot de passe" : "Afficher le mot de passe"} />
         }
       >
         <PasswordStrength password={password} />
@@ -233,9 +232,7 @@ export default function Inscription() {
         type={showPwd2 ? "text" : "password"}
         value={confirmPassword} onChange={setConfirmPassword} placeholder="••••••••" autoComplete="new-password" required
         rightEl={
-          <button type="button" onClick={() => setShowPwd2(v => !v)} aria-label={showPwd2 ? "Masquer la confirmation" : "Afficher la confirmation"} aria-pressed={showPwd2} className="opacity-50 hover:opacity-100 transition-opacity" style={{ color: "var(--text-muted)" }}>
-            {showPwd2 ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
+          <GlassIconButton size="sm" color="gray" icon={showPwd2 ? EyeOff : Eye} onClick={() => setShowPwd2(v => !v)} aria-label={showPwd2 ? "Masquer la confirmation" : "Afficher la confirmation"} />
         }
       />
     </div>,

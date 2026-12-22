@@ -1,5 +1,6 @@
 "use client";
 
+import GlassRadio from "@/components/ui/GlassRadio";
 import CheckMark from "@/components/ui/CheckMark";
 import { renderUserText } from "@/lib/katexLoader";
 import { useEffect, useState } from "react";
@@ -161,12 +162,10 @@ export default function PlacementQuizPanel() {
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     {q.options.map((opt, i) => (
                       <label key={i} className="flex items-center gap-2">
-                        <input
-                          type="radio"
+                        <GlassRadio
                           name={`correct-${q.id}`}
                           checked={q.correct_index === i}
                           onChange={() => updateLocal(q.id, { correct_index: i })}
-                          className="shrink-0"
                         />
                         <input
                           value={opt}

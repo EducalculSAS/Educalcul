@@ -186,7 +186,7 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
     mf.style.fontFamily = "var(--font-display)";
     mf.style.minHeight = "48px";
     mf.style.setProperty("--smart-fence-color", "var(--greek-blue)");
-    mf.style.setProperty("--caret-color", "var(--greek-blue)");
+    mf.style.setProperty("--caret-color", "var(--greek-gold)");
     mf.style.setProperty("--selection-background-color", "rgba(197,161,72,0.25)");
     mf.style.setProperty("--selection-color", "var(--text-dark)");
     mf.style.setProperty("--highlight-color", "var(--text-dark)");

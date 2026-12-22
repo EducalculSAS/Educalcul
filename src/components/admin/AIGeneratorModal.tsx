@@ -1,5 +1,7 @@
 "use client";
 
+import GlassSwitch from "@/components/ui/GlassSwitch";
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useState } from "react";
@@ -126,8 +128,6 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
     }
   };
 
-  const navy = "var(--greek-blue)";
-  const gold = "var(--greek-gold)";
 
   const difficultyOptions = [
     { id: "easy", label: "Facile", color: "#10b981" },
@@ -261,7 +261,7 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
                     <select
                       value={params.level}
                       onChange={(e) => setParams({ ...params, level: e.target.value })}
-                      className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/30 transition-all appearance-none font-medium text-gray-800"
+                      className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/30 transition-all font-medium text-gray-800"
                       aria-label="Niveau scolaire"
                     >
                       {SCHOOL_LEVELS.map((level) => (
@@ -270,9 +270,6 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
                         </option>
                       ))}
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                      ▼
-                    </div>
                   </div>
                 </Card>
 
@@ -282,7 +279,7 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
                     <select
                       value={params.subjectArea}
                       onChange={(e) => setParams({ ...params, subjectArea: e.target.value })}
-                      className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/30 transition-all appearance-none font-medium text-gray-800"
+                      className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/30 transition-all font-medium text-gray-800"
                       aria-label="Domaine mathématique"
                     >
                       {subjectAreas.map((s) => (
@@ -291,9 +288,6 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
                         </option>
                       ))}
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                      ▼
-                    </div>
                   </div>
                 </Card>
 
@@ -339,19 +333,11 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
                     {DURATIONS.map((d) => {
                       const active = params.durationPerLesson === d;
                       return (
-                        <button
+                        <GlassChoice
                           key={d}
-                          type="button"
-                          onClick={() => setParams({ ...params, durationPerLesson: d })}
-                          className="py-2 text-xs font-bold rounded-lg border-2 transition-all"
-                          style={{
-                            background: active ? navy : "#fff",
-                            color: active ? "#fff" : "#6b7280",
-                            borderColor: active ? navy : "#e5e7eb",
-                          }}
-                        >
+                          onClick={() => setParams({ ...params, durationPerLesson: d })} tone={active ? "on" : "idle"} className="py-2 text-xs font-bold">
                           {d}min
-                        </button>
+                        </GlassChoice>
                       );
                     })}
                   </div>
@@ -363,21 +349,13 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
                     {languageLevelOptions.map((opt) => {
                       const active = params.languageLevel === opt.id;
                       return (
-                        <button
+                        <GlassChoice
                           key={opt.id}
-                          type="button"
                           onClick={() =>
                             setParams({ ...params, languageLevel: opt.id })
-                          }
-                          className="py-2 text-xs font-bold rounded-lg border-2 transition-all"
-                          style={{
-                            background: active ? navy : "#fff",
-                            color: active ? "#fff" : "#6b7280",
-                            borderColor: active ? navy : "#e5e7eb",
-                          }}
-                        >
+                          } tone={active ? "on" : "idle"} className="py-2 text-xs font-bold">
                           {opt.label}
-                        </button>
+                        </GlassChoice>
                       );
                     })}
                   </div>
@@ -390,20 +368,11 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
                   {difficultyOptions.map((diff) => {
                     const active = params.difficulty === diff.id;
                     return (
-                      <button
+                      <GlassChoice
                         key={diff.id}
-                        type="button"
-                        onClick={() => setParams({ ...params, difficulty: diff.id })}
-                        className="py-2.5 px-4 rounded-xl border-2 font-semibold transition-all text-sm"
-                        style={{
-                          background: active ? `${diff.color}15` : "#fff",
-                          color: active ? diff.color : "#9ca3af",
-                          borderColor: active ? diff.color : "#e5e7eb",
-                          boxShadow: active ? `0 1px 2px ${diff.color}20` : "none",
-                        }}
-                      >
+                        onClick={() => setParams({ ...params, difficulty: diff.id })} tone={active ? "on" : "idle"} className="py-2.5 px-4 font-semibold text-sm">
                         {diff.label}
-                      </button>
+                      </GlassChoice>
                     );
                   })}
                 </div>
@@ -415,16 +384,9 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
                   {contentStyleOptions.map((opt) => {
                     const active = params.contentStyle === opt.id;
                     return (
-                      <button
+                      <GlassChoice
                         key={opt.id}
-                        type="button"
-                        onClick={() => setParams({ ...params, contentStyle: opt.id })}
-                        className="py-3 px-4 rounded-xl border-2 transition-all text-left"
-                        style={{
-                          background: active ? `${gold}15` : "#fff",
-                          borderColor: active ? gold : "#e5e7eb",
-                        }}
-                      >
+                        onClick={() => setParams({ ...params, contentStyle: opt.id })} tone={active ? "soft" : "idle"} shape="tile" className="py-3 px-4 text-left">
                         <div
                           className="font-bold text-sm"
                           style={{ color: active ? "var(--greek-blue)" : "#6b7280" }}
@@ -434,7 +396,7 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
                         <div className="text-[11px] text-gray-400 mt-0.5">
                           {opt.desc}
                         </div>
-                      </button>
+                      </GlassChoice>
                     );
                   })}
                 </div>
@@ -442,39 +404,10 @@ export default function AIGeneratorModal({ type, onGenerate, onClose, progress, 
 
               {/* Include exercises toggle */}
               <Card icon={<ListChecks size={14} />} label="Mini-exercices interactifs">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setParams({ ...params, includeExercises: !params.includeExercises })
-                  }
-                  className="w-full flex items-center justify-between px-4 py-3 rounded-xl border-2 transition-all"
-                  style={{
-                    background: params.includeExercises ? `${gold}15` : "#f9fafb",
-                    borderColor: params.includeExercises ? gold : "#e5e7eb",
-                  }}
-                >
-                  <span
-                    className="font-medium text-sm"
-                    style={{
-                      color: params.includeExercises ? "var(--greek-blue)" : "#6b7280",
-                    }}
-                  >
-                    Inclure 2-3 mini-exercices par leçon
-                  </span>
-                  <div
-                    className="w-12 h-6 rounded-full relative transition-colors"
-                    style={{
-                      background: params.includeExercises ? gold : "#d1d5db",
-                    }}
-                  >
-                    <div
-                      className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all"
-                      style={{
-                        left: params.includeExercises ? "26px" : "2px",
-                      }}
-                    />
-                  </div>
-                </button>
+                <label className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-[rgba(197,161,72,0.25)] cursor-pointer">
+                <span className="font-medium text-sm text-[var(--greek-blue)]">Inclure 2-3 mini-exercices par leçon</span>
+                <GlassSwitch checked={params.includeExercises} onChange={(includeExercises) => setParams({ ...params, includeExercises })} label="Inclure 2-3 mini-exercices par leçon" />
+              </label>
               </Card>
 
               {/* Additional Instructions */}

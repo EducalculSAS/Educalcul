@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import GlassRange from "@/components/ui/GlassRange";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
@@ -135,7 +136,7 @@ export default function ExerciseGeneratorModal({
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[1060] p-4 modal-overlay">
       <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-[rgba(197,161,72,0.25)]">
         {/* Navy hero header */}
-        <div className="px-8 py-6 bg-gradient-to-r from-[var(--greek-blue)] to-blue-900 text-white flex justify-between items-center flex-shrink-0 relative overflow-hidden">
+        <div className="px-8 py-6 bg-gradient-to-r from-[var(--greek-blue)] to-[#1e3a8a] text-white flex justify-between items-center flex-shrink-0 relative overflow-hidden">
           <div className="absolute inset-0 opacity-10 pattern-grid-lg pointer-events-none" />
           <div className="flex items-center gap-3 relative z-10">
             <Emblem3D kind="sparkles" size={48} float={false} onDark />
@@ -211,11 +212,8 @@ export default function ExerciseGeneratorModal({
                 Quel type d&apos;exercice veux-tu créer ?
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => handleTypeSelect("simple")}
-                  className="p-6 rounded-2xl border-2 border-[rgba(197,161,72,0.25)] bg-white hover:border-[var(--greek-gold)] hover:shadow-lg transition-all text-left group"
-                >
+                <GlassChoice
+                  onClick={() => handleTypeSelect("simple")} shape="tile" className="p-6 text-left group">
                   <div className="w-14 h-14 rounded-2xl bg-[var(--greek-blue)]/10 flex items-center justify-center mb-4 group-hover:bg-[var(--greek-blue)] transition-colors">
                     <Calculator
                       className="w-7 h-7 text-[var(--greek-blue)] group-hover:text-[var(--greek-gold)] transition-colors"
@@ -227,13 +225,10 @@ export default function ExerciseGeneratorModal({
                   <p className="text-sm text-gray-500">
                     Calculs directs, questions courtes
                   </p>
-                </button>
+                </GlassChoice>
 
-                <button
-                  type="button"
-                  onClick={() => handleTypeSelect("contextual")}
-                  className="p-6 rounded-2xl border-2 border-[rgba(197,161,72,0.25)] bg-white hover:border-[var(--greek-gold)] hover:shadow-lg transition-all text-left group"
-                >
+                <GlassChoice
+                  onClick={() => handleTypeSelect("contextual")} shape="tile" className="p-6 text-left group">
                   <div className="w-14 h-14 rounded-2xl bg-[var(--greek-blue)]/10 flex items-center justify-center mb-4 group-hover:bg-[var(--greek-blue)] transition-colors">
                     <FileText
                       className="w-7 h-7 text-[var(--greek-blue)] group-hover:text-[var(--greek-gold)] transition-colors"
@@ -245,7 +240,7 @@ export default function ExerciseGeneratorModal({
                   <p className="text-sm text-gray-500">
                     Introduction, mise en situation, problème long
                   </p>
-                </button>
+                </GlassChoice>
               </div>
             </div>
           ) : (
@@ -295,20 +290,12 @@ export default function ExerciseGeneratorModal({
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {BLOCK_TYPE_OPTIONS.map((opt) => (
-                    <button
+                    <GlassChoice
                       key={opt.value}
-                      type="button"
                       title={opt.description}
-                      onClick={() => setParams({ ...params, blockType: opt.value })}
-                      style={{
-                        background: params.blockType === opt.value ? "var(--greek-blue)" : "#fff",
-                        color: params.blockType === opt.value ? "#fff" : "var(--greek-blue)",
-                        borderColor: params.blockType === opt.value ? "var(--greek-blue)" : "rgba(197,161,72,0.25)",
-                      }}
-                      className="px-3 py-2.5 text-xs font-bold rounded-xl border-2 transition-all text-left"
-                    >
+                      onClick={() => setParams({ ...params, blockType: opt.value })} tone={params.blockType === opt.value ? "on" : "idle"} shape="row" className="px-3.5 py-2.5 text-xs font-bold">
                       {opt.label}
-                    </button>
+                    </GlassChoice>
                   ))}
                 </div>
               </div>
@@ -362,33 +349,16 @@ export default function ExerciseGeneratorModal({
                     { v: "medium", l: "Moyen" },
                     { v: "hard", l: "Difficile" },
                   ].map((d) => (
-                    <button
+                    <GlassChoice
                       key={d.v}
-                      type="button"
                       onClick={() =>
                         setParams({
                           ...params,
                           difficulty: d.v as "easy" | "medium" | "hard",
                         })
-                      }
-                      style={{
-                        background:
-                          params.difficulty === d.v
-                            ? "var(--greek-blue)"
-                            : "#fff",
-                        color:
-                          params.difficulty === d.v
-                            ? "#fff"
-                            : "var(--greek-blue)",
-                        borderColor:
-                          params.difficulty === d.v
-                            ? "var(--greek-blue)"
-                            : "rgba(197,161,72,0.25)",
-                      }}
-                      className="flex-1 py-2.5 text-sm font-bold rounded-xl border-2 transition-all"
-                    >
+                      } tone={params.difficulty === d.v ? "on" : "idle"} className="flex-1 py-2.5 text-sm font-bold">
                       {d.l}
-                    </button>
+                    </GlassChoice>
                   ))}
                 </div>
               </div>

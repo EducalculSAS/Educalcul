@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import { useState } from "react";
 import { XCircle } from "lucide-react";
@@ -18,17 +19,12 @@ export default function MiniExercise({ exercise }: { exercise: LevelExercise }) 
         {exercise.choices.map((c) => {
           const state = picked === null ? "idle" : c === exercise.answer ? "right" : c === picked ? "wrong" : "idle";
           return (
-            <button
+            <GlassChoice
               key={c}
-              type="button"
               disabled={picked !== null}
-              onClick={() => setPicked(c)}
-              className={`rounded-2xl border-2 px-4 py-3 text-base font-bold transition-colors
-                ${state === "right" ? "border-green-600 bg-green-50 text-green-800" : state === "wrong" ? "border-red-500 bg-red-50 text-red-700" : "border-[rgba(197,161,72,0.25)] bg-white text-[var(--greek-blue)] hover:border-[var(--greek-gold)]"}
-                ${picked === null ? "cursor-pointer" : "cursor-default"}`}
-            >
+              onClick={() => setPicked(c)} tone={state === "right" || state === "wrong" ? state : "idle"} shape="row" className="px-4 py-3 text-base font-bold !text-center">
               <span dangerouslySetInnerHTML={{ __html: renderUserText(c) }} />
-            </button>
+            </GlassChoice>
           );
         })}
       </div>

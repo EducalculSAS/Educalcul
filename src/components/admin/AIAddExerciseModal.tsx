@@ -1,5 +1,6 @@
 "use client";
 
+import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import Emblem3D from "@/components/Emblem3D";
 import { useState, useEffect, useRef } from "react";
 import { Plus } from "lucide-react";
@@ -145,27 +146,14 @@ export default function AIAddExerciseModal({
                 <label className="block text-xs font-bold text-gray-500 mb-1">
                   Que veux-tu ajouter ?
                 </label>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setKind("block")}
-                    disabled={pages.length === 0}
-                    className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium border transition-colors disabled:opacity-40 ${
-                      kind === "block" ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]" : "bg-white text-gray-600 border-[rgba(197,161,72,0.3)] hover:bg-gray-50"
-                    }`}
-                  >
-                    Un bloc / une question
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setKind("page")}
-                    className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
-                      kind === "page" ? "bg-[var(--greek-blue)] text-white border-[var(--greek-blue)]" : "bg-white text-gray-600 border-[rgba(197,161,72,0.3)] hover:bg-gray-50"
-                    }`}
-                  >
-                    Une page
-                  </button>
-                </div>
+                <GlassSegmentedControl
+                  options={[
+                    ...(pages.length ? [{ id: "block", label: "Un bloc / une question" }] : []),
+                    { id: "page", label: "Une page" },
+                  ]}
+                  value={kind}
+                  onChange={(id) => setKind(id as typeof kind)}
+                />
               </div>
 
               {kind === "block" && (

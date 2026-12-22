@@ -1,5 +1,7 @@
 "use client";
  
+import GlassRadio from "@/components/ui/GlassRadio";
+import GlassChoice from "@/components/ui/GlassChoice";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { GripVertical, ChevronDown, ChevronRight, Sparkles, ListPlus, ClipboardPaste, Copy, Trash2, Shuffle, Plus } from "lucide-react";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -430,8 +432,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                   {block.type === "true_false" && (
                     <div className="flex gap-4">
                       <label className="flex items-center gap-2">
-                        <input
-                          type="radio"
+                        <GlassRadio
                           name={`correct-${block.id}`}
                           checked={block.correctAnswer === "true"}
                           onChange={() =>
@@ -443,8 +444,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                         <span className="text-sm">Vrai</span>
                       </label>
                       <label className="flex items-center gap-2">
-                        <input
-                          type="radio"
+                        <GlassRadio
                           name={`correct-${block.id}`}
                           checked={block.correctAnswer === "false"}
                           onChange={() =>
@@ -573,16 +573,13 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                     const meta = BLOCK_TYPE_META[t]!;
                     const Icon = meta.icon;
                     return (
-                      <button
+                      <GlassChoice
                         key={t}
-                        type="button"
                         onClick={() => addBlock(page.id, t)}
-                        title={meta.description}
-                        className="flex items-center gap-2 p-2.5 border border-[rgba(197,161,72,0.25)] rounded-lg text-left hover:border-[var(--greek-blue)] hover:bg-[var(--greek-blue)]/5 transition-colors"
-                      >
+                        title={meta.description} shape="row" className="flex items-center gap-2 px-3 py-2.5">
                         <Icon size={16} className="text-[var(--greek-blue)] shrink-0" />
                         <span className="text-xs font-medium text-gray-700">{meta.label}</span>
-                      </button>
+                      </GlassChoice>
                     );
                   })}
                 </div>

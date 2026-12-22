@@ -1,5 +1,7 @@
 "use client";
 
+import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useState } from "react";
@@ -374,16 +376,7 @@ export default function AdminEmailsClient({
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
               <h3 className="font-bold text-[var(--greek-blue)]">{editTmpl.name}</h3>
               <div className="flex items-center gap-3">
-                <div className="flex bg-gray-100 rounded-lg p-1">
-                  <button onClick={() => setEditTab("content")}
-                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${editTab === "content" ? "bg-white shadow text-[var(--greek-blue)]" : "text-gray-400 hover:text-gray-600"}`}>
-                    Contenu
-                  </button>
-                  <button onClick={() => setEditTab("html")}
-                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${editTab === "html" ? "bg-white shadow text-[var(--greek-blue)]" : "text-gray-400 hover:text-gray-600"}`}>
-                    HTML complet
-                  </button>
-                </div>
+                <GlassSegmentedControl size="sm" options={[{ id: "content", label: "Contenu" }, { id: "html", label: "HTML complet" }]} value={editTab} onChange={(id) => setEditTab(id as typeof editTab)} />
                 <GlassIconButton icon={X} onClick={() => setEditTmpl(null)} color="gray" aria-label="Fermer" />
               </div>
             </div>
@@ -490,12 +483,11 @@ export default function AdminEmailsClient({
                         {siteUsers.filter(u =>
                           !userSearch || `${u.first_name} ${u.last_name} ${u.email}`.toLowerCase().includes(userSearch.toLowerCase())
                         ).map(u => (
-                          <button key={u.id} type="button"
-                            onClick={() => setSendForm({ ...sendForm, selectedUserId: String(u.id) })}
-                            className={`w-full text-left px-3 py-2.5 text-sm flex items-center justify-between hover:bg-gray-50 ${sendForm.selectedUserId === String(u.id) ? "bg-blue-50 text-[var(--greek-blue)]" : "text-gray-700"}`}>
+                          <GlassChoice key={u.id}
+                            onClick={() => setSendForm({ ...sendForm, selectedUserId: String(u.id) })} tone={sendForm.selectedUserId === String(u.id) ? "on" : "idle"} shape="row" lite className="w-full px-3 py-2.5 text-sm flex items-center justify-between gap-2">
                             <span className="font-medium">{u.first_name} {u.last_name}</span>
                             <span className="text-xs text-gray-400">{u.email}</span>
-                          </button>
+                          </GlassChoice>
                         ))}
                       </div>
                       {sendForm.selectedUserId && (
@@ -588,12 +580,11 @@ export default function AdminEmailsClient({
                     {siteUsers.filter(u =>
                       !userSearch || `${u.first_name} ${u.last_name} ${u.email}`.toLowerCase().includes(userSearch.toLowerCase())
                     ).map(u => (
-                      <button key={u.id} type="button"
-                        onClick={() => setNewForm({ ...newForm, selectedUserId: String(u.id) })}
-                        className={`w-full text-left px-3 py-2.5 text-sm flex items-center justify-between hover:bg-gray-50 transition-colors ${newForm.selectedUserId === String(u.id) ? "bg-blue-50 text-[var(--greek-blue)]" : "text-gray-700"}`}>
+                      <GlassChoice key={u.id}
+                        onClick={() => setNewForm({ ...newForm, selectedUserId: String(u.id) })} tone={newForm.selectedUserId === String(u.id) ? "on" : "idle"} shape="row" lite className="w-full px-3 py-2.5 text-sm flex items-center justify-between gap-2">
                         <span className="font-medium">{u.first_name} {u.last_name}</span>
                         <span className="text-xs text-gray-400">{u.email}</span>
-                      </button>
+                      </GlassChoice>
                     ))}
                   </div>
                   {newForm.selectedUserId && (

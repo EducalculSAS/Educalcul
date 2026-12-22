@@ -1,11 +1,12 @@
 ﻿"use client";
 
-import CheckMark from "@/components/ui/CheckMark";
+import GlassRadio from "@/components/ui/GlassRadio";
+import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import type { ContentMetadata } from "@/components/admin/ExerciseBuilder";
 import { useState, useEffect, useRef } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
-import { Plus, Trash2, GripVertical, Circle, Lightbulb, Sparkles, Copy, ListPlus, ShieldCheck } from "lucide-react";
+import { Plus, Trash2, GripVertical, Lightbulb, Sparkles, Copy, ListPlus, ShieldCheck } from "lucide-react";
 
 import AISectionEditModal from "./AISectionEditModal";
 import AIAddQuizModal from "./AIAddQuizModal";
@@ -393,28 +394,11 @@ export default function QuizBuilder({
                     <div className="space-y-2 pl-2">
                       {question.options?.map((option, optIndex) => (
                         <div key={optIndex} className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              toggleCorrectAnswer(question.id, option)
-                            }
-                            className={`p-1 rounded-full transition-colors ${
-                              (
-                                Array.isArray(question.correctAnswer)
-                                  ? question.correctAnswer.includes(option)
-                                  : question.correctAnswer === option
-                              )
-                                ? "text-green-500 bg-green-50"
-                                : "text-gray-300 hover:text-gray-400"
-                            }`}
-                            title="Marquer comme bonne réponse"
-                          >
-                            {question.type === "multiple_choice" ? (
-                              <CheckMark size={20} />
-                            ) : (
-                              <Circle size={20} />
-                            )}
-                          </button>
+                          {question.type === "multiple_choice" ? (
+<GlassCheckbox checked={Array.isArray(question.correctAnswer) ? question.correctAnswer.includes(option) : question.correctAnswer === option} onChange={() => toggleCorrectAnswer(question.id, option)} title="Marquer comme bonne réponse" aria-label="Bonne réponse" />
+) : (
+<GlassRadio checked={Array.isArray(question.correctAnswer) ? question.correctAnswer.includes(option) : question.correctAnswer === option} onChange={() => toggleCorrectAnswer(question.id, option)} title="Marquer comme bonne réponse" aria-label="Bonne réponse" />
+)}
 
                           <input
                             type="text"

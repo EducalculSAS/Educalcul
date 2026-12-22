@@ -1,5 +1,7 @@
 "use client";
 
+import GlassRadio from "@/components/ui/GlassRadio";
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useEscapeKey } from "@/lib/useEscapeKey";
@@ -330,11 +332,9 @@ function ExportModal({ users, title, onClose }: { users: User[]; title: string; 
               </span>
             )}
           </div>
-          <button
+          <GlassChoice
             disabled={isSingle && loadingHistory}
-            onClick={() => { downloadCSV(users, `${filename}.csv`, loginHistory ?? undefined); onClose(); }}
-            className="w-full flex items-center gap-3 px-5 py-3.5 border border-[rgba(197,161,72,0.3)] rounded-xl hover:bg-green-50 hover:border-green-200 transition-colors text-left disabled:opacity-50"
-          >
+            onClick={() => { downloadCSV(users, `${filename}.csv`, loginHistory ?? undefined); onClose(); }} shape="row" className="w-full flex items-center gap-3 px-5 py-3.5">
             <div className="w-9 h-9 rounded-lg bg-green-100 flex items-center justify-center shrink-0">
               <Table size={18} className="text-green-600" />
             </div>
@@ -342,12 +342,10 @@ function ExportModal({ users, title, onClose }: { users: User[]; title: string; 
               <p className="font-semibold text-sm text-gray-800">Fichier CSV</p>
               <p className="text-xs text-gray-400">{isSingle ? "Profil + historique complet des connexions" : "Compatible Excel, Google Sheets"}</p>
             </div>
-          </button>
-          <button
+          </GlassChoice>
+          <GlassChoice
             disabled={isSingle && loadingHistory}
-            onClick={() => { openPDF(users, title, loginHistory ?? undefined); onClose(); }}
-            className="w-full flex items-center gap-3 px-5 py-3.5 border border-[rgba(197,161,72,0.3)] rounded-xl hover:bg-red-50 hover:border-red-200 transition-colors text-left disabled:opacity-50"
-          >
+            onClick={() => { openPDF(users, title, loginHistory ?? undefined); onClose(); }} shape="row" className="w-full flex items-center gap-3 px-5 py-3.5">
             <div className="w-9 h-9 rounded-lg bg-red-100 flex items-center justify-center shrink-0">
               <FileText size={18} className="text-red-500" />
             </div>
@@ -355,16 +353,14 @@ function ExportModal({ users, title, onClose }: { users: User[]; title: string; 
               <p className="font-semibold text-sm text-gray-800">Fichier PDF</p>
               <p className="text-xs text-gray-400">{isSingle ? "Fiche + tableau des connexions" : "Mise en page Educalcul avec logo"}</p>
             </div>
-          </button>
-          <button
+          </GlassChoice>
+          <GlassChoice
             disabled={isSingle && loadingHistory}
             onClick={() => {
               downloadCSV(users, `${filename}.csv`, loginHistory ?? undefined);
               setTimeout(() => openPDF(users, title, loginHistory ?? undefined), 300);
               onClose();
-            }}
-            className="w-full flex items-center gap-3 px-5 py-3.5 bg-[var(--greek-blue)] rounded-xl hover:bg-blue-900 transition-colors text-left disabled:opacity-50"
-          >
+            }} tone="on" shape="row" className="w-full flex items-center gap-3 px-5 py-3.5">
             <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
               <Download size={18} className="text-white" />
             </div>
@@ -372,7 +368,7 @@ function ExportModal({ users, title, onClose }: { users: User[]; title: string; 
               <p className="font-semibold text-sm text-white">Télécharger les deux</p>
               <p className="text-xs text-white/60">CSV + PDF en une seule fois</p>
             </div>
-          </button>
+          </GlassChoice>
         </div>
       </div>
     </div>
@@ -820,26 +816,22 @@ export default function AdminUsersClient({
                       <label className={labelCls}>Facturation</label>
                       <div className="flex flex-col gap-2 mt-1">
                         <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
-                          <input
-                            type="radio"
+                          <GlassRadio
                             name="billingMode"
                             value="offert"
                             checked={form.billingMode === "offert"}
                             onChange={e => setForm({ ...form, billingMode: e.target.value })}
-                            className="mt-1"
                           />
                           <span>
                             <strong>Offert</strong>, accès immédiat, aucun paiement demandé.
                           </span>
                         </label>
                         <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
-                          <input
-                            type="radio"
+                          <GlassRadio
                             name="billingMode"
                             value="stripe"
                             checked={form.billingMode === "stripe"}
                             onChange={e => setForm({ ...form, billingMode: e.target.value })}
-                            className="mt-1"
                           />
                           <span>
                             <strong>Doit payer</strong>, le compte démarre en gratuit et devra souscrire lui-même.

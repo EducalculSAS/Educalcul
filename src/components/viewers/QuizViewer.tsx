@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import GlassChoice, { type GlassTone } from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
@@ -753,19 +754,8 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                     ? (currentAns as string[]).includes(option)
                     : currentAns === option;
 
-                  let optionClass =
-                    "border-2 border-gray-100 hover:border-[var(--greek-blue)] hover:bg-[var(--greek-cream)]";
-                  let icon = (
-                    <div className="w-5 h-5 rounded-full border-2 border-gray-300" />
-                  );
-
-                  if (isSelected) {
-                    optionClass =
-                      "border-2 border-[var(--greek-blue)] bg-[var(--greek-cream)] text-[var(--greek-blue)]";
-                    icon = (
-                      <CheckMark tone="success" className="w-5 h-5" />
-                    );
-                  }
+                  let tone: GlassTone = isSelected ? "on" : "idle";
+                  let icon = <CheckMark checked={isSelected} className="w-5 h-5" />;
 
                   if (isAnswerSubmitted) {
                     const revealedAnswer = revealed[currentQuestionIndex]?.correctAnswer;
@@ -777,30 +767,26 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                     const isCorrectOption = correct.includes(option);
 
                     if (isCorrectOption) {
-                      optionClass =
-                        "border-2 border-green-500 bg-green-50 text-green-700";
+                      tone = "right";
                       icon = <CheckMark tone="success" className="w-5 h-5" />;
                     } else if (isSelected && !isCorrectOption) {
-                      optionClass =
-                        "border-2 border-red-200 bg-red-50 text-red-700 opacity-70";
+                      tone = "wrong";
                       icon = <XCircle className="w-5 h-5 text-red-500" />;
                     } else {
-                      optionClass = "border-gray-100 opacity-50";
+                      tone = "dim";
                     }
                   }
 
                   return (
-                    <button
+                    <GlassChoice
                       key={index}
                       onClick={() => handleSelectOption(option)}
-                      disabled={isAnswerSubmitted}
-                      className={`w-full p-4 rounded-xl text-left transition-all duration-200 flex items-center gap-4 ${optionClass}`}
-                    >
+                      disabled={isAnswerSubmitted} tone={tone} shape="row" aria-pressed={isSelected} className="w-full p-4 flex items-center gap-4">
                       <div className="flex-shrink-0">{icon}</div>
                       <div className="font-medium text-lg prose prose-sm max-w-none">
                         <div dangerouslySetInnerHTML={{ __html: renderLatexInHTML(option || "") }} />
                       </div>
-                    </button>
+                    </GlassChoice>
                   );
                 })}
               </div>

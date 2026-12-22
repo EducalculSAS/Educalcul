@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -306,15 +307,13 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
                   et tous les boutons voisins sautaient sous le curseur. */}
               <div className="h-[52px] flex items-center">
               {active ? (
-                <button
-                  onClick={() => setSelectedRunId(active.id)}
-                  className="w-full flex flex-col gap-1.5 text-sm font-medium px-3 py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
-                >
+                <GlassChoice
+                  onClick={() => setSelectedRunId(active.id)} shape="row" className="w-full flex flex-col gap-1.5 text-sm font-medium px-3 py-2.5">
                   <span className="flex items-center justify-center gap-2">
                     {total ? `${current}/${total} lots` : STATUS_LABEL[active.status]}
                   </span>
                   <ProgressBar current={current} total={total} />
-                </button>
+                </GlassChoice>
               ) : (
                 <GlassButton size="sm" variant="navy" disabled={isLaunching} onClick={() => launch(cat.key)}>
                   <Play className="w-4 h-4" />
@@ -337,13 +336,9 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
               const cat = CATEGORIES.find((c) => c.key === r.category);
               const isActive = ACTIVE_STATUSES.has(r.status);
               return (
-                <button
+                <GlassChoice
                   key={r.id}
-                  onClick={() => setSelectedRunId(r.id)}
-                  className={`w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors ${
-                    selectedRunId === r.id ? "bg-[var(--greek-blue)]/5" : ""
-                  }`}
-                >
+                  onClick={() => setSelectedRunId(r.id)} tone={selectedRunId === r.id ? "soft" : "idle"} shape="row" className="w-full px-4 py-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium text-[var(--greek-blue)] truncate flex items-center gap-1.5">
                       {isActive && <LoaderDots />}
@@ -364,7 +359,7 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
                       <span className="ml-2">· {r.findings_count} problème(s)</span>
                     )}
                   </div>
-                </button>
+                </GlassChoice>
               );
             })}
             {runs.length === 0 && (

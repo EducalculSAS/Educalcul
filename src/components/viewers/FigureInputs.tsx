@@ -74,14 +74,11 @@ export default function FigureInputs({ spec, values, disabled, expected, submitt
         value={value}
         onChange={(e) => setValue(idx, e.target.value)}
         aria-label={`Case vide ${idx + 1}`}
-        className="text-center font-bold outline-none"
+        className={`glass-slot is-figure is-${state} text-center font-bold`}
         style={{
           width: size.w,
           height: size.h,
           borderRadius: tone === "pyramid" ? 6 : 0,
-          border: `1.5px ${state === "idle" ? "dashed" : "solid"} ${state === "ok" ? "#16a34a" : state === "ko" ? "#dc2626" : "#0f1e3a"}`,
-          background: state === "ok" ? "#dcfce7" : state === "ko" ? "#fee2e2" : tone === "grid" ? "#fff8e1" : "#ffffff",
-          color: "#0f1e3a",
           fontSize: tone === "pyramid" ? 15 : 17,
         }}
       />

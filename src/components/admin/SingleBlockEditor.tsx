@@ -1,5 +1,6 @@
 "use client";
 
+import GlassButton from "@/components/ui/GlassButton";
 import { useState } from "react";
 import { renderLatexInHTML } from "@/lib/katexLoader";
 import { renderMathGraphPlaceholders } from "@/lib/mathGraph";
@@ -29,15 +30,9 @@ export default function SingleBlockEditor({
           {type === "table" ? "Aucun tableau défini." : "Aucun graphique défini."}
         </p>
       )}
-      <button
-        type="button"
-        onClick={() => setModalOpen(true)}
-        className="px-3 py-1.5 text-xs rounded-lg border border-[rgba(197,161,72,0.3)] text-gray-600 hover:bg-amber-50 font-medium"
-      >
-        {content?.trim()
-          ? type === "table" ? "Modifier le tableau" : "Modifier le graphique"
-          : type === "table" ? "Créer un tableau" : "Créer un graphique"}
-      </button>
+      <GlassButton size="sm" variant="outline" onClick={() => setModalOpen(true)}>{content?.trim()
+? type === "table" ? "Modifier le tableau" : "Modifier le graphique"
+: type === "table" ? "Créer un tableau" : "Créer un graphique"}</GlassButton>
 
       {modalOpen && type === "table" && (
         <TableEditorModal

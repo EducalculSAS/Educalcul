@@ -1,5 +1,7 @@
 "use client";
 
+import GlassRadio from "@/components/ui/GlassRadio";
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -345,18 +347,13 @@ function Tag({ icon: Icon, label, cls }: { icon: typeof Pin; label: string; cls:
 
 function LikeButton({ liked, count, onClick, small = false }: { liked: boolean; count: number; onClick: () => void; small?: boolean }) {
   return (
-    <button
-      type="button"
+    <GlassChoice
       onClick={onClick}
       aria-pressed={liked}
-      aria-label={liked ? "Je n'aime plus" : "J'aime"}
-      className={`inline-flex items-center gap-1.5 rounded-full border font-semibold tabular-nums transition-all active:scale-90 ${
-        small ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-sm"
-      } ${liked ? "bg-rose-50 border-rose-200 text-rose-600" : "bg-white border-[rgba(15,30,58,0.14)] text-[var(--text-muted)] hover:text-rose-600 hover:border-rose-200"}`}
-    >
+      aria-label={liked ? "Je n'aime plus" : "J'aime"} tone={liked ? "wrong" : "idle"} className={`inline-flex items-center gap-1.5 font-semibold tabular-nums ${small ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-sm"}`}>
       <Heart className={`${small ? "w-3.5 h-3.5" : "w-4 h-4"} transition-transform ${liked ? "fill-current scale-110" : ""}`} aria-hidden="true" />
       {count}
-    </button>
+    </GlassChoice>
   );
 }
 
@@ -522,7 +519,7 @@ function ReportDialog({ target, onClose }: { target: { type: "post" | "comment";
         <legend className="text-sm font-semibold text-[var(--greek-blue)] mb-2">Pourquoi ?</legend>
         {REASONS.map((r) => (
           <label key={r} className={`flex items-center gap-3 px-4 py-2.5 rounded-2xl border cursor-pointer text-sm transition-colors ${reason === r ? "border-[var(--greek-blue)] bg-[rgba(15,30,58,0.04)]" : "border-[rgba(197,161,72,0.25)] hover:bg-[var(--greek-cream)]"}`}>
-            <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="accent-[var(--greek-blue)]" />
+            <GlassRadio name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} />
             {r}
           </label>
         ))}

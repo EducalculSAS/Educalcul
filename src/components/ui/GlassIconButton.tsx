@@ -27,7 +27,7 @@ const WHITE_OPTICS = { tintColor: "#ffffff" };
 
 interface GlassIconButtonProps {
   icon: LucideIcon;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent) => void;
   href?: string;
   color?: GlassIconButtonColor;
   size?: "sm" | "md";

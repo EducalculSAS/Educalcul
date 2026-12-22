@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useMemo, useRef, useState } from "react";
@@ -44,7 +45,7 @@ export function QuickEntryModal({ pages, defaultPageId, onApply, onClose, startI
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[1070] p-4 modal-overlay">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden border border-[rgba(197,161,72,0.25)]">
-        <div className="px-6 py-4 bg-gradient-to-r from-[var(--greek-blue)] to-blue-900 text-white flex justify-between items-center flex-shrink-0">
+        <div className="px-6 py-4 bg-gradient-to-r from-[var(--greek-blue)] to-[#1e3a8a] text-white flex justify-between items-center flex-shrink-0">
           <div>
             <h2 className="text-lg font-bold">Saisie rapide</h2>
             <p className="text-xs text-white/70">Une question par ligne, ou un tableau Excel / CSV : les réponses sont calculées et vérifiées, sans IA</p>
@@ -153,7 +154,7 @@ export function CheckPanel({ pages, onJump, onClose }: CheckPanelProps) {
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[1070] p-4 modal-overlay">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border border-[rgba(197,161,72,0.25)]">
-        <div className="px-6 py-4 bg-gradient-to-r from-[var(--greek-blue)] to-blue-900 text-white flex justify-between items-center flex-shrink-0">
+        <div className="px-6 py-4 bg-gradient-to-r from-[var(--greek-blue)] to-[#1e3a8a] text-white flex justify-between items-center flex-shrink-0">
           <div>
             <h2 className="text-lg font-bold">Vérification de l&apos;exercice</h2>
             <p className="text-xs text-white/70">Calculs revérifiés en code, champs vides, formules, doublons</p>
@@ -175,18 +176,15 @@ export function CheckPanel({ pages, onJump, onClose }: CheckPanelProps) {
                   const block = pages[issue.pageIndex]?.blocks[issue.blockIndex];
                   return (
                     <li key={i}>
-                      <button
-                        type="button"
-                        onClick={() => block && onJump(pages[issue.pageIndex].id, block.id)}
-                        className={`w-full text-left flex gap-3 items-start rounded-xl border px-4 py-2.5 text-sm hover:shadow ${issue.severity === "error" ? "border-red-200 bg-red-50" : "border-amber-200 bg-amber-50"}`}
-                      >
+                      <GlassChoice
+                        onClick={() => block && onJump(pages[issue.pageIndex].id, block.id)} tone={issue.severity === "error" ? "wrong" : "soft"} shape="row" className="w-full flex gap-3 items-start px-4 py-2.5 text-sm">
                         {issue.severity === "error" ? <XCircle size={16} className="text-red-600 mt-0.5 flex-shrink-0" /> : <AlertTriangle size={16} className="text-amber-600 mt-0.5 flex-shrink-0" />}
                         <span>
                           <span className="font-semibold">{issue.pageTitle || `Page ${issue.pageIndex + 1}`} › {issue.blockTitle}</span>
                           <br />
                           {issue.message}
                         </span>
-                      </button>
+                      </GlassChoice>
                     </li>
                   );
                 })}

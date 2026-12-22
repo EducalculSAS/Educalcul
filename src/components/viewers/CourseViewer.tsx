@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
@@ -636,11 +637,9 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                   if (lesson.type === "image") Icon = ImageIcon;
 
                   return (
-                    <button
+                    <GlassChoice
                       key={lesson.id}
-                      onClick={() => selectLesson(cIndex, lIndex)}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 text-left rounded-lg transition-all duration-200 text-sm group ${isActive ? "bg-[var(--greek-blue)] text-white shadow-md shadow-[var(--greek-blue)]/20" : "hover:bg-[var(--greek-cream)] hover:shadow-sm text-gray-600 hover:text-[var(--greek-blue)]"}`}
-                    >
+                      onClick={() => selectLesson(cIndex, lIndex)} tone={isActive ? "on" : "idle"} shape="row" className="w-full flex items-center gap-3 px-3 py-2.5 text-sm group">
                       {isCompleted ? (
                         <CheckMark className={`w-4 h-4 flex-shrink-0 ${isActive ?"text-white" :""}`} />
                       ) : (
@@ -651,7 +650,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                         dangerouslySetInnerHTML={{ __html: renderLatexInHTML(lesson.title) }}
                       />
                       <Icon className={`w-3 h-3 ${isActive ? "opacity-100" : "opacity-40"}`} />
-                    </button>
+                    </GlassChoice>
                   );
                 })}
               </div>

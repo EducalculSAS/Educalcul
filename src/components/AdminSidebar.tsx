@@ -125,7 +125,7 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
       {/* Sidebar Overlay for Mobile */}
       {isOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-black/50 z-[1040]"
+          className="lg:hidden fixed inset-x-0 -inset-y-32 bg-black/50 z-[1040]"
           onClick={() => setIsOpen(false)}
         />
       )}
@@ -139,13 +139,13 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
       <LiquidSleep asleep={false}>
       <div
         data-glass-bounds
+        // Un menu : ses boutons empilés ne fusionnent jamais entre eux.
+        data-glass-alone
         className={`fixed left-0 w-64 bg-[var(--greek-blue)] text-white z-[1040] transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
-        style={{
-          top: 0,
-          height: "100dvh",
-        }}
+        // Dépasse de l'écran en haut et en bas (mêmes marges intérieures) : sur iPhone, la page se voyait derrière l'heure et sous la barre du bas.
+        style={{ top: "-8rem", bottom: "-8rem", paddingTop: "8rem", paddingBottom: "8rem" }}
       >
         {/* Header sidebar */}
         <div className="px-6 py-4 border-b border-[rgba(197,161,72,0.25)] flex-shrink-0">
@@ -155,7 +155,7 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
         </div>
 
         {/* Nav items — scroll indépendant */}
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+        <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3 space-y-1">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive =

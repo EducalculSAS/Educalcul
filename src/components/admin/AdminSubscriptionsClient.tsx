@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { copyText } from "@/lib/copyText";
@@ -632,16 +633,14 @@ export default function AdminSubscriptionsClient({
 
                     {/* Footer */}
                     <div className="px-6 pb-5 flex items-center justify-between border-t border-[rgba(197,161,72,0.25)] pt-4">
-                      <button
-                        onClick={() => setExpandedPlan(expandedPlan === plan.id ? null : plan.id)}
-                        className={`flex items-center gap-1.5 text-sm transition-colors ${plan.subscriber_count > 0 ? "text-[var(--greek-blue)] hover:text-blue-800 cursor-pointer" : "text-gray-400 cursor-default"}`}
-                      >
+                      <GlassChoice
+                        onClick={() => setExpandedPlan(expandedPlan === plan.id ? null : plan.id)} className="flex items-center gap-1.5 text-sm px-3 py-1.5">
                         <Users size={14} />
                         <span className="font-semibold">{plan.subscriber_count}</span> abonné(s)
                         {plan.subscriber_count > 0 && (
                           <span className="text-xs opacity-60">{expandedPlan === plan.id ? "▲" : "▼"}</span>
                         )}
-                      </button>
+                      </GlassChoice>
                       <div className="flex items-center gap-1">
                         <GlassIconButton
                           icon={Power}

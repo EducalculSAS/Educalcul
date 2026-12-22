@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import { useState, useEffect, useRef } from "react";
 import { Eraser, Undo2, Trash2 } from "lucide-react";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -201,40 +202,22 @@ export default function DrawingCanvas({
   };
 
   return (
-    <div className="relative border border-[var(--greek-gold)] overflow-hidden bg-white select-none">
-      <canvas
-        ref={canvasRef}
-        width={800}
-        height={400}
-        className="w-full h-[300px] touch-none select-none cursor-crosshair bg-white"
-        style={{ touchAction: "none", WebkitUserSelect: "none", userSelect: "none" }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-      />
+    <div className="relative rounded-2xl border border-[var(--field-line)] overflow-hidden select-none">
+      {/* Outils au-dessus de la feuille : la feuille reste blanche, même en mode sombre, et les outils gardent les couleurs du thème. */}
       {!disabled && (
-        <div className="absolute top-2 left-2 flex items-center gap-1.5 p-1 bg-white/80 rounded-full shadow border border-[rgba(197,161,72,0.3)]">
+        <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--field-line)] bg-[var(--field-bg)]">
+        <div className="flex items-center gap-2">
           {COLORS.map((c) => (
-            <button
+            <GlassChoice
               key={c}
               onClick={() => {
                 setPenColor(c);
                 setTool("pen");
               }}
-              className={`w-5 h-5 rounded-full border-2 transition-transform ${
-                tool === "pen" && penColor === c
-                  ? "border-[var(--greek-blue)] scale-110"
-                  : "border-white"
-              }`}
-              style={{ backgroundColor: c }}
-              title="Couleur"
-            />
+              title="Couleur" tone={tool === "pen" && penColor === c ? "on" : "idle"} lite style={{ "--bead": c } as React.CSSProperties} aria-label="Couleur du stylo" className="glass-bead w-6 h-6" />
           ))}
         </div>
-      )}
-      {!disabled && (
-        <div className="absolute top-2 right-2 flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           <GlassIconButton
             icon={Eraser}
             onClick={() => setTool((t) => (t === "pen" ? "eraser" : "pen"))}
@@ -255,7 +238,19 @@ export default function DrawingCanvas({
             aria-label="Effacer tout"
           />
         </div>
+        </div>
       )}
+      <canvas
+        ref={canvasRef}
+        width={800}
+        height={400}
+        className="w-full h-[300px] touch-none select-none cursor-crosshair bg-white"
+        style={{ touchAction: "none", WebkitUserSelect: "none", userSelect: "none" }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      />
     </div>
   );
 }

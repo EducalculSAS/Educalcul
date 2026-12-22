@@ -1,5 +1,6 @@
 "use client";
 
+import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useToast } from "@/components/Toast";
@@ -170,21 +171,17 @@ export default function BadgesSettings({
               const featured = featuredBadges.includes(badge.id);
               return (
                 <li key={badge.id}>
-                  <button
-                    type="button"
+                  <GlassChoice
                     onClick={() => isEarned && toggleFeatured(badge.id)}
                     disabled={!isEarned}
-                    aria-pressed={featured}
-                    className={`relative h-full w-full flex flex-col items-center gap-2 rounded-2xl border-2 px-3 py-4 text-center transition-[border-color,box-shadow] duration-200
-                      ${featured ? "border-[var(--greek-blue)] bg-blue-50/70" : "border-[rgba(197,161,72,0.25)] bg-white"} ${isEarned ? "cursor-pointer hover:border-[var(--greek-gold)] hover:shadow-sm" : "cursor-default"}`}
-                  >
+                    aria-pressed={featured} tone={featured ? "soft" : "idle"} shape="tile" className={`h-full w-full flex flex-col items-center gap-2 px-3 py-4 text-center ${isEarned ? "" : "!opacity-100 cursor-default"}`}>
                     <BadgeEmblem badge={{ icon: badge.icon, requirement_type: badge.requirement_type, tier: tiers[badge.id] ?? 0 }} size={72} locked={!isEarned} />
                     <span className="text-sm font-bold text-gray-800">{badge.name}</span>
                     <span className="text-xs text-gray-500 line-clamp-2">{badge.description}</span>
                     <span className={`text-xs font-semibold ${isEarned ? "text-green-700" : "text-gray-400"}`}>{isEarned ? (featured ? "Affiché sur mon profil" : "Obtenu") : "À débloquer"}</span>
                     {!isEarned && <Lock className="absolute top-2 right-2 w-4 h-4 text-gray-400" />}
                     {featured && <CheckMark className="absolute top-2 right-2 w-5 h-5" />}
-                  </button>
+                  </GlassChoice>
                 </li>
               );
             })}
