@@ -70,12 +70,12 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
         )}
       </div>
 
-      <div className="flex max-h-[360px] overflow-y-auto">
+      <div className="flex max-h-[60vh] overflow-y-auto">
         <div aria-hidden="true" className="select-none shrink-0 w-9 py-3 pr-2 text-right font-mono text-[13px] leading-6 text-white/30">
-          {Array.from({ length: Math.max(lines, 5) }, (_, i) => <div key={i}>{i + 1}</div>)}
+          {Array.from({ length: Math.max(lines, 10) }, (_, i) => <div key={i}>{i + 1}</div>)}
         </div>
         <div className="flex-1 min-w-0 overflow-x-auto">
-          <div className="relative w-max min-w-full min-h-[144px]">
+          <div className="relative w-max min-w-full min-h-[264px]">
             <pre aria-hidden="true" className={`${TEXT} bg-transparent text-[#e8eefb] pointer-events-none`} style={{ background: "transparent" }} dangerouslySetInnerHTML={{ __html: highlightPython(code) + "\n" }} />
             <textarea
               ref={area}

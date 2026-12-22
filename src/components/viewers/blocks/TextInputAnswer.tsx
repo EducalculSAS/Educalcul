@@ -4,7 +4,7 @@ import { answerText, type AnswerMap, type AnswerValue } from "@/types/answers";
 import LoaderDots from "@/components/LoaderDots";
 import type { InlineTextState } from "@/components/viewers/blocks/inlineText";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
-import { Keyboard, Code2, Pencil, Sparkles } from "lucide-react";
+import { Keyboard, Pencil, Sparkles } from "lucide-react";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
 import DrawingCanvas from "@/components/DrawingCanvas";
@@ -31,20 +31,19 @@ type TextInputAnswerProps = {
 
 export default function TextInputAnswer(props: TextInputAnswerProps) {
   const { blockModes, block, setBlockModes, isSubmitted, inlineResolved, answer, handleBlockAnswerChange, answers, mathfieldRefs, isCorrect, inline, exercise, verifyTextBlock } = props;
-  // Question sur du code : éditeur de code par défaut, le clavier maths reste au choix.
+  // Question de code : l'éditeur seul, sans clavier maths ni dessin.
   const codey = isCodeQuestion(block.content || "");
-  const chosen = blockModes[block.id] as string | undefined;
-  const view = chosen === "draw" ? "draw" : codey && chosen !== "text" ? "code" : "text";
+  const view = codey ? "code" : blockModes[block.id] === "draw" ? "draw" : "text";
   const written = answerText(answers[block.id]);
 
   return (
     <div className="flex flex-col gap-2" data-exercise-answer-block>
     {/* Mode Toggle */}
+    {!codey && (
     <div className="flex justify-end mb-1">
       <GlassSegmentedControl
         size="sm"
         options={[
-          ...(codey ? [{ id: "code", label: <span className="flex items-center gap-1"><Code2 className="w-3 h-3" /> Code</span> }] : []),
           {
             id: "text",
             label: (
@@ -71,7 +70,8 @@ export default function TextInputAnswer(props: TextInputAnswerProps) {
         }
       />
     </div>
-  
+    )}
+
     {view === "code" ? (
       <CodeEditor
         disabled={isSubmitted || inlineResolved}

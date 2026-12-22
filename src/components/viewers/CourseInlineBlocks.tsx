@@ -6,7 +6,7 @@ import { renderLatexInHTML } from "@/lib/katexLoader";
 import { renderMathGraphPlaceholders } from "@/lib/mathGraph";
 import { useState, useEffect, useRef, useContext } from "react";
 import { LessonMemoryContext, type LessonMemory } from "@/components/viewers/lessonMemory";
-import { PencilLine, Code2, Lightbulb, Keyboard, Pencil } from "lucide-react";
+import { PencilLine, Lightbulb, Keyboard, Pencil } from "lucide-react";
 import { fetchMiniComment } from "@/lib/miniComment";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -24,7 +24,7 @@ export interface ExerciseState {
   status: "idle" | "correct" | "wrong" | "revealed" | "grading" | "unavailable";
   showHint: boolean;
   feedback?: string;
-  mode: "text" | "draw" | "math";
+  mode: "text" | "draw";
 }
 
 
@@ -290,15 +290,14 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
           const isRevealed = s.status === "revealed";
           const isGrading = s.status === "grading";
           const isUnavailable = s.status === "unavailable";
-          // Question sur du code : éditeur de code par défaut, le clavier maths reste au choix.
+          // Mini-exercice de code : la consigne et l'éditeur, sans clavier maths ni dessin.
           const codey = isCodeQuestion(ex.question, ex.answer);
-          const view = s.mode === "draw" ? "draw" : codey && s.mode !== "math" ? "code" : "text";
 
           return (
             <div
               key={ex.id}
               data-mini-exercise
-              className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm transition-all"
+              className={`bg-white rounded-2xl ${codey ? "p-3 md:p-5" : "p-5"} border border-gray-200 shadow-sm transition-all`}
               style={{
                 borderColor: isCorrect
                   ? "var(--greek-gold)"
@@ -357,11 +356,11 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
               {!isCorrect && !isRevealed && (
                 <div className="flex flex-col gap-2" data-exercise-answer-block>
                   {/* Mode toggle */}
+                  {!codey && (
                   <div className="flex justify-end mb-1">
                     <GlassSegmentedControl
                       size="sm"
                       options={[
-                        ...(codey ? [{ id: "code", label: <span className="flex items-center gap-1"><Code2 className="w-3 h-3" /> Code</span> }] : []),
                         {
                           id: "text",
                           label: (
@@ -379,18 +378,19 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                           ),
                         },
                       ]}
-                      value={view}
-                      onChange={(mode) => updateState(ex.id, { mode: mode === "draw" ? "draw" : mode === "text" && codey ? "math" : "text" })}
+                      value={s.mode === "draw" ? "draw" : "text"}
+                      onChange={(mode) => updateState(ex.id, { mode: mode as "text" | "draw" })}
                     />
                   </div>
+                  )}
 
-                  {view === "code" ? (
+                  {codey ? (
                     <CodeEditor
                       disabled={isGrading}
                       value={s.input.startsWith("data:image") ? "" : s.input}
                       onChange={(code) => updateState(ex.id, { input: code })}
                     />
-                  ) : view === "draw" ? (
+                  ) : s.mode === "draw" ? (
                     <DrawingCanvas
                       disabled={isGrading}
                       initialData={s.input}
