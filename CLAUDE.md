@@ -20,7 +20,7 @@
 - Tout doit être beau et utilisable sur téléphone ET ordinateur, en mode clair et sombre.
 
 ## Fluidité
-- Animations d'ouverture à 60 images/s : seulement `transform` et `opacity` (voir `GlassPopover`), jamais de flou ni de verre redessiné à chaque image. Le menu ☰ garde son ouverture simple.
+- Animations d'ouverture à 60 images/s : seulement `transform` et `opacity`. Exception : la cloche (`GlassPopover`) garde l'animation d'origine de Liquid Glass (`opening: "grow"`), ne pas la réécrire. Le menu ☰ garde son ouverture simple.
 - Pas d'animation infinie hors écran : les contours et titres animés sont mis en pause hors de la fenêtre (voir `AnimationGovernor`).
 - Éviter les `backdrop-blur` sur de grandes surfaces qui défilent.
 

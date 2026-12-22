@@ -8,7 +8,8 @@ import type { GlassLensProps } from "@/components/liquid-glass/glass-lens";
  * Le moteur de verre liquide (WebGL, src/components/liquid-glass) est chargé APRÈS l'affichage de la page, quand le navigateur est
  * libre : il ne ralentit pas l'ouverture. En attendant, et sur les appareils sans WebGL2, chaque composant garde son apparence CSS.
  */
-type Kit = { Layer: ComponentType<GlassLayerProps>; Lens: ComponentType<GlassLensProps> };
+type PopupKit = Pick<typeof import("@/components/liquid-glass/glass-popup"), "useGlassPopup" | "GlassPopupAnchor" | "GlassPopupSurface">;
+type Kit = { popup: PopupKit | null; Layer: ComponentType<GlassLayerProps>; Lens: ComponentType<GlassLensProps> };
 
 let allowed: boolean | null = null;
 /**
@@ -66,13 +67,13 @@ function loadKit() {
   asked = true;
   const load = () => {
     if (!canUseLiquid()) return;
-    void Promise.all([import("@/components/liquid-glass/glass-layer"), import("@/components/liquid-glass/glass-lens"), import("@/components/liquid-glass/engine")])
-      .then(async ([layer, lens, { getGlassEngine, prepareGlassEngine, QUALITY }]) => {
+    void Promise.all([import("@/components/liquid-glass/glass-layer"), import("@/components/liquid-glass/glass-lens"), import("@/components/liquid-glass/glass-popup"), import("@/components/liquid-glass/engine")])
+      .then(async ([layer, lens, popup, { getGlassEngine, prepareGlassEngine, QUALITY }]) => {
         const nav = navigator as Navigator & { deviceMemory?: number };
         if ((nav.deviceMemory ?? 8) <= 4) QUALITY.dpr = 1.5;
         await prepareGlassEngine();
-        getGlassEngine();
-        kit = { Layer: layer.GlassLayer, Lens: lens.GlassLens };
+        // Sans WebGL2, les menus gardent leur version CSS.
+        kit = { popup: getGlassEngine() ? popup : null, Layer: layer.GlassLayer, Lens: lens.GlassLens };
         listeners.forEach((l) => l());
         watchSpeed();
       })
@@ -96,6 +97,11 @@ function useKit(): Kit | null {
 /** Faux tant que le verre dessiné par la carte graphique n'est pas là : le composant joue alors sa version CSS. */
 export function useLiquidReady(): boolean {
   return useKit() !== null;
+}
+
+/** Menus qui sortent de leur bouton : voir GlassPopover. */
+export function usePopupKit(): PopupKit | null {
+  return useKit()?.popup ?? null;
 }
 
 /** Un seul observateur pour toute la page : un tableau de 200 lignes ne crée le verre que de ce qu'on approche. */

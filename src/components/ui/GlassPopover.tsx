@@ -1,120 +1,75 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { LiquidSleep } from "@/components/ui/LiquidGlass";
-import { film, simulate, springsAt, type Springs } from "@/components/ui/popoverMotion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePopupKit } from "@/components/ui/LiquidGlass";
 
 interface GlassPopoverProps {
   open: boolean;
-  /** Le bouton qui ouvre. */
-  trigger: ReactNode;
+  /** Le bouton qui ouvre : passer `glass` à la prop `glass` de GlassButton / GlassIconButton. */
+  trigger: (glass?: ReactNode) => ReactNode;
   children: ReactNode;
   /** Largeur, hauteur maximale et ordre d'empilement du panneau. */
   className?: string;
+  /** Bouton posé sur un fond bleu nuit (barre du haut) : verre blanc très clair. */
+  onDark?: boolean;
 }
 
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
 /**
- * Panneau qui SORT de son bouton, comme chez Apple : le bouton devient une goutte de verre, lancée un peu plus loin que le panneau, qui
- * revient et s'arrondit ; à la fermeture elle rentre dans le bouton, qui réapparaît. S'aligne sous le bouton, à droite.
- * L'ouverture, le clic extérieur et le clavier restent gérés par l'appelant.
- *
- * Le mouvement est celui d'origine (popoverMotion.ts), mais il ne touche QUE `transform` et `opacity` : la puce graphique le joue à la
- * fréquence de l'écran, même si la page travaille. Ne pas y ajouter de flou, de rayon, de découpe ou de taille animés, ni de verre WebGL.
+ * Menu ou panneau qui SORT de son bouton, comme chez Apple : le verre du bouton grandit jusqu'à devenir le panneau, puis y rentre à la
+ * fermeture. S'aligne sous le bouton, à droite. Avant le chargement du verre (ou sans WebGL2), le panneau s'ouvre avec une animation CSS.
+ * L'ouverture, la fermeture au clic extérieur et le clavier restent gérés par l'appelant.
  */
-export default function GlassPopover({ open, trigger, children, className = "" }: GlassPopoverProps) {
-  const button = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  /** Mouvement en cours : interrompu, le suivant repart de là, à la même vitesse. */
-  const playing = useRef<{ frames: Springs[]; clock: Animation } | null>(null);
+export default function GlassPopover(props: GlassPopoverProps) {
+  const kit = usePopupKit();
+  return kit ? <LiquidPopover {...props} kit={kit} /> : <PlainPopover {...props} />;
+}
+
+function PlainPopover({ open, trigger, children, className = "" }: GlassPopoverProps) {
+  return (
+    <div className="relative inline-block">
+      {trigger()}
+      {open && <div className={`menu-from-button absolute right-0 top-full mt-2 glass-panel overflow-hidden rounded-3xl ${className}`}>{children}</div>}
+    </div>
+  );
+}
+
+function LiquidPopover({ open, trigger, children, className = "", onDark = false, kit }: GlassPopoverProps & { kit: NonNullable<ReturnType<typeof usePopupKit>> }) {
+  const { useGlassPopup, GlassPopupAnchor, GlassPopupSurface } = kit;
+  const popup = useGlassPopup({ opening: "grow" });
+  const panel = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(open);
-  const [settled, setSettled] = useState(false);
   if (open && !mounted) setMounted(true);
 
-  useIsoLayoutEffect(() => {
-    const el = stage.current;
-    const host = button.current;
-    const from = host?.querySelector("button");
-    if (!mounted || !el || !host || !from) return;
-    const done = () => {
-      playing.current = null;
-      if (open) setSettled(true);
-      else { setMounted(false); setSettled(false); }
-    };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const t = setTimeout(done, 0);
-      return () => clearTimeout(t);
-    }
-    const was = playing.current;
-    const at = was && was.frames[Math.min(was.frames.length - 1, Math.round(Number(was.clock.currentTime ?? 0) / (1000 / 60)))];
-    // Tailles au repos : le panneau n'est mesuré qu'une fois, avant d'être découpé en goutte.
-    el.removeAttribute("data-moving");
-    const box = { w: el.offsetWidth, h: el.offsetHeight };
-    const b = from.getBoundingClientRect();
-    const p = el.getBoundingClientRect();
-    const frames = simulate(at ?? springsAt(open ? 0 : 1), open);
-    const reel = film(frames, { x: b.left - p.left, y: b.top - p.top, w: b.width, h: b.height }, box);
-
-    const sheet = el.querySelector<HTMLElement>(".glass-popover")!;
-    Object.assign(el.style, { width: `${box.w}px`, height: `${box.h}px` });
-    Object.assign(sheet.style, { width: `${box.w}px`, height: `${box.h}px` });
-    el.style.setProperty("--drop", `${reel.side}px`);
-    el.setAttribute("data-moving", "");
-
-    const time: KeyframeAnimationOptions = { duration: reel.duration, easing: "linear", fill: "both" };
-    const corners = [...el.querySelectorAll<HTMLElement>(".glass-popover-corner")];
-    const clock = sheet.animate(reel.sheet, time);
-    const all = [
-      clock,
-      ...corners.map((c, i) => c.animate(reel.corners[i], time)),
-      el.querySelector(".glass-popover-shade")!.animate(reel.shade, time),
-      sheet.firstElementChild!.animate(reel.body, time),
-      host.animate(reel.button, time),
-    ];
-    playing.current = { frames, clock };
+  // À la fermeture, le panneau reste en place le temps que le verre rentre dans le bouton (le moteur termine alors l'animation d'attente).
+  useEffect(() => {
+    if (open || !mounted) return;
     let alive = true;
-    const rest = () => {
-      // Ouvert, le bouton est devenu le panneau : il reste effacé (et cliquable) jusqu'à la fermeture.
-      host.style.opacity = open ? "0" : "";
-      all.forEach((a) => a.cancel());
-      el.removeAttribute("data-moving");
-      el.removeAttribute("style");
-      sheet.style.removeProperty("width");
-      sheet.style.removeProperty("height");
-    };
-    clock.finished.then(() => {
-      if (!alive) return;
-      rest();
-      done();
-    }, () => {});
-    return () => {
-      alive = false;
-      // Les positions en cours sont déjà lues par l'effet suivant (playing) : ces animations peuvent partir.
-      queueMicrotask(() => all.forEach((a) => a.cancel()));
-    };
+    const done = () => { if (alive) setMounted(false); };
+    const raf = requestAnimationFrame(() => {
+      const waits = panel.current?.getAnimations({ subtree: true }).filter((a) => (a as CSSAnimation).animationName === "glass-hold") ?? [];
+      Promise.allSettled(waits.map((a) => a.finished)).then(done);
+    });
+    const safety = setTimeout(done, 1200);
+    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(safety); };
   }, [open, mounted]);
 
   return (
-    <div className="relative inline-block">
-      <div ref={button} className="inline-block">{trigger}</div>
+    <div className={`glass-popover-root relative inline-block ${onDark ? "on-dark" : ""}`}>
+      {trigger(<GlassPopupAnchor popup={popup} />)}
       {mounted && (
-        <div ref={stage} inert={!open} className={`glass-popover-stage absolute right-0 top-full mt-2 ${className}`}>
-          <div className="glass-popover-shade" />
-          <div className="glass-popover-corner [border-top-left-radius:24px]">
-            <div className="glass-popover-corner [border-top-right-radius:24px]">
-              <div className="glass-popover-corner [border-bottom-right-radius:24px]">
-                <div className="glass-popover-corner [border-bottom-left-radius:24px]">
-                  <div data-glass-surface="" className="glass-popover glass-panel overflow-hidden rounded-3xl">
-                    <div className="glass-popover-body">
-                      {/* Le verre des boutons du panneau se dessine une fois le panneau posé. */}
-                      <LiquidSleep asleep={!settled}>{children}</LiquidSleep>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div
+          ref={panel}
+          data-glass-popup=""
+          data-glass-skip=""
+          data-glass-surface=""
+          data-side="bottom"
+          data-open={open ? "" : undefined}
+          data-ending-style={open ? undefined : ""}
+          inert={!open}
+          className={`glass-popover absolute right-0 top-full mt-2 rounded-3xl ${className}`}
+        >
+          <GlassPopupSurface popup={popup} />
+          <div data-glass-list="" className="glass-popover-body overflow-hidden rounded-[inherit]">{children}</div>
         </div>
       )}
     </div>

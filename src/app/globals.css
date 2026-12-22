@@ -3604,21 +3604,22 @@ html[data-theme="dark"] [data-glass-highlight] { background-color: #254f93; }
 /* Piste qui déborde : le doigt fait défiler les options au lieu de tirer la loupe. */
 .glass-segmented-track[data-overflowing] { touch-action: pan-x pan-y !important; }
 
-/* ── Panneau qui sort de son bouton (GlassPopover) : fond plein, posé sur du texte. L'animation est dans le composant.
-   Pendant le mouvement seulement, quatre fenêtres emboîtées (une par coin) découpent la goutte : que des déplacements et des tailles. ── */
-.glass-popover-shade { display: none; }
-[data-moving] > .glass-popover-shade {
-  display: block; position: absolute; inset: 0; border-radius: 24px; transform-origin: 0 0; will-change: transform, opacity;
-  box-shadow: 0 20px 50px rgba(15, 30, 58, 0.22);
+/* ── Menu qui sort de son bouton (façon Apple) : il naît du coin du bouton, grandit avec un léger rebond, puis devient net.
+   Version sans carte graphique de GlassPopover. ── */
+.menu-from-button { transform-origin: top right; animation: menu-from-button 0.38s cubic-bezier(0.32, 1.28, 0.6, 1) both; }
+@keyframes menu-from-button {
+  from { opacity: 0; transform: translateY(-2.75rem) scale(0.14); border-radius: 999px; }
+  55% { opacity: 1; }
+  to { opacity: 1; transform: none; }
 }
-[data-moving] .glass-popover-corner { position: absolute; top: 0; left: 0; width: var(--drop); height: var(--drop); overflow: hidden; transform-origin: 0 0; will-change: transform; }
-[data-moving] .glass-popover { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; border-color: transparent; border-radius: 0; box-shadow: none; overflow: visible; }
-/* La goutte dépasse le panneau par moments : c'est la dernière fenêtre qui porte la couleur. */
-[data-moving] .glass-popover-corner:has(> .glass-popover) { background: #fcfaf4; }
-html[data-theme="dark"] [data-moving] .glass-popover-corner:has(> .glass-popover) { background: #111a2c; }
-[data-moving] .glass-popover-body { will-change: transform, opacity; transform-origin: 50% 0; }
-.glass-popover.glass-panel { background: #fcfaf4; }
-html[data-theme="dark"] .glass-popover.glass-panel { background: #111a2c; }
+@media (prefers-reduced-motion: reduce) { .menu-from-button { animation: none; } }
+/* Posés sur du texte, ces panneaux doivent rester lisibles : fond presque plein. */
+.menu-from-button.glass-panel { background: rgba(252, 250, 244, 0.97); }
+html[data-theme="dark"] .menu-from-button.glass-panel { background: rgba(17, 26, 46, 0.97); }
+/* Panneau qui sort de son bouton (GlassPopover) : couleurs lues par le moteur de verre. */
+.glass-popover-root { --glass-card-tint: #fcfaf4; --glass-card-cover: 0.9; }
+.glass-popover-root.on-dark { --glass-control-tint: #ffffff; --glass-control-cover: 0.14; }
+html[data-theme="dark"] .glass-popover-root { --glass-card-tint: #111a2c; --glass-card-cover: 0.92; }
 /* Fond réel d'une fenêtre dessinée par le moteur, pour les boutons posés dessus. */
 [data-glass-surface] { --glass-surface: #fcfaf4; }
 html[data-theme="dark"] [data-glass-surface] { --glass-surface: #111a2c; }
