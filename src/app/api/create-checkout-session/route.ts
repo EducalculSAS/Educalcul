@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import { getClientIp } from "@/lib/apiAuth";
 import { isPasswordPwned, PWNED_MESSAGE } from "@/lib/pwnedPassword";
 import type Stripe from "stripe";
@@ -109,6 +110,16 @@ export async function POST(req: Request) {
 
     if ((!planId && !customConfig) || !email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Inscriptions coupées : cette route créait quand même le compte d'un nouvel inscrit en l'appelant directement.
+    if (isNewSignup && !(await isFeatureEnabled("signups"))) {
+      return NextResponse.json({ error: "Les inscriptions sont momentanément fermées." }, { status: 503 });
+    }
+    // Chaque formule sur mesure crée une ligne en base avant tout paiement : bornée par adresse IP.
+    if (customConfig) {
+      const rlCustom = await rateLimitWithBackoff(`custom-plan:${getClientIp(req)}`, 20, 60 * 60 * 1000);
+      if (!rlCustom.allowed) return NextResponse.json({ error: "Trop de tentatives, réessaie plus tard." }, { status: 429 });
     }
 
     // Existing-user actions must be bound to the authenticated caller.
