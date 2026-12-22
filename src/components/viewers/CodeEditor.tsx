@@ -91,7 +91,7 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
     <div className={`not-prose overflow-hidden text-left bg-[var(--code-bg)] ${flush ? "" : "border border-[rgba(197,161,72,0.35)] rounded-2xl"}`} data-code-editor>
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <span className="flex items-center gap-2 text-sm font-bold text-[var(--code-text)]">
-          <Emblem3D kind={lang.emblem} size={26} float={false} /> {lang.label}
+          <Emblem3D kind={lang.emblem} size={34} float={false} /> {lang.label}
         </span>
         {(lang.runnable || onRun) && (
           <GlassButton onClick={execute} disabled={running || !code.trim()} variant="gold" size="sm">

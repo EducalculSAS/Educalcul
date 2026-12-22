@@ -13,7 +13,7 @@ export type EmblemKind =
   | "target" | "puzzle" | "stairs" | "globe" | "blocks" | "star" | "flag"
   | "gift" | "clock" | "bell" | "speaker" | "cap"
   | "lock" | "shield" | "folder"
-  | "python" | "javascript" | "algo"
+  | "python" | "javascript" | "scratch" | "algo"
   | "check" | "alert" | "bulb" | "video" | "card" | "tag" | "inbox" | "sparkles" | "map" | "key";
 
 interface Props {
@@ -69,32 +69,41 @@ export default function Emblem3D({ kind, size = 96, className = "", float = true
         <ellipse cx="48" cy="88" rx="26" ry="5" fill={g("ground")} />
 
         <g className={float ? "emblem3d" : undefined}>
+          {/* Langages : même pastille bleu nuit cerclée d'or, un seul signe épais, lisible même en petit. */}
+          {(kind === "python" || kind === "javascript" || kind === "scratch" || kind === "algo") && (
+            <>
+              <rect x="6" y="9" width="84" height="84" rx="22" fill={g("goldDark")} />
+              <rect x="6" y="4" width="84" height="84" rx="22" fill={g("gold")} />
+              <rect x="10" y="8" width="76" height="76" rx="18" fill={g("navy")} />
+            </>
+          )}
+
           {kind === "python" && (
             <>
-              {/* deux serpents enlacés, bleu nuit et or */}
-              <path d="M34 14 H54 Q64 14 64 24 V38 Q64 47 55 47 H38 Q28 47 28 57 V62 H22 Q12 62 12 47 Q12 32 22 32 H46 V28 H30 V24 Q30 14 34 14 Z" fill={g("navy")} />
-              <path d="M62 80 H42 Q32 80 32 70 V58 Q32 49 41 49 H58 Q68 49 68 39 V32 H74 Q84 32 84 47 Q84 62 74 62 H50 V66 H66 V70 Q66 80 62 80 Z" fill={g("gold")} />
-              <circle cx="39" cy="22" r="3.2" fill="#fff" />
-              <circle cx="57" cy="72" r="3.2" fill="#fff" />
+              <path d="M36 19 H52 Q61 19 61 28 V39 Q61 47 53 47 H39 Q31 47 31 55 V60 H27 Q18 60 18 46 Q18 33 27 33 H47 V30 H32 V24 Q32 19 36 19 Z" fill="#fff4d2" />
+              <path d="M60 73 H44 Q35 73 35 64 V53 Q35 49 43 49 H57 Q65 49 65 41 V32 H69 Q78 32 78 46 Q78 59 69 59 H49 V62 H64 V68 Q64 73 60 73 Z" fill={g("gold")} />
+              <circle cx="39" cy="26" r="3" fill="#15294f" />
+              <circle cx="57" cy="66" r="3" fill="#15294f" />
             </>
           )}
 
           {kind === "javascript" && (
+            <text x="48" y="62" textAnchor="middle" fontSize="42" fontWeight="800" fontFamily="system-ui, sans-serif" fill={g("gold")}>JS</text>
+          )}
+
+          {kind === "scratch" && (
             <>
-              <rect x="16" y="18" width="64" height="64" rx="12" fill={g("goldDark")} />
-              <rect x="16" y="14" width="64" height="64" rx="12" fill={g("gold")} />
-              <text x="72" y="68" textAnchor="end" fontSize="30" fontWeight="800" fontFamily="system-ui, sans-serif" fill={g("navy")}>JS</text>
-              <path d="M24 22 H56" stroke="#fff" strokeOpacity="0.6" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M22 26 H34 L39 31 H49 L54 26 H74 V44 H54 L49 49 H39 L34 44 H22 Z" fill={g("gold")} />
+              <path d="M22 48 H34 L39 53 H49 L54 48 H66 V66 H54 L49 71 H39 L34 66 H22 Z" fill="#fff4d2" />
             </>
           )}
 
           {kind === "algo" && (
             <>
-              <path d="M48 28 V66 M48 46 H70 V60" fill="none" stroke={g("goldDark")} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-              <rect x="26" y="12" width="44" height="20" rx="10" fill={g("navy")} />
-              <path d="M48 34 L66 48 L48 62 L30 48 Z" fill={g("gold")} />
-              <rect x="24" y="64" width="34" height="18" rx="4" fill={g("navy")} />
-              <rect x="60" y="56" width="24" height="16" rx="4" fill={g("cream")} />
+              <path d="M48 28 V68" stroke="#fff4d2" strokeWidth="6" />
+              <rect x="30" y="17" width="36" height="16" rx="8" fill="#fff4d2" />
+              <path d="M48 33 L68 48 L48 63 L28 48 Z" fill={g("gold")} />
+              <rect x="30" y="62" width="36" height="15" rx="5" fill="#fff4d2" />
             </>
           )}
 

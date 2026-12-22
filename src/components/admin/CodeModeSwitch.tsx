@@ -26,7 +26,7 @@ export default function CodeModeSwitch({ exercise, onChange }: { exercise: Exerc
               id: l.id,
               label: (
                 <span className="flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs">
-                  <Emblem3D kind={l.emblem} size={20} float={false} /> {l.label}
+                  <Emblem3D kind={l.emblem} size={28} float={false} /> {l.label}
                 </span>
               ),
             }))}

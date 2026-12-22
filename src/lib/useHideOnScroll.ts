@@ -9,9 +9,14 @@ import { useEffect, useState, type RefObject } from "react";
  */
 export function useHideOnScroll(scrollRef: RefObject<HTMLElement | null>, deps: unknown[] = []): boolean {
   const [hidden, setHidden] = useState(false);
+  // La zone défilante peut apparaître après coup (écran de chargement d'abord) : on suit l'élément réel, pas seulement
+  // son montage initial, sinon l'écoute ne s'attache jamais et la barre ne se range plus.
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (scrollRef.current !== el) setEl(scrollRef.current);
+  });
 
   useEffect(() => {
-    const el = scrollRef.current;
     if (!el) return;
     const mq = window.matchMedia("(max-width: 767px)");
     let last = el.scrollTop;
@@ -34,7 +39,7 @@ export function useHideOnScroll(scrollRef: RefObject<HTMLElement | null>, deps: 
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `deps` est la liste voulue par l'appelant
-  }, [scrollRef, ...deps]);
+  }, [el, ...deps]);
 
   return hidden;
 }

@@ -2,7 +2,7 @@
 export const CODE_LANGUAGES = [
   { id: "python", label: "Python", emblem: "python", runnable: true },
   { id: "javascript", label: "JavaScript", emblem: "javascript", runnable: true },
-  { id: "scratch", label: "Scratch", emblem: "blocks", runnable: false },
+  { id: "scratch", label: "Scratch", emblem: "scratch", runnable: false },
   { id: "algo", label: "Algo", emblem: "algo", runnable: false },
 ] as const;
 
