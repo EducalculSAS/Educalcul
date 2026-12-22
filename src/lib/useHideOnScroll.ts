@@ -14,7 +14,7 @@ export function useHideOnScroll(scrollRef: RefObject<HTMLElement | null>, deps: 
   const [el, setEl] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (scrollRef.current !== el) setEl(scrollRef.current);
-  });
+  }); // eslint-disable-line react-hooks/exhaustive-deps -- volontairement à chaque rendu ; sans effet si rien n'a changé
 
   useEffect(() => {
     if (!el) return;
