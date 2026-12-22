@@ -14,20 +14,44 @@ declare global {
   }
 }
 
-/** `input()` ouvre la petite fenêtre de saisie du navigateur avec la question, puis recopie la réponse dans la sortie. */
-const INPUT_PRELUDE = `
-import builtins, js
+/** Au-delà, le programme est arrêté : une boucle sans fin figerait toute la page. */
+const MAX_SECONDS = 8;
+
+/**
+ * `input()` ouvre la petite fenêtre de saisie du navigateur avec la question, puis recopie la réponse dans la sortie.
+ * Pour corriger, on rejoue des réponses déjà données (`replay`) et la question n'est pas recopiée : seuls les `print` comptent.
+ */
+function prelude(replay: string[] | null): string {
+  return `
+import builtins, js, json, sys, time
+_replay = json.loads(${JSON.stringify(JSON.stringify(replay))})
+_used = []
+_start = [time.time()]
 def _input(message=""):
-    value = js.window.prompt(str(message))
-    if value is None:
-        raise KeyboardInterrupt("Saisie annulée")
-    print(str(message) + value)
+    if _replay is None:
+        value = js.window.prompt(str(message))
+        if value is None:
+            raise KeyboardInterrupt("Saisie annulée")
+        print(str(message) + value)
+    else:
+        if not _replay:
+            raise EOFError("input")
+        value = _replay.pop(0)
+    _used.append(value)
+    _start[0] = time.time()
     return value
 builtins.input = _input
+def _watch(frame, event, arg):
+    if time.time() - _start[0] > ${MAX_SECONDS}:
+        raise TimeoutError("Programme arrêté : boucle sans fin ?")
+    return _watch
+sys.settrace(_watch)
 `;
+}
 
 type PyodideInterface = {
-  runPythonAsync: (code: string) => Promise<unknown>;
+  runPythonAsync: (code: string, options?: { globals: unknown }) => Promise<unknown>;
+  toPy: (value: object) => unknown;
   setStdout: (options: { batched: (msg: string) => void }) => void;
   setStderr: (options: { batched: (msg: string) => void }) => void;
 };
@@ -64,25 +88,37 @@ async function getPyodide(): Promise<PyodideInterface> {
   return pyodidePromise;
 }
 
-/** Exécute du Python et renvoie ce qu'il affiche (ou le message d'erreur). */
-export async function runPython(code: string): Promise<{ text: string; failed: boolean }> {
+export interface PythonRun {
+  text: string;
+  failed: boolean;
+  /** Ce qui a été saisi aux `input()`, dans l'ordre. */
+  inputs: string[];
+  /** Python n'a pas pu être chargé : le programme n'a pas tourné. */
+  unavailable?: boolean;
+}
+
+/** Exécute du Python (variables neuves à chaque fois) et renvoie ce qu'il affiche, ou le message d'erreur. */
+export async function runPython(code: string, replay: string[] | null = null): Promise<PythonRun> {
   let pyodide: PyodideInterface;
   try {
     pyodide = await getPyodide();
   } catch (err) {
-    return { text: `Erreur de chargement : ${err instanceof Error ? err.message : String(err)}`, failed: true };
+    return { text: `Erreur de chargement : ${err instanceof Error ? err.message : String(err)}`, failed: true, inputs: [], unavailable: true };
   }
   const lines: string[] = [];
   pyodide.setStdout({ batched: (msg) => lines.push(msg) });
   pyodide.setStderr({ batched: (msg) => lines.push(msg) });
+  let failed = false;
+  await pyodide.runPythonAsync(prelude(replay));
   try {
-    await pyodide.runPythonAsync(INPUT_PRELUDE);
-    const result = await pyodide.runPythonAsync(code);
-    if (result !== undefined && result !== null && lines.length === 0) lines.push(String(result));
-    return { text: lines.length ? lines.join("\n") : "(aucune sortie)", failed: false };
+    const result = await pyodide.runPythonAsync(code, { globals: pyodide.toPy({}) });
+    if (result !== undefined && result !== null && lines.length === 0 && replay === null) lines.push(String(result));
   } catch (err) {
-    return { text: (lines.length ? lines.join("\n") + "\n" : "") + String(err), failed: true };
+    failed = true;
+    lines.push(String(err));
   }
+  const inputs = JSON.parse(String(await pyodide.runPythonAsync("sys.settrace(None); json.dumps(_used)"))) as string[];
+  return { text: lines.join("\n"), failed, inputs };
 }
 
 function wireAlgoSandbox(figure: HTMLElement) {
@@ -118,7 +154,7 @@ function wireAlgoSandbox(figure: HTMLElement) {
     button.disabled = true;
     button.textContent = "Exécution…";
     const { text, failed } = await runPython(textarea.value);
-    output.textContent = text;
+    output.textContent = text || "(aucune sortie)";
     output.classList.toggle("algo-sandbox-output-error", failed);
     output.hidden = false;
     button.disabled = false;

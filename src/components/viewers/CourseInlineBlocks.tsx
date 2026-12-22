@@ -12,6 +12,8 @@ import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
+import { judgeRun } from "@/lib/judgeCode";
+import { runPython, type PythonRun } from "@/lib/pyodideInteractive";
 import DrawingCanvas from "@/components/DrawingCanvas";
 import MathInput from "@/components/MathInput";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
@@ -255,6 +257,16 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
     }
   };
 
+  // Code : « Exécuter » corrige aussi. Le verdict vient de ce que le programme affiche.
+  const handleRun = async (ex: Exercise, shown: PythonRun) => {
+    const state = states[ex.id];
+    if (!state || shown.unavailable) return;
+    const right = await judgeRun(ex.answer, state.input, shown, runPython);
+    if (right === null) return handleVerify(ex);
+    const attempts = right ? state.attempts : state.attempts + 1;
+    updateState(ex.id, { status: right ? "correct" : attempts >= 2 ? "revealed" : "wrong", attempts, feedback: undefined });
+  };
+
   const handleRetry = (id: string) => {
     updateState(id, { status: "idle", input: "", mode: "text" });
   };
@@ -297,7 +309,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
             <div
               key={ex.id}
               data-mini-exercise
-              className={`bg-white rounded-2xl ${codey ? "p-3 md:p-5" : "p-5"} border border-gray-200 shadow-sm transition-all`}
+              className={codey ? "not-prose -mx-4 md:mx-0" : "bg-white rounded-2xl p-5 border border-gray-200 shadow-sm transition-all"}
               style={{
                 borderColor: isCorrect
                   ? "var(--greek-gold)"
@@ -306,7 +318,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                   : "#e5e7eb",
               }}
             >
-              <div className="flex items-start gap-3 mb-4">
+              <div className={`flex items-start gap-3 mb-4 ${codey ? "px-4 md:px-0" : ""}`}>
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0"
                   style={{
@@ -328,7 +340,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
 
               {/* Hint toggle */}
               {ex.hint && !isCorrect && !isRevealed && (
-                <div className="mb-3">
+                <div className={`mb-3 ${codey ? "px-4 md:px-0" : ""}`}>
                   <GlassButton
                     onClick={() => handleToggleHint(ex.id)}
                     variant="outline"
@@ -352,11 +364,44 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                 </div>
               )}
 
+              {codey && (
+                <div data-exercise-answer-block>
+                  <CodeEditor
+                    tall
+                    disabled={isGrading}
+                    value={s.input.startsWith("data:image") ? "" : s.input}
+                    // Modifier le programme efface l'ancien verdict.
+                    onChange={(code) => updateState(ex.id, { input: code, status: "idle", feedback: undefined })}
+                    onRun={(run) => handleRun(ex, run)}
+                    footer={isGrading || isCorrect || isWrong || isRevealed || isUnavailable ? (
+                      <div className="shrink-0 max-h-52 overflow-y-auto p-3 border-t border-white/10">
+                        {isGrading ? (
+                          <div className="flex items-center gap-2 text-sm text-white"><LoaderDots /><span>Correction...</span></div>
+                        ) : (
+                          <>
+                            <AnswerFeedback
+                              kind={isCorrect ? "correct" : isWrong ? "wrong" : isRevealed ? "revealed" : "unavailable"}
+                              feedback={s.feedback}
+                              tryAgain={isWrong}
+                            />
+                            {isRevealed && (
+                              <div className="mt-2 text-xs font-semibold text-white/70">
+                                Une solution possible
+                                <pre className="m-0 mt-1 rounded-lg bg-[#0b1424] p-3 font-mono text-sm font-normal text-[#e8eefb] whitespace-pre overflow-x-auto">{ex.answer}</pre>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    ) : null}
+                  />
+                </div>
+              )}
+
               {/* Input + verify */}
-              {!isCorrect && !isRevealed && (
+              {!codey && !isCorrect && !isRevealed && (
                 <div className="flex flex-col gap-2" data-exercise-answer-block>
                   {/* Mode toggle */}
-                  {!codey && (
                   <div className="flex justify-end mb-1">
                     <GlassSegmentedControl
                       size="sm"
@@ -382,15 +427,8 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                       onChange={(mode) => updateState(ex.id, { mode: mode as "text" | "draw" })}
                     />
                   </div>
-                  )}
 
-                  {codey ? (
-                    <CodeEditor
-                      disabled={isGrading}
-                      value={s.input.startsWith("data:image") ? "" : s.input}
-                      onChange={(code) => updateState(ex.id, { input: code })}
-                    />
-                  ) : s.mode === "draw" ? (
+                  {s.mode === "draw" ? (
                     <DrawingCanvas
                       disabled={isGrading}
                       initialData={s.input}
@@ -435,7 +473,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
               )}
 
               {/* Retour de correction : même carte que dans les exercices et les quiz */}
-              {(isUnavailable || isWrong || isCorrect || isRevealed) && (
+              {!codey && (isUnavailable || isWrong || isCorrect || isRevealed) && (
                 <div className="mt-3 space-y-2">
                   <AnswerFeedback
                     kind={isCorrect ? "correct" : isWrong ? "wrong" : isRevealed ? "revealed" : "unavailable"}
