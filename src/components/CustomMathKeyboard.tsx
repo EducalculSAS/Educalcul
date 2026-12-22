@@ -252,7 +252,7 @@ export default function CustomMathKeyboard({
       className={embedded ? "relative z-10 pointer-events-none" : "fixed inset-x-0 bottom-0 z-[1200] pointer-events-none"}
     >
       <div
-        className="w-full overflow-hidden pointer-events-auto backdrop-blur-[24px] backdrop-saturate-[1.4] border-t relative"
+        className="w-full overflow-hidden pointer-events-auto touch-manipulation select-none backdrop-blur-[24px] backdrop-saturate-[1.4] border-t relative"
         style={{
           background: style.bg,
           borderColor: dark ? "rgba(197,161,72,0.3)" : "rgba(255,255,255,0.4)",

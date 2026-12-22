@@ -64,16 +64,16 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
   }, [keyboard]);
   useEffect(() => () => { if (closing.current) clearTimeout(closing.current); }, []);
 
-  // La ligne en cours reste au-dessus du clavier.
+  // La ligne en cours reste au-dessus du clavier : on ne bouge la page que si elle est cachée, et juste de ce qu'il faut.
   const reveal = () => {
     const box = area.current;
     if (!box || document.activeElement !== box) return;
     const top = box.getBoundingClientRect().top + 12 + (box.value.slice(0, box.selectionStart).split("\n").length - 1) * 24;
-    const limit = window.innerHeight - 360;
-    if (top + 24 <= limit && top >= 80) return;
+    const hidden = top + 24 - (window.innerHeight - 340);
+    if (hidden <= 0) return;
     let node: HTMLElement | null = box.parentElement;
     while (node && !(node.scrollHeight > node.clientHeight && /auto|scroll/.test(getComputedStyle(node).overflowY))) node = node.parentElement;
-    (node ?? window).scrollBy({ top: top - Math.max(100, limit / 2), behavior: "smooth" });
+    (node ?? window).scrollBy({ top: hidden + 24, behavior: "smooth" });
   };
   useEffect(() => {
     if (!keyboard) return;
@@ -92,13 +92,13 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
   };
   const type = (key: string) => {
     const state = current();
-    area.current?.focus();
+    area.current?.focus({ preventScroll: true });
     commit(applyCodeKey(state, key) ?? { value: code.slice(0, state.start) + key + code.slice(state.end), start: state.start + key.length, end: state.start + key.length });
   };
   const press = (key: MathKeyboardKey) => {
     if (key.text !== undefined) return type(key.text);
     const state = current();
-    area.current?.focus();
+    area.current?.focus({ preventScroll: true });
     const { start, end } = state;
     const move = (at: number) => commit({ value: code, start: at, end: at });
     if (key.cmd === "indent" || key.cmd === "dedent") return commit(shiftLines(state, key.cmd === "dedent"));

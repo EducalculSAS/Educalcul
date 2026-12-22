@@ -129,6 +129,7 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
   const placeholderRef = useRef<HTMLDivElement>(null);
   const isFocusedRef = useRef(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const keyboardShownRef = useRef(false);
   const [keyboardConfig, setKeyboardConfig] = useState<MathKeyboardConfig | null>(null);
 
   // Prévient le bus partagé ci-dessus tant que CE champ a son clavier
@@ -139,6 +140,8 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
     incrementMathKeyboardOpen();
     return () => decrementMathKeyboardOpen();
   }, [keyboardVisible]);
+
+  useEffect(() => { keyboardShownRef.current = keyboardVisible; }, [keyboardVisible]);
 
   useEffect(() => {
     let cancelled = false;
@@ -159,6 +162,8 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
     // Voir focusHandler/blurHandler plus bas : un délai avant de fermer le
     // clavier au blur, annulé par un refocus rapide (frappe mobile rapide).
     let blurTimer: ReturnType<typeof setTimeout> | null = null;
+    // Vrai tant que le clavier est affiché : un aller-retour du focus pendant la frappe ne doit pas déplacer la page.
+    let typing = false;
 
     const mf = document.createElement("math-field") as MathfieldElement;
     mf.value = value || "";
@@ -301,6 +306,8 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
       isFocusedRef.current = true;
       updatePlaceholder();
       setKeyboardVisible(true);
+      if (typing && keyboardShownRef.current) return;
+      typing = true;
       // Fait remonter le champ ET son bouton "Vérifier" au-dessus du clavier
       // (utile quand un exo est tout en bas de la page, sinon le clavier
       // cache ce qu'on écrit ET le bouton de validation qui suit le champ).
@@ -330,7 +337,9 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
       // définitive si le refocus arrive juste après le démontage).
       blurTimer = setTimeout(() => {
         blurTimer = null;
-        if (!isFocusedRef.current) setKeyboardVisible(false);
+        if (isFocusedRef.current) return;
+        typing = false;
+        setKeyboardVisible(false);
       }, 150);
     };
     mf.addEventListener("focus", focusHandler);
