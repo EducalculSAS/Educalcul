@@ -4,6 +4,7 @@ import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import LoaderDots from "@/components/LoaderDots";
+import MobileCloseButton from "@/components/viewers/MobileCloseButton";
 import { useState, useEffect, useRef } from "react";
 import { CheckCircle, XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import { Question } from "@/components/admin/QuizBuilder";
@@ -538,7 +539,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     <div className="flex flex-col h-full bg-white overflow-hidden border border-[var(--greek-gold)]" id="quiz-content-container">
       {/* Header with Progress Bar */}
       <div className="bg-[var(--greek-cream)] border-b border-[var(--greek-gold)] shrink-0">
-        <div className="px-4 py-3 md:px-6 md:py-4 flex items-center justify-between gap-4">
+        <div className="px-3 py-2 md:px-6 md:py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             {onBack && !embedded && (
               <GlassIconButton icon={ArrowLeft} onClick={onBack} color="navy" size="sm" aria-label="Retour" />
@@ -557,6 +558,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
             <div className="text-sm font-medium text-[var(--greek-blue)] bg-[var(--greek-blue)]/10 border border-[var(--greek-gold)] px-3 py-1 rounded-full">
               {currentQuestionIndex + 1} / {questions.length}
             </div>
+            <MobileCloseButton />
           </div>
         </div>
         <div className="bg-gray-100 h-1.5 w-full overflow-hidden">

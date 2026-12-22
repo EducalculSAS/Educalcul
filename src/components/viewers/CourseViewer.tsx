@@ -20,6 +20,8 @@ import { enhanceNewPlugins } from "@/lib/newPluginsInteractive";
 import { enhanceAlgoSandboxes } from "@/lib/pyodideInteractive";
 import { subscribeMathKeyboardVisibility } from "@/components/MathInput";
 import GlassButton from "@/components/ui/GlassButton";
+import MobileCloseButton from "@/components/viewers/MobileCloseButton";
+import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import CaliaSceneDemo from "@/components/child/calia-scene/CaliaSceneDemo";
@@ -110,6 +112,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   const [, setSelectedText] = useState("");
   const contentRef = useRef<HTMLDivElement>(null);
   const mainScrollRef = useRef<HTMLDivElement>(null);
+  const footerHidden = useHideOnScroll(mainScrollRef, [currentChapterIndex, currentLessonIndex]);
   const popupRef = useRef<HTMLDivElement>(null);
   const selectedTextRef = useRef("");
   const rangeRef = useRef<Range | null>(null);
@@ -625,7 +628,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-white relative">
         {/* Header */}
-        <div className="h-14 border-b border-[var(--greek-gold)] flex items-center px-3 md:px-4 gap-1.5 md:gap-2 bg-[var(--greek-cream)] shrink-0 z-10">
+        <div className="h-12 md:h-14 border-b border-[var(--greek-gold)] flex items-center px-3 md:px-4 gap-1.5 md:gap-2 bg-[var(--greek-cream)] shrink-0 z-10">
           {/* Flèche retour */}
           {onBack && !embedded && (
             <GlassIconButton icon={ChevronLeft} onClick={onBack} color="navy" size="sm" aria-label="Retour à l'aperçu" />
@@ -675,12 +678,13 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
               </text>
             </svg>
           </div>
+          <MobileCloseButton />
         </div>
 
         {/* Content Viewer */}
         <div ref={mainScrollRef} className={`flex-1 overflow-y-auto bg-white scroll-smooth transition-opacity duration-300 ${isRendering ? 'opacity-0' : 'opacity-100'}`}>
           <div
-            className="max-w-5xl mx-auto px-4 pt-6 pb-28 md:px-8 md:py-10 transition-[padding-bottom] duration-200"
+            className="max-w-5xl mx-auto px-4 pt-3 pb-28 md:px-8 md:py-10 transition-[padding-bottom] duration-200"
             style={mathKeyboardOpen ? { paddingBottom: "380px" } : undefined}
           >
             {currentLesson ? (
@@ -871,7 +875,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
         </div>
 
         {/* Footer Navigation */}
-        <div ref={caliaFloorRef} className="h-20 border-t border-[var(--greek-gold)] bg-[var(--greek-cream)]/95 backdrop-blur-sm flex items-center justify-between px-4 md:px-8 shrink-0 z-10 sticky bottom-0">
+        <div ref={caliaFloorRef} className={`h-16 md:h-20 border-t border-[var(--greek-gold)] bg-[var(--greek-cream)] md:bg-[var(--greek-cream)]/95 md:backdrop-blur-sm flex items-center justify-between px-4 md:px-8 z-10 absolute inset-x-0 bottom-0 md:static md:shrink-0 transition-transform duration-300 ease-out ${footerHidden ? "translate-y-full md:translate-y-0" : ""}`}>
           <GlassButton
             onClick={handlePrev}
             disabled={currentChapterIndex === 0 && currentLessonIndex === 0}

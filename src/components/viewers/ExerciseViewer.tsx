@@ -21,6 +21,8 @@ import { renderLatexInHTML } from "@/lib/katexLoader";
 import { renderMathGraphPlaceholders, enhanceMathGraphs } from "@/lib/mathGraph";
 import { MathInputHandle, subscribeMathKeyboardVisibility } from "@/components/MathInput";
 import GlassButton from "@/components/ui/GlassButton";
+import MobileCloseButton from "@/components/viewers/MobileCloseButton";
+import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import "katex/dist/katex.min.css";
@@ -184,6 +186,7 @@ export default function ExerciseViewer({
 
   const currentScreen = screens[currentScreenIndex];
   const mainScrollRef = useRef<HTMLDivElement>(null);
+  const footerHidden = useHideOnScroll(mainScrollRef, [currentScreenIndex]);
 
   // Initialize AI Tutor context when viewer mounts
   useEffect(() => {
@@ -405,7 +408,7 @@ export default function ExerciseViewer({
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden border border-[var(--greek-gold)]">
       {/* Header */}
-      <div className="bg-[var(--greek-cream)] border-b border-[var(--greek-gold)] px-4 py-3 md:px-6 md:py-4 flex items-center gap-3 justify-between shrink-0">
+      <div className="bg-[var(--greek-cream)] border-b border-[var(--greek-gold)] px-3 py-2 md:px-6 md:py-4 flex items-center gap-3 justify-between shrink-0">
         <div className="flex items-center gap-3">
           {onBack && !embedded && (
             <GlassIconButton icon={ArrowLeft} onClick={() => { saveTimeSpent(); onBack(); }} color="navy" size="sm" aria-label="Retour" />
@@ -422,6 +425,7 @@ export default function ExerciseViewer({
               "Page" dans ce cas, sans rien changer au fonctionnement. */}
           {screens.length > 1 ? "Étape" : "Page"} {currentScreenIndex + 1} / {screens.length}
         </div>
+        <MobileCloseButton />
       </div>
 
       {/* Content */}
@@ -785,7 +789,7 @@ export default function ExerciseViewer({
       )}
 
       {/* Footer Navigation */}
-      <div ref={caliaFloorRef} className="bg-[var(--greek-cream)] border-t border-[var(--greek-gold)] p-4 flex justify-between shrink-0">
+      <div ref={caliaFloorRef} className={`bg-[var(--greek-cream)] border-t border-[var(--greek-gold)] p-3 md:p-4 flex justify-between shrink-0 transition-[transform,margin] duration-300 ease-out ${footerHidden ? "translate-y-full -mb-[68px] md:translate-y-0 md:mb-0" : ""}`}>
         <GlassButton
           onClick={handlePrevPage}
           disabled={currentScreenIndex === 0}

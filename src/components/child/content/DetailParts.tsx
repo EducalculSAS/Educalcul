@@ -7,6 +7,7 @@ import MathText from "@/components/MathText";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
+import { FullscreenCloseContext } from "@/components/viewers/MobileCloseButton";
 import type { AttemptSummary } from "@/types/attempts";
 
 /** Lecteur plein écran sous la barre de navigation : bandeau titre + croix, puis le lecteur (`children`).
@@ -17,9 +18,10 @@ export function FullscreenViewer({ title, isPreview, onClose, children }: {
   onClose: () => void;
   children: ReactNode;
 }) {
+  const close = () => { if (isPreview) { window.close(); } else { onClose(); } };
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] z-50 bg-white flex flex-col overflow-hidden">
-      <div className="flex items-center gap-3 p-4 border-b border-[var(--greek-gold)] bg-[var(--greek-blue)] text-white shrink-0">
+    <div className="fixed inset-x-0 bottom-0 top-0 z-[1100] md:top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] md:z-50 bg-white flex flex-col overflow-hidden">
+      <div className="hidden md:flex items-center gap-3 p-4 border-b border-[var(--greek-gold)] bg-[var(--greek-blue)] text-white shrink-0">
         <h1 className="text-lg font-bold truncate flex-1"><MathText text={title} /></h1>
         <GlassCloseButton
           variant="dark"
@@ -28,8 +30,8 @@ export function FullscreenViewer({ title, isPreview, onClose, children }: {
           }}
         />
       </div>
-      <div className="flex-1 overflow-hidden">
-        {children}
+      <div className="flex-1 overflow-hidden pt-[env(safe-area-inset-top)] md:pt-0">
+        <FullscreenCloseContext.Provider value={close}>{children}</FullscreenCloseContext.Provider>
       </div>
     </div>
   );
