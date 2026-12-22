@@ -6,30 +6,12 @@ import { SEO_UPDATED, formatFrDate } from "@/lib/seo/site";
  * de recherche et les assistants IA y trouvent une réponse directe et citable ; le lecteur y trouve l'essentiel.
  * Chaque page a sa propre mise en forme (même texte, même balisage <dl>) : voir `look`.
  */
-export type QuickFactsLook = "tableau" | "manifeste" | "dialogue" | "reperes";
+export type QuickFactsLook = "manifeste" | "dialogue" | "reperes";
 
 const DISPLAY = "font-[family-name:var(--font-display)] font-bold";
 
 export default function QuickFacts({ look, title = "En bref", facts, updated = SEO_UPDATED }: { look: QuickFactsLook; title?: string; facts: { label: string; value: React.ReactNode }[]; updated?: string }) {
   const date = <>Mis à jour le <time dateTime={updated}>{formatFrDate(updated)}</time>.</>;
-
-  // Méthode : un panneau bleu nuit, les points séparés par un filet.
-  if (look === "tableau") {
-    return (
-      <section className="max-w-3xl mx-auto rounded-3xl bg-[#0f1e3a] px-5 sm:px-10 py-6 sm:py-8 text-white" aria-label={title}>
-        <h2 className={`${DISPLAY} text-xl mb-2 text-[#d3af57]`}>{title}</h2>
-        <dl className="divide-y divide-white/10">
-          {facts.map((f) => (
-            <div key={f.label} className="py-3.5 flex flex-col gap-1 sm:flex-row sm:gap-4">
-              <dt className="shrink-0 sm:w-40 text-sm font-semibold text-[#f3d98b]">{f.label}</dt>
-              <dd className="text-sm leading-relaxed text-white/85">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="text-xs mt-2 text-white/50">{date}</p>
-      </section>
-    );
-  }
 
   // À propos : une fiche d'identité, libellés à gauche.
   if (look === "manifeste") {

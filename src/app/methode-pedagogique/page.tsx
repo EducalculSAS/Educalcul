@@ -6,7 +6,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
-import QuickFacts from "@/components/seo/QuickFacts";
 import JsonLd from "@/components/JsonLd";
 import FadeInSection from "@/components/home/FadeInSection";
 import { PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
@@ -36,6 +35,23 @@ const PRINCIPLES = [
   { title: "L'erreur fait partie de l'apprentissage", text: "Une erreur n'est pas une sanction : c'est une information. La correction explique pourquoi la réponse ne marche pas et comment s'y prendre." },
   { title: "La régularité plutôt que la quantité", text: "Dix à vingt minutes par jour valent mieux qu'une longue séance la veille du contrôle. Les séries et les objectifs du jour encouragent ce rythme." },
   { title: "La motivation compte", text: "Badges, contours, titres et mini-jeux : la progression se voit et se fête, sans détourner des maths." },
+];
+
+function Frac({ n, d }: { n: number; d: number }) {
+  return (
+    <span role="math" aria-label={`${n} sur ${d}`} className="inline-flex flex-col items-center align-middle text-sm leading-tight mx-0.5">
+      <span aria-hidden="true" className="px-1 border-b border-current">{n}</span>
+      <span aria-hidden="true">{d}</span>
+    </span>
+  );
+}
+
+const EXAMPLE: { who: "L'élève" | "Calia"; line: React.ReactNode }[] = [
+  { who: "L'élève", line: <span className="text-red-500"><Frac n={1} d={2} /> + <Frac n={1} d={4} /> = <Frac n={2} d={6} /></span> },
+  { who: "Calia", line: <>« <Frac n={2} d={6} />, c&apos;est plus ou moins qu&apos;une moitié ? »</> },
+  { who: "L'élève", line: "« Moins… alors que j'ai ajouté quelque chose. Ça ne va pas. »" },
+  { who: "Calia", line: "« Bien vu. Une moitié, ça fait combien de quarts ? »" },
+  { who: "L'élève", line: <><Frac n={1} d={2} /> + <Frac n={1} d={4} /> = <Frac n={2} d={4} /> + <Frac n={1} d={4} /> = <Frac n={3} d={4} /></> },
 ];
 
 const articleSchema = {
@@ -86,17 +102,19 @@ export default function MethodePage() {
           }
         />
 
-        <PublicSection tight>
-          <QuickFacts
-            look="tableau"
-            facts={[
-              { label: "L'idée", value: "Un élève progresse quand il trouve lui-même, avec la bonne aide au bon moment." },
-              { label: "Le parcours", value: "Comprendre (cours courts), s'entraîner (exercices corrigés), retenir (quiz et révisions), se situer (objectifs et checklist)." },
-              { label: "Le rôle de l'IA", value: "Calia pose des questions et donne des indices adaptés à l'erreur ; elle ne donne pas la réponse et ne fait pas le devoir à la place de l'élève." },
-              { label: "Les programmes", value: "Chaque contenu est rattaché à un niveau et à une notion des programmes de l'Éducation nationale." },
-              { label: "Le suivi", value: "Les parents voient l'activité, les scores et les notions à retravailler." },
-            ]}
-          />
+        <PublicSection eyebrow="Sur le cahier" title="Une erreur," highlight="et après ?">
+          {/* Un exemple, à la manière d'une page de cahier : marge rouge et lignes, sans encadré. */}
+          <ol className="max-w-xl mx-auto border-l-2 border-red-400/60">
+            {EXAMPLE.map((l, i) => (
+              <li key={i} className="border-b border-[var(--greek-border)] pl-4 sm:pl-6 py-4">
+                <p className="text-xs font-semibold mb-1" style={{ color: l.who === "Calia" ? "var(--greek-gold-text)" : "var(--text-muted)" }}>{l.who}</p>
+                <div className="text-base leading-relaxed" style={{ color: "var(--greek-blue)" }}>{l.line}</div>
+              </li>
+            ))}
+          </ol>
+          <p className="max-w-xl mx-auto mt-5 text-sm text-center" style={{ color: "var(--text-muted)" }}>
+            Calia n&apos;a pas donné le résultat : l&apos;élève l&apos;a trouvé.
+          </p>
         </PublicSection>
 
         <PublicSection eyebrow="Le parcours" title="Quatre temps" highlight="pour chaque notion." intro="Du CP à la Terminale, la même méthode, adaptée au niveau de chaque élève.">
