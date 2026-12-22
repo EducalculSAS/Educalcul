@@ -1,6 +1,12 @@
 import type { Block } from "@/components/admin/ExerciseBuilder";
 import { itemsCorrect } from "@/lib/exerciseScoring";
 
+/** Vrai/faux : certaines réponses sont enregistrées « true » / « false », les boutons disent « Vrai » / « Faux ». */
+export function truthLabel(value: unknown): string {
+  const v = String(value ?? "").trim().toLowerCase();
+  return v === "true" || v === "vrai" ? "Vrai" : v === "false" || v === "faux" ? "Faux" : String(value ?? "");
+}
+
 /** Correction exacte des blocs à choix / à manipuler (pas d'IA). */
 export function gradeStructured(block: Block, answer: unknown): boolean {
   const type = block.type;
@@ -9,7 +15,8 @@ export function gradeStructured(block: Block, answer: unknown): boolean {
     const selected = Array.isArray(answer) ? answer : [answer];
     return correct.length === selected.length && correct.every((a: unknown) => selected.includes(a));
   }
-  if (type === "single_choice" || type === "true_false") return answer === block.correctAnswer;
+  if (type === "single_choice") return answer === block.correctAnswer;
+  if (type === "true_false") return truthLabel(answer) === truthLabel(block.correctAnswer);
   if (type === "fill_in_the_blank") {
     const given: string[] = Array.isArray(answer) ? answer : [];
     const expected: string[] = block.blanks || [];
@@ -56,6 +63,8 @@ export function revealFor(block: Block) {
   if (block.type === "ordering") return { items: block.items };
   if (block.type === "fill_in_the_blank") return { blanks: block.blanks };
   if (block.type === "categorize") return { categoryItems: block.categoryItems };
+  // Réponse « true » / « false » : montrée avec le libellé du bouton.
+  if (block.type === "true_false" && /^(true|false)$/i.test(String(block.correctAnswer))) return { correctAnswer: truthLabel(block.correctAnswer) };
   return { correctAnswer: block.correctAnswer };
 }
 

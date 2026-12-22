@@ -543,7 +543,7 @@ export default function ExerciseViewer({
                   {(block.type === "single_choice" ||
                     block.type === "true_false") && (
                     <div className="space-y-2">
-                      {block.options?.map((option, idx) => {
+                      {(block.options?.length ? block.options : block.type === "true_false" ? ["Vrai", "Faux"] : []).map((option, idx) => {
                         const isSelected = answer === option;
                         let btnClass =
                           "border-gray-200 hover:bg-[var(--greek-gold)]/10";
