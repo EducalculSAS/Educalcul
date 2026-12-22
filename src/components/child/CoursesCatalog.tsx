@@ -1,10 +1,11 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import { useKatexIn } from "@/lib/useKatexIn";
 import Emblem3D from "@/components/Emblem3D";
 import { useRef } from "react";
-import { Play, CheckCircle, Lock } from "lucide-react";
+import { Play, Lock } from "lucide-react";
 import Image from "next/image";
 import GlassButton from "@/components/ui/GlassButton";
 import { compareCourseOrder } from "@/lib/courseOrder";
@@ -96,7 +97,7 @@ export default function CoursesCatalog({
               </div>
               {isCompleted && (
                 <div className="absolute top-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-sm flex items-center gap-1">
-                  <CheckCircle className="w-3 h-3" /> Terminé
+                  <CheckMark className="w-3 h-3" /> Terminé
                 </div>
               )}
               {isLocked && (

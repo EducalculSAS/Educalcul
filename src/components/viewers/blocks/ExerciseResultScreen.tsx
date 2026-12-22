@@ -1,6 +1,7 @@
 "use client";
  
-import { CheckCircle, Trophy, RotateCcw } from "lucide-react";
+import CheckMark from "@/components/ui/CheckMark";
+import { Trophy, RotateCcw } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import ResultScreen from "@/components/viewers/blocks/ResultScreen";
 import { type Page } from "@/components/admin/ExerciseBuilder";
@@ -32,7 +33,7 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
       title={exercise.title}
       emblem={passed ? "trophy" : "pencil"}
       badgeGold={passed || manual}
-      badge={manual ? <><CheckCircle className="w-3.5 h-3.5" /> Copie envoyée</> : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
+      badge={manual ? <><CheckMark className="w-3.5 h-3.5" /> Copie envoyée</> : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
       heading={manual ? "Merci" : passed ? "Félicitations" : "Bel effort"}
       message={manual
         ? "Tes réponses sont enregistrées. Ton professeur va les corriger : tu verras ta note dès que ce sera fait."

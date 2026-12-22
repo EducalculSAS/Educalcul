@@ -1,8 +1,9 @@
+import CheckMark from "@/components/ui/CheckMark";
 import { redirect } from "next/navigation";
 import { getLevelLabel } from "@/lib/constants";
 import { one } from "@/lib/relations";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
-import { ArrowLeft, Award, BookOpen, CheckCircle, TrendingUp, Gamepad2 } from "lucide-react";
+import { ArrowLeft, Award, BookOpen, TrendingUp, Gamepad2 } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getUserFeatures } from "@/lib/checkSubscription";
@@ -139,7 +140,7 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           {[
             { label: "Exercices", value: stats.exercisesDone, icon: <BookOpen className="w-5 h-5" />, color: "bg-orange-50 text-orange-600" },
-            { label: "Réussite aux exercices", value: stats.exercisesDone > 0 ? `${stats.successRate} %` : "—", icon: <CheckCircle className="w-5 h-5" />, color: "bg-green-50 text-green-600" },
+            { label: "Réussite aux exercices", value: stats.exercisesDone > 0 ? `${stats.successRate} %` : "—", icon: <CheckMark className="w-5 h-5" />, color: "bg-green-50 text-green-600" },
             { label: "Quiz", value: stats.quizzesTaken, icon: <Award className="w-5 h-5" />, color: "bg-purple-50 text-purple-600" },
             { label: "Score moyen aux quiz", value: stats.quizzesTaken > 0 ? `${stats.avgScore} %` : "—", icon: <TrendingUp className="w-5 h-5" />, color: "bg-blue-50 text-blue-600" },
             { label: "Mini-jeux", value: stats.minigamesPlayed, icon: <Gamepad2 className="w-5 h-5" />, color: "bg-pink-50 text-pink-600" },

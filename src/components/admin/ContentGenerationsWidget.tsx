@@ -1,7 +1,8 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useState } from "react";
-import { ChevronDown, Loader2, CheckCircle2, XCircle, X, BookOpen, PencilLine, ListChecks } from "lucide-react";
+import { ChevronDown, Loader2, XCircle, X, BookOpen, PencilLine, ListChecks } from "lucide-react";
 import { useContentGenerations, type ContentGeneration, type ContentKind } from "@/contexts/ContentGenerationsContext";
 import { useSmoothPercentByKey } from "./useSmoothPercent";
 import ContentGenerationFullModal from "./ContentGenerationFullModal";
@@ -57,7 +58,7 @@ function GenerationRow({
           </span>
         </span>
         <div className="flex items-center gap-1 flex-shrink-0">
-          {generation.status === "done" && <CheckCircle2 size={14} className="text-emerald-500" aria-label="Terminé" />}
+          {generation.status === "done" && <CheckMark size={14} className="" aria-label="Terminé" />}
           {generation.status === "error" && <XCircle size={14} className="text-red-500" aria-label="Erreur" />}
           {isActive ? (
             <span onClick={(e) => e.stopPropagation()}>
@@ -118,7 +119,7 @@ export default function ContentGenerationsWidget() {
             {active.length > 0 ? (
               <Loader2 size={16} className="animate-spin text-[var(--greek-gold)]" />
             ) : (
-              <CheckCircle2 size={16} className="text-emerald-500" />
+              <CheckMark size={16} className="" />
             )}
             {active.length > 0
               ? `Génération${active.length > 1 ? "s" : ""} en cours (${active.length})`
@@ -127,7 +128,7 @@ export default function ContentGenerationsWidget() {
           </GlassButton>
 
           {open && (
-            <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white rounded-xl shadow-2xl border border-[rgba(197,161,72,0.25)] py-2">
+            <div className="menu-from-button absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white rounded-xl shadow-2xl border border-[rgba(197,161,72,0.25)] py-2">
               {visible.map((g) => (
                 <GenerationRow
                   key={g.id}

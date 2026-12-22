@@ -1,7 +1,8 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
-import { CheckCircle, AlertCircle, Info } from "lucide-react";
+import { AlertCircle, Info } from "lucide-react";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 
 type ToastType = "success" | "error" | "info";
@@ -59,7 +60,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
 
   const configs = {
     success: {
-      icon: <CheckCircle aria-hidden="true" className="w-4 h-4 shrink-0" style={{ color: "var(--greek-gold)" }} />,
+      icon: <CheckMark aria-hidden="true" className="w-4 h-4 shrink-0" />,
       style: { borderColor: "rgba(222,188,104,0.5)", color: "#fff" },
     },
     error: {

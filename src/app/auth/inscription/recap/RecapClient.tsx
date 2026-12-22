@@ -1,12 +1,13 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect } from "react";
 import LoaderDots from "@/components/LoaderDots";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { getPendingSignupPassword, clearPendingSignupPassword } from "@/lib/pendingSignupPassword";
 import { getSignupSession, patchSignupSession, type SignupData, type SelectedPlan } from "@/lib/signupSession";
-import { AlertCircle, Gift, CheckCircle, Pencil, User, Mail, ArrowLeft, Check } from "lucide-react";
+import { AlertCircle, Gift, Pencil, User, Mail, ArrowLeft } from "lucide-react";
 import { computeCustomPlan, DEFAULT_CUSTOM_PRICING } from "@/lib/customPlanPricing";
 import { DEFAULT_PRICING_CONFIG, type PricingConfig } from "@/lib/pricingConfig";
 import GlassButton from "@/components/ui/GlassButton";
@@ -291,12 +292,12 @@ export default function RecapClient() {
             />
             <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
               {referralValidating && <LoaderDots />}
-              {!referralValidating && referralStatus === "valid" && <CheckCircle className="w-4 h-4 text-green-500" />}
+              {!referralValidating && referralStatus === "valid" && <CheckMark className="w-4 h-4" />}
               {!referralValidating && referralStatus === "invalid" && <AlertCircle className="w-4 h-4 text-red-500" />}
             </div>
           </div>
           {referralStatus === "valid" && (
-            <p className="text-xs text-green-600 font-medium mt-2"><Check className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Code valide : son avantage s&apos;applique au paiement (une semaine gratuite en plus pour un code de parrainage)</p>
+            <p className="text-xs text-green-600 font-medium mt-2"><CheckMark className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Code valide : son avantage s&apos;applique au paiement (une semaine gratuite en plus pour un code de parrainage)</p>
           )}
           {referralStatus === "invalid" && (
             <p className="text-xs text-red-500 mt-2">Code invalide ou expiré</p>

@@ -225,7 +225,7 @@ export default function Navbar() {
           // Menu fermé : hors de la tabulation et des lecteurs d'écran (sinon 11 liens invisibles à traverser au clavier).
           inert={!isOpen}
           aria-hidden={!isOpen}
-          className={`absolute top-[64px] right-0 w-full sm:w-72 flex flex-col z-[1040] transition-all duration-300 ease-in-out origin-top overflow-y-auto overscroll-contain max-h-[calc(100dvh-64px)] border border-white/10 ${isOpen ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0 pointer-events-none"}`}
+          className={`absolute top-[64px] right-0 w-full sm:w-72 flex flex-col z-[1040] transition-[scale,opacity] duration-[380ms] ease-[cubic-bezier(0.32,1.28,0.6,1)] motion-reduce:transition-none origin-top-right overflow-y-auto overscroll-contain max-h-[calc(100dvh-64px)] border border-white/10 ${isOpen ? "scale-100 opacity-100" : "scale-[0.12] opacity-0 pointer-events-none"}`}
           style={{
             // Fond plein (pas de flou/transparence) — cohérent avec le
             // bandeau navbar lui-même, plutôt qu'un panneau translucide qui

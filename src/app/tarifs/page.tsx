@@ -1,10 +1,11 @@
+import CheckMark from "@/components/ui/CheckMark";
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { formatEuros, offersSchema, priceTable, pricingDescription } from "@/lib/seo/pricing";
 import { socialMeta } from "@/lib/seo/meta";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Check, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import FadeInSection from "@/components/home/FadeInSection";
 import TarifsInteractive from "@/components/tarifs/TarifsInteractive";
 import TarifsFaqItem from "@/components/tarifs/TarifsFaqItem";
@@ -90,7 +91,7 @@ export default async function Tarifs() {
                   {["Sans engagement", "7 jours d'essai gratuit", "Annulable à tout moment", "Accès immédiat"].map((item, i) => (
                     <div key={i} className="flex items-center gap-2 px-4 py-3 rounded-xl"
                       style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
-                      <Check className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--greek-gold)" }} />
+                      <CheckMark className="w-3.5 h-3.5 flex-shrink-0" />
                       <span className="text-xs" style={{ color: "rgba(240,237,232,0.55)" }}>{item}</span>
                     </div>
                   ))}

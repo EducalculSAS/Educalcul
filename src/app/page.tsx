@@ -1,8 +1,9 @@
+import CheckMark from "@/components/ui/CheckMark";
 import type { Metadata } from "next";
 import { LEVEL_PAGES } from "@/lib/seo/levels";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { ArrowRight, LogIn, BookOpen, Sparkles, GraduationCap, ShieldCheck, Check } from "lucide-react";
+import { ArrowRight, LogIn, BookOpen, Sparkles, GraduationCap, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import ScrollArrow from "@/components/home/ScrollArrow";
@@ -347,9 +348,9 @@ export default async function Home() {
             <span className="text-gradient-gold">avec votre enfant.</span>
           </h2>
           <div className="flex flex-wrap justify-center gap-4 mb-10 text-sm" style={{ color: "rgba(240,237,232,0.42)" }}>
-            <span className="flex items-center gap-1.5"><Check className="w-4 h-4" style={{ color: "var(--greek-gold)" }} aria-hidden="true" /> 7 jours d&apos;essai gratuit</span>
-            <span className="flex items-center gap-1.5"><Check className="w-4 h-4" style={{ color: "var(--greek-gold)" }} aria-hidden="true" /> Sans engagement</span>
-            <span className="flex items-center gap-1.5"><Check className="w-4 h-4" style={{ color: "var(--greek-gold)" }} aria-hidden="true" /> Annulable à tout moment</span>
+            <span className="flex items-center gap-1.5"><CheckMark className="w-4 h-4" aria-hidden="true" /> 7 jours d&apos;essai gratuit</span>
+            <span className="flex items-center gap-1.5"><CheckMark className="w-4 h-4" aria-hidden="true" /> Sans engagement</span>
+            <span className="flex items-center gap-1.5"><CheckMark className="w-4 h-4" aria-hidden="true" /> Annulable à tout moment</span>
           </div>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <GlassButton href="/auth/inscription" variant="gold" className="font-bold">

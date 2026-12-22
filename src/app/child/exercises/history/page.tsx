@@ -1,6 +1,7 @@
+import CheckMark from "@/components/ui/CheckMark";
 import { redirect } from "next/navigation";
 import { one } from "@/lib/relations";
-import { ArrowLeft, CheckCircle, XCircle, Clock, Eye } from "lucide-react";
+import { ArrowLeft, XCircle, Clock, Eye } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import Link from "@/components/AppLink";
 import { getServerUser } from "@/lib/supabase/server";
@@ -51,7 +52,7 @@ export default async function ExerciseHistoryPage() {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {passed ? (
-                    <CheckCircle className="w-6 h-6 text-green-500 shrink-0" />
+                    <CheckMark className="w-6 h-6 shrink-0" />
                   ) : (
                     <XCircle className="w-6 h-6 text-red-400 shrink-0" />
                   )}

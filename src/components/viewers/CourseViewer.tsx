@@ -1,12 +1,13 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import Image from "next/image";
 import { plural } from "@/lib/plural";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Play, CheckCircle, ChevronRight, Menu, X, FileText, Video, ChevronLeft, Sparkles, PencilLine, Image as ImageIcon } from "lucide-react";
+import { Play, ChevronRight, Menu, X, FileText, Video, ChevronLeft, Sparkles, PencilLine, Image as ImageIcon } from "lucide-react";
 import { Chapter } from "@/components/admin/CourseBuilder";
 import { supabase } from "@/lib/supabaseClient";
 import { useAITutor } from "@/contexts/AITutorContext";
@@ -530,7 +531,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
                 <div className="p-5 md:p-8 text-white w-full">
                   <div className="inline-flex items-center gap-2 px-3 py-1 bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold rounded-full mb-3 shadow-md">
-                    <CheckCircle className="w-3.5 h-3.5" /> Cours terminé !
+                    <CheckMark className="w-3.5 h-3.5" /> Cours terminé !
                   </div>
                   <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2"><MathText text={course.title} /></h1>
                 </div>
@@ -641,7 +642,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                       className={`w-full flex items-center gap-3 px-3 py-2.5 text-left rounded-lg transition-all duration-200 text-sm group ${isActive ? "bg-[var(--greek-blue)] text-white shadow-md shadow-[var(--greek-blue)]/20" : "hover:bg-[var(--greek-cream)] hover:shadow-sm text-gray-600 hover:text-[var(--greek-blue)]"}`}
                     >
                       {isCompleted ? (
-                        <CheckCircle className={`w-4 h-4 flex-shrink-0 ${isActive ? "text-white" : "text-[var(--greek-olive)]"}`} />
+                        <CheckMark className={`w-4 h-4 flex-shrink-0 ${isActive ?"text-white" :""}`} />
                       ) : (
                         <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 transition-colors ${isActive ? "border-white" : "border-gray-300 group-hover:border-[var(--greek-gold)]"}`} />
                       )}
@@ -936,10 +937,10 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                 <>
                   <span className="hidden md:inline">Coche la checklist pour terminer</span>
                   <span className="md:hidden">Terminer</span>
-                  <CheckCircle className="w-5 h-5" />
+                  <CheckMark className="w-5 h-5" />
                 </>
               ) : (
-                <>Terminer le cours <CheckCircle className="w-5 h-5" /></>
+                <>Terminer le cours <CheckMark className="w-5 h-5" /></>
               )
             ) : (
               <>

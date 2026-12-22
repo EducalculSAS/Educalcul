@@ -1,13 +1,14 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { copyText } from "@/lib/copyText";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useState, useEffect } from "react";
 import QRCode from "qrcode";
 import { supabase } from "@/lib/supabaseClient";
-import { Loader2, AlertCircle, Copy, Check } from "lucide-react";
+import { Loader2, AlertCircle, Copy } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { errMessage } from "@/lib/safeError";
@@ -164,7 +165,7 @@ export default function AdminTotpSetupModal({ onComplete }: { onComplete?: () =>
             <div className="flex items-center justify-between gap-2 px-3 py-2 mb-5 rounded-lg bg-gray-50 border border-gray-200">
               <code className="text-xs font-mono text-gray-600 break-all">{secret}</code>
               <GlassIconButton
-                icon={copied ? Check : Copy}
+                icon={copied ? CheckMarkIcon : Copy}
                 color={copied ? "green" : "navy"}
                 size="sm"
                 onClick={copySecret}

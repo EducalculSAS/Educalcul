@@ -1,9 +1,10 @@
 "use client";
 
+import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useCallback, useEffect, useRef, useState } from "react";
 import LoaderDots from "@/components/LoaderDots";
-import { ArrowLeft, Bell, BellOff, CheckCircle2, Flag, Heart, Link2, Lock, LockOpen, Pencil, Pin, PinOff, Quote, Send, Trash2, Eye } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, Flag, Heart, Link2, Lock, LockOpen, Pencil, Pin, PinOff, Quote, Send, Trash2, Eye } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { useToast } from "@/components/Toast";
@@ -210,7 +211,7 @@ export default function ForumThreadView({
         <div className="flex items-center gap-1.5 flex-wrap mb-3">
           {thread.category && <CategoryPill name={thread.category.name} color={thread.category.color} />}
           {thread.is_pinned && <Tag icon={Pin} label="Épinglé" cls="bg-[rgba(197,161,72,0.15)] text-[var(--greek-bronze)]" />}
-          {thread.solved_comment_id && <Tag icon={CheckCircle2} label="Résolu" cls="bg-emerald-50 text-emerald-700" />}
+          {thread.solved_comment_id && <Tag icon={CheckMarkIcon} label="Résolu" cls="bg-emerald-50 text-emerald-700" />}
           {thread.is_locked && <Tag icon={Lock} label="Verrouillé" cls="bg-gray-100 text-gray-600" />}
         </div>
 
@@ -262,7 +263,7 @@ export default function ForumThreadView({
       {solution && (
         <div className="rounded-[20px] border-2 border-emerald-300 bg-emerald-50/60 p-5">
           <p className="text-xs font-bold text-emerald-700 flex items-center gap-1.5 mb-3">
-            <CheckCircle2 className="w-4 h-4" /> Meilleure réponse
+            <CheckMark className="w-4 h-4" /> Meilleure réponse
           </p>
           <AuthorLine author={solution.author} date={solution.created_at} viewerRole={role} returnTo={returnTo} size="sm" />
           <ForumText text={solution.content} className="mt-3" />
@@ -402,7 +403,7 @@ function CommentCard({
         />
         {isSolution && (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 shrink-0">
-            <CheckCircle2 className="w-3 h-3" /> Solution
+            <CheckMark className="w-3 h-3" /> Solution
           </span>
         )}
       </div>
@@ -437,7 +438,7 @@ function CommentCard({
           )}
           {canMarkSolution && (
             <GlassButton variant={isSolution ? "outline" : "ghost"} size="sm" onClick={onSolution}>
-              <CheckCircle2 className="w-3.5 h-3.5" /> {isSolution ? "Retirer la solution" : "Marquer comme solution"}
+              <CheckMark className="w-3.5 h-3.5" /> {isSolution ? "Retirer la solution" : "Marquer comme solution"}
             </GlassButton>
           )}
         </div>

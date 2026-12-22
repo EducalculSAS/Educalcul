@@ -1,7 +1,8 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
-import { Minus, Sparkles, X, Check } from "lucide-react";
+import { Minus, Sparkles, X } from "lucide-react";
 import { useContentGenerations, type ContentKind } from "@/contexts/ContentGenerationsContext";
 import { useSmoothPercentByKey } from "./useSmoothPercent";
 import GlassButton from "@/components/ui/GlassButton";
@@ -140,7 +141,7 @@ export default function ContentGenerationFullModal() {
                                 : "bg-gray-200 text-gray-400"
                             }`}
                           >
-                            {doneChapters[idx] ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : idx + 1}
+                            {doneChapters[idx] ? <CheckMark className="w-3.5 h-3.5" aria-hidden="true" /> : idx + 1}
                           </span>
                           <span className="truncate">{title}</span>
                         </li>

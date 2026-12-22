@@ -1,8 +1,9 @@
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle, ShieldCheck, XCircle } from "lucide-react";
+import { ArrowRight, ShieldCheck, XCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
@@ -109,7 +110,7 @@ export default function CaliaPage() {
                 <ShieldCheck className="w-5 h-5 text-green-700" aria-hidden="true" /> Calia…
               </h3>
               <ul className="space-y-2.5">
-                {DOES.map((d) => <li key={d} className="flex items-start gap-2.5 text-sm" style={{ color: "var(--text-muted)" }}><CheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-green-700" aria-hidden="true" />{d}</li>)}
+                {DOES.map((d) => <li key={d} className="flex items-start gap-2.5 text-sm" style={{ color: "var(--text-muted)" }}><CheckMark className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />{d}</li>)}
               </ul>
             </FadeInSection>
             <FadeInSection delayMs={100} className={PUBLIC_CARD}>

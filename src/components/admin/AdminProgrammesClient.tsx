@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useState, useRef } from "react";
-import { Upload, Trash2, FileText, CheckCircle, AlertTriangle, Loader2, X, GraduationCap, Download, Pencil, Save } from "lucide-react";
+import { Upload, Trash2, FileText, AlertTriangle, Loader2, X, GraduationCap, Download, Pencil, Save } from "lucide-react";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { useConfirm } from "@/components/ConfirmDialog";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
@@ -116,7 +117,7 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
       {/* Notification */}
       {notification && (
         <div className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-4 rounded-2xl shadow-xl text-sm font-semibold transition-all ${notification.type === "success" ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
-          {notification.type === "success" ? <CheckCircle size={18} /> : <AlertTriangle size={18} />}
+          {notification.type === "success" ? <CheckMark size={18} /> : <AlertTriangle size={18} />}
           {notification.msg}
         </div>
       )}

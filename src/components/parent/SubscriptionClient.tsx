@@ -1,5 +1,6 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { copyText } from "@/lib/copyText";
 import SectionTitle from "@/components/SectionTitle";
@@ -26,7 +27,7 @@ import { formatDateFr } from "@/lib/formatDate";
 import PageLoader from "@/components/PageLoader";
 import AppLoader from "@/components/AppLoader";
 import { useState, useEffect, Suspense } from "react";
-import { Check, CreditCard, Clock, AlertTriangle, Download, Gift, Copy, CheckCheck, Users, Undo2 } from "lucide-react";
+import { CreditCard, Clock, AlertTriangle, Download, Gift, Copy, Users, Undo2 } from "lucide-react";
 import GlassDialog from "@/components/ui/GlassDialog";
 import { supabase } from "@/lib/supabaseClient";
 import { useToast } from "@/components/Toast";
@@ -567,7 +568,7 @@ function SubscriptionPageContent({
                 <ul className="space-y-3 mb-8">
                   {(Array.isArray(selectedPlan.features) ? selectedPlan.features : []).map((feature, idx) => (
                     <li key={idx} className="flex items-start text-gray-600">
-                      <Check className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" />
+                      <CheckMark className="w-5 h-5 mr-3 mt-0.5 flex-shrink-0" />
                       {feature}
                     </li>
                   ))}
@@ -667,7 +668,7 @@ function SubscriptionPageContent({
                       {myReferralCode.code}
                     </span>
                     <GlassButton onClick={copyCode} variant="navy" size="sm" className="shrink-0">
-                      {copied ? <CheckCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      {copied ? <CheckMark className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                       {copied ? "Copié" : "Copier"}
                     </GlassButton>
                   </div>

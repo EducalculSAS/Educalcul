@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useState } from "react";
 import LoaderDots from "@/components/LoaderDots";
-import { BookOpen, CalendarCheck, CheckSquare, Sparkles, Square, Target, TrendingUp } from "lucide-react";
+import { BookOpen, CalendarCheck, Sparkles, Target, TrendingUp } from "lucide-react";
 import GlassDialog from "@/components/ui/GlassDialog";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -173,7 +174,7 @@ export default function AiPlanDialog({
                       aria-pressed={on}
                       className={`w-full text-left rounded-2xl border p-4 flex gap-3 transition-colors ${on ? "border-[var(--greek-gold)] bg-white" : "border-[rgba(15,30,58,0.1)] bg-gray-50 opacity-70"}`}
                     >
-                      {on ? <CheckSquare className="w-5 h-5 text-[var(--greek-blue)] shrink-0" /> : <Square className="w-5 h-5 text-gray-400 shrink-0" />}
+                      <CheckMark checked={on} className="w-5 h-5 shrink-0" />
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-[var(--greek-bronze)] first-letter:uppercase">
                           {longDate(s.start_date)}{s.start_time ? ` · ${s.start_time}` : ""} · {s.duration_min} min

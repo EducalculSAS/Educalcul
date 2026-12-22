@@ -1,7 +1,8 @@
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Users, BarChart3, ArrowRight, Check } from "lucide-react";
+import { Users, BarChart3, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import FadeInSection from "@/components/home/FadeInSection";
@@ -325,10 +326,8 @@ export default function Offres() {
                           className="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
                           style={{ background: "rgba(197,161,72,0.1)" }}
                         >
-                          <Check
-                            className="w-2.5 h-2.5"
-                            style={{ color: "var(--greek-gold)" }}
-                          />
+                          <CheckMark
+                            className="w-2.5 h-2.5" />
                         </span>
                         {item}
                       </li>

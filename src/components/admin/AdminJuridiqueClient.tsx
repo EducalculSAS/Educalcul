@@ -1,9 +1,20 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useState } from "react";
 import {
-  Scale, FileText, Lock, Save, Eye, ChevronDown, CheckCircle,
-  AlertTriangle, RefreshCw, Plus, Trash2, GripVertical,
+  Scale,
+  FileText,
+  Lock,
+  Save,
+  Eye,
+  ChevronDown,
+  
+  AlertTriangle,
+  RefreshCw,
+  Plus,
+  Trash2,
+  GripVertical,
 } from "lucide-react";
 import type { LegalPageData, LegalSection } from "@/components/LegalPageRenderer";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -328,7 +339,7 @@ export default function AdminJuridiqueClient({ initialPages }: { initialPages: R
         <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold ${
           toast.type === "success" ? "bg-green-600 text-white" : "bg-red-600 text-white"
         }`}>
-          {toast.type === "success" ? <CheckCircle size={18} /> : <AlertTriangle size={18} />}
+          {toast.type === "success" ? <CheckMark size={18} /> : <AlertTriangle size={18} />}
           {toast.text}
         </div>
       )}

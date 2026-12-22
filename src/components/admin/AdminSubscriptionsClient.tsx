@@ -1,5 +1,6 @@
 "use client";
 
+import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { copyText } from "@/lib/copyText";
 import { type PlanFeatureValues } from "@/types/plans";
@@ -8,7 +9,7 @@ import GlassSwitch from "@/components/ui/GlassSwitch";
 import { useState, useRef } from "react";
 import { BORDER_STYLES, NAME_COLORS } from "@/lib/badgeStyles";
 import { normalizeDifficulty } from "@/lib/difficultyLevels";
-import { CreditCard, Plus, Edit, Trash2, CheckCircle, AlertTriangle, Clock, X, Power, Users, Tag, TrendingUp, Copy, Check, GripVertical } from "lucide-react";
+import { CreditCard, Plus, Edit, Trash2, AlertTriangle, Clock, X, Power, Users, Tag, TrendingUp, Copy, GripVertical } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
@@ -489,7 +490,7 @@ export default function AdminSubscriptionsClient({
       {/* ── Toast ── */}
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold ${toast.type === "success" ? "bg-green-600 text-white" : "bg-red-600 text-white"}`}>
-          {toast.type === "success" ? <CheckCircle size={18} /> : <AlertTriangle size={18} />}
+          {toast.type === "success" ? <CheckMark size={18} /> : <AlertTriangle size={18} />}
           {toast.text}
         </div>
       )}
@@ -561,7 +562,7 @@ export default function AdminSubscriptionsClient({
                       <ul className="space-y-1.5 mb-3">
                         {featureList.map((f) => (
                           <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
-                            <CheckCircle size={14} className="text-green-500 shrink-0" /> {f}
+                            <CheckMark size={14} className="shrink-0" /> {f}
                           </li>
                         ))}
                       </ul>
@@ -572,9 +573,9 @@ export default function AdminSubscriptionsClient({
                           {features.ai_access === "none" ? (
                             <span className="flex items-center gap-1 text-red-400"><X size={12} /> IA : non incluse</span>
                           ) : features.ai_access === "limited" ? (
-                            <span className="flex items-center gap-1 text-orange-500"><CheckCircle size={12} /> IA : {features.ai_daily_limit} messages/jour</span>
+                            <span className="flex items-center gap-1 text-orange-500"><CheckMark size={12} /> IA : {features.ai_daily_limit} messages/jour</span>
                           ) : (
-                            <span className="flex items-center gap-1 text-green-600"><CheckCircle size={12} /> IA : illimitée</span>
+                            <span className="flex items-center gap-1 text-green-600"><CheckMark size={12} /> IA : illimitée</span>
                           )}
                         </div>
                         {/* Subscription borders */}
@@ -587,12 +588,12 @@ export default function AdminSubscriptionsClient({
                             <>
                               <div className="flex items-center gap-2 text-xs">
                                 {borders.length > 0
-                                  ? <span className="flex items-center gap-1 text-purple-600"><CheckCircle size={12} /> Contours : {borders.join(", ")}</span>
+                                  ? <span className="flex items-center gap-1 text-purple-600"><CheckMark size={12} /> Contours : {borders.join(", ")}</span>
                                   : <span className="flex items-center gap-1 text-gray-400"><X size={12} /> Contours abonnement : aucun</span>}
                               </div>
                               <div className="flex items-center gap-2 text-xs">
                                 {colors.length > 0
-                                  ? <span className="flex items-center gap-1 text-indigo-600"><CheckCircle size={12} /> Couleurs nom : {colors.join(", ")}</span>
+                                  ? <span className="flex items-center gap-1 text-indigo-600"><CheckMark size={12} /> Couleurs nom : {colors.join(", ")}</span>
                                   : <span className="flex items-center gap-1 text-gray-400"><X size={12} /> Couleurs nom abonnement : aucune</span>}
                               </div>
                             </>
@@ -721,7 +722,7 @@ export default function AdminSubscriptionsClient({
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-[var(--greek-blue)] bg-blue-50 px-2.5 py-1 rounded-lg text-sm tracking-wider">{c.code}</span>
                           <GlassIconButton
-                            icon={copiedCode === c.code ? Check : Copy}
+                            icon={copiedCode === c.code ? CheckMarkIcon : Copy}
                             color={copiedCode === c.code ? "green" : "navy"}
                             size="sm"
                             onClick={() => copyCode(c.code)}
@@ -806,7 +807,7 @@ export default function AdminSubscriptionsClient({
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-[var(--greek-blue)] bg-blue-50 px-2.5 py-1 rounded-lg text-sm tracking-wider">{c.code}</span>
                           <GlassIconButton
-                            icon={copiedCode === c.code ? Check : Copy}
+                            icon={copiedCode === c.code ? CheckMarkIcon : Copy}
                             color={copiedCode === c.code ? "green" : "navy"}
                             size="sm"
                             onClick={() => copyCode(c.code)}

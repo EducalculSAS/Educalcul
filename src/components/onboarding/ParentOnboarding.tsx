@@ -1,11 +1,12 @@
 ﻿"use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import Image from "next/image";
 import { useState } from "react";
 import { updateMyProfile } from "@/lib/updateMyProfile";
 import { CGU_SECTIONS, CGU_VERSION } from "@/lib/cgu";
-import { CheckCircle, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 
 interface Props {
@@ -80,7 +81,7 @@ export default function ParentOnboarding({ firstName, onComplete }: Props) {
                 fullWidth
                 disabled={!cguScrolled}
               >
-                <CheckCircle className="w-5 h-5" />
+                <CheckMark className="w-5 h-5" />
                 J&apos;accepte les conditions d&apos;utilisation
               </GlassButton>
             </div>
@@ -102,7 +103,7 @@ export default function ParentOnboarding({ firstName, onComplete }: Props) {
             <div className="bg-[var(--greek-cream)] border border-[rgba(197,161,72,0.25)] rounded-2xl p-5 max-w-md text-left space-y-2">
               {["Suivez la progression de vos enfants en temps réel", "Cours, exercices et quiz corrigés par IA", "Assistant Calia disponible selon votre plan"].map((t, i) => (
                 <div key={i} className="flex items-center gap-2 text-sm text-gray-700">
-                  <CheckCircle className="w-4 h-4 text-[var(--greek-gold)] shrink-0" />
+                  <CheckMark className="w-4 h-4 shrink-0" />
                   {t}
                 </div>
               ))}

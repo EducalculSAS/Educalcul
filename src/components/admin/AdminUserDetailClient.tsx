@@ -1,5 +1,6 @@
 "use client";
 
+import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import type { AdminUserDetail } from "@/lib/adminUserDetail";
 import type { Row } from "@/types/db";
@@ -7,7 +8,7 @@ import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Shield, Baby, Ban, MessageCircle, KeyRound, Trash2, CheckCircle, AlertTriangle, Send, X, Loader2, Edit, User as UserIcon, ChevronDown, ChevronUp, Save, Eye, EyeOff, ShieldCheck, UserCog } from "lucide-react";
+import { ArrowLeft, Shield, Baby, Ban, MessageCircle, KeyRound, Trash2, AlertTriangle, Send, X, Loader2, Edit, User as UserIcon, ChevronDown, ChevronUp, Save, Eye, EyeOff, ShieldCheck, UserCog } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { SCHOOL_LEVELS, getLevelLabel } from "@/lib/constants";
 import { validatePassword } from "@/lib/validation";
@@ -339,7 +340,7 @@ export default function AdminUserDetailClient({
       {/* Toast */}
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold ${toast.type === "success" ? "bg-green-600 text-white" : "bg-red-600 text-white"}`}>
-          {toast.type === "success" ? <CheckCircle size={18} /> : <AlertTriangle size={18} />}{toast.text}
+          {toast.type === "success" ? <CheckMark size={18} /> : <AlertTriangle size={18} />}{toast.text}
         </div>
       )}
 
@@ -398,7 +399,7 @@ export default function AdminUserDetailClient({
             </GlassButton>
             {isBanned ? (
               <GlassButton size="sm" variant="outline" disabled={actionLoading} onClick={() => doAction("unban")}>
-                <CheckCircle size={14} /> Réactiver
+                <CheckMark size={14} /> Réactiver
               </GlassButton>
             ) : (
               <GlassButton size="sm" variant="danger" onClick={() => setShowBanModal(true)}>
@@ -898,7 +899,7 @@ export default function AdminUserDetailClient({
                       <div className="flex gap-1 shrink-0">
                         {r.status === "pending" && (
                           <>
-                            <GlassIconButton icon={CheckCircle} color="green" size="sm" loading={actionLoading} onClick={() => { setReportModal(r); setReportMsg(""); setReportConsequence("none"); }} aria-label="Traiter le signalement" />
+                            <GlassIconButton icon={CheckMarkIcon} color="green" size="sm" loading={actionLoading} onClick={() => { setReportModal(r); setReportMsg(""); setReportConsequence("none"); }} aria-label="Traiter le signalement" />
                             <GlassIconButton icon={X} color="gray" size="sm" loading={actionLoading} onClick={() => doAction("dismiss_report", { report_id: r.id })} aria-label="Ignorer le signalement" />
                           </>
                         )}

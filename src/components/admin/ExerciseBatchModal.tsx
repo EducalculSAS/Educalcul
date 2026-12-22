@@ -1,7 +1,8 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, AlertTriangle, Loader2, Square, Play, RotateCcw, Plus } from "lucide-react";
+import { AlertTriangle, Loader2, Square, Play, RotateCcw, Plus } from "lucide-react";
 import GlassDialog from "@/components/ui/GlassDialog";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
@@ -268,7 +269,7 @@ export default function ExerciseBatchModal({ onClose, defaultLevel = "3eme", ini
             {rows.map((j) => (
               <li key={j.id} className="rounded-xl border border-[rgba(197,161,72,0.25)] bg-white px-3 py-2">
                 <div className="flex items-center gap-3">
-                  {j.status === "done" ? <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" /> : j.status === "error" ? <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" /> : j.status === "queued" || j.status === "cancelled" ? <span className="w-4 h-4 rounded-full border border-gray-300 shrink-0" /> : <Loader2 className="w-4 h-4 animate-spin text-[var(--greek-blue)] shrink-0" />}
+                  {j.status === "done" ? <CheckMark className="w-4 h-4 shrink-0" /> : j.status === "error" ? <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" /> : j.status === "queued" || j.status === "cancelled" ? <span className="w-4 h-4 rounded-full border border-gray-300 shrink-0" /> : <Loader2 className="w-4 h-4 animate-spin text-[var(--greek-blue)] shrink-0" />}
                   <span className="text-sm font-semibold text-[var(--greek-blue)] truncate">{j.courseTitle}</span>
                   <span className="text-xs text-gray-500 shrink-0">· {j.styleLabel}</span>
                   <span className="ml-auto text-xs text-gray-500 truncate max-w-[45%]">

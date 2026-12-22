@@ -1,5 +1,6 @@
+import CheckMark from "@/components/ui/CheckMark";
 import type { ReactNode } from "react";
-import { BookOpen, Bell, CheckCircle, Target, TrendingUp } from "lucide-react";
+import { BookOpen, Bell, Target, TrendingUp } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
 
 const DAY_LETTER = ["D", "L", "M", "M", "J", "V", "S"];
@@ -85,7 +86,7 @@ export default function FamilyCardShell({ d }: { d: FamilyCardData }) {
             <p className={`text-sm font-bold mb-1.5 ${reached ? "text-green-600" : "text-[var(--greek-blue)]"}`}>{reached ? "Atteint" : `Encore ${d.dailyGoal - d.today} activité${d.dailyGoal - d.today > 1 ? "s" : ""}`}</p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs whitespace-nowrap">
               <StreakFlame lit={d.streak > 0} count={d.streak} size={52} />
-              {d.exerciseCount !== undefined && <span className="flex items-center gap-1 text-gray-600"><CheckCircle className="w-3.5 h-3.5 text-green-500" /> {d.exerciseCount} exercice{d.exerciseCount > 1 ? "s" : ""}</span>}
+              {d.exerciseCount !== undefined && <span className="flex items-center gap-1 text-gray-600"><CheckMark className="w-3.5 h-3.5" /> {d.exerciseCount} exercice{d.exerciseCount > 1 ? "s" : ""}</span>}
               {/* Sans exercice fait, « 0 % de réussite » laisserait croire à des échecs. */}
               {d.successRate !== undefined && (d.exerciseCount ?? 1) > 0 && <span className="flex items-center gap-1 text-gray-600"><TrendingUp className="w-3.5 h-3.5 text-[var(--greek-gold)]" /> {d.successRate} % de réussite</span>}
             </div>
@@ -132,7 +133,7 @@ export default function FamilyCardShell({ d }: { d: FamilyCardData }) {
         {d.lastActivity && (
           <div className="flex items-center gap-2.5 px-1">
             <div className={`p-1.5 rounded-lg shrink-0 ${d.lastActivity.type === "Quiz" ? "bg-purple-100 text-purple-600" : "bg-green-100 text-green-600"}`}>
-              {d.lastActivity.type === "Quiz" ? <CheckCircle className="w-3.5 h-3.5" /> : <BookOpen className="w-3.5 h-3.5" />}
+              {d.lastActivity.type === "Quiz" ? <CheckMark className="w-3.5 h-3.5" /> : <BookOpen className="w-3.5 h-3.5" />}
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium text-gray-800 truncate">{d.lastActivity.title}</p>

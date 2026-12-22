@@ -1,13 +1,14 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import StateScreen from "@/components/StateScreen";
 import type { Chapter } from "@/components/admin/CourseBuilder";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
-import { Play, Clock, BookOpen, CheckCircle } from "lucide-react";
+import { Play, Clock, BookOpen } from "lucide-react";
 import AppLoader from "@/components/AppLoader";
 import dynamic from "next/dynamic";
 import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
@@ -206,7 +207,7 @@ export default function CourseDetailClient({
 
                 {resumeInfo?.status === "completed" && (
                   <div className="mb-4 flex items-center justify-center gap-2 text-green-600 font-bold text-sm">
-                    <CheckCircle className="w-5 h-5" /> 100% complété
+                    <CheckMark className="w-5 h-5" /> 100% complété
                   </div>
                 )}
 

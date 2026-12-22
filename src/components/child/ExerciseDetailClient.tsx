@@ -1,5 +1,6 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import StateScreen from "@/components/StateScreen";
@@ -9,7 +10,7 @@ import type { AttemptSummary } from "@/types/attempts";
 import { extractExerciseContent } from "@/lib/exerciseContextText";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
-import { Clock, CheckCircle, HelpCircle } from "lucide-react";
+import { Clock, HelpCircle } from "lucide-react";
 import type { ExerciseViewerProps } from "@/components/viewers/ExerciseViewer";
 import dynamic from "next/dynamic";
 import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
@@ -176,19 +177,19 @@ export default function ExerciseDetailClient({
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
+                    <CheckMark className="w-5 h-5 shrink-0 mt-0.5" />
                     <span className="text-sm text-gray-600">Application directe du cours</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
+                    <CheckMark className="w-5 h-5 shrink-0 mt-0.5" />
                     <span className="text-sm text-gray-600">Résolution de problèmes concrets</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
+                    <CheckMark className="w-5 h-5 shrink-0 mt-0.5" />
                     <span className="text-sm text-gray-600">Auto-correction et feedback immédiat</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
+                    <CheckMark className="w-5 h-5 shrink-0 mt-0.5" />
                     <span className="text-sm text-gray-600">Préparation aux évaluations supérieures</span>
                   </div>
                 </div>

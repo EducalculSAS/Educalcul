@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Flag, CheckCircle, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Flag, AlertTriangle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 
@@ -74,7 +75,7 @@ export default function ProfileHeaderActions({
         <div className={`container mx-auto max-w-2xl px-4 mb-4`}>
           <div className={`p-4 rounded-xl flex items-center justify-between gap-3 border ${reportMessage.type === "success" ? "bg-green-50 text-green-800 border-green-200" : "bg-red-50 text-red-800 border-red-200"}`}>
             <div className="flex items-center gap-2 text-sm font-medium">
-              {reportMessage.type === "error" ? <AlertTriangle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+              {reportMessage.type === "error" ? <AlertTriangle className="w-4 h-4" /> : <CheckMark className="w-4 h-4" />}
               <span>{reportMessage.text}</span>
             </div>
             <button onClick={() => setReportMessage(null)} className="font-bold">&times;</button>

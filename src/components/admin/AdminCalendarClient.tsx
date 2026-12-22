@@ -1,9 +1,19 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useMemo, useState } from "react";
 import {
-  AlertTriangle, Calendar, CheckSquare, Copy, Download, Landmark, Loader2, Pencil, Plus, Search, Square, Trash2,
+  AlertTriangle,
+  Calendar,
+  Copy,
+  Download,
+  Landmark,
+  Loader2,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
 } from "lucide-react";
 import { getEventTypeMeta } from "@/lib/calendarEventTypes";
 import { ZONE_OPTIONS, getZoneLabel } from "@/lib/calendarZones";
@@ -616,7 +626,7 @@ function ImportDialog({
               return (
                 <li key={`${p.title}${p.start}`} className="rounded-2xl border border-[rgba(197,161,72,0.25)] p-3 flex gap-3">
                   <button type="button" onClick={() => open.length && toggle(open)} disabled={!open.length} aria-pressed={on} aria-label={`Sélectionner ${p.title}`} className="shrink-0 disabled:opacity-40">
-                    {on ? <CheckSquare className="w-5 h-5 text-[var(--greek-blue)]" /> : <Square className="w-5 h-5 text-gray-400" />}
+                    <CheckMark checked={on} className="w-5 h-5" />
                   </button>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-[var(--greek-blue)]">{p.title}</p>

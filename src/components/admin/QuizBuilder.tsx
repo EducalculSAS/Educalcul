@@ -1,10 +1,11 @@
 ﻿"use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import type { ContentMetadata } from "@/components/admin/ExerciseBuilder";
 import { useState, useEffect, useRef } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
-import { Plus, Trash2, GripVertical, CheckCircle2, Circle, Lightbulb, Sparkles, Copy, ListPlus, ShieldCheck } from "lucide-react";
+import { Plus, Trash2, GripVertical, Circle, Lightbulb, Sparkles, Copy, ListPlus, ShieldCheck } from "lucide-react";
 
 import AISectionEditModal from "./AISectionEditModal";
 import AIAddQuizModal from "./AIAddQuizModal";
@@ -409,7 +410,7 @@ export default function QuizBuilder({
                             title="Marquer comme bonne réponse"
                           >
                             {question.type === "multiple_choice" ? (
-                              <CheckCircle2 size={20} />
+                              <CheckMark size={20} />
                             ) : (
                               <Circle size={20} />
                             )}

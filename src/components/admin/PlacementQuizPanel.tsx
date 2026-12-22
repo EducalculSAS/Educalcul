@@ -1,9 +1,10 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { renderUserText } from "@/lib/katexLoader";
 import { useEffect, useState } from "react";
 import { authHeaders } from "@/lib/authHeaders";
-import { ChevronDown, ChevronUp, Brain, Loader2, Plus, Trash2, Save, CheckCircle, AlertCircle } from "lucide-react";
+import { ChevronDown, ChevronUp, Brain, Loader2, Plus, Trash2, Save, AlertCircle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { errMessage } from "@/lib/safeError";
@@ -119,7 +120,7 @@ export default function PlacementQuizPanel() {
 
           {message && (
             <div className={`flex items-center gap-2 px-3 py-2 mb-4 rounded-lg text-sm font-medium ${message.type === "success" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
-              {message.type === "success" ? <CheckCircle className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
+              {message.type === "success" ? <CheckMark className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
               {message.text}
             </div>
           )}

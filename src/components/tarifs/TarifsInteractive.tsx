@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, X, Star, ArrowRight, Sparkles, Info, AlertTriangle } from "lucide-react";
+import { X, Star, ArrowRight, Sparkles, Info, AlertTriangle } from "lucide-react";
 import type { Plan } from "@/lib/plans";
 import { FEATURE_ROWS, formatVal, intervalLabel } from "@/lib/planFeatures";
 import GlassButton from "@/components/ui/GlassButton";
@@ -133,11 +134,10 @@ function PlanModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
                     className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${included ? "bg-[rgba(197,161,72,0.12)]" : "bg-gray-50"}`}
                   >
                     {included ? (
-                      <Check
+                      <CheckMark
                         className="w-3 h-3"
-                        style={{ color: "var(--greek-gold)" }}
-                        aria-label="Inclus"
-                      />
+                       
+                        aria-label="Inclus" />
                     ) : (
                       <X
                         className="w-3 h-3 text-gray-300"
@@ -409,10 +409,9 @@ function PlanCard({
               return (
                 <li key={row.key} className="flex items-center gap-3">
                   <div className="w-5 h-5 rounded-full bg-[rgba(197,161,72,0.12)] flex items-center justify-center flex-shrink-0">
-                    <Check
-                      className="w-3 h-3 text-[var(--greek-gold)]"
-                      aria-hidden="true"
-                    />
+                    <CheckMark
+                      className="w-3 h-3"
+                      aria-hidden="true" />
                   </div>
                   <span className="text-sm text-[var(--text-dark)] flex-1">
                     {row.label}
@@ -589,11 +588,10 @@ function ComparisonTable({
                             className="w-6 h-6 rounded-full flex items-center justify-center"
                             style={{ background: "rgba(197,161,72,0.12)" }}
                           >
-                            <Check
+                            <CheckMark
                               className="w-3.5 h-3.5"
-                              style={{ color: "var(--greek-gold)" }}
-                              aria-label="Inclus"
-                            />
+                             
+                              aria-label="Inclus" />
                           </div>
                         </div>
                       ) : (
@@ -907,7 +905,7 @@ function Configurator({
               className="font-[family-name:var(--font-display)] font-bold text-sm"
             >
               <span className="inline-flex items-center gap-2">
-                {alreadyAdded ? <>Déjà ajouté <Check className="w-4 h-4" aria-hidden="true" /></> : "Ajouter à la comparaison"}
+                {alreadyAdded ? <>Déjà ajouté <CheckMark className="w-4 h-4" aria-hidden="true" /></> : "Ajouter à la comparaison"}
                 {!alreadyAdded && <ArrowRight className="w-4 h-4" />}
               </span>
             </GlassButton>

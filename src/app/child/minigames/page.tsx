@@ -1,7 +1,8 @@
+import CheckMark from "@/components/ui/CheckMark";
 import Link from "@/components/AppLink";
 import PageHero from "@/components/PageHero";
 import { redirect } from "next/navigation";
-import { ArrowRight, Check, Lock } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
 import Emblem3D from "@/components/Emblem3D";
 import { getServerUser } from "@/lib/supabase/server";
@@ -100,7 +101,7 @@ export default async function MinigamesPage() {
                   {!g.available ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-500"><Lock className="w-3.5 h-3.5" /> Plus tard</span>
                   ) : done ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 border border-green-200 px-3 py-1 text-xs font-bold text-green-700"><Check className="w-3.5 h-3.5" /> Fait</span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 border border-green-200 px-3 py-1 text-xs font-bold text-green-700"><CheckMark className="w-3.5 h-3.5" /> Fait</span>
                   ) : (
                     <span className="inline-flex items-center rounded-full bg-[var(--greek-gold)] px-3 py-1 text-xs font-bold text-[var(--greek-blue)]">À jouer</span>
                   )}

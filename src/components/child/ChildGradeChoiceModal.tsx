@@ -1,9 +1,10 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useEffect, useState } from "react";
 import LoaderDots from "@/components/LoaderDots";
-import { AlertCircle, CheckCircle2, Circle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { getMyProfile } from "@/lib/updateMyProfile";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSwitch from "@/components/ui/GlassSwitch";
@@ -99,7 +100,7 @@ export default function ChildGradeChoiceModal() {
                 onClick={() => setTrack(o.level)}
                 className={`w-full text-left rounded-2xl border p-4 flex gap-3 transition-all ${on ? "border-[var(--greek-blue)] bg-[rgba(15,30,58,0.04)] shadow-sm" : "border-[rgba(197,161,72,0.3)] hover:bg-[var(--greek-cream)]"}`}
               >
-                {on ? <CheckCircle2 className="w-5 h-5 text-[var(--greek-blue)] shrink-0 mt-0.5" /> : <Circle className="w-5 h-5 text-gray-300 shrink-0 mt-0.5" />}
+                <CheckMark checked={on} className="w-5 h-5 shrink-0 mt-0.5" />
                 <span>
                   <span className="block font-semibold text-[var(--greek-blue)]">{o.label}</span>
                   <span className="block text-xs text-gray-500 mt-0.5">{o.detail}</span>

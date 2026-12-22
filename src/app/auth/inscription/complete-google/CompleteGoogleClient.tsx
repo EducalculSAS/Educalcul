@@ -1,11 +1,12 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect } from "react";
 import LoaderDots from "@/components/LoaderDots";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { getMyProfile } from "@/lib/updateMyProfile";
-import { User, Mail, Lock, AlertCircle, CheckCircle } from "lucide-react";
+import { User, Mail, Lock, AlertCircle } from "lucide-react";
 import PasswordStrength from "@/components/PasswordStrength";
 import { validatePassword } from "@/lib/validation";
 import { getSignupSession, patchSignupSession } from "@/lib/signupSession";
@@ -227,7 +228,7 @@ export default function CompleteGoogleProfile() {
             <GlassButton type="submit" disabled={saving} variant="navy" fullWidth>
               {saving
                 ? <><LoaderDots /> Chargement…</>
-                : <><CheckCircle className="w-4 h-4" /> Choisir un abonnement</>
+                : <><CheckMark className="w-4 h-4" /> Choisir un abonnement</>
               }
             </GlassButton>
           </div>

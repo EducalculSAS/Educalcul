@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useMemo, useState } from "react";
-import { CheckCircle, Crown, Flag, Lock, Sparkles } from "lucide-react";
+import { Crown, Flag, Lock, Sparkles } from "lucide-react";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import GlassDialog from "@/components/ui/GlassDialog";
@@ -95,7 +96,7 @@ function Card({ card, kind, equipped, busy, avatar, firstName, onPick }: {
           <span className="block h-1.5 rounded-full bg-[var(--greek-gold)]" style={{ width: `${Math.round(card.bestRatio * 100)}%` }} />
         </span>
       )}
-      {equipped && <CheckCircle className="absolute top-2 right-2 w-5 h-5 text-[var(--greek-blue)]" />}
+      {equipped && <CheckMark className="absolute top-2 right-2 w-5 h-5" />}
       {!card.unlocked && <Lock className="absolute top-2 right-2 w-4 h-4 text-gray-400" />}
     </button>
   );
@@ -170,7 +171,7 @@ export default function CosmeticsShowcase({
                   { id: "all", label: <span className="inline-flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5" />Tous · {counts.all}</span> },
                   { id: "mission", label: <span className="inline-flex items-center gap-1.5"><Flag className="w-3.5 h-3.5" />Missions · {counts.mission}</span> },
                   { id: "subscription", label: <span className="inline-flex items-center gap-1.5"><Crown className="w-3.5 h-3.5" />Abonnement · {counts.subscription}</span> },
-                  { id: "owned", label: <span className="inline-flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5" />Obtenus · {counts.owned}</span> },
+                  { id: "owned", label: <span className="inline-flex items-center gap-1.5"><CheckMark className="w-3.5 h-3.5" />Obtenus · {counts.owned}</span> },
                 ]}
               />
               <GlassSegmentedControl

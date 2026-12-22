@@ -1,9 +1,10 @@
 "use client";
 
+import { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, Eye, Heart, Lock, Megaphone, MessageCircle, Pin, Plus, Search, Settings2, Sparkles, X } from "lucide-react";
+import { Eye, Heart, Lock, Megaphone, MessageCircle, Pin, Plus, Search, Settings2, Sparkles, X } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import { relativeTime } from "@/lib/relativeTime";
@@ -331,7 +332,7 @@ function TopicCard({
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="flex items-center gap-1.5 flex-wrap min-w-0">
           {post.is_pinned && <StatusTag icon={Pin} label="Épinglé" tone="gold" />}
-          {post.solved && <StatusTag icon={CheckCircle2} label="Résolu" tone="green" />}
+          {post.solved && <StatusTag icon={CheckMarkIcon} label="Résolu" tone="green" />}
           {post.is_locked && <StatusTag icon={Lock} label="Verrouillé" tone="gray" />}
           {showCategory && post.category && <CategoryPill name={post.category.name} color={post.category.color} />}
         </div>

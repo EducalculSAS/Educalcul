@@ -1,11 +1,12 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import LoaderDots from "@/components/LoaderDots";
 import { useState, useEffect, useRef } from "react";
 import PageLoader from "@/components/PageLoader";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { Inbox, Archive, CheckCircle, Clock, AlertCircle, Trash2, RefreshCcw, ArrowLeft, Send, User, Tag, Mail } from "lucide-react";
+import { Inbox, Archive, Clock, AlertCircle, Trash2, RefreshCcw, ArrowLeft, Send, User, Tag, Mail } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -343,7 +344,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
           }`}
         >
           {notification.type === "success" ? (
-            <CheckCircle size={20} />
+            <CheckMark size={20} />
           ) : (
             <AlertCircle size={20} />
           )}
@@ -381,7 +382,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
                       disabled={actionLoading || selectedTicket.status === "Résolu"}
                       onClick={() => handleStatusChange("Résolu")}
                     >
-                      <CheckCircle size={14} /> Marquer Résolu
+                      <CheckMark size={14} /> Marquer Résolu
                     </GlassButton>
                     <GlassButton size="sm" variant="ghost" disabled={actionLoading} onClick={() => handleArchive(true)}>
                       <Archive size={14} /> Archiver

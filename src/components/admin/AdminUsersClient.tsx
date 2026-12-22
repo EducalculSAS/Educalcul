@@ -1,5 +1,6 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useEscapeKey } from "@/lib/useEscapeKey";
 import { getLevelLabel } from "@/lib/constants";
@@ -10,9 +11,22 @@ import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabaseClient";
 
 import {
-  Users, Search, Plus, Trash2, CheckCircle, XCircle,
-  Loader2, Shield, User as UserIcon, Baby, MapPin,
-  Eye, EyeOff, Ban, Download, FileText, Table,
+  Users,
+  Search,
+  Plus,
+  Trash2,
+  XCircle,
+  Loader2,
+  Shield,
+  User as UserIcon,
+  Baby,
+  MapPin,
+  Eye,
+  EyeOff,
+  Ban,
+  Download,
+  FileText,
+  Table,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import PageLoader from "@/components/PageLoader";
@@ -69,7 +83,7 @@ const roleBadge = (role: string) => {
 };
 
 const statusBadge = (status: string) => {
-  if (status === "active") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700"><CheckCircle className="w-3 h-3" />Actif</span>;
+  if (status === "active") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700"><CheckMark className="w-3 h-3" />Actif</span>;
   if (status === "inactive") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700"><XCircle className="w-3 h-3" />Inactif</span>;
   return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700"><Loader2 className="w-3 h-3" />En attente</span>;
 };

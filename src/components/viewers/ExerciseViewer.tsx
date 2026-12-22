@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import { isVirtualExercise, useExerciseProgress } from "@/components/viewers/useExerciseProgress";
 import LoaderDots from "@/components/LoaderDots";
@@ -11,7 +12,7 @@ import { answerList, type AnswerMap, type AnswerValue } from "@/types/answers";
 import { extractExerciseContent } from "@/lib/exerciseContextText";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { ArrowRight, ArrowLeft, CheckCircle, Loader2, Lock, Lightbulb } from "lucide-react";
+import { ArrowRight, ArrowLeft, Loader2, Lock, Lightbulb } from "lucide-react";
 import { Page, type Block } from "@/components/admin/ExerciseBuilder";
 import FigureInputs from "@/components/viewers/FigureInputs";
 import SlotHtml, { tokenizeSlots } from "@/components/viewers/SlotHtml";
@@ -848,7 +849,7 @@ export default function ExerciseViewer({
               </>
             ) : (
               <>
-                {openCorrection ? "Fermer" : "Terminer l'exercice"} <CheckCircle className="w-4 h-4" />
+                {openCorrection ? "Fermer" : "Terminer l'exercice"} <CheckMark className="w-4 h-4" />
               </>
             )
           ) : currentScreenIndex < screens.length - 1 ? (
@@ -857,7 +858,7 @@ export default function ExerciseViewer({
             </>
           ) : (
             <>
-              <span className="hidden md:inline">Valider et terminer</span><span className="md:hidden">Terminer</span> <CheckCircle className="w-4 h-4" />
+              <span className="hidden md:inline">Valider et terminer</span><span className="md:hidden">Terminer</span> <CheckMark className="w-4 h-4" />
             </>
           )}
         </GlassButton>

@@ -1,7 +1,8 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Code2, Copy, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, ChevronDown, Code2, Copy, RotateCcw } from "lucide-react";
 import GlassDialog from "@/components/ui/GlassDialog";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSwitch from "@/components/ui/GlassSwitch";
@@ -374,7 +375,7 @@ export default function EduFigEditor({
             </ul>
           ) : final && rendered?.svg ? (
             <p className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400">
-              <CheckCircle2 className="h-4 w-4" />
+              <CheckMark className="h-4 w-4" />
               {statement ? "Figure dessinée à l'échelle et conforme à l'énoncé." : "Figure dessinée à l'échelle."}
             </p>
           ) : null}

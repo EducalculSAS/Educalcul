@@ -1,12 +1,13 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useToast } from "@/components/Toast";
 import PageHero from "@/components/PageHero";
 import LoaderDots from "@/components/LoaderDots";
 import { useMemo, useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import { Lock, CheckCircle } from "lucide-react";
+import { Lock } from "lucide-react";
 import BadgeEmblem, { badgeTiers } from "@/components/BadgeEmblem";
 import CosmeticsShowcase from "@/components/child/CosmeticsShowcase";
 import { normalizeBorder, normalizeColor } from "@/lib/cosmetics/catalog";
@@ -130,7 +131,7 @@ export default function BadgesSettings({
               <h2 className="text-xl font-bold text-[var(--greek-blue)]">Badges affichés sur mon profil</h2>
             </div>
             <GlassButton onClick={saveFeatured} variant="navy" size="sm" disabled={savingFeatured}>
-              {savingFeatured ? <LoaderDots /> : <CheckCircle className="w-3 h-3" />}
+              {savingFeatured ? <LoaderDots /> : <CheckMark className="w-3 h-3" />}
               Sauvegarder
             </GlassButton>
           </div>
@@ -182,7 +183,7 @@ export default function BadgesSettings({
                     <span className="text-xs text-gray-500 line-clamp-2">{badge.description}</span>
                     <span className={`text-xs font-semibold ${isEarned ? "text-green-700" : "text-gray-400"}`}>{isEarned ? (featured ? "Affiché sur mon profil" : "Obtenu") : "À débloquer"}</span>
                     {!isEarned && <Lock className="absolute top-2 right-2 w-4 h-4 text-gray-400" />}
-                    {featured && <CheckCircle className="absolute top-2 right-2 w-5 h-5 text-[var(--greek-blue)]" />}
+                    {featured && <CheckMark className="absolute top-2 right-2 w-5 h-5" />}
                   </button>
                 </li>
               );

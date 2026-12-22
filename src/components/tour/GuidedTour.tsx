@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, Check, MousePointerClick } from "lucide-react";
+import { ArrowRight, MousePointerClick } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import Emblem3D from "@/components/Emblem3D";
 import { updateMyProfile } from "@/lib/updateMyProfile";
@@ -272,7 +273,7 @@ export default function GuidedTour({ role, onDone }: { role: TourRole; onDone?: 
             {isForm && step.skipLabel && <GlassButton onClick={later} variant="ghost" size="sm">{step.skipLabel}</GlassButton>}
             {(!interactive || missing) && (
               <GlassButton onClick={last ? finish : next} variant="navy" size="sm">
-                {last ? <>Terminer <Check className="w-4 h-4" /></> : <>{missing ? "Continuer" : "Suivant"} <ArrowRight className="w-4 h-4" /></>}
+                {last ? <>Terminer <CheckMark className="w-4 h-4" /></> : <>{missing ? "Continuer" : "Suivant"} <ArrowRight className="w-4 h-4" /></>}
               </GlassButton>
             )}
           </div>

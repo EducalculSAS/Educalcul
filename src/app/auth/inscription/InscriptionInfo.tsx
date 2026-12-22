@@ -1,5 +1,5 @@
+import CheckMark from "@/components/ui/CheckMark";
 import Link from "next/link";
-import { CheckCircle } from "lucide-react";
 
 const LINK = "font-semibold text-[var(--greek-gold-text)] hover:underline";
 
@@ -25,7 +25,7 @@ export default function InscriptionInfo() {
         <h2 className="text-base font-bold text-[var(--greek-blue)] mb-2">Ce qui est inclus</h2>
         <ul className="space-y-1.5">
           {["Des cours, des exercices corrigés et des quiz", "Calia, le tuteur IA qui guide sans donner la réponse", "Un espace parent pour suivre la progression"].map((t) => (
-            <li key={t} className="flex items-start gap-2"><CheckCircle className="w-4 h-4 mt-0.5 shrink-0 text-[var(--greek-gold)]" aria-hidden="true" />{t}</li>
+            <li key={t} className="flex items-start gap-2"><CheckMark className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />{t}</li>
           ))}
         </ul>
         <p className="mt-2">Le détail par formule est sur la page <Link href="/tarifs" className={LINK}>Tarifs</Link>.</p>

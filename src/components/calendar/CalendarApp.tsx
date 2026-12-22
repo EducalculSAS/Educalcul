@@ -1,9 +1,10 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import type { Proposal } from "@/components/calendar/AiPlanDialog";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlarmClock, CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight, Download, Eye, EyeOff, Sparkles } from "lucide-react";
+import { AlarmClock, CalendarPlus, ChevronLeft, ChevronRight, Download, Eye, EyeOff, Sparkles } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -540,7 +541,7 @@ function WeekGrid({
                   {tickable && (
                     <div className="mt-1.5">
                       <GlassButton onClick={() => onToggleDone(ev)} variant="outline" size="sm">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> {ev.completed_at ? "Fait" : "Marquer fait"}
+                        <CheckMark className="w-3.5 h-3.5" /> {ev.completed_at ? "Fait" : "Marquer fait"}
                       </GlassButton>
                     </div>
                   )}

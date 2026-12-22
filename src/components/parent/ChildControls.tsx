@@ -1,9 +1,10 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { copyText } from "@/lib/copyText";
 import { useState } from "react";
-import { Check, Copy, FileText, Link2, Moon, Target, Unlink } from "lucide-react";
+import { Copy, FileText, Link2, Moon, Target, Unlink } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSwitch from "@/components/ui/GlassSwitch";
@@ -88,7 +89,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
       <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
         <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-2"><Emblem3D kind="target" size={28} float={false} />Objectifs et contrôle</h2>
         <div className="flex items-center gap-2 text-sm">
-          {saved && <span className="text-green-600 font-semibold flex items-center gap-1"><Check className="w-4 h-4" /> {saved}</span>}
+          {saved && <span className="text-green-600 font-semibold flex items-center gap-1"><CheckMark className="w-4 h-4" /> {saved}</span>}
           <GlassButton href={`/parent/child/${childId}/bulletin`} variant="navy" size="sm">
             <FileText className="w-4 h-4" /> Bulletin PDF
           </GlassButton>
@@ -180,7 +181,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
         {shareUrl && (
           <div className="mt-3 flex items-center gap-2">
             <input readOnly value={shareUrl} onFocus={(e) => e.currentTarget.select()} className={`${input} flex-1 min-w-0 font-mono text-xs`} aria-label="Lien de suivi" />
-            <GlassButton size="sm" variant="navy" onClick={copy}>{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? "Copié" : "Copier"}</GlassButton>
+            <GlassButton size="sm" variant="navy" onClick={copy}>{copied ? <CheckMark className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? "Copié" : "Copier"}</GlassButton>
           </div>
         )}
       </div>

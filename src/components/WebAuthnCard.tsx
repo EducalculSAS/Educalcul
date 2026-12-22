@@ -1,12 +1,13 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import SectionTitle from "@/components/SectionTitle";
 import GlassSwitch from "@/components/ui/GlassSwitch";
 import LoaderDots from "@/components/LoaderDots";
 import { useEffect, useState } from "react";
 import { startRegistration } from "@simplewebauthn/browser";
 import { supabase } from "@/lib/supabaseClient";
-import { Trash2, CheckCircle } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { errMessage } from "@/lib/safeError";
@@ -150,7 +151,7 @@ export default function WebAuthnCard() {
 
       <div className="flex items-center justify-between mb-4">
         <span className={`text-sm font-semibold flex items-center gap-1.5 ${enabled ? "text-green-700" : "text-gray-500"}`}>
-          {enabled && <CheckCircle className="w-4 h-4" />}
+          {enabled && <CheckMark className="w-4 h-4" />}
           {enabled ? "Activée" : "Désactivée"}
         </span>
         <span className="flex items-center gap-2">

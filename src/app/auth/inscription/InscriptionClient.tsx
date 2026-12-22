@@ -1,5 +1,6 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import LoaderDots from "@/components/LoaderDots";
 import { useState, useEffect, useId } from "react";
@@ -9,7 +10,7 @@ import Link from "next/link";
 import { setPendingSignupPassword } from "@/lib/pendingSignupPassword";
 import { getSignupSession, patchSignupSession } from "@/lib/signupSession";
 import { validatePassword, isValidEmail } from "@/lib/validation";
-import { Mail, Lock, User, AlertCircle, CheckCircle, Gift, ArrowRight, ArrowLeft, Eye, EyeOff, Check } from "lucide-react";
+import { Mail, Lock, User, AlertCircle, Gift, ArrowRight, ArrowLeft, Eye, EyeOff } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { errMessage } from "@/lib/safeError";
 import { getSiteUrl } from "@/lib/siteUrl";
@@ -274,11 +275,11 @@ export default function Inscription() {
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2">
             {referralValidating && <LoaderDots />}
-            {!referralValidating && referralStatus === "valid"   && <CheckCircle className="w-4 h-4 text-green-500" />}
+            {!referralValidating && referralStatus === "valid"   && <CheckMark className="w-4 h-4" />}
             {!referralValidating && referralStatus === "invalid" && <AlertCircle className="w-4 h-4 text-red-400" />}
           </span>
         </div>
-        {referralStatus === "valid"   && <p className="text-xs text-green-600 font-medium mt-1"><Check className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Code valide : une semaine gratuite en plus de l&apos;essai</p>}
+        {referralStatus === "valid"   && <p className="text-xs text-green-600 font-medium mt-1"><CheckMark className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Code valide : une semaine gratuite en plus de l&apos;essai</p>}
         {referralStatus === "invalid" && <p className="text-xs text-red-400 mt-1">Code invalide ou expiré</p>}
       </div>
 
@@ -337,7 +338,7 @@ export default function Inscription() {
                     transform: i === step ? "scale(1.15)" : "scale(1)",
                   }}
                 >
-                  {i < step ? <CheckCircle className="w-3.5 h-3.5" /> : i + 1}
+                  {i < step ? <CheckMark className="w-3.5 h-3.5" /> : i + 1}
                 </div>
                 <span className="text-xs font-medium hidden sm:block" style={{ color: i === step ? accent : "var(--text-muted)", opacity: i === step ? 1 : 0.9 }}>
                   {s}

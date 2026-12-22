@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, FileSpreadsheet, XCircle } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet, XCircle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { checkExercise, htmlToPlain, parseQuickEntry, type AuthoringBlock, type AuthoringIssue, type AuthoringPage } from "@/lib/contentAuthoring";
@@ -162,7 +163,7 @@ export function CheckPanel({ pages, onJump, onClose }: CheckPanelProps) {
         <div className="flex-1 overflow-y-auto p-6">
           {issues.length === 0 ? (
             <div className="flex items-center gap-3 text-green-700 font-semibold py-6 justify-center">
-              <CheckCircle2 size={24} /> Rien à signaler : réponses, formules et champs sont en ordre.
+              <CheckMark size={24} /> Rien à signaler : réponses, formules et champs sont en ordre.
             </div>
           ) : (
             <>

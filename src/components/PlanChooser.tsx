@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect, type DragEvent, type ReactNode } from "react";
 import LoaderDots from "@/components/LoaderDots";
-import { Check, Star, Sparkles, ArrowRight, GripVertical, Save, Plus, Trash2, AlertTriangle, ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
+import { Star, Sparkles, ArrowRight, GripVertical, Save, Plus, Trash2, AlertTriangle, ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { DEFAULT_PERIODS, MAX_PERIOD_MONTHS, defaultPeriodLabel, isValidPeriodId, monthsOfPeriod, periodIdForMonths, periodSuffix, type BillingPeriod } from "@/lib/billingPeriods";
 import {
@@ -274,7 +275,7 @@ function PlanCard({ plan, popular, cta, onChoose, processing, isCurrent, drag, t
               return (
                 <li key={row.key} className="flex items-center gap-3">
                   <div className="w-5 h-5 rounded-full bg-[rgba(197,161,72,0.12)] flex items-center justify-center flex-shrink-0">
-                    <Check className="w-3 h-3 text-[var(--greek-gold)]" />
+                    <CheckMark className="w-3 h-3" />
                   </div>
                   <span className="text-sm text-[var(--text-dark)] flex-1">{row.label}</span>
                   {label !== "Inclus" && <span className="text-xs font-semibold text-[var(--greek-gold-text)]">{label}</span>}
@@ -292,7 +293,7 @@ function PlanCard({ plan, popular, cta, onChoose, processing, isCurrent, drag, t
             {processing ? (
               <><LoaderDots />Chargement...</>
             ) : isCurrent ? (
-              <>Formule actuelle <Check className="inline-block w-4 h-4 align-[-0.15em]" aria-hidden="true" /></>
+              <>Formule actuelle <CheckMark className="inline-block w-4 h-4 align-[-0.15em]" aria-hidden="true" /></>
             ) : (
               <>{cta} <ArrowRight className="inline-block w-4 h-4 align-[-0.15em]" /></>
             )}

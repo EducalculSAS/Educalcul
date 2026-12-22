@@ -1,10 +1,11 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import PageHero from "@/components/PageHero";
 import AvatarPicker from "@/components/AvatarPicker";
 import LoaderDots from "@/components/LoaderDots";
 import { useState } from "react";
-import { Save, AlertCircle, CheckCircle, GraduationCap } from "lucide-react";
+import { Save, AlertCircle, GraduationCap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { SCHOOL_LEVELS, SCHOOL_LEVEL_GROUPS } from "@/lib/constants";
 import { validatePassword, isValidEmail } from "@/lib/validation";
@@ -112,7 +113,7 @@ export default function AddChildForm() {
           )}
           {success && (
             <div className="bg-green-50 text-green-600 p-4 rounded-lg mb-6 flex items-center border border-green-200">
-              <CheckCircle className="w-5 h-5 mr-2 flex-shrink-0" />
+              <CheckMark className="w-5 h-5 mr-2 flex-shrink-0" />
               {success}
             </div>
           )}

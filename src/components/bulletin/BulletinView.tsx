@@ -1,4 +1,5 @@
-import { Award, BookOpen, Brain, CheckCircle2, TrendingUp } from "lucide-react";
+import { CheckMarkIcon } from "@/components/ui/CheckMark";
+import { Award, BookOpen, Brain, TrendingUp } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
 import type { Bulletin } from "@/lib/bulletin";
 import { getCatalogLevelLabel } from "@/lib/constants";
@@ -35,7 +36,7 @@ function WeeklyChart({ weeks }: { weeks: Bulletin["weeks"] }) {
 /** Bulletin : même rendu pour la page imprimable du parent et le lien de suivi en lecture seule. */
 export default function BulletinView({ bulletin: b, shared = false }: { bulletin: Bulletin; shared?: boolean }) {
   const kpis = [
-    { icon: CheckCircle2, label: "Activités (8 semaines)", value: b.kpis.activities },
+    { icon: CheckMarkIcon, label: "Activités (8 semaines)", value: b.kpis.activities },
     { icon: StreakFlame, label: "Série en cours", value: `${b.kpis.streak} j` },
     { icon: TrendingUp, label: "Réussite exercices", value: b.kpis.exerciseAvg === null ? "–" : `${b.kpis.exerciseAvg} %` },
     { icon: Brain, label: "Score moyen quiz", value: b.kpis.quizAvg === null ? "–" : `${b.kpis.quizAvg} %` },

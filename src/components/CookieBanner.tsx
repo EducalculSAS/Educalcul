@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Cookie, X, Check } from "lucide-react";
+import { Cookie, X } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 
 function getCookieConsent(): string | null {
@@ -62,7 +63,7 @@ export default function CookieBanner() {
             <X className="w-4 h-4" /> Refuser
           </GlassButton>
           <GlassButton onClick={accept} variant="gold" size="sm">
-            <Check className="w-4 h-4" /> Accepter
+            <CheckMark className="w-4 h-4" /> Accepter
           </GlassButton>
         </div>
       </div>

@@ -1,12 +1,13 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import StateScreen from "@/components/StateScreen";
 import type { AttemptSummary } from "@/types/attempts";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
-import { Clock, Trophy, CheckCircle, BookOpen } from "lucide-react";
+import { Clock, Trophy, BookOpen } from "lucide-react";
 import type { QuizViewerProps } from "@/components/viewers/QuizViewer";
 import dynamic from "next/dynamic";
 import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
@@ -136,19 +137,19 @@ export default function QuizDetailClient({
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-[var(--greek-blue)] shrink-0 mt-0.5" aria-hidden="true" />
+                    <CheckMark className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="text-sm text-gray-600">Validation globale à la fin</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-[var(--greek-blue)] shrink-0 mt-0.5" aria-hidden="true" />
+                    <CheckMark className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="text-sm text-gray-600">Score basé sur la précision</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-[var(--greek-blue)] shrink-0 mt-0.5" aria-hidden="true" />
+                    <CheckMark className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="text-sm text-gray-600">Explications détaillées fournies</span>
                   </div>
                   <div className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-[var(--greek-blue)] shrink-0 mt-0.5" aria-hidden="true" />
+                    <CheckMark className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                     <span className="text-sm text-gray-600">Accumule des points XP</span>
                   </div>
                 </div>

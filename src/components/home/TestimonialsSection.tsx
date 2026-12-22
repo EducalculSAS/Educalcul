@@ -1,5 +1,5 @@
+import CheckMark from "@/components/ui/CheckMark";
 import type { ReviewCardData } from "@/lib/manualReviews";
-import { Check } from "lucide-react";
 import type { ReviewRatingOverride } from "@/lib/reviewRatingOverride";
 
 const TP_GREEN = "#00b67a";
@@ -169,7 +169,7 @@ export default function TestimonialsSection({
                   <p className="text-[10px]" style={{ color: "#6b6b6b" }}>{r.total_reviews} avis</p>
                 </div>
                 {r.is_verified && (
-                  <span className="ml-auto text-[10px] font-semibold flex-shrink-0" style={{ color: TP_GREEN }}><Check className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Vérifié</span>
+                  <span className="ml-auto text-[10px] font-semibold flex-shrink-0" style={{ color: TP_GREEN }}><CheckMark className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Vérifié</span>
                 )}
               </div>
             </div>

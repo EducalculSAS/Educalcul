@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import CheckMark from "@/components/ui/CheckMark";
 import { AVATARS } from "@/lib/constants";
 import { presetAvatarSrc } from "@/lib/avatarUrl";
 
@@ -54,7 +54,7 @@ export default function AvatarPicker({
             <img src={presetAvatarSrc(a)} alt="" width={96} height={96} loading="lazy" className="w-full h-full object-cover" />
             {active && (
               <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-[var(--greek-gold)] text-white flex items-center justify-center shadow">
-                <Check className="w-3 h-3" aria-hidden="true" />
+                <CheckMark className="w-3 h-3" aria-hidden="true" />
               </span>
             )}
           </button>

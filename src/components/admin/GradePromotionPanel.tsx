@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect } from "react";
 import { authHeaders } from "@/lib/authHeaders";
-import { ChevronDown, ChevronUp, GraduationCap, Loader2, CheckCircle, AlertCircle, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronUp, GraduationCap, Loader2, AlertCircle, RotateCcw } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { errMessage } from "@/lib/safeError";
@@ -125,7 +126,7 @@ export default function GradePromotionPanel() {
 
               {message && (
                 <div className={`flex items-center gap-2 px-3 py-2 mb-4 rounded-lg text-sm font-medium ${message.type === "success" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
-                  {message.type === "success" ? <CheckCircle className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
+                  {message.type === "success" ? <CheckMark className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
                   {message.text}
                 </div>
               )}

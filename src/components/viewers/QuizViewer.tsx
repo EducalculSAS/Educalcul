@@ -1,12 +1,13 @@
 ﻿"use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import LoaderDots from "@/components/LoaderDots";
 import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { useState, useEffect, useRef } from "react";
-import { CheckCircle, XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
+import { XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
 import { Question } from "@/components/admin/QuizBuilder";
@@ -493,7 +494,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
         title={quiz.title}
         emblem={passed ? "trophy" : "quiz"}
         badgeGold={passed}
-        badge={passed ? <><CheckCircle className="w-3.5 h-3.5" /> Quiz réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
+        badge={passed ? <><CheckMark tone="success" className="w-3.5 h-3.5" /> Quiz réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
         heading={passed ? "Félicitations !" : "Bel effort"}
         message={passed
           ? "Quiz réussi. Consulte ta correction ou continue sur ta lancée !"
@@ -762,7 +763,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                     optionClass =
                       "border-2 border-[var(--greek-blue)] bg-[var(--greek-cream)] text-[var(--greek-blue)]";
                     icon = (
-                      <CheckCircle className="w-5 h-5 text-[var(--greek-blue)]" />
+                      <CheckMark tone="success" className="w-5 h-5" />
                     );
                   }
 
@@ -778,7 +779,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                     if (isCorrectOption) {
                       optionClass =
                         "border-2 border-green-500 bg-green-50 text-green-700";
-                      icon = <CheckCircle className="w-5 h-5 text-green-600" />;
+                      icon = <CheckMark tone="success" className="w-5 h-5" />;
                     } else if (isSelected && !isCorrectOption) {
                       optionClass =
                         "border-2 border-red-200 bg-red-50 text-red-700 opacity-70";
@@ -924,7 +925,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                 ) : (
                   <>
                     {reviewMode || openCorrection ? "Fermer" : "Terminer la révision"}
-                    <CheckCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <CheckMark tone="success" className="w-5 h-5" />
                   </>
                 )
               ) : currentQuestionIndex < questions.length - 1 ? (
@@ -935,7 +936,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
               ) : (
                 <>
                   <span className="hidden md:inline">Valider et terminer</span><span className="md:hidden">Terminer</span>
-                  <CheckCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                  <CheckMark tone="success" className="w-5 h-5" />
                 </>
               )}
             </GlassButton>

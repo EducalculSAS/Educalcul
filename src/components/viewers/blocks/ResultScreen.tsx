@@ -1,9 +1,10 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import type { ReactNode } from "react";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
-import { CheckCircle, Target } from "lucide-react";
+import { Target } from "lucide-react";
 
 type ResultScreenProps = {
   title: string;
@@ -71,7 +72,7 @@ export default function ResultScreen({ title, emblem, badge, badgeGold, heading,
                 )}
                 {showGoal && threshold > 0 && (
                   <div className={`mt-4 flex items-center gap-2 text-sm font-bold px-4 py-3 rounded-xl ${passed ? "bg-green-50 text-green-700 border border-green-200" : "bg-amber-50 text-amber-800 border border-amber-200"}`}>
-                    {passed ? <CheckCircle className="w-4 h-4 shrink-0" /> : <Target className="w-4 h-4 shrink-0" />}
+                    {passed ? <CheckMark className="w-4 h-4 shrink-0" /> : <Target className="w-4 h-4 shrink-0" />}
                     {passed ? `Objectif atteint (${threshold} % demandés)` : `Objectif : ${threshold} % pour valider. Tu as ${percentage} %, encore un effort !`}
                   </div>
                 )}

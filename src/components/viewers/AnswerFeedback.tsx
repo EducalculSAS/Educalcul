@@ -1,12 +1,13 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Eye, XCircle } from "lucide-react";
+import { SuccessMarkIcon } from "@/components/ui/CheckMark";
+import { AlertCircle, Eye, XCircle } from "lucide-react";
 import { renderLatexInHTML } from "@/lib/katexLoader";
 
 export type AnswerFeedbackKind = "correct" | "wrong" | "revealed" | "unavailable";
 
-const STYLES: Record<AnswerFeedbackKind, { bg: string; border: string; accent: string; title: string; Icon: typeof CheckCircle2 }> = {
-  correct: { bg: "rgba(22,163,74,0.07)", border: "#16a34a", accent: "#15803d", title: "Bonne réponse", Icon: CheckCircle2 },
+const STYLES: Record<AnswerFeedbackKind, { bg: string; border: string; accent: string; title: string; Icon: typeof SuccessMarkIcon }> = {
+  correct: { bg: "rgba(22,163,74,0.07)", border: "#16a34a", accent: "#15803d", title: "Bonne réponse", Icon: SuccessMarkIcon },
   wrong: { bg: "rgba(220,38,38,0.06)", border: "#dc2626", accent: "#b91c1c", title: "Pas tout à fait", Icon: XCircle },
   revealed: { bg: "rgba(197,161,72,0.10)", border: "var(--greek-gold)", accent: "var(--greek-blue)", title: "Correction", Icon: Eye },
   unavailable: { bg: "rgba(245,158,11,0.08)", border: "#f59e0b", accent: "#92400e", title: "Correction indisponible", Icon: AlertCircle },

@@ -1,5 +1,6 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import DashboardHero from "@/components/DashboardHero";
 import Emblem3D from "@/components/Emblem3D";
 import SectionTitle from "@/components/SectionTitle";
@@ -10,7 +11,7 @@ import { AccessibilityCard } from "@/components/AccessibilityPanel";
 import AvatarPicker from "@/components/AvatarPicker";
 import { useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import { Shield, Mail, CheckCircle, AlertCircle, Trash2 } from "lucide-react";
+import { Shield, Mail, AlertCircle, Trash2 } from "lucide-react";
 import { updateMyProfile } from "@/lib/updateMyProfile";
 import { getSimpleLevelLabel } from "@/lib/constants";
 import GlassButton from "@/components/ui/GlassButton";
@@ -146,7 +147,7 @@ export default function ChildProfileSettings({
       <div className="container mx-auto px-4 pb-16 max-w-5xl" data-tour="profile">
       {message && (
         <div className={`p-4 rounded-xl flex items-center gap-3 text-sm font-medium mb-6 ${message.type === "success" ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
-          {message.type === "success" ? <CheckCircle className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
+          {message.type === "success" ? <CheckMark className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
           {message.text}
           <button className="ml-auto font-bold text-lg leading-none" onClick={() => setMessage(null)} aria-label="Fermer le message">×</button>
         </div>
@@ -212,7 +213,7 @@ export default function ChildProfileSettings({
               </div>
               {googleLinked ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-green-100 text-green-700 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Lié</span>
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-green-100 text-green-700 flex items-center gap-1"><CheckMark className="w-3 h-3" /> Lié</span>
                   <GlassIconButton icon={Trash2} onClick={handleUnlinkGoogle} color="red" size="sm" aria-label="Supprimer le lien Google" />
                 </div>
               ) : (

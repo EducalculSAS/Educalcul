@@ -1,10 +1,22 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useState } from "react";
 import {
-  Mail, Plus, Edit2, Trash2, Eye, Send, Loader2,
-  CheckCircle, AlertCircle, Lock, Clock, Users, Calendar, X,
+  Mail,
+  Plus,
+  Edit2,
+  Trash2,
+  Eye,
+  Send,
+  Loader2,
+  AlertCircle,
+  Lock,
+  Clock,
+  Users,
+  Calendar,
+  X,
 } from "lucide-react";
 import { buildEmailHtml } from "@/lib/emailTemplates";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -432,7 +444,7 @@ export default function AdminEmailsClient({
             <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3 shrink-0">
               <GlassButton size="sm" variant="ghost" onClick={() => setEditTmpl(null)}>Annuler</GlassButton>
               <GlassButton size="sm" variant="navy" disabled={saving} onClick={handleSave}>
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckMark className="w-4 h-4" />}
                 Sauvegarder
               </GlassButton>
             </div>
@@ -646,7 +658,7 @@ export default function AdminEmailsClient({
         <div className={`fixed bottom-6 right-6 z-[9999] flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all ${
           toast.ok ? "bg-green-600" : "bg-red-600"
         }`}>
-          {toast.ok ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+          {toast.ok ? <CheckMark className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           {toast.msg}
         </div>
       )}

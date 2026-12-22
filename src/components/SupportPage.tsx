@@ -1,5 +1,6 @@
 "use client";
 
+import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import type { LucideIcon } from "lucide-react";
 import LoaderDots from "@/components/LoaderDots";
@@ -7,7 +8,7 @@ import PageHero from "@/components/PageHero";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { getMyProfile } from "@/lib/updateMyProfile";
-import { Plus, CheckCircle, Clock, AlertCircle, Send, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Clock, AlertCircle, Send, ChevronDown, ChevronUp } from "lucide-react";
 import { useAITutor } from "@/contexts/AITutorContext";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -21,12 +22,12 @@ interface SupportTicket { id: number; subject: string; message: string; priority
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: LucideIcon }> = {
   "Ouvert":    { label: "Ouvert",    color: "bg-blue-100 text-blue-700",    icon: Clock },
   "En cours":  { label: "En cours",  color: "bg-orange-100 text-orange-700", icon: AlertCircle },
-  "Répondu":   { label: "Répondu",   color: "bg-purple-100 text-purple-700", icon: CheckCircle },
-  "Résolu":    { label: "Résolu",    color: "bg-green-100 text-green-700",   icon: CheckCircle },
+  "Répondu":   { label: "Répondu",   color: "bg-purple-100 text-purple-700", icon: CheckMarkIcon },
+  "Résolu":    { label: "Résolu",    color: "bg-green-100 text-green-700",   icon: CheckMarkIcon },
   // legacy
   open:        { label: "Ouvert",    color: "bg-blue-100 text-blue-700",    icon: Clock },
   in_progress: { label: "En cours",  color: "bg-orange-100 text-orange-700", icon: AlertCircle },
-  resolved:    { label: "Résolu",    color: "bg-green-100 text-green-700",   icon: CheckCircle },
+  resolved:    { label: "Résolu",    color: "bg-green-100 text-green-700",   icon: CheckMarkIcon },
 };
 
 const PRIORITY_CONFIG: Record<string, { label: string; color: string }> = {
@@ -128,7 +129,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
     <div className="min-h-screen bg-[var(--greek-cream)] pb-12">
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2 text-white ${toast.startsWith("Erreur") ? "bg-red-600" : "bg-green-600"}`}>
-          <CheckCircle size={16} /> {toast}
+          <CheckMark size={16} /> {toast}
         </div>
       )}
 

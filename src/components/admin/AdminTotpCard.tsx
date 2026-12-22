@@ -1,9 +1,10 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import SectionTitle from "@/components/SectionTitle";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import { CheckCircle, KeyRound, Loader2 } from "lucide-react";
+import { KeyRound, Loader2 } from "lucide-react";
 import TwoFactorSessions from "@/components/TwoFactorSessions";
 import { errMessage } from "@/lib/safeError";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -66,7 +67,7 @@ export default function AdminTotpCard() {
       </p>
       <div className="flex items-center justify-between mb-4">
         <span className={`text-sm font-semibold flex items-center gap-1.5 ${confirmed ? "text-green-700" : "text-gray-500"}`}>
-          {confirmed && <CheckCircle className="w-4 h-4" />}
+          {confirmed && <CheckMark className="w-4 h-4" />}
           {confirmed ? "Activée" : "Désactivée"}
         </span>
         {!confirmed && (

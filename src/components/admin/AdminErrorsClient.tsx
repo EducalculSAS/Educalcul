@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useCallback, useEffect, useState } from "react";
-import { Bug, CheckCircle2, ChevronDown, Globe, Loader2, RotateCcw, Server } from "lucide-react";
+import { Bug, ChevronDown, Globe, Loader2, RotateCcw, Server } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -71,7 +72,7 @@ export default function AdminErrorsClient() {
         actions={
           tab === "open" && rows && rows.length > 0 ? (
             <GlassButton size="sm" variant="navy" onClick={() => setResolved({ all: true }, "Tout est marqué résolu.")} disabled={busy}>
-              <CheckCircle2 className="w-4 h-4" /> Tout marquer résolu
+              <CheckMark className="w-4 h-4" /> Tout marquer résolu
             </GlassButton>
           ) : undefined
         }
@@ -112,7 +113,7 @@ export default function AdminErrorsClient() {
                     {e.resolved ? (
                       <GlassIconButton icon={RotateCcw} color="navy" size="sm" onClick={() => setResolved({ id: e.id, resolved: false }, "Erreur rouverte.")} aria-label="Rouvrir" />
                     ) : (
-                      <GlassIconButton icon={CheckCircle2} color="green" size="sm" onClick={() => setResolved({ id: e.id }, "Erreur marquée résolue.")} aria-label="Marquer résolu" />
+                      <GlassIconButton icon={CheckMarkIcon} color="green" size="sm" onClick={() => setResolved({ id: e.id }, "Erreur marquée résolue.")} aria-label="Marquer résolu" />
                     )}
                   </div>
                 </div>

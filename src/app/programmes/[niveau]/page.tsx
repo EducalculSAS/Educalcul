@@ -1,8 +1,9 @@
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Brain, Check, ExternalLink, PenLine } from "lucide-react";
+import { ArrowLeft, ArrowRight, Brain, ExternalLink, PenLine } from "lucide-react";
 import FadeInSection from "@/components/home/FadeInSection";
 import { HeroRows, PUBLIC_CARD, PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
 import Navbar from "@/components/Navbar";
@@ -129,7 +130,7 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
                   {d.chapters.map((c) => (
                     <li key={c} className="flex items-start gap-2.5 text-sm" style={{ color: "var(--text-muted)" }}>
                       <span className="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "rgba(197,161,72,0.1)" }}>
-                        <Check className="w-2.5 h-2.5" style={{ color: "var(--greek-gold)" }} />
+                        <CheckMark className="w-2.5 h-2.5" />
                       </span>
                       {c}
                     </li>

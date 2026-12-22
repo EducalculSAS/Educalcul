@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CalendarPlus, Check } from "lucide-react";
+import { CalendarPlus } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -60,7 +61,7 @@ export default function ExamControls({ examDate, suggestedDate, suggestedLabel, 
           <GlassButton size="sm" variant="navy" onClick={schedule} disabled={busy}>
             <CalendarPlus className="w-4 h-4" /> Ajouter le parcours à mon calendrier
           </GlassButton>
-          {message && <span className="text-sm text-green-600 font-semibold flex items-center gap-1"><Check className="w-4 h-4" /> {message}</span>}
+          {message && <span className="text-sm text-green-600 font-semibold flex items-center gap-1"><CheckMark className="w-4 h-4" /> {message}</span>}
         </div>
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}

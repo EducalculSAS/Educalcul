@@ -1,5 +1,6 @@
+import CheckMark from "@/components/ui/CheckMark";
 import Image from "next/image";
-import { Play, Lock, CheckCircle, XCircle } from "lucide-react";
+import { Play, Lock, XCircle } from "lucide-react";
 import MathText from "@/components/MathText";
 import GlassButton from "@/components/ui/GlassButton";
 import { DIFFICULTY_LABELS, DIFFICULTY_TONES, normalizeDifficulty } from "@/lib/difficultyLevels";
@@ -43,7 +44,7 @@ export default function ContentCard({
         ) : null}
         {isDone && progress && (
           <div className={`absolute top-4 left-4 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${isPassed ? "bg-green-500 text-white" : "bg-red-500 text-white"}`}>
-            {isPassed ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+            {isPassed ? <CheckMark className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
             {isPassed ? `Réussi ${progress.score}%` : `Échoué ${progress.score}%`}
             {progress.attempts > 0 && ` · ${progress.attempts} tentative${progress.attempts > 1 ? "s" : ""}`}
           </div>

@@ -1,8 +1,9 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import { useCallback, useEffect, useState } from "react";
 import { useVisiblePolling } from "@/lib/useVisiblePolling";
-import { CheckCircle2, Layers, Loader2, X, AlertTriangle } from "lucide-react";
+import { Layers, Loader2, X, AlertTriangle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import ExerciseBatchModal from "@/components/admin/ExerciseBatchModal";
@@ -49,7 +50,7 @@ export default function ExerciseBatchWidget() {
           ) : summary.errors ? (
             <AlertTriangle size={16} className="text-amber-500" />
           ) : (
-            <CheckCircle2 size={16} className="text-emerald-500" />
+            <CheckMark size={16} className="" />
           )}
           <Layers size={14} className="text-[var(--greek-blue)]" />
           {running ? `Lot d'exercices : ${summary.done}/${summary.total}` : `Lot terminé : ${summary.done}/${summary.total}`}

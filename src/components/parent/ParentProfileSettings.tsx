@@ -1,5 +1,6 @@
 "use client";
 
+import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import DashboardHero from "@/components/DashboardHero";
 import SectionTitle from "@/components/SectionTitle";
@@ -11,7 +12,7 @@ import AvatarPicker from "@/components/AvatarPicker";
 import { useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, Save, AlertCircle, CheckCircle, Trash2, Phone } from "lucide-react";
+import { Lock, Mail, Save, AlertCircle, Trash2, Phone } from "lucide-react";
 import { validatePassword } from "@/lib/validation";
 import { updateMyProfile } from "@/lib/updateMyProfile";
 import TwoFactorToggle from "@/components/TwoFactorToggle";
@@ -307,7 +308,7 @@ export default function ParentProfileSettings({
               }`}
           >
             {message.type === "success" ? (
-              <CheckCircle className="w-6 h-6 mr-3" />
+              <CheckMark className="w-6 h-6 mr-3" />
             ) : (
               <AlertCircle className="w-6 h-6 mr-3" />
             )}
@@ -556,7 +557,7 @@ export default function ParentProfileSettings({
               {googleLinked ? (
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                    <CheckCircle className="w-4 h-4 mr-1" />
+                    <CheckMark className="w-4 h-4 mr-1" />
                     Lié
                   </span>
                   <GlassIconButton
