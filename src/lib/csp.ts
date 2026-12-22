@@ -35,7 +35,8 @@ function common(): string[] {
     "img-src 'self' data: https: blob:",
     "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
     "media-src 'self' blob: https://kygsmclnwuiocqyvzrvp.supabase.co",
-    "connect-src 'self' https://*.supabase.co https://js.stripe.com https://m.stripe.network https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com",
+    // cdn.jsdelivr.net/pyodide/ : l'interpréteur télécharge ensuite ses fichiers (wasm, bibliothèque standard) par fetch.
+    "connect-src 'self' https://cdn.jsdelivr.net/pyodide/ https://*.supabase.co https://js.stripe.com https://m.stripe.network https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com",
     "frame-src https://js.stripe.com",
     "frame-ancestors 'self'",
     "object-src 'none'",

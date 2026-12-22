@@ -788,7 +788,7 @@ export function renderAlgoSandbox(
 ): string {
   const isPython = block.language.toLowerCase() === "python";
   const runButton = isPython
-    ? `<button type="button" class="algo-sandbox-run">▶ Exécuter</button>`
+    ? `<button type="button" class="algo-sandbox-run">Exécuter</button>`
     : `<span class="algo-sandbox-readonly">(${escapeHtml(block.language)}, lecture seule)</span>`;
   return `<figure class="course-figure course-figure-algo-sandbox"><textarea class="algo-sandbox-code" spellcheck="false" ${isPython ? "" : "readonly"}>${escapeHtml(block.code)}</textarea><div class="algo-sandbox-toolbar">${runButton}</div><pre class="algo-sandbox-output" hidden></pre><figcaption>${escapeHtml(block.caption)}</figcaption></figure>`;
 }

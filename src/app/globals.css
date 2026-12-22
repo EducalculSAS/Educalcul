@@ -2175,6 +2175,14 @@ html[data-theme="dark"] :is(input, textarea, select).bg-white { background-color
 .complex-toggle-value { font-weight: 600; }
 
 /* Bac à sable algorithmique, execution reelle via Pyodide (cf. pyodideInteractive.ts) */
+.course-figure-algo-sandbox {
+  max-width: 100% !important;
+  width: 100%;
+  align-items: stretch !important;
+}
+.course-figure-algo-sandbox figcaption:empty {
+  display: none;
+}
 .algo-sandbox-code {
   display: block;
   width: 100%;
@@ -2182,9 +2190,8 @@ html[data-theme="dark"] :is(input, textarea, select).bg-white { background-color
   background: #10213d;
   color: #eef3fb;
   border: none;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   padding: 0.8rem 1rem;
-  overflow-x: auto;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: 0.85rem;
   line-height: 1.5;
@@ -2192,21 +2199,29 @@ html[data-theme="dark"] :is(input, textarea, select).bg-white { background-color
 }
 .algo-sandbox-toolbar {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   margin-top: 0.4rem;
 }
 .algo-sandbox-run {
-  border: 1px solid var(--greek-gold, #c5a148);
-  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 30, 58, 0.72);
   border-radius: 999px;
-  padding: 0.25rem 0.9rem;
-  font-size: 0.8rem;
-  color: var(--greek-blue, #0f1e3a);
+  padding: 0.6rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
   cursor: pointer;
 }
 .algo-sandbox-run:disabled {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: wait;
+}
+html[data-theme="dark"] .course-figure.course-figure-algo-sandbox {
+  background: var(--dm-surface);
+  border-color: rgba(197, 161, 72, 0.3);
+}
+html[data-theme="dark"] .algo-sandbox-code {
+  background: #0b1424;
 }
 .algo-sandbox-readonly {
   font-size: 0.78rem;
@@ -3507,3 +3522,7 @@ html.has-consent .cookie-banner { display: none !important; }
 
 /* Mobile : pas de rectangle gris/bleu du navigateur au toucher, les boutons du site ont leur propre retour (enfoncement). */
 html { -webkit-tap-highlight-color: transparent; }
+
+html[data-theme="dark"] .progress-pct {
+  fill: #e8ecf5;
+}

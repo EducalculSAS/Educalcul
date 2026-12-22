@@ -12,6 +12,18 @@ declare global {
   }
 }
 
+/** `input()` ouvre la petite fenêtre de saisie du navigateur avec la question, puis recopie la réponse dans la sortie. */
+const INPUT_PRELUDE = `
+import builtins, js
+def _input(message=""):
+    value = js.window.prompt(str(message))
+    if value is None:
+        raise KeyboardInterrupt("Saisie annulée")
+    print(str(message) + value)
+    return value
+builtins.input = _input
+`;
+
 type PyodideInterface = {
   runPythonAsync: (code: string) => Promise<unknown>;
   setStdout: (options: { batched: (msg: string) => void }) => void;
@@ -44,6 +56,8 @@ async function getPyodide(): Promise<PyodideInterface> {
       if (!window.loadPyodide) throw new Error("Pyodide indisponible après chargement du script.");
       return window.loadPyodide({ indexURL: PYODIDE_CDN });
     })();
+    // Échec (réseau coupé…) : le prochain clic réessaie au lieu de garder l'erreur.
+    pyodidePromise.catch(() => { pyodidePromise = null; });
   }
   return pyodidePromise;
 }
@@ -55,17 +69,26 @@ function wireAlgoSandbox(figure: HTMLElement) {
   if (!button || !textarea || !output || button.dataset.wired) return;
   button.dataset.wired = "1";
 
+  // Libellé sans symbole (les cours déjà enregistrés portent « ▶ ») et même verre liquide que les autres boutons.
+  const label = "Exécuter";
+  button.textContent = label;
+  button.classList.add("liquid-glass-btn", "backdrop-blur-[32px]", "backdrop-saturate-[1.2]");
+  button.dataset.variant = "navy";
+  // Le code entier est visible, sans petite fenêtre à faire défiler.
+  const fit = () => { textarea.style.height = "auto"; textarea.style.height = `${textarea.scrollHeight}px`; };
+  fit();
+  textarea.addEventListener("input", fit);
+
   button.addEventListener("click", async () => {
-    output.hidden = false;
-    output.textContent = "Chargement de Python (première fois seulement)...";
     button.disabled = true;
+    button.textContent = "Exécution…";
     try {
       const pyodide = await getPyodide();
       const lines: string[] = [];
       pyodide.setStdout({ batched: (msg) => lines.push(msg) });
       pyodide.setStderr({ batched: (msg) => lines.push(msg) });
-      output.textContent = "Exécution...";
       try {
+        await pyodide.runPythonAsync(INPUT_PRELUDE);
         const result = await pyodide.runPythonAsync(textarea.value);
         if (result !== undefined && result !== null && lines.length === 0) {
           lines.push(String(result));
@@ -81,6 +104,8 @@ function wireAlgoSandbox(figure: HTMLElement) {
       output.classList.add("algo-sandbox-output-error");
     } finally {
       button.disabled = false;
+      button.textContent = label;
+      output.hidden = false;
     }
   });
 }

@@ -6,10 +6,14 @@
  * coup — ça réduit la charge cognitive et laisse l'élève chercher la suite
  * avant de la voir.
  */
-export function enhanceCourseSteps(root: ParentNode | null | undefined) {
+export function enhanceCourseSteps(
+  root: ParentNode | null | undefined,
+  /** Nombre d'étapes déjà découvertes (par démonstration, dans l'ordre de la page), pour les retrouver. */
+  saved?: { read: (index: number) => number | undefined; write: (index: number, count: number) => void },
+) {
   if (!root || typeof window === "undefined") return;
 
-  root.querySelectorAll<HTMLElement>(".course-steps").forEach((container) => {
+  root.querySelectorAll<HTMLElement>(".course-steps").forEach((container, position) => {
     if (container.dataset.enhanced) return;
     container.dataset.enhanced = "1";
 
@@ -18,9 +22,12 @@ export function enhanceCourseSteps(root: ParentNode | null | undefined) {
     );
     if (steps.length <= 1) return;
 
+    let revealed = Math.min(Math.max(saved?.read(position) ?? 1, 1), steps.length);
     steps.forEach((step, i) => {
-      if (i > 0) step.classList.add("course-step-hidden");
+      if (i >= revealed) step.classList.add("course-step-hidden");
     });
+
+    if (revealed >= steps.length) return;
 
     const button = document.createElement("button");
     button.type = "button";
@@ -28,7 +35,6 @@ export function enhanceCourseSteps(root: ParentNode | null | undefined) {
     button.className = "course-step-reveal-btn liquid-glass-btn backdrop-blur-[32px] backdrop-saturate-[1.2]";
     button.dataset.variant = "navy";
 
-    let revealed = 1;
     const updateButton = () => {
       button.textContent = `Étape suivante (${revealed + 1}/${steps.length})`;
     };
@@ -39,6 +45,7 @@ export function enhanceCourseSteps(root: ParentNode | null | undefined) {
       steps[revealed].classList.remove("course-step-hidden");
       steps[revealed].classList.add("course-step-enter");
       revealed++;
+      saved?.write(position, revealed);
       if (revealed >= steps.length) {
         button.remove();
       } else {
@@ -47,6 +54,6 @@ export function enhanceCourseSteps(root: ParentNode | null | undefined) {
       }
     });
 
-    steps[0].insertAdjacentElement("afterend", button);
+    steps[revealed - 1].insertAdjacentElement("afterend", button);
   });
 }

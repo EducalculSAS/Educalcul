@@ -21,6 +21,8 @@ import { enhanceAlgoSandboxes } from "@/lib/pyodideInteractive";
 import { subscribeMathKeyboardVisibility } from "@/components/MathInput";
 import GlassButton from "@/components/ui/GlassButton";
 import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
+import { LessonMemoryContext, type LessonMemory } from "@/components/viewers/lessonMemory";
+import AppLoader from "@/components/AppLoader";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -179,6 +181,27 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
 
   const [isRendering] = useState(false);
 
+  // Ce que l'élève a fait dans les leçons : gardé dans une ref (aucun re-rendu du cours), enregistré peu après.
+  const [progressLoaded, setProgressLoaded] = useState(false);
+  const memoryRef = useRef<Record<string, unknown>>({});
+  const saveRef = useRef<() => void>(() => {});
+  const memoryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const memory = useMemo<LessonMemory>(() => ({
+    read: <T,>(key: string) => memoryRef.current[key] as T | undefined,
+    write: (key, value) => {
+      memoryRef.current[key] = value;
+      clearTimeout(memoryTimer.current);
+      memoryTimer.current = setTimeout(() => saveRef.current(), 700);
+    },
+  }), []);
+  // Un cours déjà terminé le reste quand on le relit : seule la position change.
+  const wasCompletedRef = useRef(false);
+  const canSaveRef = useRef(false);
+  // Aperçu admin : rien n'est envoyé au serveur, la position reste dans ce navigateur.
+  const previewKey = courseId === "preview" ? `apercu-cours:${course.title}` : null;
+  const currentStatus = () => (wasCompletedRef.current || reviewMode ? "completed" : "in_progress") as "completed" | "in_progress";
+
+
   // Initialize AI context with course content
   useEffect(() => {
     if (chapters.length === 0) return;
@@ -226,7 +249,8 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   useEffect(() => {
     const t = setTimeout(() => {
       enhanceMathGraphs(document.body);
-      enhanceCourseSteps(document.body);
+      const key = (i: number) => `steps:${chapters[currentChapterIndex]?.lessons[currentLessonIndex]?.id}:${i}`;
+      enhanceCourseSteps(contentRef.current ?? document.body, { read: (i) => memory.read<number>(key(i)), write: (i, n) => memory.write(key(i), n) });
       enhanceTrigCircles(document.body);
       enhanceClocks(document.body);
       enhanceCoinPurses(document.body);
@@ -234,7 +258,8 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
       enhanceAlgoSandboxes(document.body);
     }, 120);
     return () => clearTimeout(t);
-  }, [currentChapterIndex, currentLessonIndex]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé à chaque leçon affichée
+  }, [currentChapterIndex, currentLessonIndex, progressLoaded]);
 
   // Detect text selection — apply persistent <mark> highlight
   useEffect(() => {
@@ -297,16 +322,23 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
 
   // Dynamic progress tracking
   const saveProgress = async (status: 'in_progress' | 'completed', chapterIndex: number, extraCompletedLessons?: Set<string>) => {
-    if (isPreviewCourse || (courseCompleted && status === 'in_progress')) return;
+    const done = extraCompletedLessons ?? completedLessons;
+    if (status === "completed") wasCompletedRef.current = true;
+    if (previewKey) {
+      try {
+        localStorage.setItem(previewKey, JSON.stringify({ lastChapterIndex: currentChapterIndex, lastLessonIndex: currentLessonIndex, lessonsCompleted: [...done], lessonState: memoryRef.current }));
+      } catch { /* stockage plein ou bloqué : l'aperçu repart du début */ }
+    }
+    if (isPreviewCourse || !canSaveRef.current) return;
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
     const timeSpent = saveTimeSpent() ?? getAccumulatedSeconds();
-    const done = extraCompletedLessons ?? completedLessons;
     const totalLessonsCount = chapters.reduce((a, c) => a + c.lessons.length, 0);
     try {
       await fetch("/api/child/activities", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        keepalive: true,
         body: JSON.stringify({
           type: "course",
           userId: session.user.id,
@@ -319,6 +351,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
           lastLessonId: currentLesson?.id ?? null,
           lastChapterIndex: currentChapterIndex,
           lastLessonIndex: currentLessonIndex,
+          lessonState: memoryRef.current,
         })
       });
     } catch (e) {
@@ -329,30 +362,35 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   // Charge la progression sauvegardée en base (reprise après déconnexion) —
   // seule source de vérité pour la position/progression, plus de double
   // écriture locale en parallèle.
-  const [progressLoaded, setProgressLoaded] = useState(false);
   useEffect(() => {
-    if (isPreviewCourse) return;
+    const restore = (p: { lessonsCompleted?: string[]; lastChapterIndex?: number; lastLessonIndex?: number; lessonState?: Record<string, unknown>; timeSpent?: number } | null | undefined) => {
+      if (p?.lessonState) memoryRef.current = p.lessonState;
+      if (p?.lessonsCompleted?.length) setCompletedLessons(new Set(p.lessonsCompleted));
+      const ci = Math.min(p?.lastChapterIndex ?? 0, Math.max(0, chapters.length - 1));
+      setCurrentChapterIndex(ci);
+      setCurrentLessonIndex(Math.min(p?.lastLessonIndex ?? 0, Math.max(0, (chapters[ci]?.lessons.length ?? 1) - 1)));
+      if (typeof p?.timeSpent === "number") accumulatedSecondsRef.current = p.timeSpent;
+    };
+    if (isPreviewCourse) {
+      try {
+        if (previewKey) restore(JSON.parse(localStorage.getItem(previewKey) || "null"));
+      } catch { /* sauvegarde illisible : l'aperçu repart du début */ }
+      setProgressLoaded(true);
+      return;
+    }
     (async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session?.user) return;
         const res = await fetch(`/api/child/courses/${courseId}/progress?userId=${session.user.id}`);
+        // Lecture ratée : on n'enregistrera rien, pour ne pas écraser la progression avec une page vierge.
+        if (!res.ok) return;
         const data = await res.json();
-        const p = data?.progress;
-        if (p?.lessonsCompleted?.length) {
-          setCompletedLessons(new Set(p.lessonsCompleted));
-        }
-        if (typeof p?.lastChapterIndex === "number") {
-          setCurrentChapterIndex(p.lastChapterIndex);
-        }
-        if (typeof p?.lastLessonIndex === "number") {
-          setCurrentLessonIndex(p.lastLessonIndex);
-        }
-        if (typeof p?.timeSpent === "number") {
-          accumulatedSecondsRef.current = p.timeSpent;
-        }
-        if (data?.status === "completed" && !reviewMode) {
-          setCourseCompleted(true);
+        restore(data?.progress);
+        canSaveRef.current = true;
+        if (data?.status === "completed") {
+          wasCompletedRef.current = true;
+          if (!reviewMode && !data?.progress?.lessonState) setCourseCompleted(true);
         }
       } catch (e) {
         console.error("Failed to load course progress", e);
@@ -363,14 +401,14 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Position enregistrée sur le serveur à l'ouverture puis à chaque changement de leçon ou de chapitre (jamais avant
-  // que la position déjà enregistrée soit relue, sinon elle serait écrasée par la leçon 1).
+  // Position enregistrée à l'ouverture puis à chaque changement de leçon ou de chapitre (jamais avant que la position
+  // déjà enregistrée soit relue, sinon elle serait écrasée par la leçon 1).
   useEffect(() => {
-    if (!progressLoaded) return;
-    // En relecture le cours reste « terminé » : seule la position change.
-    saveProgress(reviewMode ? 'completed' : 'in_progress', currentChapterIndex);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances volontairement limitées : l'effet ne doit se relancer que sur son déclencheur
-  }, [progressLoaded, currentChapterIndex, currentLessonIndex]);
+    saveRef.current = () => saveProgress(currentStatus(), currentChapterIndex);
+  });
+  useEffect(() => {
+    if (progressLoaded) saveRef.current();
+  }, [progressLoaded, currentChapterIndex, currentLessonIndex, completedLessons.size]);
 
   // Hide popup when lesson changes
   useEffect(() => {
@@ -384,8 +422,11 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     // bug remonté (retour à une leçon précédente puis suivante réactivait
     // "Terminer le cours" sans que la checklist soit cochée).
     const hasChecklist = /class="[^"]*course-checklist[^"]*"/.test(currentLesson?.content || "");
-    setChecklistComplete(!hasChecklist);
-  }, [currentChapterIndex, currentLessonIndex, currentLesson]);
+    // Checklist déjà cochée lors d'une visite précédente : elle le reste.
+    const lists = (currentLesson?.content || "").match(/class="[^"]*course-checklist[^"]*"/g)?.length ?? 0;
+    const allDone = Array.from({ length: lists }, (_, i) => memory.read<{ done: boolean }>(`cl:${currentLesson?.id}-checklist-${i + 1}`)?.done).every(Boolean);
+    setChecklistComplete(!hasChecklist || (lists > 0 && allDone));
+  }, [currentChapterIndex, currentLessonIndex, currentLesson, progressLoaded, memory]);
 
   // Scroll back to top when changing lesson/chapter
   useEffect(() => {
@@ -467,6 +508,8 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     );
   }
 
+  if (!progressLoaded) return <AppLoader />;
+
   if (courseCompleted) {
     const totalLessons = chapters.reduce((acc, c) => acc + (c.lessons?.length || 0), 0);
     const mins = Math.floor(timeTotal / 60);
@@ -525,6 +568,9 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                 <div className="w-full md:w-80 flex-shrink-0">
                   <div className="bg-[var(--greek-cream)] rounded-xl p-6 border border-[rgba(197,161,72,0.25)] sticky top-24 space-y-3">
                     <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2 text-center">Et maintenant ?</h3>
+                    <GlassButton onClick={() => setCourseCompleted(false)} variant="outline" fullWidth className="font-bold text-base">
+                      Relire le cours
+                    </GlassButton>
                     <GlassButton href={courseId ? `/child/exercises?course=${courseId}` : "/child/exercises"} variant="navy" fullWidth className="font-bold text-base">
                       Faire les exercices
                     </GlassButton>
@@ -551,6 +597,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   const dashOffset = circ - (progressPct / 100) * circ;
 
   return (
+    <LessonMemoryContext.Provider value={memory}>
     <div className="flex h-full bg-white overflow-hidden border border-[var(--greek-gold)] relative">
       {/* Sidebar - Chapter Navigation */}
       <div
@@ -660,7 +707,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                 transform="rotate(-90 22 22)"
                 style={{ transition: "stroke-dashoffset 0.6s ease" }}
               />
-              <text x="22" y="26" textAnchor="middle" fontSize="10" fontWeight="bold" fill="var(--greek-blue)">
+              <text className="progress-pct" x="22" y="26" textAnchor="middle" fontSize="10" fontWeight="bold" fill="var(--greek-blue)">
                 {progressPct}%
               </text>
             </svg>
@@ -927,5 +974,6 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
         </div>
       </div>
     </div>
+    </LessonMemoryContext.Provider>
   );
 }

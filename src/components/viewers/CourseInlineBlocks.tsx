@@ -4,7 +4,8 @@ import LoaderDots from "@/components/LoaderDots";
 import { Exercise } from "@/components/admin/CourseBuilder";
 import { renderLatexInHTML } from "@/lib/katexLoader";
 import { renderMathGraphPlaceholders } from "@/lib/mathGraph";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
+import { LessonMemoryContext, type LessonMemory } from "@/components/viewers/lessonMemory";
 import { PencilLine, Lightbulb, Keyboard, Pencil } from "lucide-react";
 import { fetchMiniComment } from "@/lib/miniComment";
 import GlassButton from "@/components/ui/GlassButton";
@@ -106,7 +107,8 @@ export function InteractiveChecklist({
   items: string[];
   onStatusChange?: (complete: boolean) => void;
 }) {
-  const [checked, setChecked] = useState<Set<number>>(new Set());
+  const memory = useContext(LessonMemoryContext);
+  const [checked, setChecked] = useState<Set<number>>(() => new Set(memory?.read<{ checked: number[] }>(`cl:${checklistId}`)?.checked));
 
   useEffect(() => {
     onStatusChange?.(checked.size >= items.length);
@@ -114,12 +116,11 @@ export function InteractiveChecklist({
   }, [checked, items.length]);
 
   const toggle = (index: number) => {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
+    const next = new Set(checked);
+    if (next.has(index)) next.delete(index);
+    else next.add(index);
+    setChecked(next);
+    memory?.write(`cl:${checklistId}`, { checked: [...next], done: next.size >= items.length });
   };
 
   const allChecked = checked.size >= items.length;
@@ -139,7 +140,7 @@ export function InteractiveChecklist({
               className="mt-0.5"
             />
             <span
-              className={isChecked ? "text-[var(--greek-blue)]/60 line-through" : "text-[var(--greek-blue)]"}
+              className={isChecked ? "text-gray-500 line-through" : "text-[var(--greek-blue)]"}
               dangerouslySetInnerHTML={{ __html: renderLatexInHTML(item) }}
             />
           </label>
@@ -165,25 +166,33 @@ export interface InlineMiniExercisesProps {
 }
 
 
+const blankState = (): ExerciseState => ({ input: "", attempts: 0, status: "idle", showHint: false, feedback: undefined, mode: "text" });
+
+function restoreStates(memory: LessonMemory | null, lessonId: string, exercises: Exercise[]) {
+  return Object.fromEntries(exercises.map((ex) => [ex.id, { ...blankState(), ...memory?.read<Partial<ExerciseState>>(`ex:${lessonId}:${ex.id}`) }]));
+}
+
 export function InlineMiniExercises({ lessonId, exercises, level, compact, title, startNumber }: InlineMiniExercisesProps) {
-  const [states, setStates] = useState<Record<string, ExerciseState>>({});
+  const memory = useContext(LessonMemoryContext);
+  const [states, setStates] = useState<Record<string, ExerciseState>>(() => restoreStates(memory, lessonId, exercises));
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Reset state when the lesson changes
+  // Autre leçon : on reprend ce qui y avait été fait.
   useEffect(() => {
-    const initial: Record<string, ExerciseState> = {};
-    exercises.forEach((ex) => {
-      initial[ex.id] = {
-        input: "",
-        attempts: 0,
-        status: "idle",
-        showHint: false,
-        feedback: undefined,
-        mode: "text",
-      };
-    });
-    setStates(initial);
+    setStates(restoreStates(memory, lessonId, exercises));
   }, [lessonId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Mémorise réponses et verdicts (pas une correction en cours, ni un dessin : trop lourd).
+  useEffect(() => {
+    if (!memory) return;
+    for (const ex of exercises) {
+      const s = states[ex.id];
+      if (!s || (!s.input && s.status === "idle")) continue;
+      const key = `ex:${lessonId}:${ex.id}`;
+      const value = { ...s, input: s.input.startsWith("data:") ? "" : s.input, status: s.status === "grading" || s.status === "unavailable" ? "idle" : s.status };
+      if (JSON.stringify(memory.read(key)) !== JSON.stringify(value)) memory.write(key, value);
+    }
+  }, [states]); // eslint-disable-line react-hooks/exhaustive-deps -- seule une saisie ou une correction déclenche l'écriture
 
   // Render KaTeX inside questions / explanations when content changes
   useEffect(() => {

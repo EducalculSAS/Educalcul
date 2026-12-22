@@ -91,7 +91,7 @@ export async function POST(req: Request) {
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    const { type, userId, itemId, score, totalPoints, timeSpent, chapterIndex, status, scorePercent, lessonsCompleted, lessonCount, lastLessonId, lastChapterIndex, lastLessonIndex } = body;
+    const { type, userId, itemId, score, totalPoints, timeSpent, chapterIndex, status, scorePercent, lessonsCompleted, lessonCount, lastLessonId, lastChapterIndex, lastLessonIndex, lessonState } = body;
 
     if (!type || !userId || !itemId) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -329,6 +329,8 @@ export async function POST(req: Request) {
           lastLessonId: lastLessonId ?? null,
           lastChapterIndex: lastChapterIndex ?? 0,
           lastLessonIndex: lastLessonIndex ?? 0,
+          // Mini-exercices, checklists et étapes découvertes (taille bornée).
+          ...(lessonState && typeof lessonState === "object" && JSON.stringify(lessonState).length < 60_000 ? { lessonState } : {}),
           timeSpent: timeSpent || 0,
         },
         completed_at: completedSince ?? new Date().toISOString()
