@@ -1,6 +1,6 @@
 "use client";
 
-import Emblem3D from "@/components/Emblem3D";
+import PageHero from "@/components/PageHero";
 import AvatarPicker from "@/components/AvatarPicker";
 import LoaderDots from "@/components/LoaderDots";
 import { useState } from "react";
@@ -98,14 +98,9 @@ export default function AddChildForm() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl pt-20">
-      <div className="text-center mb-10">
-        <h1 className="text-4xl font-bold text-[var(--greek-blue)] mb-3 font-[family-name:var(--font-display)] drop-shadow-sm">
-          <Emblem3D kind="family" size={52} float={false} className="mr-3 -mt-2" />
-          Ajouter un Enfant
-        </h1>
-        <p className="text-gray-600 text-lg">Créez un profil pour suivre sa progression</p>
-      </div>
+    <div className="min-h-screen bg-[var(--greek-cream)]">
+      <PageHero emblem="family" title="Ajouter un enfant" badge="Gestion" subtitle="Créez un profil pour suivre sa progression" back={{ href: "/parent/children", label: "Mes enfants" }} width="4xl" />
+    <div className="container mx-auto px-4 pb-12 max-w-4xl">
 
       <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] overflow-hidden p-8">
         <div>
@@ -203,6 +198,7 @@ export default function AddChildForm() {
           </form>
         </div>
       </div>
+    </div>
     </div>
   );
 }
