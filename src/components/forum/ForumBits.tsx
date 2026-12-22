@@ -110,7 +110,7 @@ export function Composer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   return (
-    <div className="rounded-2xl border border-[rgba(197,161,72,0.3)] bg-white overflow-hidden focus-within:ring-2 focus-within:ring-[var(--greek-blue)]/25">
+    <div className="glass-field rounded-2xl overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-3 pt-2">
         <GlassSegmentedControl
           size="sm"

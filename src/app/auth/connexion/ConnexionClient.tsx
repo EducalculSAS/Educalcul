@@ -233,10 +233,7 @@ export default function ConnexionClient() {
                 value={identifier}
                 onChange={e => setIdentifier(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all outline-none"
-                style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.25)", color: "var(--greek-blue)" }}
                 placeholder="votre@email.com ou pseudo"
-                onFocus={e => (e.currentTarget.style.borderColor = "var(--greek-blue)")}
-                onBlur={e => (e.currentTarget.style.borderColor = "rgba(197,161,72,0.25)")}
                 required
               />
             </div>
@@ -259,10 +256,7 @@ export default function ConnexionClient() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 className="w-full pl-10 pr-10 py-3 rounded-xl text-sm transition-all outline-none"
-                style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.25)", color: "var(--greek-blue)" }}
                 placeholder="••••••••"
-                onFocus={e => (e.currentTarget.style.borderColor = "var(--greek-blue)")}
-                onBlur={e => (e.currentTarget.style.borderColor = "rgba(197,161,72,0.25)")}
                 required
               />
               <button

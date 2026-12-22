@@ -414,7 +414,7 @@ function Configurator({ onChoose, processing, ctaLabel, pricing, edit }: {
             <input type="number" min={1} max={pricing.max_children} value={cfg.children}
               onChange={e => setCfg(c => ({ ...c, children: Math.min(pricing.max_children, Math.max(1, parseInt(e.target.value) || 1)) }))}
               className="w-28 px-4 py-2.5 rounded-xl text-sm font-bold text-center border outline-none focus:border-[var(--greek-blue)]"
-              style={{ border: "1.5px solid var(--greek-border)", color: "var(--greek-blue)" }} />
+              style={{ color: "var(--greek-blue)" }} />
             <div className="text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
               <div>1er enfant inclus</div>
               {edit ? (

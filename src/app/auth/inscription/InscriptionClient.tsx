@@ -46,10 +46,7 @@ function Field({
           id={id} autoComplete={autoComplete}
           type={type} value={value} onChange={e => onChange(e.target.value)}
           className="w-full pl-10 pr-10 py-3 rounded-xl text-sm outline-none transition-all"
-          style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.25)", color: "var(--greek-blue)" }}
           placeholder={placeholder} required={required}
-          onFocus={e => (e.currentTarget.style.borderColor = "var(--greek-blue)")}
-          onBlur={e => (e.currentTarget.style.borderColor = "rgba(197,161,72,0.25)")}
         />
         {rightEl && <span className="absolute right-3 top-1/2 -translate-y-1/2">{rightEl}</span>}
       </div>
@@ -266,11 +263,7 @@ export default function Inscription() {
             onChange={e => { setReferralCode(e.target.value.toUpperCase()); setReferralStatus("idle"); }}
             onBlur={() => validateReferral(referralCode)}
             className="w-full pl-10 pr-10 py-3 rounded-xl text-sm outline-none font-mono tracking-widest uppercase transition-all"
-            style={{
-              background: "var(--greek-cream)",
-              border: `1.5px solid ${referralStatus === "valid" ? "var(--greek-gold)" : referralStatus === "invalid" ? "rgba(239,68,68,0.4)" : "rgba(197,161,72,0.25)"}`,
-              color: "var(--greek-blue)",
-            }}
+            style={referralStatus === "valid" ? { borderColor: "var(--greek-gold)" } : referralStatus === "invalid" ? { borderColor: "rgba(239,68,68,0.6)" } : undefined}
             placeholder="EX: ABCD1234"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2">

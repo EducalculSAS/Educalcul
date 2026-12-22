@@ -14,7 +14,7 @@ import dynamic from "next/dynamic";
 import GlassButton from "@/components/ui/GlassButton";
 import { LiquidSleep } from "@/components/ui/LiquidGlass";
 import GlassIconButton from "@/components/ui/GlassIconButton";
-import { Menu, X, LogOut } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 /** Menu public, par groupes, dans l'ordre d'une visite. Le pied de page suit le même ordre (Footer.tsx). */
 const PUBLIC_MENU: { title: string; links: { href: string; label: string }[] }[] = [
@@ -274,18 +274,16 @@ export default function Navbar() {
                 <DropdownLink href="/auth/connexion" onClick={() => setIsOpen(false)}>
                   Connexion
                 </DropdownLink>
-                <div className="mt-2">
-                  <GlassButton
+                <GlassButton
                     href="/auth/inscription"
                     onClick={() => setIsOpen(false)}
                     variant="gold"
                     fullWidth
                     size="sm"
-                    className="justify-center text-sm font-bold"
+                    className="font-[family-name:var(--font-display)]"
                   >
                     S&apos;inscrire
                   </GlassButton>
-                </div>
               </>
             ) : user && isAppPage ? (
               <>
@@ -375,8 +373,7 @@ export default function Navbar() {
                     Profil
                   </DropdownLink>
                 )}
-                <div className="pt-2">
-                  <GlassButton
+                <GlassButton
                     onClick={() => {
                       handleSignOut();
                       setIsOpen(false);
@@ -388,9 +385,8 @@ export default function Navbar() {
                     fullWidth
                     className="font-[family-name:var(--font-display)]"
                   >
-                    <LogOut className="w-4 h-4" /> Déconnexion
+                    Déconnexion
                   </GlassButton>
-                </div>
               </>
             ) : null}
           </div>

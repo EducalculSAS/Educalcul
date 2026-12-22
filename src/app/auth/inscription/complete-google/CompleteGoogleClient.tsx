@@ -179,10 +179,7 @@ export default function CompleteGoogleProfile() {
                     value={i === 0 ? firstName : lastName}
                     onChange={e => i === 0 ? setFirstName(e.target.value) : setLastName(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none transition-all"
-                    style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.25)", color: "var(--greek-blue)" }}
                     placeholder={i === 0 ? "Marie" : "Dupont"} required
-                    onFocus={e => (e.currentTarget.style.borderColor = "var(--greek-blue)")}
-                    onBlur={e => (e.currentTarget.style.borderColor = "rgba(197,161,72,0.25)")}
                   />
                 </div>
               </div>
@@ -203,10 +200,7 @@ export default function CompleteGoogleProfile() {
                 <input
                   type="password" value={password} onChange={e => setPassword(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none transition-all"
-                  style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.25)", color: "var(--greek-blue)" }}
                   placeholder="10 caractères minimum" required
-                  onFocus={e => (e.currentTarget.style.borderColor = "var(--greek-blue)")}
-                  onBlur={e => (e.currentTarget.style.borderColor = "rgba(197,161,72,0.25)")}
                 />
               </div>
               <PasswordStrength password={password} />
@@ -216,10 +210,7 @@ export default function CompleteGoogleProfile() {
               <input
                 type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none transition-all"
-                style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.25)", color: "var(--greek-blue)" }}
                 placeholder="Confirmer le mot de passe" required
-                onFocus={e => (e.currentTarget.style.borderColor = "var(--greek-blue)")}
-                onBlur={e => (e.currentTarget.style.borderColor = "rgba(197,161,72,0.25)")}
               />
             </div>
           </div>

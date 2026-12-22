@@ -164,7 +164,6 @@ function TwoFactorVerifyContent() {
               value={code}
               onChange={e => setCode(e.target.value.replace(/[^0-9A-Za-z-]/g, "").toUpperCase())}
               className="w-full px-4 py-3 rounded-xl text-center text-2xl tracking-[0.3em] font-mono transition-all outline-none"
-              style={{ background: "var(--greek-cream)", border: "1.5px solid rgba(197,161,72,0.25)", color: "var(--greek-blue)" }}
               placeholder="000000"
               required
             />

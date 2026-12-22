@@ -492,7 +492,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                         }));
                       }}
                       placeholder="Ta réponse..."
-                      className="w-full min-h-[48px] px-2 border border-gray-200 bg-gray-50 rounded-xl focus-within:ring-2 focus-within:ring-[var(--greek-blue)]/30 focus-within:border-[var(--greek-blue)] transition-all text-gray-800"
+                      className="w-full min-h-[48px] px-2 glass-field rounded-xl text-gray-800"
                       level={level}
                     />
                   )}

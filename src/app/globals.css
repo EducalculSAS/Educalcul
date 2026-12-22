@@ -87,8 +87,6 @@ select {
   -moz-appearance: none;
   appearance: none;
   background-color: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--greek-border);
   border-radius: 0.75rem;
   padding: 0.5rem 2.25rem 0.5rem 0.9rem;
@@ -687,18 +685,13 @@ html[data-theme="dark"] :is(div, section, article, aside, li, details, a).bg-whi
   border-color: var(--glass-dark-border);
   box-shadow: var(--glass-dark-shadow);
 }
-/* Champs de saisie blancs → verre clair (même teinte que les cartes, un cran plus transparent), panneaux gris clair arrondis → idem */
-:is(input, textarea, select).bg-white:not([type="checkbox"]):not([type="radio"]) {
-  background-color: rgba(255, 255, 255, 0.6);
-  box-shadow: inset 0 1px 2px rgba(15, 30, 58, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
+/* Panneaux gris clair arrondis → verre clair */
 :is(div, section, article, aside, li, details).bg-gray-50:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
   background-color: rgba(255, 255, 255, 0.5);
   border-color: var(--glass-light-border);
   box-shadow: var(--glass-light-shadow);
   border-radius: var(--glass-r-card);
 }
-html[data-theme="dark"] :is(input, textarea, select).bg-white { background-color: rgba(23, 34, 56, 0.55); }
 
 /* Champs de saisie et boutons « classiques » (hors pastilles GlassButton) : même courbure partout */
 :is(input, textarea):is(.rounded-lg, .rounded-xl, .rounded-2xl),
@@ -3179,10 +3172,6 @@ html[data-theme="dark"] :is(div, section, article, aside, li, details).bg-gray-5
   border-color: var(--glass-dark-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-html[data-theme="dark"] :is(input, textarea, select).bg-white:not([type="checkbox"]):not([type="radio"]) {
-  background-color: rgba(23, 34, 56, 0.55);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
-}
 .rf-shine { animation: rf-shine 3.2s linear infinite; }
 @keyframes rf-shine { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
 .rf-flow { animation: rf-flow 2.6s linear infinite; }
@@ -3627,3 +3616,38 @@ html .glass-panel[data-glass-host]:not([data-glass-ready]) { background: rgba(25
 html[data-theme="dark"] .glass-panel[data-glass-host]:not([data-glass-ready]) { background: rgba(17, 26, 44, 0.95); }
 html .glass-panel[data-glass-ready] { box-shadow: 0 20px 50px rgba(15, 30, 58, 0.22) !important; }
 html .glass-toast[data-glass-ready] { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3) !important; }
+
+/* ── Zones de texte « verre » : creusées dans la carte, reflet en bas, halo doré quand on écrit. UNE seule règle pour tous les champs du site
+   (input, textarea, listes, réponses mathématiques avec la classe .glass-field) ; les réponses vertes / rouges gardent leur couleur.
+   Pas de verre WebGL ici : redessiner à chaque lettre tapée coûterait cher pour rien. ── */
+:is(
+  select, .glass-field,
+  :is(input, textarea):is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full, .bg-white)
+):not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], .calia-glass-soft, .bg-transparent, [class*=" bg-green-"], [class*=" bg-red-"]) {
+  background-color: var(--field-bg);
+  border: 1px solid var(--field-line);
+  box-shadow: var(--field-glass);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.35s cubic-bezier(0.32, 1.4, 0.6, 1);
+}
+:is(
+  select, .glass-field,
+  :is(input, textarea):is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full, .bg-white)
+):not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], .calia-glass-soft, .bg-transparent, [class*=" bg-green-"], [class*=" bg-red-"]):is(:focus, :focus-within) {
+  outline: none;
+  background-color: var(--field-bg-on);
+  border-color: var(--greek-gold);
+  box-shadow: var(--field-glass), 0 0 0 4px rgba(197, 161, 72, 0.2), 0 6px 18px rgba(15, 30, 58, 0.08);
+}
+:root {
+  --field-bg: rgba(15, 30, 58, 0.035);
+  --field-bg-on: rgba(255, 255, 255, 0.9);
+  --field-line: rgba(197, 161, 72, 0.4);
+  --field-glass: inset 0 2px 5px rgba(15, 30, 58, 0.09), inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.95), 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+html[data-theme="dark"] {
+  --field-bg: rgba(255, 255, 255, 0.055);
+  --field-bg-on: rgba(255, 255, 255, 0.09);
+  --field-line: rgba(255, 255, 255, 0.16);
+  --field-glass: inset 0 2px 6px rgba(0, 0, 0, 0.38), inset 0 -1px 1px rgba(255, 255, 255, 0.14);
+}
+:is(input, textarea):is([class*=" border-red-"], [class*=" border-green-"])[class] { border-color: revert-layer; }

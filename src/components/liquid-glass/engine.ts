@@ -600,7 +600,8 @@ export const PULL = {
  * every frame: do not tune them casually.
  */
 export const COHESION = {
-  on: true,
+  // Educalcul: off. Stacked buttons (menus) turned into broken shapes on iPhone, and buttons melted into others hidden beneath a panel.
+  on: false,
   /**
    * How soft the bridge is: `reach ×` the shorter glass's height, between `reachMin` and
    * `reachMax` px. Two glasses begin to melt once the gap between them is under this (it eases in

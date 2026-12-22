@@ -8,3 +8,4 @@ Ajouts Educalcul, repérés par « Educalcul: » dans le code (à reporter en ca
 - `data-glass-surface` et `data-glass-alone` (engine.ts), couleurs de GlassPopover (glass-popup.tsx) ;
 - `prepareGlassEngine` : le programme graphique est compilé à côté de la page, sans la bloquer ;
 - `QUALITY` : quelques dessins par image à l'ouverture d'une page, et moins de pixels si l'appareil ne suit pas (aussi dans controls/glass/runtime.ts).
+- `COHESION.on: false` : les boutons voisins ne fusionnent plus entre eux (formes cassées sur iPhone).

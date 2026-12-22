@@ -742,10 +742,7 @@ function Configurator({
                 }))
               }
               className="w-28 px-4 py-2.5 rounded-xl text-sm font-bold text-center border outline-none focus:border-[var(--greek-blue)]"
-              style={{
-                border: "1.5px solid var(--greek-border)",
-                color: "var(--greek-blue)",
-              }}
+              style={{ color: "var(--greek-blue)" }}
             />
             <div
               className="text-xs leading-relaxed"

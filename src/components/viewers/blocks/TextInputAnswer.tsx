@@ -111,7 +111,7 @@ export default function TextInputAnswer(props: TextInputAnswerProps) {
                     ? "border-green-500 bg-green-50"
                     : inline?.status === "wrong" || inline?.status === "revealed"
                     ? "border-red-500 bg-red-50"
-                    : "border-gray-300 focus-within:border-[var(--greek-blue)]"
+                    : "glass-field"
                 }`}
                 placeholder="Écris ta réponse"
                 ariaLabel={block.title || "Réponse mathématique"}
