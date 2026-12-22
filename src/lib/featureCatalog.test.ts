@@ -28,6 +28,7 @@ describe("catalogue des fonctionnalités", () => {
     expect(blockingFeature("/api/forum/posts", "GET", off)).toBeNull();
     expect(blockingFeature("/api/forum/posts", "POST", off)?.key).toBe("forum_posting");
     expect(blockingFeature("/child/forum", "GET", off)).toBeNull();
+    expect(blockingFeature("/api/forum/posts/abc/view", "POST", off)).toBeNull();
   });
 
   it("couper un parent coupe ses enfants (mini-jeux)", () => {

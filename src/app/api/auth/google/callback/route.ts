@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
+import { supabaseAdmin } from "@/lib/supabaseClient";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import { GOOGLE_STATE_COOKIE, googleStateMatches } from "@/lib/googleOAuthState";
 
 /** Redirection vers la page de connexion avec un message ; le cookie `state` est toujours effacé (usage unique). */
@@ -55,6 +57,18 @@ export async function GET(req: NextRequest) {
 
     if (error || !data.session) {
       throw new Error(error?.message || "Connexion Supabase via Google échouée.");
+    }
+
+    // Inscriptions coupées : un compte Google qui n'a pas encore de compte Educalcul ne passe pas
+    // (les comptes existants se connectent normalement). Le compte d'authentification tout neuf,
+    // créé à l'instant par Google, est retiré pour ne pas laisser de reste.
+    if (!(await isFeatureEnabled("signups"))) {
+      const { data: existing } = await supabaseAdmin.from("users").select("id").eq("auth_id", data.user.id).maybeSingle();
+      if (!existing) {
+        const ageMs = Date.now() - new Date(data.user.created_at).getTime();
+        if (ageMs < 120_000) await supabaseAdmin.auth.admin.deleteUser(data.user.id).catch(() => {});
+        return backToLogin(origin, "Les inscriptions sont momentanément fermées. Reviens bientôt.");
+      }
     }
 
     const { access_token, refresh_token } = data.session;

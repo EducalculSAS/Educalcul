@@ -21,7 +21,7 @@ export interface FeatureDef {
   /** Préfixes de pages couverts. */
   pages?: string[];
   /** Préfixes d'API couverts (optionnellement limités à certaines méthodes). */
-  apis?: { prefix: string; methods?: string[] }[];
+  apis?: { prefix: string; methods?: string[]; /** Chemins finissant ainsi : jamais bloqués (ex. compteur de vues). */ except?: string }[];
   /** Fonctionnalité parente : si elle est coupée, celle-ci l'est aussi. */
   parent?: string;
   /** Qui est concerné (affichage). */
@@ -130,7 +130,7 @@ export const FEATURES: FeatureDef[] = [
   { key: "forum_posting", parent: "forum", group: "community", icon: "PenLine", audience: "tous",
     label: "Publier sur le forum", description: "Désactivé : le forum reste lisible, mais plus personne ne peut publier, répondre ou aimer.",
     apis: [
-      { prefix: "/api/forum/posts", methods: ["POST", "PATCH"] },
+      { prefix: "/api/forum/posts", methods: ["POST", "PATCH"], except: "/view" },
       { prefix: "/api/forum/comments", methods: ["POST", "PATCH"] },
       { prefix: "/api/forum/likes", methods: ["POST"] },
     ] },
@@ -200,6 +200,7 @@ export function blockingFeature(pathname: string, method: string, disabled: Set<
     if (isApi) {
       for (const a of f.apis ?? []) {
         if (a.methods && !a.methods.includes(method)) continue;
+        if (a.except && pathname.endsWith(a.except)) continue;
         if (matchesPrefix(pathname, a.prefix) && (!best || a.prefix.length > best.len)) best = { f, len: a.prefix.length };
       }
     } else {
