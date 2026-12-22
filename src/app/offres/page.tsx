@@ -248,11 +248,10 @@ export default function Offres() {
               </p>
             </FadeInSection>
 
-            <FadeInSection delayMs={120} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
+            <FadeInSection delayMs={120} className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-4 mt-12">
               {[
                 { t: "Pendant les exercices", d: "Une bulle d'aide : l'élève explique où il bloque, Calia l'aide à avancer." },
                 { t: "En mode classe", d: "Une séance vocale au tableau, avec un résumé à la fin." },
-                { t: "Pour les devoirs", d: "L'élève photographie son exercice, Calia l'aide à le résoudre lui-même." },
                 { t: "Pour les parents", d: "Une analyse de la progression, depuis l'espace parent." },
               ].map((f) => (
                 <div key={f.t} className="rounded-2xl p-5 text-left" style={{ background: "#fff", border: "1px solid var(--greek-border)" }}>

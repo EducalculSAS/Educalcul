@@ -17,7 +17,7 @@ import { socialMeta } from "@/lib/seo/meta";
 
 const BASE = "https://educalcul.com";
 const TITLE = "Calia : tuteur IA pour apprendre les mathématiques";
-const DESCRIPTION = "Calia, le tuteur IA d'Educalcul, aide l'élève en maths du CP à la Terminale par questions et indices, sans donner la réponse : aide pendant les exercices, classe vocale, aide aux devoirs par photo.";
+const DESCRIPTION = "Calia, le tuteur IA d'Educalcul, aide l'élève en maths du CP à la Terminale par questions et indices, sans donner la réponse : aide pendant les exercices, classe vocale.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -29,7 +29,6 @@ export const metadata: Metadata = {
 const FEATURES = [
   { icon: "chat" as const, title: "Pendant les exercices", subtitle: "Une bulle d'aide toujours là", text: "L'élève explique où il bloque, Calia l'aide à avancer, sans faire à sa place." },
   { icon: "cap" as const, title: "Le mode classe", subtitle: "Une séance vocale au tableau", text: "Calia explique, l'élève répond et peut dessiner sa démarche, puis reçoit un résumé." },
-  { icon: "video" as const, title: "Les devoirs par photo", subtitle: "Son propre exercice", text: "L'élève photographie son exercice ; Calia le lit et l'aide à le résoudre lui-même, étape par étape." },
   { icon: "family" as const, title: "Pour les parents", subtitle: "Un bilan de progression", text: "Le parent peut obtenir une analyse de la progression de son enfant depuis son espace." },
 ];
 
@@ -76,7 +75,6 @@ export default function CaliaPage() {
               { icon: <Image src="/logoAI.png" alt="" width={16} height={16} className="w-4 h-4 object-contain" />, text: "Méthode socratique : des questions, pas des réponses" },
               { icon: <Emblem3D kind="chat" size={26} float={false} onDark />, text: "Aide pendant les cours et les exercices" },
               { icon: <Emblem3D kind="cap" size={26} float={false} onDark />, text: "Mode classe vocal, au tableau" },
-              { icon: <Emblem3D kind="video" size={26} float={false} onDark />, text: "Aide aux devoirs à partir d'une photo" },
               { icon: <Emblem3D kind="family" size={26} float={false} onDark />, text: "Bilan de progression pour les parents" },
             ]} />
           }
@@ -88,7 +86,7 @@ export default function CaliaPage() {
             facts={[
               { label: "Qu'est-ce que Calia ?", value: "Le tuteur IA d'Educalcul pour les mathématiques, du CP à la Terminale." },
               { label: "Comment aide-t-elle ?", value: "Par la méthode socratique : elle pose des questions et donne des indices pour que l'élève trouve la solution lui-même." },
-              { label: "Que fait-elle ?", value: "Aide pendant les cours et exercices, séance vocale en mode classe, aide aux devoirs à partir d'une photo, et analyse de progression pour les parents." },
+              { label: "Que fait-elle ?", value: "Aide pendant les cours et exercices, séance vocale en mode classe, et analyse de progression pour les parents." },
               { label: "Que ne fait-elle pas ?", value: "Donner directement la réponse d'un exercice ou faire un devoir à la place de l'élève." },
               { label: "Tarif", value: "Les fonctions disponibles dépendent de la formule (voir la page Tarifs). 7 jours d'essai gratuits, sans engagement." },
             ]}
