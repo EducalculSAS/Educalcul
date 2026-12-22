@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel } from "next/font/google";
+import { Cinzel, Inter } from "next/font/google";
 import "./globals.css";
 
 // Auto-hébergée au build par Next (fini le <link> Google Fonts qui bloquait
@@ -11,6 +11,8 @@ const cinzel = Cinzel({
   variable: "--font-display",
   display: "swap",
 });
+// La police du texte : sans ce chargement, les appareils qui n'ont pas Inter (iPhone) affichaient tout en Arial.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 import { ToastProvider } from "@/components/Toast";
 import LabelAutoLink from "@/components/LabelAutoLink";
 import { ConfirmProvider } from "@/components/ConfirmDialog";
@@ -161,7 +163,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" dir="ltr" className={cinzel.variable} suppressHydrationWarning>
+    <html lang="fr" dir="ltr" className={`${cinzel.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <meta charSet="UTF-8" />
         {/* Thème sombre mémorisé : appliqué avant le premier rendu (pas de flash clair). */}

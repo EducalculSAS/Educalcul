@@ -41,7 +41,7 @@ export default function Contact() {
           ))}
           <div className="relative container mx-auto px-6 max-w-5xl">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-              <div>
+              <div className="max-md:text-center">
                 <p className="text-xs font-bold mb-5" style={{ color: "rgba(197,161,72,0.85)" }}>Support</p>
                 <h1 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-5 text-white"
                   style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)" }}>
@@ -67,7 +67,7 @@ export default function Contact() {
         </section>
 
         {/* CONTENT */}
-        <section className="py-20 bg-[var(--greek-cream)]">
+        <section className="py-12 md:py-20 bg-[var(--greek-cream)]">
           <div className="container mx-auto px-6 max-w-5xl">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
               {/* Info cards */}

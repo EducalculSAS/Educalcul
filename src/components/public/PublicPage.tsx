@@ -54,12 +54,12 @@ export function PublicHero({ eyebrow, title, highlight, intro, actions, aside, c
   aside?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden pt-12 pb-16 md:py-24" style={{ background: "var(--greek-blue)" }}>
+    <section className="relative overflow-hidden pt-10 pb-12 md:py-24" style={{ background: "var(--greek-blue)" }}>
       {SYM.map((c, i) => (
         <span
           key={i}
           aria-hidden="true"
-          className="absolute font-bold animate-float-symbol select-none pointer-events-none"
+          className="absolute font-bold animate-float-symbol select-none pointer-events-none max-md:!opacity-[0.05]"
           style={{ left: `${c.x}%`, top: `${c.y}%`, fontSize: `${c.z}px`, fontFamily: "Georgia,serif", color: "var(--greek-gold)", opacity: 0.1, animationDuration: `${c.t}s`, animationDelay: `${c.d}s` }}
         >
           {c.s}
@@ -67,14 +67,15 @@ export function PublicHero({ eyebrow, title, highlight, intro, actions, aside, c
       ))}
       <div className="relative container mx-auto px-6 max-w-5xl">
         <div className={`grid grid-cols-1 ${aside && !centered ? "md:grid-cols-2" : ""} gap-12 items-center`}>
-          <div className={centered ? "text-center max-w-2xl mx-auto" : undefined}>
+          <div className={centered ? "text-center max-w-2xl mx-auto" : "max-md:text-center"}>
             <p className="text-sm font-semibold mb-5" style={{ color: "rgba(197,161,72,0.85)" }}>{eyebrow}</p>
             <h1 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-6 text-white" style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)" }}>
               {title}
               {highlight && <><br /><span style={{ color: "var(--greek-gold)" }}>{highlight}</span></>}
             </h1>
             {intro && <p className="text-base leading-relaxed mb-8" style={{ color: "rgba(255,255,255,0.55)" }}>{intro}</p>}
-            {actions && <div className={`flex gap-3 flex-wrap ${centered ? "justify-center" : ""}`}>{actions}</div>}
+            {/* Téléphone : boutons l'un sous l'autre, de la même largeur. */}
+            {actions && <div className={`flex gap-3 flex-wrap max-sm:flex-col max-sm:max-w-xs max-sm:mx-auto max-sm:[&_.liquid-glass-wrap]:!w-full max-sm:[&_.liquid-glass-btn]:w-full ${centered ? "justify-center" : "max-md:justify-center"}`}>{actions}</div>}
           </div>
           {aside && <div className="hidden md:block">{aside}</div>}
         </div>
@@ -95,10 +96,10 @@ export function PublicSection({ id, eyebrow, title, highlight, intro, children, 
   tight?: boolean;
 }) {
   return (
-    <section id={id} className={`${tight ? "py-12" : "py-20"} scroll-mt-20`} style={{ background: "var(--greek-cream)" }}>
+    <section id={id} className={`${tight ? "py-8 md:py-12" : "py-12 md:py-20"} scroll-mt-20`} style={{ background: "var(--greek-cream)" }}>
       <div className="container mx-auto px-6 max-w-5xl">
         {(eyebrow || title) && (
-          <FadeInSection className="text-center mb-12 max-w-2xl mx-auto">
+          <FadeInSection className="text-center mb-8 md:mb-12 max-w-2xl mx-auto">
             {eyebrow && <span className="text-sm font-semibold" style={{ color: "var(--greek-gold-text)" }}>{eyebrow}</span>}
             {title && (
               <h2 className="font-[family-name:var(--font-display)] font-bold leading-tight mt-3 mb-4" style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)", color: "var(--greek-blue)" }}>
@@ -121,11 +122,11 @@ export function PublicCta({ title = "Prêt à commencer ?", text = "7 jours d'es
   secondary?: { href: string; label: string };
 }) {
   return (
-    <section className="py-24 text-center" style={{ background: "var(--greek-blue)" }}>
+    <section className="py-14 md:py-24 text-center" style={{ background: "var(--greek-blue)" }}>
       <div className="container mx-auto px-6 max-w-2xl">
         <h2 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-4 text-white" style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)" }}>{title}</h2>
         <p className="text-sm mb-8" style={{ color: "rgba(255,255,255,0.55)" }}>{text}</p>
-        <div className="flex gap-4 justify-center flex-wrap">
+        <div className="flex gap-3 sm:gap-4 justify-center flex-wrap max-sm:flex-col max-sm:max-w-xs max-sm:mx-auto max-sm:[&_.liquid-glass-wrap]:!w-full max-sm:[&_.liquid-glass-btn]:w-full">
           <GlassButton href="/auth/inscription" variant="gold" className="font-[family-name:var(--font-display)] font-bold text-sm">
             <span className="inline-flex items-center gap-2">Commencer gratuitement <ArrowRight className="w-4 h-4" /></span>
           </GlassButton>

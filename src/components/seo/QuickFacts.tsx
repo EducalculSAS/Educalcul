@@ -13,39 +13,38 @@ const DISPLAY = "font-[family-name:var(--font-display)] font-bold";
 export default function QuickFacts({ look, title = "En bref", facts, updated = SEO_UPDATED }: { look: QuickFactsLook; title?: string; facts: { label: string; value: React.ReactNode }[]; updated?: string }) {
   const date = <>Mis à jour le <time dateTime={updated}>{formatFrDate(updated)}</time>.</>;
 
-  // Méthode : un tableau de classe, écrit à la craie.
+  // Méthode : un panneau bleu nuit, les points séparés par un filet.
   if (look === "tableau") {
     return (
-      <section className="max-w-3xl mx-auto rounded-xl border-[10px] border-[#8a6a3a] bg-[#1f3d33] px-6 sm:px-10 py-8 text-white shadow-lg" aria-label={title}>
-        <h2 className={`${DISPLAY} text-2xl mb-6 text-center underline decoration-dashed decoration-white/40 underline-offset-8`}>{title}</h2>
-        <dl className="space-y-4 text-sm">
+      <section className="max-w-3xl mx-auto rounded-3xl bg-[#0f1e3a] px-5 sm:px-10 py-6 sm:py-8 text-white" aria-label={title}>
+        <h2 className={`${DISPLAY} text-xl mb-2 text-[#d3af57]`}>{title}</h2>
+        <dl className="divide-y divide-white/10">
           {facts.map((f) => (
-            <div key={f.label} className="flex flex-col sm:flex-row sm:gap-4">
-              <dt className="shrink-0 sm:w-40 font-semibold text-[#f3d98b]">{f.label}</dt>
-              <dd className="leading-relaxed text-white/90">{f.value}</dd>
+            <div key={f.label} className="py-3.5 flex flex-col gap-1 sm:flex-row sm:gap-4">
+              <dt className="shrink-0 sm:w-40 text-sm font-semibold text-[#f3d98b]">{f.label}</dt>
+              <dd className="text-sm leading-relaxed text-white/85">{f.value}</dd>
             </div>
           ))}
         </dl>
-        <p className="text-xs mt-6 text-right text-white/55">{date}</p>
+        <p className="text-xs mt-2 text-white/50">{date}</p>
       </section>
     );
   }
 
-  // À propos : un manifeste centré, en grandes lignes.
+  // À propos : une fiche d'identité, libellés à gauche.
   if (look === "manifeste") {
     return (
-      <section className="max-w-2xl mx-auto text-center" aria-label={title}>
-        <h2 className={`${DISPLAY} text-2xl mb-8 text-[var(--greek-blue)]`}>{title}</h2>
-        <dl>
-          {facts.map((f, i) => (
-            <div key={f.label}>
-              {i > 0 && <span aria-hidden="true" className="block my-5 text-[var(--greek-gold)]">◆</span>}
-              <dt className="text-xs font-semibold mb-1 text-[var(--greek-gold-text)]">{f.label}</dt>
-              <dd className="font-serif text-lg leading-relaxed text-[var(--greek-blue)]">{f.value}</dd>
+      <section className="max-w-2xl mx-auto" aria-label={title}>
+        <h2 className={`${DISPLAY} text-xl mb-3 text-center text-[var(--greek-blue)]`}>{title}</h2>
+        <dl className="border-t-2 border-[var(--greek-gold)]">
+          {facts.map((f) => (
+            <div key={f.label} className="grid grid-cols-[6.5rem_1fr] sm:grid-cols-[11rem_1fr] gap-3 py-3 border-b border-[var(--greek-border)]">
+              <dt className="text-xs font-semibold pt-0.5 text-[var(--greek-gold-text)]">{f.label}</dt>
+              <dd className="text-sm leading-relaxed text-[var(--greek-blue)] break-words">{f.value}</dd>
             </div>
           ))}
         </dl>
-        <p className="text-xs mt-8 text-[var(--text-muted)]">{date}</p>
+        <p className="text-xs mt-4 text-center text-[var(--text-muted)]">{date}</p>
       </section>
     );
   }
@@ -54,20 +53,19 @@ export default function QuickFacts({ look, title = "En bref", facts, updated = S
   if (look === "dialogue") {
     return (
       <section aria-label={title}>
-        <div className="flex items-center justify-center gap-3 mb-10">
-          <Image src="/logoAI.png" alt="" width={36} height={36} className="w-9 h-9 object-contain" />
-          <h2 className={`${DISPLAY} text-2xl text-[var(--greek-blue)]`}>{title}</h2>
+        <div className="flex items-center justify-center gap-2 mb-6">
+          <Image src="/logoAI.png" alt="" width={28} height={28} className="w-7 h-7 object-contain" />
+          <h2 className={`${DISPLAY} text-xl text-[var(--greek-blue)]`}>{title}</h2>
         </div>
-        <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-14 gap-y-9">
+        <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-5">
           {facts.map((f) => (
-            <div key={f.label} className="relative pl-12">
-              <span aria-hidden="true" className={`${DISPLAY} absolute left-0 -top-2 text-5xl leading-none text-[var(--greek-gold)]`}>?</span>
-              <dt className={`${DISPLAY} text-base mb-1.5 text-[var(--greek-blue)]`}>{f.label}</dt>
+            <div key={f.label} className="border-l-2 border-[var(--greek-gold)] pl-4">
+              <dt className={`${DISPLAY} text-[15px] mb-1 text-[var(--greek-blue)]`}>{f.label}</dt>
               <dd className="text-sm leading-relaxed text-[var(--text-muted)]">{f.value}</dd>
             </div>
           ))}
         </dl>
-        <p className="text-xs mt-10 text-center text-[var(--text-muted)]">{date}</p>
+        <p className="text-xs mt-6 text-center text-[var(--text-muted)]">{date}</p>
       </section>
     );
   }

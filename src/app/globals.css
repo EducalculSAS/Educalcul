@@ -19,9 +19,13 @@
   /* --font-display est défini par next/font (Cinzel) via la classe posée sur
      <html> dans layout.tsx : ne pas la redéfinir ici, ça retomberait sur un
      Cinzel non auto-hébergé si l'ordre du CSS changeait. */
-  --font-body: "Inter", Arial, sans-serif;
+  --font-body: var(--font-inter, "Inter"), Arial, sans-serif;
   --nav-h: 64px;
 }
+
+/* Titres équilibrés et paragraphes sans mot seul sur la dernière ligne (surtout sur téléphone). */
+h1, h2, h3 { text-wrap: balance; }
+p, dd, li { text-wrap: pretty; }
 
 /* Pas de gouttière réservée : la barre de défilement n'apparaît QUE si la page
    dépasse l'écran. Le header fixe s'étend ainsi jusqu'au bord droit. */

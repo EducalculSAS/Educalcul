@@ -30,7 +30,7 @@ export default function StepsSection() {
   }, []);
 
   return (
-    <section className="py-24 px-6" style={{ background: "var(--greek-cream)" }}>
+    <section className="py-12 md:py-24 px-6" style={{ background: "var(--greek-cream)" }}>
       <div className="max-w-5xl mx-auto" ref={sectionRef}>
         <div
           className="mb-14"

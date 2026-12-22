@@ -117,7 +117,7 @@ export default async function Home() {
             style={{ color: "#f0ede8", fontSize: "clamp(2.4rem, 5vw, 4rem)" }}
           >
             Les maths du CP à la Terminale,<br />
-            <span className="text-gradient-gold">comprises pas à pas</span>
+            <span className="text-gradient-gold">comprises pas&nbsp;à&nbsp;pas</span>
           </h1>
 
           <p className="text-base leading-relaxed mb-12 max-w-lg hero-rise hero-rise-3" style={{ color: "rgba(240,237,232,0.55)" }}>
@@ -125,7 +125,7 @@ export default async function Home() {
             Les parents suivent la progression de chaque enfant.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 hero-rise hero-rise-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 hero-rise hero-rise-4 max-sm:w-full max-sm:max-w-xs max-sm:[&_.liquid-glass-wrap]:!w-full max-sm:[&_.liquid-glass-btn]:w-full">
             <GlassButton href="/auth/inscription" variant="gold" className="font-bold">
               Commencer gratuitement <ArrowRight className="w-4 h-4" />
             </GlassButton>

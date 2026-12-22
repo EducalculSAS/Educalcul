@@ -100,7 +100,7 @@ export default function GlassSegmentedControl({
     return () => ro.disconnect();
   }, [options.length, revealValue]);
 
-  const padding = size === "sm" ? "px-3.5 py-1.5 text-xs" : "px-2 sm:px-5 py-2 text-[11px] sm:text-sm";
+  const padding = size === "sm" ? "px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs" : "px-1.5 sm:px-5 py-2 text-[11px] sm:text-sm";
 
   return (
     <div className={`relative inline-flex w-fit max-w-full ${className}`}>

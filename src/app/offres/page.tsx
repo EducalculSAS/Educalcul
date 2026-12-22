@@ -96,7 +96,7 @@ export default function Offres() {
           ))}
           <div className="relative container mx-auto px-6 max-w-5xl">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-              <div>
+              <div className="max-md:text-center">
                 <p
                   className="text-xs font-bold mb-5"
                   style={{ color: "rgba(197,161,72,0.85)" }}
@@ -120,7 +120,7 @@ export default function Offres() {
                   Cours courts, exercices corrigés et un suivi par chapitre que
                   les parents peuvent lire, du CP à la Terminale.
                 </p>
-                <div className="flex gap-3 flex-wrap">
+                <div className="flex gap-3 flex-wrap max-sm:flex-col max-sm:max-w-xs max-sm:mx-auto max-sm:[&_.liquid-glass-wrap]:!w-full max-sm:[&_.liquid-glass-btn]:w-full max-md:justify-center">
                   <GlassButton
                     href="/auth/inscription"
                     variant="gold"
@@ -196,7 +196,7 @@ export default function Offres() {
         </section>
 
         {/* ── ESSAYER SANS COMPTE : un vrai cours, un vrai exercice, un vrai quiz ── */}
-        <section id="essayer" className="py-24" style={{ background: "var(--greek-cream)" }}>
+        <section id="essayer" className="py-12 md:py-24" style={{ background: "var(--greek-cream)" }}>
           <div className="container mx-auto px-6 max-w-5xl">
             <FadeInSection>
               <div className="text-center mb-10">
@@ -207,7 +207,7 @@ export default function Offres() {
                   className="font-[family-name:var(--font-display)] font-bold leading-tight mt-3 mb-4"
                   style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)", color: "var(--greek-blue)" }}
                 >
-                  Un cours, un exercice, un quiz : <span style={{ color: "var(--greek-gold-text)" }}>comme dans l&apos;espace élève.</span>
+                  Un cours, un exercice, un quiz&nbsp;: <span style={{ color: "var(--greek-gold-text)" }}>comme dans l&apos;espace élève.</span>
                 </h2>
                 <p className="text-sm leading-relaxed max-w-2xl mx-auto" style={{ color: "var(--text-muted)" }}>
                   Deux cours (fractions en 6e, Pythagore en 4e), un exercice à réponses écrites commentées et un quiz. Rien n&apos;est enregistré.
@@ -225,7 +225,7 @@ export default function Offres() {
         </section>
 
         {/* ── CALIA — EN VEDETTE ── */}
-        <section className="py-24" style={{ background: "var(--greek-cream)" }}>
+        <section className="py-12 md:py-24" style={{ background: "var(--greek-cream)" }}>
           <div className="container mx-auto px-6 max-w-5xl">
             <FadeInSection className="text-center max-w-2xl mx-auto">
               <div className="flex items-center justify-center gap-3 mb-6">
@@ -270,7 +270,7 @@ export default function Offres() {
         </section>
 
         {/* ── 3 PILIERS ── */}
-        <section className="py-24" style={{ background: "var(--greek-cream)" }}>
+        <section className="py-12 md:py-24" style={{ background: "var(--greek-cream)" }}>
           <div className="container mx-auto px-6 max-w-5xl">
             <div className="text-center mb-16">
               <h2
@@ -380,7 +380,7 @@ export default function Offres() {
         </section>
 
         {/* ── GARANTIES (les avis sont sur la page À propos) ── */}
-        <section className="py-24" style={{ background: "var(--greek-cream)" }}>
+        <section className="py-12 md:py-24" style={{ background: "var(--greek-cream)" }}>
           <div className="container mx-auto px-6 max-w-5xl">
             {/* Garanties */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 py-8 border-y border-[var(--greek-border)]">
@@ -405,7 +405,7 @@ export default function Offres() {
 
         {/* ── CTA FINAL ── */}
         <section
-          className="py-24 text-center"
+          className="py-12 md:py-24 text-center"
           style={{ background: "var(--greek-blue)" }}
         >
           <div className="container mx-auto px-6 max-w-2xl">
