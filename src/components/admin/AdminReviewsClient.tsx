@@ -12,19 +12,11 @@ import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { jsonAuthHeaders as authHeaders } from "@/lib/authHeaders";
 import type { ManualReview } from "@/lib/manualReviews";
+import { TrustpilotStars } from "@/components/ui/Trustpilot";
 import type { ReviewRatingOverride } from "@/lib/reviewRatingOverride";
 
 const inputCls = "w-full px-3 py-2 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
 const labelCls = "block text-xs font-semibold text-gray-600 mb-1.5";
-
-/** Même échelle de couleur que sur la page d'accueil (TrustScore Trustpilot). */
-function ratingColor(rating: number): string {
-  if (rating >= 4.5) return "#00b67a";
-  if (rating >= 3.5) return "#73cf11";
-  if (rating >= 2.5) return "#ffce00";
-  if (rating >= 1.5) return "#ff8622";
-  return "#ff3722";
-}
 
 /** Avis clients affichés sur la page d'accueil : saisis manuellement (copiés
  * depuis Trustpilot ou toute autre source) plutôt que récupérés via une API
@@ -223,19 +215,7 @@ export default function AdminReviewsClient({
                   <td className="px-4 py-3 text-gray-300"><GripVertical className="w-4 h-4" aria-hidden="true" /></td>
                   <td className="px-4 py-3 font-semibold text-gray-800">{r.name}</td>
                   <td className="px-4 py-3 text-gray-600">
-                    <span className="inline-flex items-center gap-0.5">
-                      {Array.from({ length: 5 }).map((_, i) => {
-                        const filled = i < r.rating;
-                        const color = ratingColor(r.rating);
-                        return (
-                          <Star
-                            key={i}
-                            className={filled ? "w-3.5 h-3.5" : "w-3.5 h-3.5 text-gray-200"}
-                            style={filled ? { fill: color, color } : undefined}
-                          />
-                        );
-                      })}
-                    </span>
+                    <TrustpilotStars rating={r.rating} height={16} />
                   </td>
                   <td className="px-4 py-3 text-gray-600 max-w-xs truncate">{r.review_text}</td>
                   <td className="px-4 py-3">

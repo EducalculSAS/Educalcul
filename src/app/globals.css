@@ -3669,7 +3669,9 @@ select.field-on-dark {
   color-scheme: dark;
 }
 /* Carte Trustpilot en mode sombre (couleurs de la marque adaptées à un fond foncé). */
-html[data-theme="dark"] { --tp-ink: #f4f6fa; --tp-soft: #a9b4c8; --tp-green: #34d399; --tp-grey: #35425c; }
+html[data-theme="dark"] { --tp-ink: #f4f6fa; --tp-soft: #a9b4c8; }
+.tp-on-dark, html[data-theme="dark"] .tp-on-light { display: none; }
+html[data-theme="dark"] .tp-on-dark { display: inline-block; }
 /* Bulle claire de Calia : verre sombre en mode sombre. */
 html[data-theme="dark"] .calia-glass-light { background: var(--glass-dark-bg); border-color: var(--glass-dark-border); box-shadow: var(--glass-dark-shadow); }
 
