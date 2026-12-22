@@ -22,13 +22,17 @@ export function guessLanguage(question: string, answer = ""): CodeLanguage {
 export interface CodeFailure {
   line: number | null;
   message: string;
+  /** Le message exact donné par le langage (« NameError: … »). */
+  detail: string;
 }
 
-/** Les messages techniques d'un programme raccourcis à ce qu'un élève doit savoir : une erreur, et à quelle ligne. */
+/** D'une trace technique : à quelle ligne du programme, et le message exact du langage (sans la cuisine interne). */
 export function summarizeError(text: string): CodeFailure {
   const found = [...text.matchAll(/(?:File "<exec>", line |\bline:)(\d+)/g)].pop();
   const line = found ? Number(found[1]) : null;
-  if (/sans fin/.test(text)) return { line: null, message: "Erreur : boucle sans fin" };
-  if (/Saisie annulée/.test(text)) return { line: null, message: "Saisie annulée" };
-  return { line, message: line ? `Erreur ligne ${line}` : "Erreur" };
+  const last = [...text.matchAll(/^(?:\w+\.)*\w*(?:Error|Exception|Interrupt|Exit|Iteration)\b/gm)].pop();
+  const detail = (last ? text.slice(last.index) : text).replace(/^(?:SyntaxError )?line:\d+ (?:Uncaught )?/, "").trim();
+  if (/sans fin/.test(text)) return { line: null, message: "Erreur : boucle sans fin", detail: "" };
+  if (/Saisie annulée/.test(text)) return { line: null, message: "Saisie annulée", detail: "" };
+  return { line, message: line ? `Erreur ligne ${line}` : "Erreur", detail };
 }

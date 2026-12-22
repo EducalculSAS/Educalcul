@@ -92,6 +92,8 @@ async function getPyodide(): Promise<PyodideInterface> {
 export interface PythonRun {
   text: string;
   failed: boolean;
+  /** En cas d'erreur : ce que le programme avait affiché avant. */
+  output?: string;
   /** Ce qui a été saisi aux `input()`, dans l'ordre. */
   inputs: string[];
   /** Python n'a pas pu être chargé : le programme n'a pas tourné. */
@@ -110,16 +112,18 @@ export async function runPython(code: string, replay: string[] | null = null): P
   pyodide.setStdout({ batched: (msg) => lines.push(msg) });
   pyodide.setStderr({ batched: (msg) => lines.push(msg) });
   let failed = false;
+  let output: string | undefined;
   await pyodide.runPythonAsync(prelude(replay));
   try {
     const result = await pyodide.runPythonAsync(code, { globals: pyodide.toPy({}) });
     if (result !== undefined && result !== null && lines.length === 0 && replay === null) lines.push(String(result));
   } catch (err) {
     failed = true;
+    output = lines.join("\n");
     lines.push(String(err));
   }
   const inputs = JSON.parse(String(await pyodide.runPythonAsync("sys.settrace(None); json.dumps(_used)"))) as string[];
-  return { text: lines.join("\n"), failed, inputs };
+  return { text: lines.join("\n"), failed, inputs, output };
 }
 
 function wireAlgoSandbox(figure: HTMLElement) {
@@ -154,9 +158,11 @@ function wireAlgoSandbox(figure: HTMLElement) {
   button.addEventListener("click", async () => {
     button.disabled = true;
     button.textContent = "Exécution…";
-    const { text, failed } = await runPython(textarea.value);
-    // Une erreur se résume à sa ligne ; sinon seul ce que le programme affiche apparaît.
-    output.textContent = failed ? summarizeError(text).message : text;
+    const run = await runPython(textarea.value);
+    const { text, failed } = run;
+    // Une erreur : sa ligne et le message exact ; sinon seul ce que le programme affiche apparaît.
+    const error = failed ? summarizeError(text) : null;
+    output.textContent = error ? [run.output, error.message, error.detail].filter(Boolean).join("\n") : text;
     output.classList.toggle("algo-sandbox-output-error", failed);
     output.hidden = !output.textContent;
     button.disabled = false;

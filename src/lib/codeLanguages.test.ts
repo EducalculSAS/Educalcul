@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { guessLanguage, summarizeError } from "./codeLanguages";
 
 describe("summarizeError", () => {
-  it("garde la ligne du programme de l'élève, pas celles de Python", () => {
-    const trace = 'PythonError: Traceback:\n  File "/lib/_base.py", line 523\n  File "<exec>", line 3\nNameError: x';
-    expect(summarizeError(trace)).toEqual({ line: 3, message: "Erreur ligne 3" });
-    expect(summarizeError("SyntaxError line:2")).toEqual({ line: 2, message: "Erreur ligne 2" });
+  it("donne la ligne du programme de l'élève et le message exact", () => {
+    const trace = 'PythonError: Traceback:\n  File "/lib/_base.py", line 523\n  File "<exec>", line 3\nNameError: name \'x\' is not defined';
+    expect(summarizeError(trace)).toEqual({ line: 3, message: "Erreur ligne 3", detail: "NameError: name 'x' is not defined" });
+    expect(summarizeError("line:2 Uncaught ReferenceError: x is not defined")).toEqual({ line: 2, message: "Erreur ligne 2", detail: "ReferenceError: x is not defined" });
     expect(summarizeError("TimeoutError: boucle sans fin ?").message).toBe("Erreur : boucle sans fin");
   });
 });

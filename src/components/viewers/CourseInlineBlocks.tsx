@@ -15,6 +15,7 @@ import { isCodeQuestion } from "@/lib/codeEditing";
 import { judgeRun, plainCode } from "@/lib/judgeCode";
 import { codeLanguage, guessLanguage } from "@/lib/codeLanguages";
 import { runCode } from "@/lib/runCode";
+import { parseSandbox } from "@/lib/parseSandbox";
 import type { PythonRun } from "@/lib/pyodideInteractive";
 import DrawingCanvas from "@/components/DrawingCanvas";
 import MathInput from "@/components/MathInput";
@@ -44,14 +45,15 @@ export function renderLessonContentWithInlineExercises(
   level?: string,
   onChecklistStatusChange?: (complete: boolean) => void
 ) {
-  const regex = /<div[^>]*class="[^"]*lesson-exercise[^"]*"[^>]*data-exercise-id="([^"]*)"[^>]*>\s*<\/div>|<ul[^>]*class="[^"]*course-checklist[^"]*"[^>]*>([\s\S]*?)<\/ul>/g;
-  const parts: { html?: string; exerciseId?: string; checklistHtml?: string }[] = [];
+  const regex = /<div[^>]*class="[^"]*lesson-exercise[^"]*"[^>]*data-exercise-id="([^"]*)"[^>]*>\s*<\/div>|<ul[^>]*class="[^"]*course-checklist[^"]*"[^>]*>([\s\S]*?)<\/ul>|<figure[^>]*class="[^"]*course-figure-algo-sandbox[^"]*"[^>]*>([\s\S]*?)<\/figure>/g;
+  const parts: { html?: string; exerciseId?: string; checklistHtml?: string; sandboxHtml?: string }[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = regex.exec(content)) !== null) {
     if (match.index > lastIndex) parts.push({ html: content.slice(lastIndex, match.index) });
     if (match[1] !== undefined) parts.push({ exerciseId: match[1] });
-    else parts.push({ checklistHtml: match[2] });
+    else if (match[2] !== undefined) parts.push({ checklistHtml: match[2] });
+    else parts.push({ sandboxHtml: match[3] });
     lastIndex = match.index + match[0].length;
   }
   if (lastIndex < content.length) parts.push({ html: content.slice(lastIndex) });
@@ -59,6 +61,7 @@ export function renderLessonContentWithInlineExercises(
 
   let exerciseCount = 0;
   let checklistCount = 0;
+  let sandboxCount = 0;
   return parts.map((part, idx) => {
     if (part.exerciseId) {
       const ex = exercises.find((e) => e.id === part.exerciseId);
@@ -88,6 +91,10 @@ export function renderLessonContentWithInlineExercises(
         />
       );
     }
+    if (part.sandboxHtml !== undefined) {
+      sandboxCount++;
+      return <CourseSandbox key={`${lessonId}-sandbox-${sandboxCount}`} id={`${lessonId}-${sandboxCount}`} {...parseSandbox(part.sandboxHtml)} />;
+    }
     const html = (part.html || "").trim();
     if (!html) return null;
     return (
@@ -97,6 +104,29 @@ export function renderLessonContentWithInlineExercises(
       />
     );
   });
+}
+
+
+// ─── Programme d'exemple d'un cours ────────────────────────────────────────
+/** Même éditeur que les mini-exercices de code, avec la légende de la figure. */
+function CourseSandbox({ id, code, language, readOnly, caption }: { id: string } & ReturnType<typeof parseSandbox>) {
+  const memory = useContext(LessonMemoryContext);
+  const [value, setValue] = useState(() => (!readOnly && memory?.read<{ code: string }>(`sb:${id}`)?.code) || code);
+  return (
+    <figure className="not-prose m-0">
+      <CodeEditor
+        language={language}
+        readOnly={readOnly}
+        value={value}
+        ariaLabel={caption || "Programme d'exemple"}
+        onChange={(next) => {
+          setValue(next);
+          memory?.write(`sb:${id}`, { code: next });
+        }}
+      />
+      {caption && <figcaption className="mt-2 text-center text-sm text-gray-500" dangerouslySetInnerHTML={{ __html: renderLatexInHTML(caption) }} />}
+    </figure>
+  );
 }
 
 
@@ -241,7 +271,8 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
         const attempts = state.attempts + 1;
         // 2 échecs d'affilée : on propose directement la réponse plutôt que
         // de laisser l'élève retenter indéfiniment.
-        if (attempts >= 2) {
+        // En code, chaque essai est normal : la solution n'apparaît que si l'élève la demande.
+        if (attempts >= 2 && !(ex.code ?? isCodeQuestion(ex.question, ex.answer))) {
           updateState(ex.id, { status: "revealed", attempts, feedback: result.feedback });
         } else {
           updateState(ex.id, { status: "wrong", attempts, feedback: result.feedback });
@@ -268,7 +299,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
     const right = await judgeRun(ex.answer, state.input, shown, (code, replay) => runCode(lang.id, code, replay));
     if (right === null) return handleVerify(ex);
     const attempts = right ? state.attempts : state.attempts + 1;
-    updateState(ex.id, { status: right ? "correct" : attempts >= 2 ? "revealed" : "wrong", attempts, feedback: undefined });
+    updateState(ex.id, { status: right ? "correct" : "wrong", attempts, feedback: undefined });
   };
 
   const handleRetry = (id: string) => {
@@ -389,6 +420,12 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                               feedback={s.feedback}
                               tryAgain={isWrong}
                             />
+                            {isWrong && s.attempts >= 2 && (
+                              <GlassButton onClick={() => updateState(ex.id, { status: "revealed" })} variant="outline" size="sm" className="mt-2">
+                                <Lightbulb className="w-3.5 h-3.5" />
+                                Voir la correction
+                              </GlassButton>
+                            )}
                             {isRevealed && (
                               <div className="mt-2 text-xs font-semibold text-[var(--code-gutter)]">
                                 Une solution possible

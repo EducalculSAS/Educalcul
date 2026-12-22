@@ -1,16 +1,17 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { IndentDecrease, IndentIncrease, Play } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Play } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import Emblem3D from "@/components/Emblem3D";
+import CustomMathKeyboard, { type MathKeyboardKey } from "@/components/CustomMathKeyboard";
+import { CODE_KEYBOARD } from "@/components/viewers/codeKeyboard";
+import { decrementMathKeyboardOpen, incrementMathKeyboardOpen } from "@/lib/mathKeyboardVisibility";
 import { applyCodeKey, highlightCode, shiftLines, type CodeEdit } from "@/lib/codeEditing";
 import { codeLanguage, summarizeError } from "@/lib/codeLanguages";
 import type { PythonRun } from "@/lib/pyodideInteractive";
 import { runCode } from "@/lib/runCode";
 
-/** Symboles pénibles à trouver sur un clavier de téléphone. */
-const KEYS = [":", "(", ")", "=", '"', "+", "-", "*", "/", "<", ">", "[", "]", "_"];
 /** En style direct : la typographie des cours (.prose) et les règles globales ne doivent pas décaler les numéros,
  * le calque coloré et le curseur les uns par rapport aux autres. */
 const TEXT: CSSProperties = {
@@ -18,8 +19,10 @@ const TEXT: CSSProperties = {
   fontFamily: 'ui-monospace, "SFMono-Regular", Menlo, monospace', fontSize: 16, lineHeight: "24px",
 };
 
+const OUTPUT = "m-0 mx-3 my-2 rounded-lg px-3 py-2 bg-[var(--code-out)] text-[var(--code-text)] font-mono text-sm whitespace-pre-wrap max-h-60 overflow-auto";
+
 /** Petit éditeur de code : numéros de ligne, couleurs, indentation automatique, touches utiles et exécution. */
-export default function CodeEditor({ value, onChange, disabled, starter = "", language = "python", ariaLabel = "Ton code", flush, onRun, footer }: {
+export default function CodeEditor({ value, onChange, disabled, starter = "", language = "python", ariaLabel = "Ton code", flush, readOnly, onRun, footer }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -28,6 +31,8 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
   ariaLabel?: string;
   /** Fondu dans la fiche qui le porte : ni cadre ni coins arrondis. */
   flush?: boolean;
+  /** Exemple à lire seulement : ni saisie ni exécution. */
+  readOnly?: boolean;
   /** Appelé après chaque exécution (correction). */
   onRun?: (result: PythonRun) => Promise<void> | void;
   /** Sous l'affichage du programme (verdict). */
@@ -37,6 +42,8 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
   const caret = useRef<CodeEdit | null>(null);
   const [run, setRun] = useState<PythonRun | null>(null);
   const [running, setRunning] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
+  const closing = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lang = codeLanguage(language);
   // Erreur du dernier essai (effacée dès qu'on modifie le programme).
   const failure = run?.failed && !run.unavailable ? summarizeError(run.text) : null;
@@ -48,6 +55,31 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
     caret.current = null;
     if (next) area.current?.setSelectionRange(next.start, next.end);
   }, [value]);
+
+  // La barre du bas de la page s'efface tant que le clavier est là (comme pour les réponses de maths).
+  useEffect(() => {
+    if (!keyboard) return;
+    incrementMathKeyboardOpen();
+    return () => decrementMathKeyboardOpen();
+  }, [keyboard]);
+  useEffect(() => () => { if (closing.current) clearTimeout(closing.current); }, []);
+
+  // La ligne en cours reste au-dessus du clavier.
+  const reveal = () => {
+    const box = area.current;
+    if (!box || document.activeElement !== box) return;
+    const top = box.getBoundingClientRect().top + 12 + (box.value.slice(0, box.selectionStart).split("\n").length - 1) * 24;
+    const limit = window.innerHeight - 360;
+    if (top + 24 <= limit && top >= 80) return;
+    let node: HTMLElement | null = box.parentElement;
+    while (node && !(node.scrollHeight > node.clientHeight && /auto|scroll/.test(getComputedStyle(node).overflowY))) node = node.parentElement;
+    (node ?? window).scrollBy({ top: top - Math.max(100, limit / 2), behavior: "smooth" });
+  };
+  useEffect(() => {
+    if (!keyboard) return;
+    const timer = setTimeout(reveal, 260);
+    return () => clearTimeout(timer);
+  }, [keyboard, value]);
 
   const current = (): CodeEdit => ({ value: code, start: area.current?.selectionStart ?? code.length, end: area.current?.selectionEnd ?? code.length });
   const commit = (next: CodeEdit) => {
@@ -63,12 +95,23 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
     area.current?.focus();
     commit(applyCodeKey(state, key) ?? { value: code.slice(0, state.start) + key + code.slice(state.end), start: state.start + key.length, end: state.start + key.length });
   };
-  const indent = (back: boolean) => {
+  const press = (key: MathKeyboardKey) => {
+    if (key.text !== undefined) return type(key.text);
     const state = current();
     area.current?.focus();
-    commit(shiftLines(state, back));
+    const { start, end } = state;
+    const move = (at: number) => commit({ value: code, start: at, end: at });
+    if (key.cmd === "indent" || key.cmd === "dedent") return commit(shiftLines(state, key.cmd === "dedent"));
+    if (key.cmd === "moveToPreviousChar") return move(Math.max(0, start - 1));
+    if (key.cmd === "moveToNextChar") return move(Math.min(code.length, end + 1));
+    if (key.cmd === "addRowAfter") return commit(applyCodeKey(state, "Enter")!);
+    if (key.cmd === "deleteBackward") {
+      const from = start === end ? Math.max(0, start - 1) : start;
+      commit(applyCodeKey(state, "Backspace") ?? { value: code.slice(0, from) + code.slice(end), start: from, end: from });
+    }
   };
   const execute = async () => {
+    area.current?.blur();
     // Scratch et pseudo-code ne s'exécutent pas : la réponse part directement en correction.
     if (!lang.runnable) {
       setRunning(true);
@@ -88,12 +131,13 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
   };
 
   return (
+    <>
     <div className={`not-prose overflow-hidden text-left bg-[var(--code-bg)] ${flush ? "" : "border border-[rgba(197,161,72,0.35)] rounded-2xl"}`} data-code-editor>
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <span className="flex items-center gap-2 text-sm font-bold text-[var(--code-text)]">
           <Emblem3D kind={lang.emblem} size={34} float={false} /> {lang.label}
         </span>
-        {(lang.runnable || onRun) && (
+        {!readOnly && (lang.runnable || onRun) && (
           <GlassButton onClick={execute} disabled={running || !code.trim()} variant="gold" size="sm">
             <Play className="w-3.5 h-3.5 fill-current" />
             {lang.runnable ? (running ? "Exécution…" : "Exécuter") : running ? "Correction…" : "Corriger"}
@@ -113,6 +157,15 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
               ref={area}
               value={code}
               disabled={disabled}
+              readOnly={readOnly}
+              // Le clavier du site remplace celui du téléphone ; le clavier d'un ordinateur continue de marcher.
+              inputMode="none"
+              onFocus={() => {
+                if (closing.current) clearTimeout(closing.current);
+                if (!readOnly) setKeyboard(true);
+              }}
+              onBlur={() => { closing.current = setTimeout(() => setKeyboard(false), 150); }}
+              onClick={reveal}
               onChange={(e) => edit(e.target.value)}
               onKeyDown={(e) => {
                 // Échap rend la touche Tab au navigateur (navigation au clavier).
@@ -136,24 +189,28 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
         </div>
       </div>
 
-      {!disabled && (
-        // preventDefault : toucher un bouton ne doit pas refermer le clavier du téléphone.
-        <div className="flex gap-1.5 overflow-x-auto px-2 py-2" onMouseDown={(e) => e.preventDefault()}>
-          <GlassButton onClick={() => indent(true)} variant="outline" size="sm" className="shrink-0"><IndentDecrease className="w-4 h-4" /><span className="sr-only">Reculer la ligne</span></GlassButton>
-          <GlassButton onClick={() => indent(false)} variant="outline" size="sm" className="shrink-0"><IndentIncrease className="w-4 h-4" /><span className="sr-only">Décaler la ligne</span></GlassButton>
-          {KEYS.map((key) => (
-            <GlassButton key={key} onClick={() => type(key)} variant="outline" size="sm" className="shrink-0 font-mono min-w-10">{key}</GlassButton>
-          ))}
+      {/* Ce qui s'est affiché avant l'erreur, puis le message exact du langage. */}
+      {failure && run?.output && <pre className={OUTPUT}>{run.output}</pre>}
+      {failure && (
+        <div role="alert" className="px-3 py-2 text-[var(--code-error)] bg-[var(--code-error-bg)]">
+          <p className="m-0 text-sm font-bold">{failure.message}</p>
+          {failure.detail && <pre className="m-0 mt-1 p-0 bg-transparent text-[var(--code-error)] font-mono text-sm whitespace-pre-wrap break-words max-h-48 overflow-auto">{failure.detail}</pre>}
         </div>
       )}
-
-      {failure && <p role="alert" className="m-0 px-3 py-2 text-sm font-bold text-[var(--code-error)] bg-[var(--code-error-bg)]">{failure.message}</p>}
       {run?.unavailable && <p role="alert" className="m-0 px-3 py-2 text-sm text-[var(--code-error)]">Impossible de lancer le programme, réessaie.</p>}
       {/* Rien à signaler : seul ce que le programme affiche apparaît. */}
       {run && !run.failed && run.text && (
-        <pre className="m-0 mx-3 mb-2 rounded-lg px-3 py-2 bg-[var(--code-out)] text-[var(--code-text)] font-mono text-sm whitespace-pre-wrap max-h-60 overflow-auto">{run.text}</pre>
+        <pre className={OUTPUT}>{run.text}</pre>
       )}
       {footer}
     </div>
+    {keyboard && !disabled && (
+      // preventDefault : toucher le clavier ne doit pas quitter la zone de code.
+      <div onMouseDown={(e) => e.preventDefault()}>
+        <CustomMathKeyboard config={CODE_KEYBOARD} initialTabId="abc" visible onKey={press} onClose={() => { setKeyboard(false); area.current?.blur(); }} />
+        <div aria-hidden="true" className="h-64" />
+      </div>
+    )}
+    </>
   );
 }
