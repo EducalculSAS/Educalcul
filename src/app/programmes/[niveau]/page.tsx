@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Brain, ExternalLink, PenLine } from "lucide-react";
 import FadeInSection from "@/components/home/FadeInSection";
-import { HeroRows, PUBLIC_CARD, PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
+import { HeroRows, PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
@@ -124,7 +124,7 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {level.domains.map((d, i) => (
-              <FadeInSection key={d.name} delayMs={i * 80} className={PUBLIC_CARD}>
+              <FadeInSection key={d.name} delayMs={i * 80} className="border-t-2 border-[var(--greek-gold)] pt-5">
                 <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mb-4" style={{ color: "var(--greek-blue)" }}>{d.name}</h3>
                 <ul className="flex flex-col gap-2.5">
                   {d.chapters.map((c) => (
@@ -156,7 +156,7 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
 
         <PublicSection eyebrow="S'entraîner" title={`Ce que l'élève de ${level.short} apprend à faire`}>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <FadeInSection className={PUBLIC_CARD}>
+            <FadeInSection className="border-t-2 border-[var(--greek-gold)] pt-5">
               <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mb-4 flex items-center gap-2" style={{ color: "var(--greek-blue)" }}>
                 <Brain className="w-5 h-5" style={{ color: "var(--greek-gold)" }} aria-hidden="true" /> Compétences travaillées
               </h3>
@@ -169,7 +169,7 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
                 ))}
               </ul>
             </FadeInSection>
-            <FadeInSection delayMs={100} className={`${PUBLIC_CARD} scroll-mt-24`}>
+            <FadeInSection delayMs={100} className="border-t-2 border-[var(--greek-gold)] pt-5 scroll-mt-24">
               <div id="exercice" className="scroll-mt-24" />
               <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mb-1 flex items-center gap-2" style={{ color: "var(--greek-blue)" }}>
                 <PenLine className="w-5 h-5" style={{ color: "var(--greek-gold)" }} aria-hidden="true" /> Un exercice de {level.short} à essayer

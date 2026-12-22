@@ -6,7 +6,7 @@ import FadeInSection from "@/components/home/FadeInSection";
 /**
  * Briques communes des pages publiques (Calia, Programmes, Méthode, À propos, pages par niveau), reprises À
  * L'IDENTIQUE des pages Offres, Tarifs, FAQ et Contact : en-tête bleu nuit en deux colonnes (texte à gauche, aperçu à
- * droite), sections crème au titre centré, cartes blanches arrondies, bandeau final « Prêt à commencer ? ».
+ * droite), sections crème au titre centré, contenu posé à même la page (chaque page a sa propre mise en scène, sans fiches), bandeau final « Prêt à commencer ? ».
  * Aucune de ces pages n'a de bouton « retour » : on navigue par le menu, comme sur Offres.
  */
 
@@ -20,9 +20,6 @@ const SYM = [
   { s: "α", x: 2, y: 40, z: 44, d: 2.7, t: 9.3 },
   { s: "×", x: 76, y: 26, z: 54, d: 0.4, t: 7.8 },
 ];
-
-/** Carte blanche des pages publiques (même rendu que les piliers d'Offres). */
-export const PUBLIC_CARD = "rounded-2xl p-7 bg-white border border-[var(--greek-border)] shadow-[0_2px_16px_rgba(15,30,58,0.05)]";
 
 export function PublicPage({ children }: { children: ReactNode }) {
   return <div className="flex flex-col min-h-screen" style={{ background: "var(--greek-blue)" }}>{children}</div>;
@@ -42,7 +39,9 @@ export function HeroRows({ rows }: { rows: { icon: ReactNode; text: ReactNode }[
   );
 }
 
-export function PublicHero({ eyebrow, title, highlight, intro, actions, aside }: {
+export function PublicHero({ eyebrow, title, highlight, intro, actions, aside, centered = false }: {
+  /** En-tête centré, l'aperçu passant sous les boutons (pages Méthode et À propos). */
+  centered?: boolean;
   eyebrow: ReactNode;
   /** Première ligne du titre (blanc). */
   title: ReactNode;
@@ -67,15 +66,15 @@ export function PublicHero({ eyebrow, title, highlight, intro, actions, aside }:
         </span>
       ))}
       <div className="relative container mx-auto px-6 max-w-5xl">
-        <div className={`grid grid-cols-1 ${aside ? "md:grid-cols-2" : ""} gap-12 items-center`}>
-          <div>
+        <div className={`grid grid-cols-1 ${aside && !centered ? "md:grid-cols-2" : ""} gap-12 items-center`}>
+          <div className={centered ? "text-center max-w-2xl mx-auto" : undefined}>
             <p className="text-sm font-semibold mb-5" style={{ color: "rgba(197,161,72,0.85)" }}>{eyebrow}</p>
             <h1 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-6 text-white" style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)" }}>
               {title}
               {highlight && <><br /><span style={{ color: "var(--greek-gold)" }}>{highlight}</span></>}
             </h1>
             {intro && <p className="text-base leading-relaxed mb-8" style={{ color: "rgba(255,255,255,0.55)" }}>{intro}</p>}
-            {actions && <div className="flex gap-3 flex-wrap">{actions}</div>}
+            {actions && <div className={`flex gap-3 flex-wrap ${centered ? "justify-center" : ""}`}>{actions}</div>}
           </div>
           {aside && <div className="hidden md:block">{aside}</div>}
         </div>
@@ -136,23 +135,5 @@ export function PublicCta({ title = "Prêt à commencer ?", text = "7 jours d'es
         </div>
       </div>
     </section>
-  );
-}
-
-/** Carte à icône (même rendu que les piliers d'Offres). */
-export function FeatureCard({ icon, title, subtitle, children, delayMs = 0 }: {
-  icon: ReactNode;
-  title: ReactNode;
-  subtitle?: ReactNode;
-  children?: ReactNode;
-  delayMs?: number;
-}) {
-  return (
-    <FadeInSection delayMs={delayMs} className={`${PUBLIC_CARD} flex flex-col`}>
-      <div className="mb-4">{icon}</div>
-      <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mb-1" style={{ color: "var(--greek-blue)" }}>{title}</h3>
-      {subtitle && <p className="text-xs font-semibold mb-3" style={{ color: "var(--greek-gold-text)" }}>{subtitle}</p>}
-      {children && <div className="text-sm leading-relaxed mt-1" style={{ color: "var(--text-muted)" }}>{children}</div>}
-    </FadeInSection>
   );
 }

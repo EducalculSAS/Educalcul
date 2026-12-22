@@ -254,7 +254,7 @@ export default function Offres() {
                 { t: "En mode classe", d: "Une séance vocale au tableau, avec un résumé à la fin." },
                 { t: "Pour les parents", d: "Une analyse de la progression, depuis l'espace parent." },
               ].map((f) => (
-                <div key={f.t} className="rounded-2xl p-5 text-left" style={{ background: "#fff", border: "1px solid var(--greek-border)" }}>
+                <div key={f.t} className="pt-4 text-center border-t-2 border-[var(--greek-gold)]">
                   <p className="font-bold text-sm mb-1" style={{ color: "var(--greek-blue)" }}>{f.t}</p>
                   <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{f.d}</p>
                 </div>
@@ -287,17 +287,12 @@ export default function Offres() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--greek-border)]">
               {PILLARS.map((p, i) => (
                 <FadeInSection
                   key={i}
                   delayMs={i * 100}
-                  className="rounded-2xl p-7 flex flex-col gap-5"
-                  style={{
-                    background: "#fff",
-                    border: "1px solid var(--greek-border)",
-                    boxShadow: "0 2px 16px rgba(15,30,58,0.05)",
-                  }}
+                  className="px-2 md:px-7 py-8 md:py-0 flex flex-col gap-5"
                 >
                   <div>
                     <span className="block mb-4"><Emblem3D kind={p.icon} size={48} float={false} /></span>
@@ -388,7 +383,7 @@ export default function Offres() {
         <section className="py-24" style={{ background: "var(--greek-cream)" }}>
           <div className="container mx-auto px-6 max-w-5xl">
             {/* Garanties */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 py-8 border-y border-[var(--greek-border)]">
               {[
                 { icon: "shield" as const, text: "7 jours d'essai gratuit" },
                 { icon: "check" as const, text: "Sans engagement, résiliable à tout moment" },
@@ -396,8 +391,7 @@ export default function Offres() {
               ].map((g, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-3 p-4 rounded-xl"
-                  style={{ background: "#fff", border: "1px solid var(--greek-border)" }}
+                  className="flex items-center gap-3"
                 >
                   <span className="shrink-0"><Emblem3D kind={g.icon} size={26} float={false} /></span>
                   <span className="text-sm font-medium" style={{ color: "var(--greek-blue)" }}>

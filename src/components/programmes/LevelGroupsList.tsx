@@ -69,8 +69,8 @@ function LevelCard({ prog, color, isOpen, onToggle, dbPdf, isMine }: { prog: Pro
   const levelPage = LEVEL_PAGES.find((l) => l.appLevel === prog.level);
   return (
     <div
-      className="rounded-2xl border transition-all duration-200"
-      style={{ background: "#fff", borderColor: isOpen || isMine ? color : "var(--greek-border)", boxShadow: isMine ? `0 0 0 2px ${color}33` : undefined }}
+      className="border-b border-l-4 transition-colors duration-200"
+      style={{ borderBottomColor: "var(--greek-border)", borderLeftColor: isOpen || isMine ? color : "transparent" }}
     >
       <button
         onClick={onToggle}

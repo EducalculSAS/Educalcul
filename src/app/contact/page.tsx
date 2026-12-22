@@ -71,7 +71,7 @@ export default function Contact() {
           <div className="container mx-auto px-6 max-w-5xl">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
               {/* Info cards */}
-              <div className="space-y-5">
+              <div className="divide-y divide-[var(--greek-border)]">
                 <h2 className="font-[family-name:var(--font-display)] font-bold text-xl text-[var(--greek-blue)] mb-6">
                   Comment pouvons-nous vous aider ?
                 </h2>
@@ -80,8 +80,7 @@ export default function Contact() {
                     key={i}
                     translateY={0}
                     delayMs={i * 80}
-                    className="flex items-start gap-4 p-5 bg-white rounded-2xl"
-                    style={{ border: "1px solid rgba(197,161,72,0.18)", boxShadow: "0 2px 12px rgba(15,30,58,0.04)" }}
+                    className="flex items-start gap-4 py-5"
                   >
                     <span className="shrink-0"><Emblem3D kind={item.icon} size={40} float={false} /></span>
                     <div>

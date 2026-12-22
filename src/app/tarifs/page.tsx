@@ -110,7 +110,7 @@ export default async function Tarifs() {
           if (table.rows.length === 0) return null;
           return (
             <section aria-labelledby="tous-les-tarifs" className="pb-14 px-6 bg-[var(--greek-cream)]">
-              <div className="max-w-3xl mx-auto bg-white rounded-[20px] p-6 shadow-sm border border-[rgba(197,161,72,0.25)]">
+              <div className="max-w-3xl mx-auto border-t-2 border-[var(--greek-gold)] pt-6">
                 <h2 id="tous-les-tarifs" className="text-xl font-bold text-[var(--greek-blue)]">Tous les tarifs en un coup d&apos;œil</h2>
                 <p className="text-sm text-gray-500 mt-1 mb-4">Prix en euros par période de facturation (TVA non applicable), sans engagement. 7 jours d&apos;essai gratuits.</p>
                 <div className="overflow-x-auto">

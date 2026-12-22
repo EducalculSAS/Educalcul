@@ -9,7 +9,7 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import QuickFacts from "@/components/seo/QuickFacts";
 import JsonLd from "@/components/JsonLd";
 import FadeInSection from "@/components/home/FadeInSection";
-import { FeatureCard, HeroRows, PUBLIC_CARD, PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
+import { PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
 import { ORG_REF, SEO_UPDATED } from "@/lib/seo/site";
 import { socialMeta } from "@/lib/seo/meta";
 
@@ -72,7 +72,18 @@ export default function MethodePage() {
               <GlassButton href="/programmes" variant="light" className="font-[family-name:var(--font-display)] font-semibold text-sm">Voir les programmes</GlassButton>
             </>
           }
-          aside={<HeroRows rows={STEPS.map((s, i) => ({ icon: <Emblem3D kind={s.icon} size={26} float={false} onDark />, text: <><strong className="font-semibold text-white/85">{i + 1}. {s.title}</strong> · {s.text.split(".")[0]}</> }))} />}
+          centered
+          aside={
+            <ol className="flex items-start justify-center max-w-2xl mx-auto">
+              {STEPS.map((s, i) => (
+                <li key={s.title} className="relative flex-1 flex flex-col items-center gap-2 text-center">
+                  {i > 0 && <span aria-hidden="true" className="absolute top-8 right-1/2 w-full border-t border-dashed border-[var(--greek-gold)]/50" />}
+                  <span className="relative flex items-center justify-center w-16 h-16 rounded-full bg-[var(--greek-blue)] ring-1 ring-[var(--greek-gold)]"><Emblem3D kind={s.icon} size={38} float={false} onDark /></span>
+                  <span className="font-[family-name:var(--font-display)] text-sm font-bold text-white/85">{s.title}</span>
+                </li>
+              ))}
+            </ol>
+          }
         />
 
         <PublicSection tight>
@@ -88,11 +99,21 @@ export default function MethodePage() {
         </PublicSection>
 
         <PublicSection eyebrow="Le parcours" title="Quatre temps" highlight="pour chaque notion." intro="Du CP à la Terminale, la même méthode, adaptée au niveau de chaque élève.">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <ol className="relative max-w-3xl mx-auto">
+            <span aria-hidden="true" className="absolute left-7 md:left-1/2 top-2 bottom-2 w-px bg-gradient-to-b from-transparent via-[var(--greek-gold)] to-transparent" />
             {STEPS.map((s, i) => (
-              <FeatureCard key={s.title} icon={<Emblem3D kind={s.icon} size={48} float={false} />} title={s.title} subtitle={s.subtitle} delayMs={i * 80}>{s.text}</FeatureCard>
+              <li key={s.title} className={`relative flex pl-20 md:pl-0 py-7 ${i % 2 ? "md:justify-end" : "md:justify-start"}`}>
+                <span className="absolute left-0 md:left-1/2 md:-translate-x-1/2 top-7 flex items-center justify-center w-14 h-14 rounded-full bg-[var(--greek-cream)] ring-1 ring-[var(--greek-gold)]">
+                  <Emblem3D kind={s.icon} size={34} float={false} />
+                </span>
+                <FadeInSection delayMs={i * 80} className={`md:w-[calc(50%-3.5rem)] ${i % 2 ? "" : "md:text-right"}`}>
+                  <p className="font-[family-name:var(--font-display)] font-bold text-5xl leading-none mb-2" style={{ color: "var(--greek-gold-text)", opacity: 0.35 }}>{i + 1}</p>
+                  <h3 className="font-[family-name:var(--font-display)] font-bold text-2xl mb-2" style={{ color: "var(--greek-blue)" }}>{s.title}</h3>
+                  <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{s.text}</p>
+                </FadeInSection>
+              </li>
             ))}
-          </div>
+          </ol>
         </PublicSection>
 
         <PublicSection eyebrow="L'IA au service de la méthode" title="Une aide disponible," highlight="jamais une réponse toute faite.">
@@ -113,17 +134,22 @@ export default function MethodePage() {
         </PublicSection>
 
         <PublicSection eyebrow="Nos principes" title="Ce qui guide" highlight="chaque contenu.">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <ul className="max-w-3xl mx-auto border-t border-[var(--greek-border)]">
             {PRINCIPLES.map((p, i) => (
-              <FadeInSection key={p.title} delayMs={i * 80} className={PUBLIC_CARD}>
-                <h3 className="font-[family-name:var(--font-display)] font-bold text-lg mb-2" style={{ color: "var(--greek-blue)" }}>{p.title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{p.text}</p>
-              </FadeInSection>
+              <li key={p.title} className="border-b border-[var(--greek-border)]">
+                <FadeInSection delayMs={i * 80} className="grid grid-cols-[3rem_1fr] sm:grid-cols-[5rem_1fr] gap-4 py-8">
+                  <span aria-hidden="true" className="font-[family-name:var(--font-display)] font-bold text-3xl sm:text-4xl" style={{ color: "var(--greek-gold-text)" }}>{["I", "II", "III", "IV"][i]}</span>
+                  <div>
+                    <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mb-2" style={{ color: "var(--greek-blue)" }}>{p.title}</h3>
+                    <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{p.text}</p>
+                  </div>
+                </FadeInSection>
+              </li>
             ))}
-          </div>
+          </ul>
 
           {/* Les parents : même bandeau que « Plusieurs enfants, un seul abonnement » sur Offres. */}
-          <FadeInSection className="mt-6 flex flex-col sm:flex-row items-center gap-5 p-6 rounded-2xl" style={{ background: "var(--greek-blue)", border: "1px solid rgba(197,161,72,0.12)" }}>
+          <FadeInSection className="mt-12 max-w-3xl mx-auto flex flex-col sm:flex-row items-center gap-5 px-6 py-8 rounded-[40px]" style={{ background: "var(--greek-blue)", border: "1px solid rgba(197,161,72,0.12)" }}>
             <Emblem3D kind="family" size={56} float={false} onDark className="flex-shrink-0" />
             <div className="flex-1 text-center sm:text-left">
               <p className="font-[family-name:var(--font-display)] font-bold text-white text-sm">Les parents, partenaires de la méthode</p>

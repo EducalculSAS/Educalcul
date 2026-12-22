@@ -91,8 +91,7 @@ export default function FAQ() {
             <FadeInSection
               translateY={20}
               durationMs={500}
-              className="mt-10 mb-4 flex flex-col sm:flex-row items-center justify-between gap-5 p-5 rounded-2xl"
-              style={{ background: "#fff", border: "1px solid var(--greek-border)", boxShadow: "0 2px 12px rgba(15,30,58,0.04)" }}
+              className="mt-10 mb-4 flex flex-col sm:flex-row items-center justify-between gap-5 py-6 border-y border-[var(--greek-border)]"
             >
               <div className="flex items-center gap-5 flex-shrink-0">
                 <Image src="/logo-men.svg" alt="Ministère de l'Éducation Nationale" width={80} height={80} className="w-auto object-contain flex-shrink-0" style={{ height: 80 }} unoptimized />

@@ -122,7 +122,7 @@ export default function AvatarRingDecor({ ringKey, w, r, compact = false }: { ri
           <>
             {Array.from({ length: 34 }, (_, i) => (i + 0.5) / 34).filter((t) => t < 0.07 || t > 0.18).map((t, i) => {
               const q = pointAt(t, 1.5, rOut);
-              return <ellipse key={i} rx="3.3" ry="6.6" transform={`translate(${(q.x + q.nx * 2).toFixed(1)} ${(q.y + q.ny * 2).toFixed(1)}) rotate(${q.ang + (i % 2 ? 36 : -36)})`} fill="url(#rg-gl)" stroke="#8a5a00" strokeWidth=".9" />;
+              return <ellipse key={i} rx="3.3" ry="6.6" transform={`translate(${(q.x + q.nx * 2).toFixed(1)} ${(q.y + q.ny * 2).toFixed(1)}) rotate(${(q.ang + (i % 2 ? 36 : -36)).toFixed(2)})`} fill="url(#rg-gl)" stroke="#8a5a00" strokeWidth=".9" />;
             })}
           </>
         );
@@ -149,7 +149,7 @@ export default function AvatarRingDecor({ ringKey, w, r, compact = false }: { ri
         behind = (
           <>
             {Array.from({ length: 26 }, (_, i) => pointAt((i + 0.5) / 26, 1.5, rOut)).map((q, i) => (
-              <ellipse key={i} rx="2.6" ry="5" transform={`translate(${(q.x + q.nx * 1.5).toFixed(1)} ${(q.y + q.ny * 1.5).toFixed(1)}) rotate(${q.ang + (i % 2 ? 40 : -40)})`} fill={i % 3 === 0 ? "#8be072" : "#4fb84e"} stroke="#1d6b2a" strokeWidth=".8" />
+              <ellipse key={i} rx="2.6" ry="5" transform={`translate(${(q.x + q.nx * 1.5).toFixed(1)} ${(q.y + q.ny * 1.5).toFixed(1)}) rotate(${(q.ang + (i % 2 ? 40 : -40)).toFixed(2)})`} fill={i % 3 === 0 ? "#8be072" : "#4fb84e"} stroke="#1d6b2a" strokeWidth=".8" />
             ))}
           </>
         );
@@ -228,7 +228,7 @@ export default function AvatarRingDecor({ ringKey, w, r, compact = false }: { ri
         behind = (
           <>
             {Array.from({ length: 30 }, (_, i) => pointAt((i + 0.5) / 30, 1.5, rOut)).map((q, i) => (
-              <ellipse key={i} rx="2.8" ry="5.4" transform={`translate(${(q.x + q.nx * 1.8).toFixed(1)} ${(q.y + q.ny * 1.8).toFixed(1)}) rotate(${q.ang + (i % 2 ? 38 : -38)})`} fill={i % 3 === 0 ? "#6fdc9a" : "#2fa564"} stroke="#0d3d24" strokeWidth=".7" />
+              <ellipse key={i} rx="2.8" ry="5.4" transform={`translate(${(q.x + q.nx * 1.8).toFixed(1)} ${(q.y + q.ny * 1.8).toFixed(1)}) rotate(${(q.ang + (i % 2 ? 38 : -38)).toFixed(2)})`} fill={i % 3 === 0 ? "#6fdc9a" : "#2fa564"} stroke="#0d3d24" strokeWidth=".7" />
             ))}
           </>
         );

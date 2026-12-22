@@ -29,7 +29,7 @@ export default async function PublicProfilePage({
   if (!viewer) redirect("/auth/connexion");
   if (!/^\d{1,12}$/.test(id)) {
     return (
-      <div className="min-h-screen bg-[var(--greek-cream)]">
+      <div className="min-h-screen bg-[var(--greek-cream)] pt-[64px]">
         <Navbar />
         <StateScreen title="Profil introuvable" actions={[{ label: "Retour au tableau de bord", href: "/dashboard" }]}>
           Ce profil n&apos;existe pas ou n&apos;est plus visible.
@@ -46,7 +46,7 @@ export default async function PublicProfilePage({
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[var(--greek-cream)]">
+      <div className="min-h-screen bg-[var(--greek-cream)] pt-[64px]">
         <Navbar />
         <StateScreen title="Profil introuvable" actions={[{ label: "Retour au tableau de bord", href: "/dashboard" }]}>
           Ce profil n&apos;existe pas ou n&apos;est plus visible.
@@ -72,12 +72,14 @@ export default async function PublicProfilePage({
   const badges = allBadges.filter((b) => featured.has(b.id));
   const stats = { exos: exos ?? 0, quiz: quiz ?? 0, cours: cours ?? 0 };
 
-  const nameColor = getNameColor(user.role === "admin" ? ADMIN_COLOR : user.name_color || "default");
+  // Sans couleur choisie, le nom garde le blanc de l'en-tête (la classe « default » est sombre : illisible ici).
+  const nameColorKey = user.role === "admin" ? ADMIN_COLOR : user.name_color;
+  const nameColorCls = nameColorKey && nameColorKey !== "default" ? getNameColor(nameColorKey).cls : "text-white";
   // Même règle que sur le forum : jamais de nom de famille en entier (pseudo ou prénom pour un élève, prénom + initiale pour un adulte).
   const displayName = publicAuthor(user)?.displayName || "Profil";
 
   return (
-    <div className="min-h-screen bg-[var(--greek-cream)] pb-12">
+    <div className="min-h-screen bg-[var(--greek-cream)] pt-[64px] pb-12">
       <Navbar />
       <div className="bg-[var(--greek-blue)] text-white pt-8 md:pt-12 pb-16 px-4 rounded-b-[40px] shadow-lg mb-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl" />
@@ -86,7 +88,7 @@ export default async function PublicProfilePage({
           <div className="flex items-center gap-4">
             <AvatarWithBorder avatar={user.avatar} equippedBorder={user.equipped_border} name={displayName} size="xl" onDark />
             <div className="mt-1 min-w-0">
-              <h1 className={`text-3xl font-bold font-[family-name:var(--font-display)] ${nameColor.cls}`}>{displayName}</h1>
+              <h1 className={`text-3xl font-bold font-[family-name:var(--font-display)] [overflow-wrap:anywhere] ${nameColorCls}`}>{displayName}</h1>
               <div className="flex items-center gap-2 mt-2 flex-wrap">
                 <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${user.role === "admin" ? "bg-red-500 text-white" : user.role === "parent" ? "bg-blue-400 text-white" : "bg-green-400 text-white"}`}>
                   {user.role === "admin" ? "Admin" : user.role === "parent" ? "Parent" : "Élève"}
@@ -122,6 +124,12 @@ export default async function PublicProfilePage({
           ))}
         </div>
 
+        {allBadges.length === 0 && (
+          <section className="bg-white rounded-[20px] p-6 shadow-sm border border-[rgba(197,161,72,0.25)] text-center">
+            <Emblem3D kind="trophy" size={56} />
+            <p className="text-sm text-gray-500 mt-3">Pas encore de badge.</p>
+          </section>
+        )}
         {allBadges.length > 0 && (
           <section className="bg-white rounded-[20px] p-6 shadow-sm border border-[rgba(197,161,72,0.25)]">
             <div className="flex items-center gap-3 mb-5">

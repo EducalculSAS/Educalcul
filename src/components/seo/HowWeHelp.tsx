@@ -1,5 +1,5 @@
 import { BookOpen, ListChecks, PenLine, Sparkles, Users } from "lucide-react";
-import { FeatureCard } from "@/components/public/PublicPage";
+import FadeInSection from "@/components/home/FadeInSection";
 
 const HOW = [
   { icon: BookOpen, title: "Des cours clairs", text: "Chaque notion est expliquée simplement, avec des exemples et des points d'attention." },
@@ -9,13 +9,21 @@ const HOW = [
   { icon: Users, title: "Le suivi parent", text: "Le parent voit l'activité, les scores et les notions à retravailler." },
 ];
 
-/** Les cinq piliers d'Educalcul, en cartes (pages publiques). */
+/** Les cinq piliers d'Educalcul, en liste à filets (pages publiques). */
 export default function HowWeHelp() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-12">
       {HOW.map((h, i) => (
-        <FeatureCard key={h.title} icon={<h.icon className="w-6 h-6" />} title={h.title} delayMs={i * 80}>{h.text}</FeatureCard>
+        <li key={h.title} className="border-t border-[var(--greek-border)]">
+          <FadeInSection delayMs={i * 80} className="flex gap-4 py-6">
+            <h.icon className="w-6 h-6 shrink-0 text-[var(--greek-gold-text)]" aria-hidden="true" />
+            <div>
+              <h3 className="font-[family-name:var(--font-display)] font-bold text-lg mb-1 text-[var(--greek-blue)]">{h.title}</h3>
+              <p className="text-sm leading-relaxed text-[var(--text-muted)]">{h.text}</p>
+            </div>
+          </FadeInSection>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

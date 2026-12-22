@@ -30,11 +30,11 @@ function FaqItem({ id, question, answer, openItem, setOpenItem }: {
 }) {
   const isOpen = openItem === id;
   return (
-    <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(197,161,72,0.18)", background: "#fff" }}>
+    <div className="overflow-hidden border-b border-[var(--greek-border)]">
       <button
         type="button"
         onClick={() => setOpenItem(isOpen ? null : id)}
-        className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left transition-colors hover:bg-[rgba(197,161,72,0.03)]"
+        className="w-full flex items-center justify-between gap-4 px-1 py-4 text-left transition-colors hover:bg-[rgba(197,161,72,0.03)]"
       >
         <span className="font-[family-name:var(--font-display)] font-semibold text-sm" style={{ color: "var(--greek-blue)" }}>{question}</span>
         <span
@@ -43,7 +43,7 @@ function FaqItem({ id, question, answer, openItem, setOpenItem }: {
         >+</span>
       </button>
       <div style={{ maxHeight: isOpen ? "400px" : "0px", overflow: "hidden", transition: "max-height 0.3s ease" }}>
-        <div className="px-6 pb-5 pt-1 text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
+        <div className="px-1 pb-5 pt-1 text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
           {answer}
         </div>
       </div>

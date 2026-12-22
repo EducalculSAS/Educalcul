@@ -12,7 +12,7 @@ import SeoFaq from "@/components/seo/SeoFaq";
 import CaliaChatDemo from "@/components/offres/CaliaChatDemo";
 import QuickFacts from "@/components/seo/QuickFacts";
 import FadeInSection from "@/components/home/FadeInSection";
-import { FeatureCard, HeroRows, PUBLIC_CARD, PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
+import { PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
 import { socialMeta } from "@/lib/seo/meta";
 
 const BASE = "https://educalcul.com";
@@ -71,12 +71,19 @@ export default function CaliaPage() {
             </>
           }
           aside={
-            <HeroRows rows={[
-              { icon: <Image src="/logoAI.png" alt="" width={16} height={16} className="w-4 h-4 object-contain" />, text: "Méthode socratique : des questions, pas des réponses" },
-              { icon: <Emblem3D kind="chat" size={26} float={false} onDark />, text: "Aide pendant les cours et les exercices" },
-              { icon: <Emblem3D kind="cap" size={26} float={false} onDark />, text: "Mode classe vocal, au tableau" },
-              { icon: <Emblem3D kind="family" size={26} float={false} onDark />, text: "Bilan de progression pour les parents" },
-            ]} />
+            <div className="flex flex-col gap-3 text-sm" aria-label="Exemple d'échange avec Calia">
+              {[
+                { me: true, text: "Je ne sais pas simplifier 6/8…" },
+                { me: false, text: "Par quel nombre peux-tu diviser à la fois 6 et 8 ?" },
+                { me: true, text: "Par 2 ! Ça fait 3/4." },
+                { me: false, text: "Exactement. Et peux-tu aller plus loin ?" },
+              ].map((b) => (
+                <div key={b.text} className={`flex items-end gap-2 ${b.me ? "justify-end" : ""}`}>
+                  {!b.me && <Image src="/logoAI.png" alt="Calia" width={24} height={24} className="w-6 h-6 object-contain" />}
+                  <p className={`max-w-[80%] px-4 py-3 rounded-[22px] ${b.me ? "rounded-br-md bg-[var(--greek-gold)] text-[var(--greek-blue)] font-semibold" : "rounded-bl-md bg-white/10 text-white/90"}`}>{b.text}</p>
+                </div>
+              ))}
+            </div>
           }
         />
 
@@ -94,16 +101,23 @@ export default function CaliaPage() {
         </PublicSection>
 
         <PublicSection eyebrow="Ce que fait Calia" title="Quatre façons d'être aidé," highlight="une seule règle." intro="Comprendre plutôt que recopier : c'est l'élève qui trouve, Calia l'y amène.">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="max-w-2xl mx-auto flex flex-col gap-5">
             {FEATURES.map((f, i) => (
-              <FeatureCard key={f.title} icon={<Emblem3D kind={f.icon} size={48} float={false} />} title={f.title} subtitle={f.subtitle} delayMs={i * 80}>{f.text}</FeatureCard>
+              <FadeInSection key={f.title} delayMs={i * 80} className={`flex items-end gap-3 ${i % 2 ? "flex-row-reverse" : ""}`}>
+                <span className="shrink-0"><Emblem3D kind={f.icon} size={48} float={false} /></span>
+                <div className={`max-w-md px-6 py-4 text-white rounded-[26px] ${i % 2 ? "rounded-br-md bg-[#7a6324]" : "rounded-bl-md bg-[var(--greek-blue)]"}`}>
+                  <h3 className="font-[family-name:var(--font-display)] font-bold text-lg">{f.title}</h3>
+                  <p className="text-xs font-semibold mb-2 text-white/75">{f.subtitle}</p>
+                  <p className="text-sm leading-relaxed text-white/90">{f.text}</p>
+                </div>
+              </FadeInSection>
             ))}
           </div>
         </PublicSection>
 
         <PublicSection eyebrow="Méthode socratique" title="Calia guide," highlight="l'élève trouve.">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FadeInSection className={PUBLIC_CARD}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <FadeInSection className="border-t-2 border-green-700 pt-5">
               <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mb-4 flex items-center gap-2" style={{ color: "var(--greek-blue)" }}>
                 <ShieldCheck className="w-5 h-5 text-green-700" aria-hidden="true" /> Calia…
               </h3>
@@ -111,7 +125,7 @@ export default function CaliaPage() {
                 {DOES.map((d) => <li key={d} className="flex items-start gap-2.5 text-sm" style={{ color: "var(--text-muted)" }}><CheckMark className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />{d}</li>)}
               </ul>
             </FadeInSection>
-            <FadeInSection delayMs={100} className={PUBLIC_CARD}>
+            <FadeInSection delayMs={100} className="border-t-2 border-red-600 pt-5">
               <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mb-4 flex items-center gap-2" style={{ color: "var(--greek-blue)" }}>
                 <XCircle className="w-5 h-5 text-red-600" aria-hidden="true" /> Calia ne va pas…
               </h3>

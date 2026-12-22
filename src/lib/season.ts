@@ -37,7 +37,7 @@ export const SEASON_HINT: Record<SeasonPreference, string> = {
  * publiques (accueil, offres, tarifs, programmes, Calia, À propos…) gardent toujours les couleurs habituelles
  * d'Educalcul, sans animation, quel que soit le choix.
  */
-const SEASON_PREFIXES = ["/parent", "/child", "/admin", "/dashboard"] as const;
+const SEASON_PREFIXES = ["/parent", "/child", "/admin", "/dashboard", "/u"] as const;
 export const isSeasonPath = (pathname: string | null | undefined) =>
   !!pathname && SEASON_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
@@ -235,5 +235,5 @@ export function applySiteSeason(site: SiteSeason) {
  * premier affichage, sans clignotement. Le réglage est écrit dans le script par le serveur.
  */
 export function seasonInitScript(site: SiteSeason): string {
-  return `try{var ss0=${JSON.stringify(site)};window.__EDUCALCUL_SEASON=ss0;if(/^\\/(parent|child|admin|dashboard)(\\/|$)/.test(location.pathname)){var sf=${seasonForDateWith.toString()};var ss=ss0.mode==="auto"?sf(new Date(),ss0.calendar):ss0.mode;if(ss&&ss!=="classique"&&/^(noel|paques|foot|halloween)$/.test(ss))document.documentElement.setAttribute("data-season",ss)}}catch(e){}`;
+  return `try{var ss0=${JSON.stringify(site)};window.__EDUCALCUL_SEASON=ss0;if(/^\\/(parent|child|admin|dashboard|u)(\\/|$)/.test(location.pathname)){var sf=${seasonForDateWith.toString()};var ss=ss0.mode==="auto"?sf(new Date(),ss0.calendar):ss0.mode;if(ss&&ss!=="classique"&&/^(noel|paques|foot|halloween)$/.test(ss))document.documentElement.setAttribute("data-season",ss)}}catch(e){}`;
 }

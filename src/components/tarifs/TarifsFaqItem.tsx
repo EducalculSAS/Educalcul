@@ -8,11 +8,11 @@ import { useState } from "react";
 export default function TarifsFaqItem({ question, answer }: { question: string; answer: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(197,161,72,0.18)", background: "#fff" }}>
+    <div className="overflow-hidden border-b border-[var(--greek-border)]">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left transition-colors hover:bg-[rgba(197,161,72,0.03)]"
+        className="w-full flex items-center justify-between gap-4 px-1 py-4 text-left transition-colors hover:bg-[rgba(197,161,72,0.03)]"
       >
         <span className="font-[family-name:var(--font-display)] font-semibold text-sm" style={{ color: "var(--greek-blue)" }}>{question}</span>
         <span
@@ -21,7 +21,7 @@ export default function TarifsFaqItem({ question, answer }: { question: string; 
         >+</span>
       </button>
       <div style={{ maxHeight: open ? "200px" : "0px", overflow: "hidden", transition: "max-height 0.3s ease" }}>
-        <p className="px-6 pb-4 text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{answer}</p>
+        <p className="px-1 pb-4 text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{answer}</p>
       </div>
     </div>
   );
