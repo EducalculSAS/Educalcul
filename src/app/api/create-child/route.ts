@@ -1,3 +1,4 @@
+import { forumTextIssue } from "@/lib/forumFilter";
 import { sanitizeAvatar } from "@/lib/avatarUrl";
 import { isPasswordPwned, PWNED_MESSAGE } from "@/lib/pwnedPassword";
 import { NextResponse } from "next/server";
@@ -62,6 +63,10 @@ export async function POST(request: Request) {
     }
     if (!username || !validateUsername(username, 30)) {
       return NextResponse.json({ error: "Choisissez un pseudo d'au moins 3 caractères (lettres, chiffres, tiret, underscore)." }, { status: 400 });
+    }
+    // Le prénom et le pseudo se lisent sur le forum : mêmes règles que les messages.
+    if ([firstName, lastName, username].some((n) => forumTextIssue(n) !== null)) {
+      return NextResponse.json({ error: "Ce prénom ou ce pseudo n'est pas accepté (grossièreté ou coordonnées). Choisissez-en un autre." }, { status: 400 });
     }
     if (email && (!isValidEmail(email) || isInternalEmail(email))) {
       return NextResponse.json({ error: "Adresse email invalide" }, { status: 400 });
