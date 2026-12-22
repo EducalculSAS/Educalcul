@@ -309,7 +309,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
             <div
               key={ex.id}
               data-mini-exercise
-              className={codey ? "not-prose -mx-4 md:mx-0" : "bg-white rounded-2xl p-5 border border-gray-200 shadow-sm transition-all"}
+              className={`bg-white rounded-2xl ${codey ? "p-3 md:p-5" : "p-5"} border border-gray-200 shadow-sm transition-all`}
               style={{
                 borderColor: isCorrect
                   ? "var(--greek-gold)"
@@ -318,7 +318,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                   : "#e5e7eb",
               }}
             >
-              <div className={`flex items-start gap-3 mb-4 ${codey ? "px-4 md:px-0" : ""}`}>
+              <div className="flex items-start gap-3 mb-4">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0"
                   style={{
@@ -340,7 +340,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
 
               {/* Hint toggle */}
               {ex.hint && !isCorrect && !isRevealed && (
-                <div className={`mb-3 ${codey ? "px-4 md:px-0" : ""}`}>
+                <div className="mb-3">
                   <GlassButton
                     onClick={() => handleToggleHint(ex.id)}
                     variant="outline"
@@ -367,14 +367,13 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
               {codey && (
                 <div data-exercise-answer-block>
                   <CodeEditor
-                    tall
                     disabled={isGrading}
                     value={s.input.startsWith("data:image") ? "" : s.input}
                     // Modifier le programme efface l'ancien verdict.
                     onChange={(code) => updateState(ex.id, { input: code, status: "idle", feedback: undefined })}
                     onRun={(run) => handleRun(ex, run)}
                     footer={isGrading || isCorrect || isWrong || isRevealed || isUnavailable ? (
-                      <div className="shrink-0 max-h-52 overflow-y-auto p-3 border-t border-white/10">
+                      <div className="p-3 border-t border-white/10">
                         {isGrading ? (
                           <div className="flex items-center gap-2 text-sm text-white"><LoaderDots /><span>Correction...</span></div>
                         ) : (

@@ -16,15 +16,13 @@ const TEXT: CSSProperties = {
 };
 
 /** Petit éditeur de code : numéros de ligne, couleurs, indentation automatique, touches utiles et exécution. */
-export default function CodeEditor({ value, onChange, disabled, starter = "", language = "python", ariaLabel = "Ton code", tall, onRun, footer }: {
+export default function CodeEditor({ value, onChange, disabled, starter = "", language = "python", ariaLabel = "Ton code", onRun, footer }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   starter?: string;
   language?: string;
   ariaLabel?: string;
-  /** Occupe toute la largeur et la hauteur de l'écran (mini-exercice de code). */
-  tall?: boolean;
   /** Appelé après chaque exécution (correction). */
   onRun?: (result: PythonRun) => Promise<void> | void;
   /** Sous l'affichage du programme (verdict). */
@@ -72,7 +70,7 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
   };
 
   return (
-    <div className={`overflow-hidden border-[rgba(197,161,72,0.35)] bg-[#0f1a30] text-left ${tall ? "flex flex-col h-[calc(100dvh-var(--nav-h)-8rem)] min-h-[420px] border-y md:border md:rounded-2xl" : "border rounded-2xl"}`} data-code-editor>
+    <div className="not-prose overflow-hidden border border-[rgba(197,161,72,0.35)] rounded-2xl bg-[#0f1a30] text-left" data-code-editor>
       <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-white/10">
         <span className="text-xs font-semibold text-[#e2c46e]">{isPython ? "Python" : language}</span>
         {isPython && (
@@ -83,9 +81,9 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
         )}
       </div>
 
-      <div className={`flex overflow-y-auto ${tall ? "flex-1 min-h-0 items-start" : "max-h-[60vh]"}`}>
+      <div className="flex">
         <div aria-hidden="true" className="select-none shrink-0 w-9 text-right text-white/30" style={{ ...TEXT, padding: "12px 8px 12px 0" }}>
-          {Array.from({ length: Math.max(lines, tall ? 30 : 10) }, (_, i) => <div key={i} style={{ height: 24 }}>{i + 1}</div>)}
+          {Array.from({ length: Math.max(lines, 10) }, (_, i) => <div key={i} style={{ height: 24 }}>{i + 1}</div>)}
         </div>
         <div className="flex-1 min-w-0 overflow-x-auto">
           <div className="relative w-max min-w-full min-h-[264px]">
@@ -129,7 +127,7 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
       )}
 
       {run && (
-        <pre className={`m-0 rounded-none px-3 py-2 border-t border-white/10 bg-[#0b1424] font-mono text-sm whitespace-pre-wrap overflow-x-auto ${run.failed ? "text-[#fca5a5]" : "text-[#a5f3c0]"} ${tall ? "max-h-40 overflow-y-auto shrink-0" : ""}`}>{run.text || "(aucune sortie)"}</pre>
+        <pre className={`m-0 rounded-none px-3 py-2 border-t border-white/10 bg-[#0b1424] font-mono text-sm whitespace-pre-wrap overflow-x-auto ${run.failed ? "text-[#fca5a5]" : "text-[#a5f3c0]"} max-h-60 overflow-y-auto`}>{run.text || "(aucune sortie)"}</pre>
       )}
       {footer}
     </div>
