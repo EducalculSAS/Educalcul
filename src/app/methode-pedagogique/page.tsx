@@ -88,6 +88,7 @@ export default function MethodePage() {
 
         <PublicSection tight>
           <QuickFacts
+            look="tableau"
             facts={[
               { label: "L'idée", value: "Un élève progresse quand il trouve lui-même, avec la bonne aide au bon moment." },
               { label: "Le parcours", value: "Comprendre (cours courts), s'entraîner (exercices corrigés), retenir (quiz et révisions), se situer (objectifs et checklist)." },

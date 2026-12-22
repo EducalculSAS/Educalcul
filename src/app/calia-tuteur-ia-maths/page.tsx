@@ -89,6 +89,7 @@ export default function CaliaPage() {
 
         <PublicSection tight>
           <QuickFacts
+            look="dialogue"
             title="Calia en bref"
             facts={[
               { label: "Qu'est-ce que Calia ?", value: "Le tuteur IA d'Educalcul pour les mathématiques, du CP à la Terminale." },

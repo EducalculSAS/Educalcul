@@ -105,6 +105,7 @@ export default async function AProposPage() {
 
         <PublicSection tight>
           <QuickFacts
+            look="manifeste"
             title="Educalcul en bref"
             facts={[
               { label: "Qu'est-ce qu'Educalcul ?", value: "Une plateforme française pour apprendre, comprendre, s'entraîner et progresser en mathématiques, du CP à la Terminale." },

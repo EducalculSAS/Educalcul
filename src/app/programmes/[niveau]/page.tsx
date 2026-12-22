@@ -105,6 +105,7 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
 
         <PublicSection tight>
           <QuickFacts
+            look="reperes"
             title={`Maths en ${level.short} en bref`}
             facts={[
               { label: "Niveau", value: `${level.name} (${CYCLE_LABEL[level.cycle].toLowerCase()}, ${level.cycleLabel.toLowerCase()})` },
