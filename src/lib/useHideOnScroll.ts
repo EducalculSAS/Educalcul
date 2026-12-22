@@ -12,9 +12,11 @@ export function useHideOnScroll(scrollRef: RefObject<HTMLElement | null>, deps: 
   // La zone défilante peut apparaître après coup (écran de chargement d'abord) : on suit l'élément réel, pas seulement
   // son montage initial, sinon l'écoute ne s'attache jamais et la barre ne se range plus.
   const [el, setEl] = useState<HTMLElement | null>(null);
+  // Volontairement à chaque rendu ; sans effet si l'élément n'a pas changé.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (scrollRef.current !== el) setEl(scrollRef.current);
-  }); // eslint-disable-line react-hooks/exhaustive-deps -- volontairement à chaque rendu ; sans effet si rien n'a changé
+  });
 
   useEffect(() => {
     if (!el) return;
