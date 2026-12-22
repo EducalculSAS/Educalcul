@@ -1,4 +1,5 @@
 import Emblem3D from "@/components/Emblem3D";
+import { getDisabledFeatures } from "@/lib/featureFlags";
 import DashboardTile from "@/components/DashboardTile";
 import DashboardHero from "@/components/DashboardHero";
 import { redirect } from "next/navigation";
@@ -28,6 +29,8 @@ export default async function ParentDashboard() {
   if (!userData) redirect("/dashboard");
 
   const children = await loadFamily(userData.id);
+  const off = await getDisabledFeatures();
+  const on = (key: string) => !off.has(key);
 
   const activeToday = children.filter((c) => c.summary.today > 0).length;
 
@@ -50,9 +53,11 @@ export default async function ParentDashboard() {
             <Emblem3D kind="stairs" size={28} float={false} />
             Suivi de mes enfants
           </h2>
-          <GlassButton href="/parent/add-child" variant="navy" size="sm">
-            <Plus className="w-4 h-4" /> Ajouter un enfant
-          </GlassButton>
+          {on("add_child") && (
+            <GlassButton href="/parent/add-child" variant="navy" size="sm">
+              <Plus className="w-4 h-4" /> Ajouter un enfant
+            </GlassButton>
+          )}
         </div>
 
         {children.length === 0 ? (
@@ -60,9 +65,11 @@ export default async function ParentDashboard() {
             <div className="mb-4"><Emblem3D kind="family" size={88} /></div>
             <p className="text-xl text-[var(--greek-blue)] font-bold font-[family-name:var(--font-display)] mb-2">Aucun enfant ajouté</p>
             <p className="text-gray-500 mb-6">Ajoutez votre premier enfant pour commencer le suivi.</p>
-            <GlassButton href="/parent/add-child" variant="navy">
-              Commencer maintenant
-            </GlassButton>
+            {on("add_child") && (
+              <GlassButton href="/parent/add-child" variant="navy">
+                Commencer maintenant
+              </GlassButton>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -75,15 +82,17 @@ export default async function ParentDashboard() {
         {/* Navigation rapide — même style que child */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mt-10 mb-2">
           <DashboardTile href="/parent/children" emblem="family" label="Mes enfants" desc="Gérez les comptes et suivez la progression." action="Gérer" />
-          <DashboardTile href="/parent/forum" emblem="chat" label="Le forum" desc="Échangez avec d'autres parents et l'équipe." action="Participer" />
-          <DashboardTile href="/parent/subscription" emblem="crown" label="Abonnement" desc="Gérez votre formule et votre parrainage." action="Voir" />
+          {on("forum") && <DashboardTile href="/parent/forum" emblem="chat" label="Le forum" desc="Échangez avec d'autres parents et l'équipe." action="Participer" />}
+          {on("payments") && <DashboardTile href="/parent/subscription" emblem="crown" label="Abonnement" desc="Gérez votre formule et votre parrainage." action="Voir" />}
           <DashboardTile href="/parent/profile" emblem="profile" label="Mon profil" desc="Modifiez vos informations et votre photo." action="Modifier" />
         </div>
 
         {/* Calendrier */}
-        <div className="mt-8">
-          <MiniCalendarWidget authId={authUser.authId} ownerId={userData.id} isParent={true} title="Calendrier" fullCalendarHref="/parent/calendar" />
-        </div>
+        {on("calendar") && (
+          <div className="mt-8">
+            <MiniCalendarWidget authId={authUser.authId} ownerId={userData.id} isParent={true} title="Calendrier" fullCalendarHref="/parent/calendar" />
+          </div>
+        )}
       </div>
     </div>
   );

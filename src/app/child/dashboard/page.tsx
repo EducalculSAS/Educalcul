@@ -6,6 +6,7 @@ import { getServerUser } from "@/lib/supabase/server";
 import { USER_SELECT_COLUMNS } from "@/lib/userColumns";
 import { getCatalogLevelLabel } from "@/lib/constants";
 import { Play } from "lucide-react";
+import { getDisabledFeatures } from "@/lib/featureFlags";
 import DashboardTile from "@/components/DashboardTile";
 import DashboardHero from "@/components/DashboardHero";
 import BadgeEmblem from "@/components/BadgeEmblem";
@@ -26,6 +27,9 @@ import { learningPath } from "@/lib/learningPath";
 // résout donc côté serveur — plus de spinner de chargement, plus d'aller-
 // retour client pour la session + les 6 requêtes en Promise.all.
 export default async function ChildDashboard() {
+  // Fonctionnalités coupées par l'admin : leurs tuiles disparaissent au lieu de mener à « indisponible ».
+  const disabledFeatures = await getDisabledFeatures();
+  const on = (key: string, parent?: string) => !disabledFeatures.has(key) && !(parent && disabledFeatures.has(parent));
   const authUser = await getServerUser();
   if (!authUser) redirect("/auth/connexion");
   if (authUser.role !== "child") redirect("/dashboard");
@@ -226,22 +230,22 @@ export default async function ChildDashboard() {
 
         {/* Navigation : après l'action du jour (comme Duolingo ou Khan Academy, on reprend d'abord là où on en était). */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-8">
-          <DashboardTile href="/child/cours" emblem="book" label="Mes cours" desc="Découvre de nouvelles leçons" action="Commencer" />
-          <DashboardTile href="/child/exercises" emblem="pencil" label="Exercices" desc="Entraîne-toi et progresse" action="S'entraîner" />
-          <DashboardTile href="/child/quiz" emblem="quiz" label="Quiz" desc="Teste tes connaissances" action="Jouer" />
-          <DashboardTile href="/child/minigames" emblem="gamepad" label="Mini-jeux" desc="Défie-toi et grimpe au classement" action="Jouer" />
-          <DashboardTile href="/child/revisions" emblem="clock" label="À revoir" desc={dueReviews > 0 ? `${dueReviews} question${dueReviews > 1 ? "s" : ""} à revoir aujourd'hui` : "Retravaille tes erreurs au bon moment"} action="Réviser" />
-          <DashboardTile href="/child/examens" emblem="cap" label="Examens" desc={examDays !== null && examDays >= 0 ? `J-${examDays} : ton parcours de révision` : "Prépare un contrôle ou un examen"} action="Préparer" />
-          <DashboardTile href="/child/forum" emblem="chat" label="Forum" desc="Pose tes questions" action="Y aller" />
-          <DashboardTile href="/child/badges" emblem="trophy" label="Trophées" desc="Badges, contours et titres" action="Voir" />
+          {on("courses") && <DashboardTile href="/child/cours" emblem="book" label="Mes cours" desc="Découvre de nouvelles leçons" action="Commencer" />}
+          {on("exercises") && <DashboardTile href="/child/exercises" emblem="pencil" label="Exercices" desc="Entraîne-toi et progresse" action="S'entraîner" />}
+          {on("quizzes") && <DashboardTile href="/child/quiz" emblem="quiz" label="Quiz" desc="Teste tes connaissances" action="Jouer" />}
+          {on("minigames") && <DashboardTile href="/child/minigames" emblem="gamepad" label="Mini-jeux" desc="Défie-toi et grimpe au classement" action="Jouer" />}
+          {on("revisions") && <DashboardTile href="/child/revisions" emblem="clock" label="À revoir" desc={dueReviews > 0 ? `${dueReviews} question${dueReviews > 1 ? "s" : ""} à revoir aujourd'hui` : "Retravaille tes erreurs au bon moment"} action="Réviser" />}
+          {on("exams") && <DashboardTile href="/child/examens" emblem="cap" label="Examens" desc={examDays !== null && examDays >= 0 ? `J-${examDays} : ton parcours de révision` : "Prépare un contrôle ou un examen"} action="Préparer" />}
+          {on("forum") && <DashboardTile href="/child/forum" emblem="chat" label="Forum" desc="Pose tes questions" action="Y aller" />}
+          {on("badges") && <DashboardTile href="/child/badges" emblem="trophy" label="Trophées" desc="Badges, contours et titres" action="Voir" />}
         </div>
 
         {/* Calendrier */}
-        <div className="mb-8">
+        {on("calendar") && <div className="mb-8">
           <MiniCalendarWidget authId={authUser.authId} ownerId={userData.id} isParent={false} title="Mon calendrier" fullCalendarHref="/child/calendar" />
-        </div>
+        </div>}
 
-        <DashboardTrophies latest={latestBadges} earnedCount={earnedIds.length} totalCount={badges.length} goals={badgeGoals} tiers={tiers} />
+        {on("badges") && <DashboardTrophies latest={latestBadges} earnedCount={earnedIds.length} totalCount={badges.length} goals={badgeGoals} tiers={tiers} />}
       </div>
     </div>
   );
