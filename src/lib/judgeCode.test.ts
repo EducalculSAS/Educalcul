@@ -24,5 +24,7 @@ describe("judgeRun", () => {
   it("laisse la main quand l'affichage ne prouve rien", async () => {
     expect(await judge("x = 1", "x = 1")).toBeNull();
     expect(await judge("random", "print 3")).toBeNull();
+    // Réponse attendue en pseudo-code : un programme qui plante n'est pas déclaré faux d'office.
+    expect(await judge("Répéter 6 fois", "oups")).toBeNull();
   });
 });

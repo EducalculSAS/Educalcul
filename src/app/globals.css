@@ -3499,6 +3499,10 @@ html[data-theme="dark"] .edu-fig .ef-t-gray { fill: #a3aec2; }
 html[data-theme="dark"] .edu-fig figcaption { color: #a3aec2; }
 html[data-theme="dark"] .edu-fig figcaption::before { color: #e6ecf7; }
 
+/* iPhone : Safari ajoute 3 px de marge dans les zones de texte, le curseur se décalait du code coloré (CodeEditor). */
+@supports (-webkit-touch-callout: none) {
+  [data-code-editor] textarea { padding-left: 5px !important; padding-right: 21px !important; }
+}
 /* Code cité dans un énoncé (voir renderLatexInHTML) : mêmes couleurs que l'éditeur, en clair comme en sombre. */
 .edu-code { margin: 0.6rem 0; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #0f1a30; color: #e8eefb; font-size: 0.9rem; line-height: 1.5; text-align: left; white-space: pre; overflow-x: auto; font-weight: 400; }
 .edu-code code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; color: inherit; background: none; padding: 0; }

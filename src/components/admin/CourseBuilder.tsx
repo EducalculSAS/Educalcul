@@ -7,6 +7,7 @@ import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
 import AISectionEditModal from "./AISectionEditModal";
 import AIAddContentModal from "./AIAddContentModal";
 import LessonContentEditor from "./LessonContentEditor";
+import CodeModeSwitch from "./CodeModeSwitch";
 import SingleBlockEditor from "./SingleBlockEditor";
 import { deriveLegacyFields } from "@/lib/lessonBlocks";
 import { Plus, Trash2, GripVertical, ChevronUp, ChevronDown, ChevronRight, FileText, Video, Sparkles, Upload, XCircle } from "lucide-react";
@@ -21,6 +22,8 @@ export interface Exercise {
   answer: string;
   hint?: string;
   explanation?: string;
+  /** Mini-exercice de code (éditeur + exécution). Absent : reconnu automatiquement d'après l'énoncé. */
+  code?: boolean;
 }
 
 export interface Lesson {
@@ -692,6 +695,7 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
                                 className="w-full p-2 border border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
                                 placeholder="Indice (optionnel)"
                               />
+                              <CodeModeSwitch exercise={ex} onChange={(code) => updateExercise(chapter.id, lesson.id, ex.id, { code })} />
                             </div>
                           ))}
                           <GlassButton

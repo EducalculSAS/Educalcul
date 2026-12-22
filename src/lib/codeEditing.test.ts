@@ -31,6 +31,8 @@ describe("isCodeQuestion", () => {
   it("reconnaît une demande de code", () => {
     expect(isCodeQuestion("Écris un programme Python qui affiche 3.")).toBe(true);
     expect(isCodeQuestion("Quelle instruction Python ajoute 1 à y ?", "z = y + 1")).toBe(true);
+    expect(isCodeQuestion("Écris une boucle qui multiplie par $3$ chaque élément de la liste.")).toBe(true);
+    expect(isCodeQuestion("Écris un script pour dessiner un triangle.")).toBe(true);
   });
   it("laisse le clavier maths aux autres questions", () => {
     expect(isCodeQuestion("Résous $2x = 4$.", "x = 2")).toBe(false);

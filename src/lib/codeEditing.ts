@@ -63,13 +63,18 @@ export function applyCodeKey(state: CodeEdit, key: string, shift = false): CodeE
   return null;
 }
 
-/** La question demande-t-elle d'écrire du code ? (le clavier mathématique n'y sert à rien) */
+/** La question demande-t-elle d'écrire du code ? L'admin peut forcer le choix, mini-exercice par mini-exercice. */
 export function isCodeQuestion(question: string, answer = ""): boolean {
   const q = question.replace(/<[^>]+>/g, " ");
-  if (/(^|\n)\s*(def |for \w+ in |while .+:|if .+:|return |print\(|import |from \w+ import )|=\s*(int\(|float\()?input\(/.test(answer)) return true;
-  if (!/```|python|\bdef \w|print\(|input\(|range\(|algorithme|\bscript\b/i.test(q)) return false;
-  return /(écris|écrire|complète|compléter|propose|rédige|corrige|modifie|donne)[^.?!]{0,80}(programme|code|fonction|script|algorithme|instruction|ligne|boucle|condition)/i.test(q)
-    || /^\s*[a-zA-Z_]\w*\s*(\+|-|\*)?=[^=]/.test(answer);
+  const a = answer.replace(/<[^>]+>/g, "\n");
+  if (/(^|\n)\s*(def |for \w+ in |while .+:|if .+:|print\(|import |from \w+ import )|=\s*(int\(|float\()?input\(/.test(a)) return true;
+  // « Programme de calcul » (maths) et les réponses à rédiger en français ne sont pas du code.
+  if (/programme de calcul|en français|décri[st]|les étapes/i.test(q)) return false;
+  const verb = "(écris|écrire|complète|compléter|propose|rédige|corrige|modifie)";
+  if (new RegExp(`${verb}[^.?!:]{0,60}(programme|script|algorithme|\\bcode\\b|boucle|fonction python|instruction conditionnelle)`, "i").test(q)) return true;
+  if (!/```|python|\bdef \w|print\(|input\(|range\(/i.test(q)) return false;
+  return new RegExp(`${verb}|donne|quelle (instruction|ligne)`, "i").test(q) && /instruction|ligne|fonction|condition|programme|code/i.test(q)
+    || /^\s*[a-zA-Z_]\w*\s*(\+|-|\*)?=[^=]/.test(a);
 }
 
 const TOKENS = /(#.*)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|\b(def|return|if|elif|else|for|while|in|not|and|or|import|from|as|break|continue|pass|class|True|False|None)\b|\b(print|input|range|int|float|str|len|abs|round|min|max|sum|sqrt|randint)\b|(\b\d+(?:\.\d+)?\b)/g;

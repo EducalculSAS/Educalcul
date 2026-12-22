@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import CodeModeSwitch from "./CodeModeSwitch";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -311,6 +312,7 @@ export default function LessonContentEditor({
                   className="w-full p-2 border border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
                   placeholder="Indice (optionnel)"
                 />
+                <CodeModeSwitch exercise={block.exercise} onChange={(code) => updateBlock(block.id, { exercise: { ...block.exercise!, code } })} />
               </div>
             )}
           </div>

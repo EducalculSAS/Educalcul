@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { IndentDecrease, IndentIncrease, Play } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { applyCodeKey, highlightPython, shiftLines, type CodeEdit } from "@/lib/codeEditing";
@@ -8,7 +8,12 @@ import { runPython, type PythonRun } from "@/lib/pyodideInteractive";
 
 /** Symboles pénibles à trouver sur un clavier de téléphone. */
 const KEYS = [":", "(", ")", "=", '"', "+", "-", "*", "/", "<", ">", "[", "]", "_"];
-const TEXT = "m-0 whitespace-pre font-mono text-[16px] leading-6 py-3 pl-2 pr-6";
+/** En style direct : la typographie des cours (.prose) et les règles globales ne doivent pas décaler les numéros,
+ * le calque coloré et le curseur les uns par rapport aux autres. */
+const TEXT: CSSProperties = {
+  margin: 0, padding: "12px 24px 12px 8px", border: 0, whiteSpace: "pre", letterSpacing: "normal", fontWeight: 400,
+  fontFamily: 'ui-monospace, "SFMono-Regular", Menlo, monospace', fontSize: 16, lineHeight: "24px",
+};
 
 /** Petit éditeur de code : numéros de ligne, couleurs, indentation automatique, touches utiles et exécution. */
 export default function CodeEditor({ value, onChange, disabled, starter = "", language = "python", ariaLabel = "Ton code", tall, onRun, footer }: {
@@ -79,12 +84,12 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
       </div>
 
       <div className={`flex overflow-y-auto ${tall ? "flex-1 min-h-0 items-start" : "max-h-[60vh]"}`}>
-        <div aria-hidden="true" className="select-none shrink-0 w-9 py-3 pr-2 text-right font-mono text-[13px] leading-6 text-white/30">
-          {Array.from({ length: Math.max(lines, tall ? 30 : 10) }, (_, i) => <div key={i}>{i + 1}</div>)}
+        <div aria-hidden="true" className="select-none shrink-0 w-9 text-right text-white/30" style={{ ...TEXT, padding: "12px 8px 12px 0" }}>
+          {Array.from({ length: Math.max(lines, tall ? 30 : 10) }, (_, i) => <div key={i} style={{ height: 24 }}>{i + 1}</div>)}
         </div>
         <div className="flex-1 min-w-0 overflow-x-auto">
           <div className="relative w-max min-w-full min-h-[264px]">
-            <pre aria-hidden="true" className={`${TEXT} bg-transparent text-[#e8eefb] pointer-events-none`} style={{ background: "transparent" }} dangerouslySetInnerHTML={{ __html: highlightPython(code) + "\n" }} />
+            <pre aria-hidden="true" className="text-[#e8eefb] pointer-events-none" style={{ ...TEXT, background: "transparent" }} dangerouslySetInnerHTML={{ __html: highlightPython(code) + "\n" }} />
             <textarea
               ref={area}
               value={code}
@@ -99,8 +104,8 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
                 e.preventDefault();
                 commit(next);
               }}
-              className={`${TEXT} absolute inset-0 w-full h-full resize-none overflow-hidden bg-transparent border-0 outline-none`}
-              style={{ color: "transparent", caretColor: "#fff", background: "transparent", WebkitTextFillColor: "transparent" }}
+              className="absolute inset-0 w-full h-full resize-none overflow-hidden outline-none"
+              style={{ ...TEXT, color: "transparent", caretColor: "#fff", background: "transparent", WebkitTextFillColor: "transparent" }}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"

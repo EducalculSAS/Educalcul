@@ -12,7 +12,7 @@ import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
-import { judgeRun } from "@/lib/judgeCode";
+import { judgeRun, plainCode } from "@/lib/judgeCode";
 import { runPython, type PythonRun } from "@/lib/pyodideInteractive";
 import DrawingCanvas from "@/components/DrawingCanvas";
 import MathInput from "@/components/MathInput";
@@ -303,7 +303,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
           const isGrading = s.status === "grading";
           const isUnavailable = s.status === "unavailable";
           // Mini-exercice de code : la consigne et l'éditeur, sans clavier maths ni dessin.
-          const codey = isCodeQuestion(ex.question, ex.answer);
+          const codey = ex.code ?? isCodeQuestion(ex.question, ex.answer);
 
           return (
             <div
@@ -387,7 +387,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                             {isRevealed && (
                               <div className="mt-2 text-xs font-semibold text-white/70">
                                 Une solution possible
-                                <pre className="m-0 mt-1 rounded-lg bg-[#0b1424] p-3 font-mono text-sm font-normal text-[#e8eefb] whitespace-pre overflow-x-auto">{ex.answer}</pre>
+                                <pre className="m-0 mt-1 rounded-lg bg-[#0b1424] p-3 font-mono text-sm font-normal text-[#e8eefb] whitespace-pre overflow-x-auto">{plainCode(ex.answer)}</pre>
                               </div>
                             )}
                           </>
