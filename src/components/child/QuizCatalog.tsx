@@ -1,6 +1,7 @@
 "use client";
 
 import { compareDisplayOrder } from "@/lib/contentOrder";
+import { quizThumbnailSrc } from "@/lib/quizThumbnail";
 import { useState } from "react";
 import { useSubscription } from "@/lib/useSubscription";
 import { isDifficultyAllowed } from "@/lib/difficultyAccess";
@@ -42,7 +43,7 @@ export default function QuizCatalog({
       title={quiz.title}
       courseTitle={quiz.courses?.title}
       description={quiz.description || "Relève ce défi pour prouver tes compétences."}
-      thumbnailSrc={quiz.thumbnail_filename ? `/uploads/quiz_thumbnails/${quiz.thumbnail_filename}` : undefined}
+      thumbnailSrc={quizThumbnailSrc(quiz.thumbnail_filename)}
       thumbnailBgClass="bg-[var(--greek-blue)]/10"
       difficultyLevel={quiz.difficulty_level}
       progress={quizProgress[quiz.id]}

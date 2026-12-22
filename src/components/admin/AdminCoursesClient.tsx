@@ -263,6 +263,7 @@ export default function AdminCoursesClient({
         description: course.description || "",
         subject: course.subject || "Algèbre",
         level: course.level || "6eme",
+        thumbnail_url: course.thumbnail_url || null,
         estimated_time: course.estimated_time,
         difficulty_level: course.difficulty_level ?? null,
         content_json: course.content_json || [],

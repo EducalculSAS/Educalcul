@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
 import Emblem3D from "@/components/Emblem3D";
+import { quizThumbnailSrc } from "@/lib/quizThumbnail";
 import { XCircle, ImageIcon, Eye, Loader2 } from "lucide-react";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import CourseSelect from "@/components/admin/CourseSelect";
@@ -101,7 +102,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
                 {formData.thumbnail_filename ? (
                   <div className="relative w-full h-20 bg-gray-100 rounded-lg overflow-hidden border border-[rgba(197,161,72,0.25)] mb-2">
                     <img
-                      src={`/uploads/quiz_thumbnails/${formData.thumbnail_filename}`}
+                      src={quizThumbnailSrc(formData.thumbnail_filename)}
                       alt="Aperçu"
                       className="w-full h-full object-cover"
                     />
