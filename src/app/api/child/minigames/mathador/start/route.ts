@@ -6,6 +6,8 @@ import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { checkMinigamesAccess } from "@/lib/checkSubscription";
 import { generateMathadorPuzzle, mathadorPuzzleSignature } from "@/lib/minigames/mathador";
 
+import { alreadyCompletedToday, closeOpenSessions } from "@/lib/minigames/oncePerDay";
+
 const RECENT_TIRAGES_TO_AVOID = 15;
 import { gradeLevelToMinigameCode } from "@/lib/minigames/levels";
 
@@ -41,16 +43,7 @@ export async function POST(req: Request) {
     // Une seule partie de Mathador par jour, comme les jeux à paliers —
     // évite d'épuiser trop vite la réserve de tirages "jamais rejoués
     // récemment" (RECENT_TIRAGES_TO_AVOID) en rejouant en boucle.
-    const today = new Date().toISOString().slice(0, 10);
-    const { data: alreadyPlayedToday } = await supabaseAdmin
-      .from("minigame_sessions")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("game_type", "mathador")
-      .eq("status", "completed")
-      .gte("created_at", `${today}T00:00:00.000Z`)
-      .maybeSingle();
-    if (alreadyPlayedToday) {
+    if (await alreadyCompletedToday(user.id, "mathador")) {
       return NextResponse.json({ error: "Tu as déjà fait Mathador aujourd'hui, reviens demain !" }, { status: 400 });
     }
 
@@ -73,6 +66,7 @@ export async function POST(req: Request) {
 
     const puzzle = generateMathadorPuzzle(200, avoidSignatures);
 
+    await closeOpenSessions(user.id, "mathador");
     const { data: session, error } = await supabaseAdmin
       .from("minigame_sessions")
       .insert({

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
+import { alreadyCompletedToday } from "@/lib/minigames/oncePerDay";
 import { verifyMathadorSolution, type MathadorStep } from "@/lib/minigames/mathador";
 
 /** Termine une partie de Mathador : rejoue et vérifie la séquence d'étapes
@@ -41,6 +42,10 @@ export async function POST(
     }
     if (session.status !== "in_progress") {
       return NextResponse.json({ error: "Cette partie est déjà terminée." }, { status: 400 });
+    }
+
+    if (await alreadyCompletedToday(user.id, "mathador")) {
+      return NextResponse.json({ error: "Tu as déjà fait Mathador aujourd'hui, reviens demain !" }, { status: 400 });
     }
 
     const { numbers, target, maxScore } = session.content_json as { numbers: number[]; target: number; maxScore?: number };

@@ -6,6 +6,7 @@ import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { checkMinigamesAccess, getUserFeatures } from "@/lib/checkSubscription";
 import { gradeLevelToPalier } from "@/lib/minigames/levels";
 import { getGameTypeConfig, type MinigameType } from "@/lib/minigames/gameTypes";
+import { alreadyCompletedToday, closeOpenSessions } from "@/lib/minigames/oncePerDay";
 import { correctSheet, type SheetQuestion } from "@/lib/minigames/correction";
 
 function todayStr(): string {
@@ -57,15 +58,7 @@ export async function startDailyGameSession(gameType: MinigameType, req: Request
 
     // Une seule partie par jour et par jeu — le contenu est le même pour
     // tout le monde du palier, pas question de le rejouer.
-    const { data: alreadyPlayed } = await supabaseAdmin
-      .from("minigame_sessions")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("game_type", gameType)
-      .eq("status", "completed")
-      .gte("created_at", `${today}T00:00:00.000Z`)
-      .maybeSingle();
-    if (alreadyPlayed) {
+    if (await alreadyCompletedToday(user.id, gameType)) {
       return NextResponse.json({ error: "Tu as déjà fait ce mini-jeu aujourd'hui, reviens demain." }, { status: 400 });
     }
 
@@ -96,6 +89,7 @@ export async function startDailyGameSession(gameType: MinigameType, req: Request
       return NextResponse.json({ error: "Fiche vide." }, { status: 404 });
     }
 
+    await closeOpenSessions(user.id, gameType);
     const { data: session, error } = await supabaseAdmin
       .from("minigame_sessions")
       .insert({
@@ -155,6 +149,11 @@ export async function submitDailyGameSession(gameType: MinigameType, sessionId: 
     if (session.user_id !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     if (session.status !== "in_progress") {
       return NextResponse.json({ error: "Cette partie est déjà terminée." }, { status: 400 });
+    }
+
+    // Vérifié aussi à la remise : deux parties ouvertes en même temps ne comptent qu'une fois.
+    if (await alreadyCompletedToday(user.id, gameType)) {
+      return NextResponse.json({ error: "Tu as déjà fait ce mini-jeu aujourd'hui, reviens demain." }, { status: 400 });
     }
 
     const { sheetIds, questionCount } = session.content_json as { sheetIds: string[]; questionCount: number };
