@@ -4,6 +4,7 @@ import { hasCaliaClasseAccess } from "@/lib/checkSubscription";
 import { generateStructuredContentWithSchema, runInteractive } from "@/lib/llm";
 import { caliaClasseTurnSchema } from "@/lib/ai/schemas";
 import { SCHOOL_LEVEL_GROUPS } from "@/lib/constants";
+import { answerRefusal, asksForAnswer, NO_ANSWER_RULE } from "@/lib/calia/answerGuard";
 import { getCaliaStudentContext } from "@/lib/calia/studentProfile";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -84,6 +85,8 @@ MISE EN SCÈNE ("actions" : liste ordonnée de 0 à 5 gestes ; atSentence = num�
 - ask_student_to_write : demande à l'élève d'écrire sa réponse au tableau (clavier ou dessin). Tu reçois ensuite "(L'eleve a ecrit au tableau : ...)" ; vérifie-le comme une réponse normale. Une lecture de dessin est imparfaite : si elle semble incohérente, demande à l'élève de confirmer à l'oral.
 - next_lesson : passe RÉELLEMENT à la leçon suivante (l'affichage change). Seulement quand la leçon actuelle est terminée. Au tour suivant, la leçon affichée sera la nouvelle. prev_lesson : leçon précédente. goto_lesson : leçon n° targetIndex de courseOutline (à partir de 1). Pour ces trois gestes, targetKind/latex/label restent null (targetIndex null aussi sauf goto_lesson).
 - Si aucun geste n'est utile, actions vaut [].
+
+${NO_ANSWER_RULE}
 
 Réponds UNIQUEMENT avec le JSON demandé, jamais de texte hors de ce format.`;
 
@@ -282,6 +285,11 @@ export async function POST(req: Request) {
     const { lessonOutline, lessonScript, courseContext, liveExerciseDraft, history, studentMessage } = body;
     if (!Array.isArray(lessonOutline) || typeof studentMessage !== "string" || !studentMessage.trim()) {
       return NextResponse.json({ error: "lessonOutline et studentMessage sont requis" }, { status: 400 });
+    }
+
+    // Demande franche de la réponse (dite ou écrite au tableau) : refus écrit d'avance, sans appeler l'IA.
+    if (turnKind(studentMessage) === "student" && asksForAnswer(studentMessage)) {
+      return NextResponse.json({ say: answerRefusal(Array.isArray(history) ? Math.floor(history.length / 2) : 0), actions: [] });
     }
 
     // Fil de la leçon (ordre de lecture). Un ancien client qui n'envoie que le plan est servi comme avant.

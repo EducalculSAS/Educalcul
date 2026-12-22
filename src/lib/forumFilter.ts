@@ -16,7 +16,7 @@ const LEET: Record<string, string> = { "0": "o", "@": "a", "4": "a", "1": "i", "
  * Texte ramené à une forme comparable : écritures « fantaisie » (gras mathématique, pleine chasse, lettres cerclées)
  * remises en lettres simples, caractères invisibles et balises retirés, sans accents, en minuscules.
  */
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text
     .normalize("NFKD")
     .replace(/[\p{Diacritic}\p{Mark}\p{Cf}]/gu, "")
@@ -26,7 +26,7 @@ function normalize(text: string): string {
 }
 
 /** Chiffres et signes utilisés comme lettres, seulement dans les suites de caractères qui contiennent une lettre. */
-function unleet(text: string): string {
+export function unleet(text: string): string {
   return text
     .replace(/\$(?=[a-z@0134579]{2})|(?<=[a-z])\$(?=[a-z])/g, "s") // « $alope » ; « $y = ky$ » reste une formule
     .replace(/[a-z0-9@|]+/g, (w) => (/[a-z]/.test(w) ? w.replace(/[0@41|3579]/g, (c) => LEET[c] ?? c) : w))
@@ -40,7 +40,7 @@ const stripFormulas = (s: string) => s.replace(/\bas pd\b|\bpd\.(?=[a-z_])/g, " 
  * Dans les seuls mots étirés (trois fois la même lettre ou plus), les répétitions sont ramenées à une seule
  * (« connnnard » → « conard »). Un mot écrit normalement n'est jamais touché : « succès » ne devient pas une insulte.
  */
-const squeeze = (s: string) => s.replace(/[a-z]+/g, (w) => (/(.)\1\1/.test(w) ? w.replace(/(.)\1+/g, "$1") : w));
+export const squeeze = (s: string) => s.replace(/[a-z]+/g, (w) => (/(.)\1\1/.test(w) ? w.replace(/(.)\1+/g, "$1") : w));
 
 const INSULTS = [
   "connard", "connasse", "conard", "conasse", "con", "conne", "salope", "salaud", "pute", "putain", "encule", "enculer",
