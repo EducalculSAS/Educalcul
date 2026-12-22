@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
 import DifficultyBadge from "@/components/DifficultyBadge";
+import { quizThumbnailSrc } from "@/lib/quizThumbnail";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import FolderEmblem from "@/components/child/FolderEmblem";
 import Emblem3D from "@/components/Emblem3D";
@@ -182,7 +183,7 @@ export default function QuizGrid(props: QuizGridProps) {
             <div className="relative h-40 bg-gray-100">
               {quiz.thumbnail_filename ? (
                 <img
-                  src={`/uploads/quiz_thumbnails/${quiz.thumbnail_filename}`}
+                  src={quizThumbnailSrc(quiz.thumbnail_filename)}
                   alt={quiz.title}
                   className="w-full h-full object-cover"
                   onError={(e) => {

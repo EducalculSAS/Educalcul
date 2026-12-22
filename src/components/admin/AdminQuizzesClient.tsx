@@ -225,8 +225,7 @@ export default function AdminQuizzesClient({
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Upload failed");
 
-      const filename = result.url.split("/").pop();
-      setFormData((prev) => ({ ...prev, thumbnail_filename: filename }));
+      setFormData((prev) => ({ ...prev, thumbnail_filename: result.url }));
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "Erreur upload inconnue";
