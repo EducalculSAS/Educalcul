@@ -598,7 +598,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
 
   return (
     <LessonMemoryContext.Provider value={memory}>
-    <div className="flex h-full bg-white overflow-hidden border border-[var(--greek-gold)] relative">
+    <div className="flex h-full bg-white overflow-clip border border-[var(--greek-gold)] relative">
       {/* Sidebar - Chapter Navigation */}
       <div
         className={`absolute inset-y-0 left-0 z-30 bg-[var(--greek-cream)] border-r border-[var(--greek-gold)] flex flex-col transition-all duration-300 ease-in-out md:relative md:inset-auto md:z-auto ${sidebarOpen ? "translate-x-0 w-[88vw] max-w-sm md:w-80 md:max-w-none lg:w-96" : "-translate-x-full md:translate-x-0 w-[88vw] max-w-sm md:w-0 md:overflow-hidden md:border-r-0"}`}
@@ -660,7 +660,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-white relative">
+      <div className="flex-1 flex flex-col h-full min-w-0 overflow-clip bg-white relative">
         {/* Header */}
         <div className="h-12 md:h-14 border-b border-[var(--greek-gold)] flex items-center px-3 md:px-4 gap-1.5 md:gap-2 bg-[var(--greek-cream)] shrink-0 z-10">
           {/* Flèche retour */}

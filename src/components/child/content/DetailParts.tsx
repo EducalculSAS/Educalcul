@@ -33,8 +33,8 @@ export function FullscreenViewer({ isPreview, onClose, children }: {
 }) {
   const close = () => { if (isPreview) { window.close(); } else { onClose(); } };
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] z-50 bg-white flex flex-col overflow-hidden">
-      <div className="flex-1 overflow-hidden">
+    <div className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] z-50 bg-white flex flex-col overflow-clip">
+      <div className="flex-1 min-h-0 overflow-clip">
         <FullscreenCloseContext.Provider value={close}>{children}</FullscreenCloseContext.Provider>
       </div>
     </div>

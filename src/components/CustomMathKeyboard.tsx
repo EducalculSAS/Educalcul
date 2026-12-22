@@ -74,6 +74,17 @@ const DEFAULT_STYLE: Required<MathKeyboardStyle> = {
   accent: "#0f1e3a",
 };
 
+/** Mode sombre : remplace les couleurs claires (y compris celles réglées en admin), sinon les onglets écrits en clair
+ * se retrouvaient sur un fond clair, illisibles. */
+const DARK_STYLE: Required<MathKeyboardStyle> = {
+  bg: "rgba(10, 16, 32, 0.92)",
+  keyBg: "rgba(255, 255, 255, 0.14)",
+  keyText: "#eef2fa",
+  keyActiveBg: "#c5a148",
+  keyActiveText: "#0f1e3a",
+  accent: "#2b5199",
+};
+
 interface CustomMathKeyboardProps {
   config: MathKeyboardConfig;
   visible: boolean;
@@ -121,7 +132,10 @@ export default function CustomMathKeyboard({
   embedded,
   initialTabId,
 }: CustomMathKeyboardProps) {
-  const style = { ...DEFAULT_STYLE, ...(config.style || {}) };
+  // Lu à chaque ouverture : le clavier n'est rendu que dans le navigateur, à la demande.
+  const dark = typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark";
+  const style = dark ? DARK_STYLE : { ...DEFAULT_STYLE, ...(config.style || {}) };
+  const sideKeyBg = dark ? "rgba(255, 255, 255, 0.08)" : "rgba(255,255,255,0.35)";
   const tabs = config.tabs?.length ? config.tabs : [{ id: "num", label: "123", rows: [] }];
   const startTab = () => (initialTabId && tabs.some((t) => t.id === initialTabId) ? initialTabId : defaultTabId(tabs));
   const [activeTabId, setActiveTabId] = useState(startTab);
@@ -241,8 +255,8 @@ export default function CustomMathKeyboard({
         className="w-full overflow-hidden pointer-events-auto backdrop-blur-[24px] backdrop-saturate-[1.4] border-t relative"
         style={{
           background: style.bg,
-          borderColor: "rgba(255,255,255,0.4)",
-          boxShadow: "0 -8px 32px rgba(15,30,58,0.18), 0 1px 0 rgba(255,255,255,0.6) inset",
+          borderColor: dark ? "rgba(197,161,72,0.3)" : "rgba(255,255,255,0.4)",
+          boxShadow: dark ? "0 -8px 32px rgba(0,0,0,0.5)" : "0 -8px 32px rgba(15,30,58,0.18), 0 1px 0 rgba(255,255,255,0.6) inset",
           paddingBottom: embedded ? undefined : "max(0.5rem, env(safe-area-inset-bottom))",
           transform: visible && !closing ? "translateY(0)" : "translateY(110%)",
           transition: "transform 220ms cubic-bezier(0.34, 1.1, 0.64, 1)",
@@ -251,7 +265,7 @@ export default function CustomMathKeyboard({
         {/* Surlignage spéculaire du haut, façon verre épais */}
         <div
           className="absolute inset-x-0 top-0 h-px"
-          style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent)" }}
+          style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent)", opacity: dark ? 0.15 : 1 }}
         />
 
         {/* Onglets — vrai slider "liquid glass" (même GlassSegmentedControl que
@@ -298,7 +312,7 @@ export default function CustomMathKeyboard({
                         onClick={() => setShiftOn((v) => !v)}
                         className="flex-[1.4] h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
                         style={{
-                          background: shiftOn ? style.accent : "rgba(255,255,255,0.35)",
+                          background: shiftOn ? style.accent : sideKeyBg,
                           color: shiftOn ? "#fff" : style.keyText,
                         }}
                       >
@@ -319,7 +333,7 @@ export default function CustomMathKeyboard({
                           style={{
                             background: style.keyBg,
                             color: style.keyText,
-                            boxShadow: "0 1px 2px rgba(15,30,58,0.08), 0 1px 0 rgba(255,255,255,0.7) inset",
+                            boxShadow: dark ? "0 1px 2px rgba(0,0,0,0.4)" : "0 1px 2px rgba(15,30,58,0.08), 0 1px 0 rgba(255,255,255,0.7) inset",
                             fontFamily: "var(--font-display)",
                           }}
                         >
@@ -336,7 +350,7 @@ export default function CustomMathKeyboard({
                         onPointerDown={(e) => e.preventDefault()}
                         onClick={() => onKey({ label: "⌫", cmd: "deleteBackward" })}
                         className="flex-[1.4] h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
-                        style={{ background: "rgba(255,255,255,0.35)", color: style.keyText }}
+                        style={{ background: sideKeyBg, color: style.keyText }}
                       >
                         <Delete className="w-4 h-4" />
                       </button>
@@ -355,7 +369,7 @@ export default function CustomMathKeyboard({
                         style={{
                           background: style.keyBg,
                           color: style.keyText,
-                          boxShadow: "0 1px 2px rgba(15,30,58,0.08), 0 1px 0 rgba(255,255,255,0.7) inset",
+                          boxShadow: dark ? "0 1px 2px rgba(0,0,0,0.4)" : "0 1px 2px rgba(15,30,58,0.08), 0 1px 0 rgba(255,255,255,0.7) inset",
                           fontFamily: "var(--font-display)",
                         }}
                       >
@@ -377,7 +391,7 @@ export default function CustomMathKeyboard({
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => onKey({ label: "←", cmd: "moveToPreviousChar" })}
               className="flex-1 h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
-              style={{ background: "rgba(255,255,255,0.35)", color: style.keyText }}
+              style={{ background: sideKeyBg, color: style.keyText }}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -387,7 +401,7 @@ export default function CustomMathKeyboard({
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => onKey({ label: "→", cmd: "moveToNextChar" })}
               className="flex-1 h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
-              style={{ background: "rgba(255,255,255,0.35)", color: style.keyText }}
+              style={{ background: sideKeyBg, color: style.keyText }}
             >
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -409,7 +423,7 @@ export default function CustomMathKeyboard({
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => onKey({ label: "⌫", cmd: "deleteBackward" })}
                 className="flex-1 h-11 rounded-xl flex items-center justify-center transition-transform duration-100 active:scale-90"
-                style={{ background: "rgba(255,255,255,0.35)", color: style.keyText }}
+                style={{ background: sideKeyBg, color: style.keyText }}
               >
                 <Delete className="w-4 h-4" />
               </button>

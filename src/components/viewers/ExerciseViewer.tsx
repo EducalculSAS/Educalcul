@@ -406,7 +406,7 @@ export default function ExerciseViewer({
   }
 
   return (
-    <div className="relative flex flex-col h-full bg-white overflow-hidden border border-[var(--greek-gold)]">
+    <div className="relative flex flex-col h-full bg-white overflow-clip border border-[var(--greek-gold)]">
       {/* Header */}
       <div className="bg-[var(--greek-cream)] border-b border-[var(--greek-gold)] px-3 py-2 md:px-6 md:py-4 flex items-center gap-3 justify-between shrink-0">
         <div className="flex items-center gap-3">

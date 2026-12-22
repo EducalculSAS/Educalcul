@@ -539,7 +539,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   }
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden border border-[var(--greek-gold)]" id="quiz-content-container">
+    <div className="flex flex-col h-full bg-white overflow-clip border border-[var(--greek-gold)]" id="quiz-content-container">
       {/* Header with Progress Bar */}
       <div className="bg-[var(--greek-cream)] border-b border-[var(--greek-gold)] shrink-0">
         <div className="px-3 py-2 md:px-6 md:py-4 flex items-center justify-between gap-4">
