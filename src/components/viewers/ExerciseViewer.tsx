@@ -432,7 +432,7 @@ export default function ExerciseViewer({
       <div
         id="exercise-content-container"
         ref={mainScrollRef}
-        className={`flex-1 overflow-y-auto p-3 md:p-5 bg-white/50 transition-opacity duration-200 ${contentVisible ? "opacity-100" : "opacity-0"}`}
+        className={`flex-1 overflow-y-auto overscroll-contain p-3 md:p-5 bg-white/50 transition-opacity duration-200 ${contentVisible ? "opacity-100" : "opacity-0"}`}
       >
         <div
           className={`${currentScreen.layout === "problem" ? "max-w-6xl" : "max-w-4xl"} mx-auto space-y-8 pb-20 transition-[padding-bottom] duration-200`}

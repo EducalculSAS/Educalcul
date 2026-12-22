@@ -716,7 +716,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
         </div>
 
         {/* Content Viewer */}
-        <div ref={mainScrollRef} className={`flex-1 overflow-y-auto bg-white scroll-smooth transition-opacity duration-300 ${isRendering ? 'opacity-0' : 'opacity-100'}`}>
+        <div ref={mainScrollRef} className={`flex-1 overflow-y-auto overscroll-contain bg-white scroll-smooth transition-opacity duration-300 ${isRendering ? 'opacity-0' : 'opacity-100'}`}>
           <div
             className="max-w-5xl mx-auto px-4 pt-3 pb-28 md:px-8 md:py-10 transition-[padding-bottom] duration-200"
             style={mathKeyboardOpen ? { paddingBottom: "380px" } : undefined}

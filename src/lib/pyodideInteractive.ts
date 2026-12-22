@@ -6,6 +6,8 @@
  * page (cout de demarrage eleve, ~1-3s).
  */
 
+import { applyCodeKey } from "@/lib/codeEditing";
+
 declare global {
   interface Window {
     loadPyodide?: (opts?: { indexURL?: string }) => Promise<PyodideInterface>;
@@ -62,6 +64,27 @@ async function getPyodide(): Promise<PyodideInterface> {
   return pyodidePromise;
 }
 
+/** Exécute du Python et renvoie ce qu'il affiche (ou le message d'erreur). */
+export async function runPython(code: string): Promise<{ text: string; failed: boolean }> {
+  let pyodide: PyodideInterface;
+  try {
+    pyodide = await getPyodide();
+  } catch (err) {
+    return { text: `Erreur de chargement : ${err instanceof Error ? err.message : String(err)}`, failed: true };
+  }
+  const lines: string[] = [];
+  pyodide.setStdout({ batched: (msg) => lines.push(msg) });
+  pyodide.setStderr({ batched: (msg) => lines.push(msg) });
+  try {
+    await pyodide.runPythonAsync(INPUT_PRELUDE);
+    const result = await pyodide.runPythonAsync(code);
+    if (result !== undefined && result !== null && lines.length === 0) lines.push(String(result));
+    return { text: lines.length ? lines.join("\n") : "(aucune sortie)", failed: false };
+  } catch (err) {
+    return { text: (lines.length ? lines.join("\n") + "\n" : "") + String(err), failed: true };
+  }
+}
+
 function wireAlgoSandbox(figure: HTMLElement) {
   const button = figure.querySelector<HTMLButtonElement>(".algo-sandbox-run");
   const textarea = figure.querySelector<HTMLTextAreaElement>(".algo-sandbox-code");
@@ -78,35 +101,28 @@ function wireAlgoSandbox(figure: HTMLElement) {
   const fit = () => { textarea.style.height = "auto"; textarea.style.height = `${textarea.scrollHeight}px`; };
   fit();
   textarea.addEventListener("input", fit);
+  // Même aide à l'indentation que dans les exercices.
+  textarea.autocapitalize = "off";
+  textarea.setAttribute("autocorrect", "off");
+  textarea.addEventListener("keydown", (e) => {
+    if (textarea.readOnly || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const next = applyCodeKey({ value: textarea.value, start: textarea.selectionStart, end: textarea.selectionEnd }, e.key, e.shiftKey);
+    if (!next) return;
+    e.preventDefault();
+    textarea.value = next.value;
+    textarea.setSelectionRange(next.start, next.end);
+    fit();
+  });
 
   button.addEventListener("click", async () => {
     button.disabled = true;
     button.textContent = "Exécution…";
-    try {
-      const pyodide = await getPyodide();
-      const lines: string[] = [];
-      pyodide.setStdout({ batched: (msg) => lines.push(msg) });
-      pyodide.setStderr({ batched: (msg) => lines.push(msg) });
-      try {
-        await pyodide.runPythonAsync(INPUT_PRELUDE);
-        const result = await pyodide.runPythonAsync(textarea.value);
-        if (result !== undefined && result !== null && lines.length === 0) {
-          lines.push(String(result));
-        }
-        output.textContent = lines.length ? lines.join("\n") : "(aucune sortie)";
-        output.classList.remove("algo-sandbox-output-error");
-      } catch (err) {
-        output.textContent = (lines.length ? lines.join("\n") + "\n" : "") + String(err);
-        output.classList.add("algo-sandbox-output-error");
-      }
-    } catch (err) {
-      output.textContent = `Erreur de chargement : ${err instanceof Error ? err.message : String(err)}`;
-      output.classList.add("algo-sandbox-output-error");
-    } finally {
-      button.disabled = false;
-      button.textContent = label;
-      output.hidden = false;
-    }
+    const { text, failed } = await runPython(textarea.value);
+    output.textContent = text;
+    output.classList.toggle("algo-sandbox-output-error", failed);
+    output.hidden = false;
+    button.disabled = false;
+    button.textContent = label;
   });
 }
 

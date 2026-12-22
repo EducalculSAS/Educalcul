@@ -4,7 +4,9 @@ import { answerText, type AnswerMap, type AnswerValue } from "@/types/answers";
 import LoaderDots from "@/components/LoaderDots";
 import type { InlineTextState } from "@/components/viewers/blocks/inlineText";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
-import { Keyboard, Pencil, Sparkles } from "lucide-react";
+import { Keyboard, Code2, Pencil, Sparkles } from "lucide-react";
+import CodeEditor from "@/components/viewers/CodeEditor";
+import { isCodeQuestion } from "@/lib/codeEditing";
 import DrawingCanvas from "@/components/DrawingCanvas";
 import MathInput, { type MathInputHandle } from "@/components/MathInput";
 import GlassButton from "@/components/ui/GlassButton";
@@ -29,6 +31,12 @@ type TextInputAnswerProps = {
 
 export default function TextInputAnswer(props: TextInputAnswerProps) {
   const { blockModes, block, setBlockModes, isSubmitted, inlineResolved, answer, handleBlockAnswerChange, answers, mathfieldRefs, isCorrect, inline, exercise, verifyTextBlock } = props;
+  // Question sur du code : éditeur de code par défaut, le clavier maths reste au choix.
+  const codey = isCodeQuestion(block.content || "");
+  const chosen = blockModes[block.id] as string | undefined;
+  const view = chosen === "draw" ? "draw" : codey && chosen !== "text" ? "code" : "text";
+  const written = answerText(answers[block.id]);
+
   return (
     <div className="flex flex-col gap-2" data-exercise-answer-block>
     {/* Mode Toggle */}
@@ -36,6 +44,7 @@ export default function TextInputAnswer(props: TextInputAnswerProps) {
       <GlassSegmentedControl
         size="sm"
         options={[
+          ...(codey ? [{ id: "code", label: <span className="flex items-center gap-1"><Code2 className="w-3 h-3" /> Code</span> }] : []),
           {
             id: "text",
             label: (
@@ -53,7 +62,7 @@ export default function TextInputAnswer(props: TextInputAnswerProps) {
             ),
           },
         ]}
-        value={blockModes[block.id] || "text"}
+        value={view}
         onChange={(mode) =>
           setBlockModes((prev) => ({
             ...prev,
@@ -63,7 +72,13 @@ export default function TextInputAnswer(props: TextInputAnswerProps) {
       />
     </div>
   
-    {blockModes[block.id] === "draw" ? (
+    {view === "code" ? (
+      <CodeEditor
+        disabled={isSubmitted || inlineResolved}
+        value={written.startsWith("data:image") ? "" : written}
+        onChange={(code) => handleBlockAnswerChange(block.id, code)}
+      />
+    ) : view === "draw" ? (
       <DrawingCanvas
         disabled={isSubmitted || inlineResolved}
         initialData={typeof answer === "string" ? answer : undefined}

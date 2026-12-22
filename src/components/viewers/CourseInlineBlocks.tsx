@@ -6,10 +6,12 @@ import { renderLatexInHTML } from "@/lib/katexLoader";
 import { renderMathGraphPlaceholders } from "@/lib/mathGraph";
 import { useState, useEffect, useRef, useContext } from "react";
 import { LessonMemoryContext, type LessonMemory } from "@/components/viewers/lessonMemory";
-import { PencilLine, Lightbulb, Keyboard, Pencil } from "lucide-react";
+import { PencilLine, Code2, Lightbulb, Keyboard, Pencil } from "lucide-react";
 import { fetchMiniComment } from "@/lib/miniComment";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
+import CodeEditor from "@/components/viewers/CodeEditor";
+import { isCodeQuestion } from "@/lib/codeEditing";
 import DrawingCanvas from "@/components/DrawingCanvas";
 import MathInput from "@/components/MathInput";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
@@ -22,7 +24,7 @@ export interface ExerciseState {
   status: "idle" | "correct" | "wrong" | "revealed" | "grading" | "unavailable";
   showHint: boolean;
   feedback?: string;
-  mode: "text" | "draw";
+  mode: "text" | "draw" | "math";
 }
 
 
@@ -288,6 +290,9 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
           const isRevealed = s.status === "revealed";
           const isGrading = s.status === "grading";
           const isUnavailable = s.status === "unavailable";
+          // Question sur du code : éditeur de code par défaut, le clavier maths reste au choix.
+          const codey = isCodeQuestion(ex.question, ex.answer);
+          const view = s.mode === "draw" ? "draw" : codey && s.mode !== "math" ? "code" : "text";
 
           return (
             <div
@@ -356,6 +361,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                     <GlassSegmentedControl
                       size="sm"
                       options={[
+                        ...(codey ? [{ id: "code", label: <span className="flex items-center gap-1"><Code2 className="w-3 h-3" /> Code</span> }] : []),
                         {
                           id: "text",
                           label: (
@@ -373,12 +379,18 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                           ),
                         },
                       ]}
-                      value={s.mode === "draw" ? "draw" : "text"}
-                      onChange={(mode) => updateState(ex.id, { mode: mode as "text" | "draw" })}
+                      value={view}
+                      onChange={(mode) => updateState(ex.id, { mode: mode === "draw" ? "draw" : mode === "text" && codey ? "math" : "text" })}
                     />
                   </div>
 
-                  {s.mode === "draw" ? (
+                  {view === "code" ? (
+                    <CodeEditor
+                      disabled={isGrading}
+                      value={s.input.startsWith("data:image") ? "" : s.input}
+                      onChange={(code) => updateState(ex.id, { input: code })}
+                    />
+                  ) : view === "draw" ? (
                     <DrawingCanvas
                       disabled={isGrading}
                       initialData={s.input}

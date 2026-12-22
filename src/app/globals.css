@@ -3499,6 +3499,29 @@ html[data-theme="dark"] .edu-fig .ef-t-gray { fill: #a3aec2; }
 html[data-theme="dark"] .edu-fig figcaption { color: #a3aec2; }
 html[data-theme="dark"] .edu-fig figcaption::before { color: #e6ecf7; }
 
+/* Code cité dans un énoncé (voir renderLatexInHTML) : mêmes couleurs que l'éditeur, en clair comme en sombre. */
+.edu-code { margin: 0.6rem 0; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #0f1a30; color: #e8eefb; font-size: 0.9rem; line-height: 1.5; text-align: left; white-space: pre; overflow-x: auto; font-weight: 400; }
+.edu-code code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; color: inherit; background: none; padding: 0; }
+.edu-code-inline { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 0.9em; padding: 0.05em 0.35em; border-radius: 0.35rem; background: rgba(197, 161, 72, 0.16); white-space: pre-wrap; }
+.edu-code code::before, .edu-code code::after, .edu-code-inline::before, .edu-code-inline::after { content: none !important; }
+
+/* Contenus de cours en sombre : les textes écrits en bleu marine (--greek-blue reste foncé) et les cartes de figures,
+   restées en verre clair, devenaient illisibles. Les dessins gardent leur feuille claire, la carte autour s'assombrit. */
+html[data-theme="dark"] .course-figure {
+  background: var(--dm-surface);
+  border-color: rgba(197, 161, 72, 0.3);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="dark"] :is(.course-emphasis, .course-image figcaption, .g-param-control, .tc-readout, .clock-controls, .fraction-label, .coin-purse-zone,
+  .g-reset-btn, .math-table th) { color: var(--dm-ink); }
+html[data-theme="dark"] .text-gray-300 { color: #7d8aa3; }
+/* À part : un pseudo-élément n'est pas accepté dans :is(). */
+html[data-theme="dark"] .course-figure figcaption::before,
+html[data-theme="dark"] .course-image figcaption::before { color: var(--dm-ink); }
+html[data-theme="dark"] :is(.coin-purse-row, .ratio-mixer-row, .pattern-row, .pattern-option) { color: #0f1e3a; }
+
 /* Bandeau cookies présent dans le HTML : masqué avant l'affichage quand le choix est déjà fait (voir /api/boot-script). */
 html.has-consent .cookie-banner { display: none !important; }
 

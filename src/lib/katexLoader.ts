@@ -80,7 +80,13 @@ export function renderLatexInHTML(html: string): string {
     return token;
   };
 
-  let result = String(html);
+  // Code écrit « ```python … ``` » ou « `x` » dans les énoncés : un vrai bloc de code, que les formules ne touchent pas.
+  let result = String(html)
+    .replace(/```[a-zA-Z]*(?:\s|<br\s*\/?>)*([\s\S]*?)```/g, (_match, code: string) => {
+      const text = code.replace(/<br\s*\/?>\n?|<\/p>\s*<p>/gi, "\n").replace(/<\/?(p|strong|em|b|i)>/gi, "").trimEnd();
+      return protect(`<pre class="edu-code"><code>${text.replace(/<(?![a-zA-Z/!])|</g, "&lt;")}</code></pre>`);
+    })
+    .replace(/`([^`\n]{1,120}?)`/g, (_match, code: string) => protect(`<code class="edu-code-inline">${code.replace(/</g, "&lt;")}</code>`));
   result = result.replace(/\$\$([\s\S]*?)\$\$/g, (_match, math: string) =>
     protect(safeRenderMath(math, true)),
   );

@@ -3,6 +3,7 @@
 import type { AnswerValue } from "@/types/answers";
 import { Sparkles } from "lucide-react";
 import { type Page, type Block } from "@/components/admin/ExerciseBuilder";
+import CodeEditor from "@/components/viewers/CodeEditor";
 
 type CodingAnswerProps = {
   isSubmitted: boolean;
@@ -17,23 +18,17 @@ export default function CodingAnswer(props: CodingAnswerProps) {
   const { isSubmitted, answer, handleBlockAnswerChange, block, isCorrect, exercise } = props;
   return (
     <div className="relative">
-    <textarea
+    <CodeEditor
       disabled={isSubmitted}
       value={typeof answer === "string" ? answer : ""}
-      onChange={(e) => handleBlockAnswerChange(block.id, e.target.value)}
-      className={`w-full min-h-[140px] font-mono text-sm border rounded-lg p-3 focus:outline-none ${
-        isSubmitted
-          ? isCorrect
-            ? "border-green-500 bg-green-50"
-            : "border-red-500 bg-red-50"
-          : "border-gray-300 focus:border-[var(--greek-blue)]"
-      }`}
-      placeholder="Écris ton algorithme / code ici..."
-      spellCheck={false}
+      onChange={(code) => handleBlockAnswerChange(block.id, code)}
     />
+    {isSubmitted && (
+      <p className={`mt-1 text-sm font-semibold ${isCorrect ? "text-green-600" : "text-red-600"}`}>{isCorrect ? "Réponse juste" : "Réponse à revoir"}</p>
+    )}
     {exercise.grading_type === "ai" && !isSubmitted && (
       <div
-        className="absolute right-3 bottom-3 text-[var(--greek-blue)]/50 pointer-events-none"
+        className="absolute right-3 bottom-16 text-white/50 pointer-events-none"
         title="Correction par IA"
       >
         <Sparkles className="w-5 h-5" />

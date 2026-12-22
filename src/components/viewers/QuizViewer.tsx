@@ -7,6 +7,8 @@ import LoaderDots from "@/components/LoaderDots";
 import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { useState, useEffect, useRef } from "react";
 import { CheckCircle, XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
+import CodeEditor from "@/components/viewers/CodeEditor";
+import { isCodeQuestion } from "@/lib/codeEditing";
 import { Question } from "@/components/admin/QuizBuilder";
 import { supabase } from "@/lib/supabaseClient";
 import { renderLatexInHTML } from "@/lib/katexLoader";
@@ -574,7 +576,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
         </div>
       </div>
 
-      <div ref={mainScrollRef} className={`flex-1 overflow-y-auto p-3 md:p-5 bg-white/50 transition-opacity duration-200 ${contentVisible ? "opacity-100" : "opacity-0"}`}>
+      <div ref={mainScrollRef} className={`flex-1 overflow-y-auto overscroll-contain p-3 md:p-5 bg-white/50 transition-opacity duration-200 ${contentVisible ? "opacity-100" : "opacity-0"}`}>
         <div className="max-w-4xl mx-auto pt-2 pb-44 md:py-4">
         <div className="bg-[var(--greek-cream)]/30 rounded-2xl overflow-hidden p-4 md:p-6 border border-[var(--greek-gold)]">
           {/* Header */}
@@ -640,8 +642,14 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                         </div>
                       )}
                       <div className="relative">
-                        <Type className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
-                        {isImpossible ? (
+                        {!(!isImpossible && isCodeQuestion(currentQuestion.text || "")) && <Type className="absolute left-3 top-3 text-gray-400 w-5 h-5" />}
+                        {!isImpossible && isCodeQuestion(currentQuestion.text || "") ? (
+                          <CodeEditor
+                            disabled={isAnswerSubmitted || inlineResolved}
+                            value={(answers[currentQuestionIndex] as string) || ""}
+                            onChange={(code) => setAnswers({ ...answers, [currentQuestionIndex]: code })}
+                          />
+                        ) : isImpossible ? (
                           <textarea
                             value={(answers[currentQuestionIndex] as string) || ""}
                             onChange={(e) =>
