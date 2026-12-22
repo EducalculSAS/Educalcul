@@ -61,8 +61,7 @@ export default function LevelPicker({ align = "center" }: { align?: "center" | "
         id="my-level"
         value={myLevel}
         onChange={(e) => goToLevel(e.target.value)}
-        className="min-w-0 max-w-full px-4 py-2 rounded-xl text-sm font-bold bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-[var(--greek-gold)]/50"
-        style={{ colorScheme: "dark" }}
+        className="min-w-0 max-w-full field-on-dark px-4 py-2 rounded-xl text-sm font-bold"
       >
         <option value="" disabled>Choisir mon niveau...</option>
         {SCHOOL_LEVELS.map((l) => (

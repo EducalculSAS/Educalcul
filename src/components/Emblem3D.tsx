@@ -31,7 +31,7 @@ export default function Emblem3D({ kind, size = 96, className = "", float = true
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const g = (n: string) => `url(#${id}${n})`;
   return (
-    <span className={`inline-block align-middle ${className}`} style={{ width: size, height: size }} aria-hidden="true">
+    <span className={`${className.includes("mx-auto") ? "block" : "inline-block align-middle"} ${className}`} style={{ width: size, height: size }} aria-hidden="true">
       <svg viewBox="0 0 96 96" width={size} height={size} className="block overflow-visible">
         <defs>
           <linearGradient id={`${id}gold`} x1="0" y1="0" x2="0" y2="1">
@@ -41,7 +41,7 @@ export default function Emblem3D({ kind, size = 96, className = "", float = true
             <stop offset="0" stopColor="#b08a30" /><stop offset="1" stopColor="#7c5f1a" />
           </linearGradient>
           <linearGradient id={`${id}navy`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#3a5288" /><stop offset="1" stopColor="#0f1e3a" />
+            <stop offset="0" style={{ stopColor: "var(--emblem-navy-1, #3a5288)" }} /><stop offset="1" style={{ stopColor: "var(--emblem-navy-2, #0f1e3a)" }} />
           </linearGradient>
           <linearGradient id={`${id}navyDark`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#0f1e3a" /><stop offset="1" stopColor="#060d1c" />

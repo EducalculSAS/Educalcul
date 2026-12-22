@@ -2818,7 +2818,12 @@ html[data-theme="dark"] [style*="background-color: rgb(255, 255, 255)"]:not([dat
 html[data-theme="dark"] [style*="color:rgba(15,30,58"],
 html[data-theme="dark"] [style*="color: rgba(15, 30, 58"] { color: var(--text-muted) !important; }
 /* Logos sombres sur fond transparent (Éducation nationale) : pastille claire. */
-html[data-theme="dark"] img[src*="logo-men"] { background: #fff; border-radius: 10px; padding: 6px 10px; }
+html[data-theme="dark"] img:is([src*="logo-men"], [src*="eduscol"]) { background: #fff; border-radius: 12px; padding: 6px 10px; }
+html[data-theme="dark"] img[src*="eduscol"] { height: auto !important; width: 118px !important; padding: 10px 14px; }
+/* Emblèmes : le bleu nuit des objets s'éclaircit pour ne pas se fondre dans les cartes sombres. */
+/* Étiquettes de cycle (Primaire, Collège, Lycée) lisibles sur fond sombre. */
+html[data-theme="dark"] { --cycle-green: #4ade80; --cycle-blue: #7db4ff; --cycle-pink: #f9a8d4; }
+html[data-theme="dark"] { --emblem-navy-1: #6f8cc9; --emblem-navy-2: #26407a; }
 html[data-theme="dark"] [style*="background:#fffbeb"],
 html[data-theme="dark"] [style*="background: rgb(255, 251, 235)"] { background: #2a2312 !important; }
 html[data-theme="dark"] [style*="background:#fef2f2"],
@@ -3590,12 +3595,26 @@ html[data-theme="dark"] .check-mark.is-success { color: #4ade80; }
 [data-glass-moving] [data-glass-highlight] { opacity: 0; }
 html[data-theme="dark"] .glass-segmented-track { background: rgba(255, 255, 255, 0.08); }
 html[data-theme="dark"] .glass-segmented-option { color: var(--dm-ink); }
+/* L'onglet choisi doit se voir sur la piste sombre : le même bleu que les boutons. */
+html[data-theme="dark"] [data-glass-highlight] { background-color: #254f93; }
 /* Piste qui déborde : le doigt fait défiler les options au lieu de tirer la loupe. */
 .glass-segmented-track[data-overflowing] { touch-action: pan-x pan-y !important; }
 
-/* ── Panneau qui sort de son bouton (GlassPopover) : fond presque plein, posé sur du texte. L'animation est dans le composant. ── */
-.glass-popover.glass-panel { background: rgba(252, 250, 244, 0.97); }
-html[data-theme="dark"] .glass-popover.glass-panel { background: rgba(17, 26, 46, 0.97); }
+/* ── Panneau qui sort de son bouton (GlassPopover) : fond plein, posé sur du texte. L'animation est dans le composant.
+   Pendant le mouvement seulement, quatre fenêtres emboîtées (une par coin) découpent la goutte : que des déplacements et des tailles. ── */
+.glass-popover-shade { display: none; }
+[data-moving] > .glass-popover-shade {
+  display: block; position: absolute; inset: 0; border-radius: 24px; transform-origin: 0 0; will-change: transform, opacity;
+  box-shadow: 0 20px 50px rgba(15, 30, 58, 0.22);
+}
+[data-moving] .glass-popover-corner { position: absolute; top: 0; left: 0; width: var(--drop); height: var(--drop); overflow: hidden; transform-origin: 0 0; will-change: transform; }
+[data-moving] .glass-popover { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; border-color: transparent; border-radius: 0; box-shadow: none; overflow: visible; }
+/* La goutte dépasse le panneau par moments : c'est la dernière fenêtre qui porte la couleur. */
+[data-moving] .glass-popover-corner:has(> .glass-popover) { background: #fcfaf4; }
+html[data-theme="dark"] [data-moving] .glass-popover-corner:has(> .glass-popover) { background: #111a2c; }
+[data-moving] .glass-popover-body { will-change: transform, opacity; transform-origin: 50% 0; }
+.glass-popover.glass-panel { background: #fcfaf4; }
+html[data-theme="dark"] .glass-popover.glass-panel { background: #111a2c; }
 /* Fond réel d'une fenêtre dessinée par le moteur, pour les boutons posés dessus. */
 [data-glass-surface] { --glass-surface: #fcfaf4; }
 html[data-theme="dark"] [data-glass-surface] { --glass-surface: #111a2c; }
@@ -3639,6 +3658,20 @@ html[data-theme="dark"] {
   --field-glass: inset 0 2px 6px rgba(0, 0, 0, 0.38), inset 0 -1px 1px rgba(255, 255, 255, 0.14);
 }
 :is(input, textarea):is([class*=" border-red-"], [class*=" border-green-"])[class] { border-color: revert-layer; }
+
+/* Champ posé sur un bandeau bleu nuit, en mode clair comme en mode sombre. */
+select.field-on-dark {
+  --field-bg: rgba(255, 255, 255, 0.12);
+  --field-bg-on: rgba(255, 255, 255, 0.18);
+  --field-line: rgba(255, 255, 255, 0.32);
+  --field-glass: inset 0 2px 6px rgba(0, 0, 0, 0.3), inset 0 -1px 1px rgba(255, 255, 255, 0.18);
+  color: #fff;
+  color-scheme: dark;
+}
+/* Carte Trustpilot en mode sombre (couleurs de la marque adaptées à un fond foncé). */
+html[data-theme="dark"] { --tp-ink: #f4f6fa; --tp-soft: #a9b4c8; --tp-green: #34d399; --tp-grey: #35425c; }
+/* Bulle claire de Calia : verre sombre en mode sombre. */
+html[data-theme="dark"] .calia-glass-light { background: var(--glass-dark-bg); border-color: var(--glass-dark-border); box-shadow: var(--glass-dark-shadow); }
 
 /* ── GlassChoice : réponses, étiquettes, filtres, tuiles, touches. Une couleur par état, la même partout ; le verre WebGL lit
    `background-color`, la version CSS vient de `.liquid-glass-btn`. ── */

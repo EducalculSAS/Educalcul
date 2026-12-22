@@ -15,6 +15,12 @@ function insert(value: string, start: number, end: number, text: string, caret =
   return { value: value.slice(0, start) + text + value.slice(end), start: start + caret, end: start + caret };
 }
 
+/** Début du mot qui précède `pos` (espaces compris) : effacement mot par mot, touche effacer gardée appuyée. */
+export function previousWordStart(value: string, pos: number): number {
+  const before = value.slice(0, pos);
+  return pos - (before.match(/(?:[\p{L}\p{N}_]+|[^\p{L}\p{N}_\s]+|\n)?[^\S\n]*$/u)?.[0].length || Math.min(1, pos));
+}
+
 /** Décale d'un cran (ou recule) toutes les lignes touchées par la sélection. */
 export function shiftLines({ value, start, end }: CodeEdit, back: boolean): CodeEdit {
   const from = lineStartOf(value, start);

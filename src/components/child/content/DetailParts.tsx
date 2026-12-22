@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Play, Eye } from "lucide-react";
 import MathText from "@/components/MathText";
+import Emblem3D, { type EmblemKind } from "@/components/Emblem3D";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { FullscreenCloseContext } from "@/components/viewers/ViewerCloseButton";
@@ -73,16 +74,29 @@ export function DetailBackButton({ isPreview }: { isPreview: boolean }) {
   );
 }
 
-/** Bas du bandeau d'en-tête (dégradé sombre) : pastille dorée + titre. */
-export function HeroCaption({ badge, title }: { badge: string; title: string }) {
+/** Bandeau d'en-tête d'un contenu : image ou emblème, puis pastille dorée et titre. L'emblème est au-dessus du titre, jamais
+ * derrière : le bandeau grandit avec un titre long. */
+export function ContentHero({ emblem, image, badge, title }: { emblem: EmblemKind; image?: string | null; badge: string; title: string }) {
   return (
-    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
-      <div className="p-8 text-white w-full">
+    <div className="relative min-h-56 md:min-h-80 bg-[var(--greek-blue)] overflow-hidden flex flex-col justify-end text-white">
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element -- adresse libre saisie par l'admin : next/image ne peut pas l'optimiser
+        <img src={image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+      ) : (
+        <div className="absolute inset-0 opacity-10 pattern-grid-lg" />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+      {!image && (
+        <div className="relative flex-1 flex items-center justify-center pt-6">
+          <Emblem3D kind={emblem} size={104} onDark />
+        </div>
+      )}
+      <div className={`relative p-6 md:p-8 ${image ? "pt-24" : "pt-3 md:pt-3"}`}>
         <div className="inline-block px-3 py-1 bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold rounded-full mb-3 shadow-md">
           {badge}
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2 text-shadow-sm">
-          <MathText text={title} />
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] text-shadow-sm text-balance">
+          <MathText text={title.replace(/ ([:?!;])/g, "\u00a0$1")} />
         </h1>
       </div>
     </div>
@@ -103,10 +117,10 @@ export function StartAttemptButton({ limitReached, label, onStart }: {
       }}
       variant={limitReached ? "ghost" : "navy"}
       fullWidth
-      className="text-lg mb-1"
+      className="text-base max-sm:!px-4 mb-1"
       style={limitReached ? { opacity: 0.6, pointerEvents: "none" } : undefined}
     >
-      <Play className="w-6 h-6 fill-current" />
+      <Play className="w-5 h-5 shrink-0 fill-current" />
       {limitReached ? "Tentatives épuisées" : label}
     </GlassButton>
   );
@@ -141,13 +155,14 @@ export function AttemptsHistory({ attempts, rowBgClass, showPending, onViewCorre
       <div className="space-y-2">
         {attempts.slice(-5).reverse().map((a, i) => {
           const pending = showPending && a.pending;
+          const failed = a.passed === false || (a.passed == null && (a.score_percent ?? 0) < 50);
           return (
             <div key={i} className={`flex items-center justify-between text-sm ${rowBgClass} rounded-lg px-3 py-2 border border-[rgba(197,161,72,0.15)]`}>
               <span className="text-gray-500">
                 {a.completed_at ? new Date(a.completed_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "-"}
               </span>
               <span className="flex items-center gap-2">
-                <span className={`font-bold ${pending ? "text-gray-400" : a.passed === false ? "text-red-500" : "text-green-600"}`}>
+                <span className={`font-bold ${pending ? "text-gray-400" : failed ? "text-red-500" : "text-green-600"}`}>
                   {pending ? "En attente" : `${a.score_percent ?? 0}%`}
                 </span>
                 {i === 0 && (

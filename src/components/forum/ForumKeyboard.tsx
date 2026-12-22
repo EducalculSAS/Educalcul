@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type RefObject } from "react";
 import CustomMathKeyboard, { type MathKeyboardConfig, type MathKeyboardKey } from "@/components/CustomMathKeyboard";
+import { previousWordStart } from "@/lib/codeEditing";
 
 // Un seul chargement par session : le clavier complet (tous niveaux) change rarement.
 let cached: Promise<MathKeyboardConfig | null> | null = null;
@@ -62,9 +63,13 @@ export default function ForumKeyboard({
     const before = value.slice(0, start);
     const after = value.slice(end);
 
-    if (key.cmd === "deleteBackward") {
+    if (key.cmd === "deleteBackward" || key.cmd === "deletePreviousWord") {
       if (start !== end) return write(before + after, start);
       if (start === 0) return;
+      if (key.cmd === "deletePreviousWord") {
+        const from = previousWordStart(value, start);
+        return write(value.slice(0, from) + after, from);
+      }
       return write(value.slice(0, start - 1) + after, start - 1);
     }
     if (key.cmd === "moveToPreviousChar" || key.cmd === "moveToNextChar") {

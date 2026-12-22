@@ -496,6 +496,12 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
       });
       return;
     }
+    if (key.cmd === "deletePreviousWord") {
+      // Le « mot précédent » de MathLive efface parfois ce qui SUIT le curseur : on avance de quelques caractères à la place.
+      for (let i = 0; i < 5 && mf.position > 0; i++) mf.executeCommand("deleteBackward");
+      mf.focus();
+      return;
+    }
     if (key.cmd) {
       mf.executeCommand([key.cmd] as MathCommand);
       mf.focus();

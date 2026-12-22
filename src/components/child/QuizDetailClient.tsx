@@ -19,7 +19,7 @@ const QuizViewer = dynamic(loadQuizViewer, { ssr: false, loading: () => <AppLoad
 import AppLoader from "@/components/AppLoader";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import DifficultyBadge from "@/components/DifficultyBadge";
-import { FullscreenViewer, useReaderOpen, DetailBackButton, HeroCaption, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
+import { FullscreenViewer, useReaderOpen, DetailBackButton, ContentHero, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
 
 /** Page de détail quiz : le contenu (déjà purgé des réponses côté serveur)
@@ -114,16 +114,12 @@ export default function QuizDetailClient({
         ref={contentRef}
         className={`bg-white rounded-[20px] shadow-lg border-2 ${difficultyBorderClass(quiz.difficulty_level)} overflow-hidden`}
       >
-        <div className="relative h-64 md:h-80 bg-[var(--greek-blue)] relative overflow-hidden flex items-center justify-center">
-          <div className="absolute inset-0 opacity-10 pattern-grid-lg"></div>
-          <Emblem3D kind="quiz" size={120} onDark className="-translate-y-8 md:-translate-y-10" />
-          <HeroCaption badge={quiz.courses?.title || "Évaluation"} title={quiz.title} />
-        </div>
+        <ContentHero emblem="quiz" badge={quiz.courses?.title || "Évaluation"} title={quiz.title} />
 
-        <div className="p-8">
+        <div className="p-5 sm:p-8">
           <div className="flex flex-col md:flex-row gap-8">
             <div className="flex-grow">
-              <h2 className="text-2xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
+              <h2 className="text-xl sm:text-2xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
                 <Emblem3D kind="quiz" size={32} float={false} />
                 Défie tes connaissances
               </h2>

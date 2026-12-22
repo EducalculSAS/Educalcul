@@ -594,8 +594,8 @@ function SectionsEditor({ visibility, tabs, showCustom, onVisibilityChange, onTa
   return (
     <div className="mb-8 rounded-2xl border border-[var(--greek-border)] bg-white/70 backdrop-blur p-5 max-w-3xl mx-auto">
       <p className="text-xs font-bold text-[var(--text-muted)] mb-1">Affichage pour les clients</p>
-      <p className="text-xs text-gray-400 mb-4">Masquer ne supprime rien : le contenu reste modifiable ici et réapparaît dès que tu le réaffiches. N&apos;oublie pas « Sauvegarder ».</p>
-      <div className="flex flex-wrap items-center gap-4 pb-4 mb-1 border-b border-[var(--greek-border)]">
+      <p className="text-xs text-gray-500 mb-4">Masquer ne supprime rien : le contenu reste modifiable ici et réapparaît dès que tu le réaffiches. N&apos;oublie pas « Sauvegarder ».</p>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 pb-4 mb-1 border-b border-[var(--greek-border)]">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-[var(--greek-blue)]">Présentation des formules</p>
           <p className="text-xs text-gray-400">Par période : un onglet Mensuel / Trimestriel / Annuel. Par formule : une fiche Solo, une fiche Family, avec « 1 mois · 3 mois · 1 an » dedans.</p>
@@ -616,7 +616,7 @@ function SectionsEditor({ visibility, tabs, showCustom, onVisibilityChange, onTa
       </div>
       <div className="divide-y divide-[var(--greek-border)]">
         {rows.map((r) => (
-          <div key={r.key} className="flex items-center gap-4 py-2.5">
+          <div key={r.key} className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 py-2.5">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-[var(--greek-blue)]">{r.title}</p>
               <p className="text-xs text-gray-400">{r.hint}</p>
@@ -625,7 +625,7 @@ function SectionsEditor({ visibility, tabs, showCustom, onVisibilityChange, onTa
               <input
                 value={tabs[r.rename]} maxLength={40} aria-label={`Nom de l'onglet « ${r.title} »`}
                 onChange={(e) => onTabLabelsChange({ ...tabs, [r.rename!]: e.target.value })}
-                className="w-44 px-3 py-1.5 rounded-xl border border-[var(--greek-border)] bg-white text-sm text-[var(--greek-blue)] outline-none focus:border-[var(--greek-gold)]"
+                className="max-sm:order-last max-sm:w-full w-44 px-3 py-1.5 rounded-xl border border-[var(--greek-border)] bg-white text-sm text-[var(--greek-blue)] outline-none focus:border-[var(--greek-gold)]"
               />
             )}
             <GlassSwitch checked={visibility[r.key]} onChange={(v) => set(r.key, v)} label={`${visibility[r.key] ? "Masquer" : "Afficher"} : ${r.title}`} />
@@ -805,8 +805,8 @@ export default function PlanChooser({
   return (
     <div>
       {admin && (
-        <p className="text-xs text-gray-400 mb-4 flex items-center gap-1.5">
-          <GripVertical className="w-3.5 h-3.5" /> Réordonnez les fiches avec les flèches (ou en les glissant en présentation par période) ; l&apos;étoile met en avant la fiche, ou la durée choisie dans la fiche ; l&apos;œil la masque aux clients. Gérez les périodes juste en dessous.
+        <p className="text-xs text-gray-500 mb-4 flex items-start gap-1.5">
+          <GripVertical className="w-3.5 h-3.5 shrink-0 mt-0.5" /> Réordonnez les fiches avec les flèches (ou en les glissant en présentation par période) ; l&apos;étoile met en avant la fiche, ou la durée choisie dans la fiche ; l&apos;œil la masque aux clients. Gérez les périodes juste en dessous.
         </p>
       )}
 

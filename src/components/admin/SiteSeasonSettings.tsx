@@ -46,12 +46,12 @@ function DayMonthPicker({ value, onChange, label }: { value: string; onChange: (
   const set = (m: number, d: number) => onChange(`${String(m).padStart(2, "0")}-${String(Math.min(d, daysInMonth(m))).padStart(2, "0")}`);
   return (
     <span className="inline-flex items-center gap-1.5">
-      <select aria-label={`${label} : jour`} className={`${FIELD} !px-2`} value={day} onChange={(e) => set(month, Number(e.target.value))}>
+      <select aria-label={`${label} : jour`} className={`${FIELD} !pl-3 !pr-8`} value={day} onChange={(e) => set(month, Number(e.target.value))}>
         {Array.from({ length: daysInMonth(month) }, (_, i) => i + 1).map((d) => (
           <option key={d} value={d}>{d}</option>
         ))}
       </select>
-      <select aria-label={`${label} : mois`} className={`${FIELD} !px-2`} value={month} onChange={(e) => set(Number(e.target.value), day)}>
+      <select aria-label={`${label} : mois`} className={`${FIELD} !pl-3 !pr-8`} value={month} onChange={(e) => set(Number(e.target.value), day)}>
         {MONTHS.map((name, i) => (
           <option key={name} value={i + 1}>{name}</option>
         ))}

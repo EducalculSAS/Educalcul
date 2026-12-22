@@ -1,15 +1,14 @@
 import PageHero from "@/components/PageHero";
-import Emblem3D from "@/components/Emblem3D";
+import Emblem3D, { type EmblemKind } from "@/components/Emblem3D";
 import Link from "@/components/AppLink";
 import { redirect } from "next/navigation";
-import { BookOpen, Moon, PenTool, Repeat } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { addDays, getChildPrefs, parisDay } from "@/lib/studentStats";
 import { buildExamPlan, examInfo, type PlanSession } from "@/lib/examPlan";
 import ExamControls from "@/components/child/ExamControls";
 
-const ICON: Record<PlanSession["kind"], typeof BookOpen> = { course: BookOpen, exercise: PenTool, review: Repeat, rest: Moon };
+const EMBLEM: Record<PlanSession["kind"], EmblemKind> = { course: "book", exercise: "pencil", review: "clock", rest: "moon" };
 const DAY_NAMES = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
 
 const fmt = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" });
@@ -79,11 +78,10 @@ export default async function ExamensPage() {
             <ul className="space-y-2">
               {week.sessions.length === 0 && <li className="text-sm text-gray-400">Séances à venir : le contenu de ton niveau est en cours de publication.</li>}
               {week.sessions.map((s, i) => {
-                const Icon = ICON[s.kind];
                 return (
                   <li key={i}>
                     <Link href={s.href} className="flex items-center gap-3 rounded-xl border border-[rgba(197,161,72,0.2)] bg-[var(--greek-cream)]/40 hover:bg-[var(--greek-cream)] px-4 py-3 transition-colors">
-                      <span className="w-8 h-8 rounded-lg bg-[var(--greek-blue)]/10 text-[var(--greek-blue)] flex items-center justify-center shrink-0"><Icon className="w-4 h-4" /></span>
+                      <Emblem3D kind={EMBLEM[s.kind]} size={34} float={false} className="shrink-0" />
                       <span className="flex-1 min-w-0 text-sm font-medium text-gray-800 truncate">{s.title}</span>
                       <span className="text-xs text-gray-400 whitespace-nowrap">{dayName(addDays(week.start, s.day))} {fmt(addDays(week.start, s.day))}</span>
                     </Link>
@@ -102,8 +100,8 @@ export default async function ExamensPage() {
           ) : (
             <ul className="grid sm:grid-cols-2 gap-2">
               {(practice ?? []).map((e) => (
-                <li key={e.id}>
-                  <Link href={`/child/exercises/${e.id}`} className="block rounded-xl border border-[rgba(197,161,72,0.2)] px-4 py-3 text-sm font-medium text-gray-800 hover:bg-[var(--greek-cream)] truncate">{e.title}</Link>
+                <li key={e.id} className="min-w-0">
+                  <Link href={`/child/exercises/${e.id}`} className="flex items-center gap-3 h-full rounded-xl border border-[rgba(197,161,72,0.2)] px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-[var(--greek-cream)] transition-colors"><Emblem3D kind="pencil" size={30} float={false} className="shrink-0" /><span className="min-w-0">{e.title}</span></Link>
                 </li>
               ))}
             </ul>

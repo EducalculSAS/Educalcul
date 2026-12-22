@@ -42,10 +42,10 @@ export default function Footer() {
   return (
     <footer style={{ background: "var(--greek-blue)" }} className="text-white mt-auto">
       <div className="container mx-auto px-6 py-16 max-w-6xl">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-10 md:gap-10">
 
           {/* Brand */}
-          <div className="md:col-span-1">
+          <div className="col-span-2 md:col-span-1">
             <Image src="/logo.png" alt="Educalcul" width={84} height={48} className="h-12 w-auto object-contain mb-5" />
             <p className="text-sm leading-relaxed mb-4" style={{ color: "rgba(255,255,255,0.55)" }}>
               Plateforme d&apos;apprentissage des mathématiques, du CP à la Terminale.
@@ -62,22 +62,22 @@ export default function Footer() {
 
           {/* Nav cols */}
           {NAV_COLS.map((col) => (
-            <div key={col.title}>
+            <div key={col.title} className={col.title === "Compte" ? "order-last col-span-2 md:order-none md:col-span-1" : ""}>
               <p
                 className="text-xs font-bold mb-4 text-center font-[family-name:var(--font-display)]"
                 style={{ color: "var(--greek-gold)" }}
               >
                 {col.title}
               </p>
-              <ul className="space-y-2">
+              <ul className={col.title === "Compte" ? "grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-1" : "space-y-2"}>
                 {col.links.map((l) => (
                   <li key={l.href}>
                     <GlassButton
                       href={l.href}
+                      variant="light"
                       size="sm"
                       fullWidth
-                      className="text-sm"
-                      style={{ background: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.75)" }}
+                      className="max-sm:!px-2 whitespace-nowrap"
                     >
                       {l.label}
                     </GlassButton>

@@ -1,16 +1,11 @@
 "use client";
 
+import Emblem3D from "@/components/Emblem3D";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
-import type { LucideIcon } from "lucide-react";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Palette,
-  ShieldAlert,
-  Gauge,
-  Accessibility,
-  Search,
-  Code2,
   Play,
   Download,
   XCircle,
@@ -24,18 +19,17 @@ import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 
-const ICONS: Record<string, LucideIcon> = { Palette, ShieldAlert, Gauge, Accessibility, Search, Code2 };
 
 // Miroir de src/lib/scanner/categories.ts (pas d'import direct : ce fichier
 // est côté client, categories.ts référence fs/path côté serveur).
 const CATEGORIES = [
-  { key: "style", label: "Cohérence de style", description: "Couleurs en dur, wording incohérent, structure de titres, espacements entre pages.", icon: "Palette" },
-  { key: "security", label: "Sécurité", description: "Auth manquante, IDOR, erreurs brutes exposées, absence de rate limiting, secrets en dur.", icon: "ShieldAlert" },
-  { key: "performance", label: "Performance", description: "Pages sans cache, requêtes séquentielles, <img> brut, sélections trop larges.", icon: "Gauge" },
-  { key: "accessibility", label: "Accessibilité", description: "Images sans alt, champs sans label, contrastes suspects, navigation clavier.", icon: "Accessibility" },
-  { key: "seo", label: "SEO", description: "Metadata manquants ou dupliqués, titres de page en double.", icon: "Search" },
-  { key: "quality", label: "Qualité du code", description: "Code mort, duplication, fonctions trop complexes, gestion d'erreurs manquante, 'any' abusif.", icon: "Code2" },
-];
+  { key: "style", label: "Cohérence de style", description: "Couleurs en dur, wording incohérent, structure de titres, espacements entre pages.", emblem: "sparkles" },
+  { key: "security", label: "Sécurité", description: "Auth manquante, IDOR, erreurs brutes exposées, absence de rate limiting, secrets en dur.", emblem: "shield" },
+  { key: "performance", label: "Performance", description: "Pages sans cache, requêtes séquentielles, <img> brut, sélections trop larges.", emblem: "clock" },
+  { key: "accessibility", label: "Accessibilité", description: "Images sans alt, champs sans label, contrastes suspects, navigation clavier.", emblem: "profile" },
+  { key: "seo", label: "SEO", description: "Metadata manquants ou dupliqués, titres de page en double.", emblem: "globe" },
+  { key: "quality", label: "Qualité du code", description: "Code mort, duplication, fonctions trop complexes, gestion d'erreurs manquante, 'any' abusif.", emblem: "algo" },
+] as const;
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "En attente",
@@ -285,7 +279,6 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {CATEGORIES.map((cat) => {
-          const Icon = ICONS[cat.icon];
           const active = activeByCategory[cat.key];
           const isLaunching = launchingSet.has(cat.key);
           const current = active?.progress?.current ?? 0;
@@ -296,9 +289,7 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
               className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-5 flex flex-col gap-3"
             >
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-[var(--greek-blue)]/10 flex items-center justify-center shrink-0">
-                  <Icon className="w-5 h-5 text-[var(--greek-blue)]" />
-                </div>
+                <Emblem3D kind={cat.emblem} size={40} float={false} className="shrink-0" />
                 <h3 className="font-bold text-[var(--greek-blue)]">{cat.label}</h3>
               </div>
               <p className="text-xs text-gray-500 flex-1">{cat.description}</p>

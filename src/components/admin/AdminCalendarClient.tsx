@@ -206,14 +206,14 @@ export default function AdminCalendarClient({ initialEvents }: { authId?: string
           <GlassSegmentedControl size="sm" nowrap className="max-w-full" value={year} onChange={setYear} options={years.map((y) => ({ id: y, label: yearLabel(y) }))} />
           <GlassSegmentedControl size="sm" className="shrink-0" value={view} onChange={setView} options={[{ id: "timeline", label: "Frise" }, { id: "list", label: "Liste" }]} />
         </div>
-        <div className="flex gap-2 lg:ml-auto shrink-0">
+        <div className="flex flex-col sm:flex-row gap-2 lg:ml-auto min-w-0">
           <select value={zoneFilter} onChange={(e) => setZoneFilter(e.target.value)} className="py-2 px-3 rounded-xl text-sm" aria-label="Filtrer par zone">
             <option value="toutes">Toutes les zones</option>
             {ZONE_OPTIONS.filter((z) => z.value !== "all").map((z) => <option key={z.value} value={z.value}>{z.label}</option>)}
           </select>
           <label className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher" className="pl-9 pr-3 py-2 rounded-xl border border-[rgba(197,161,72,0.3)] text-sm w-44 outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/25" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher" className="pl-9 pr-3 py-2 rounded-xl border border-[rgba(197,161,72,0.3)] text-sm w-full sm:w-44 outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/25" />
           </label>
         </div>
       </div>

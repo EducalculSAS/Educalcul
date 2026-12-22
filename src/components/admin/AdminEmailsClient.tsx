@@ -300,10 +300,10 @@ export default function AdminEmailsClient({
       <div className="space-y-8">
         {/* Emails système */}
         <div>
-          <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
-            <Lock className="w-4 h-4 text-gray-400" /> Emails système
-            <span className="text-sm font-normal text-gray-400"> : Envoyés automatiquement, non supprimables</span>
+          <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--greek-blue)] flex items-center gap-2">
+            <Emblem3D kind="lock" size={28} float={false} /> Emails système
           </h2>
+          <p className="text-sm text-gray-500 mb-4">Envoyés automatiquement, non supprimables</p>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {systemTemplates.map(t => <TemplateCard key={t.id} tmpl={t} />)}
           </div>
@@ -311,12 +311,13 @@ export default function AdminEmailsClient({
 
         {/* Campagnes */}
         <div>
-          <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
-            <Send className="w-4 h-4 text-[var(--greek-gold)]" /> Campagnes
-            <span className="text-sm font-normal text-gray-400"> : Envois manuels ou planifiés</span>
+          <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--greek-blue)] flex items-center gap-2">
+            <Emblem3D kind="speaker" size={28} float={false} /> Campagnes
           </h2>
+          <p className="text-sm text-gray-500 mb-4">Envois manuels ou planifiés</p>
           {campaignTemplates.length === 0 ? (
-            <div className="text-center py-12 text-gray-400 bg-white rounded-xl border border-dashed border-gray-200">
+            <div className="text-center py-10 px-4 text-gray-500 bg-white rounded-[20px] border border-dashed border-[rgba(197,161,72,0.4)]">
+              <Emblem3D kind="mail" size={72} className="mx-auto mb-3" />
               Aucune campagne. Créez votre premier template.
             </div>
           ) : (

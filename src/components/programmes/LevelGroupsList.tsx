@@ -16,7 +16,7 @@ const LEVEL_GROUPS = [
   {
     label: "Primaire",
     color: "#22c55e",
-    text: "#15803d",
+    text: "var(--cycle-green, #15803d)",
     bg: "rgba(34,197,94,0.08)",
     border: "rgba(34,197,94,0.2)",
     levels: ["cp", "ce1", "ce2", "cm1", "cm2"],
@@ -24,7 +24,7 @@ const LEVEL_GROUPS = [
   {
     label: "Collège",
     color: "#60a5fa",
-    text: "#1d4ed8",
+    text: "var(--cycle-blue, #1d4ed8)",
     bg: "rgba(96,165,250,0.08)",
     border: "rgba(96,165,250,0.2)",
     levels: ["6eme", "5eme", "4eme", "3eme"],
@@ -46,7 +46,7 @@ const LEVEL_GROUPS = [
   {
     label: "Lycée : Terminale",
     color: "#f472b6",
-    text: "#be185d",
+    text: "var(--cycle-pink, #be185d)",
     bg: "rgba(244,114,182,0.08)",
     border: "rgba(244,114,182,0.2)",
     levels: ["terminale-generale", "terminale-generale-maths", "terminale-generale-expertes", "terminale-generale-complementaires"],

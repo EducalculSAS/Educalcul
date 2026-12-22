@@ -3,7 +3,7 @@ import type { ReviewCardData } from "@/lib/manualReviews";
 import type { ReviewRatingOverride } from "@/lib/reviewRatingOverride";
 
 const TP_GREEN = "#00b67a";
-const TP_GREY = "#dcdce6";
+const TP_GREY = "var(--tp-grey, #dcdce6)";
 
 const STAR_PATH = "M20 6l3.708 11.41H35.41l-9.527 6.924 3.708 11.41L20 28.82l-9.59 6.924 3.708-11.41L4.59 17.41H16.29L20 6z";
 const fr = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -35,7 +35,7 @@ function TrustpilotLogo({ size = 22 }: { size?: number }) {
         <path d="M12 .6l2.72 8.37h8.8l-7.12 5.17 2.72 8.37L12 17.34l-7.12 5.17 2.72-8.37L.48 8.97h8.8z" fill={TP_GREEN} />
         <path d="M17.02 16.03l-.62-1.89L12 17.34z" fill="#005128" />
       </svg>
-      <span style={{ fontFamily: "Helvetica, Arial, sans-serif", fontWeight: 700, fontSize: size * 0.9, color: "#191919", letterSpacing: "-0.02em" }}>Trustpilot</span>
+      <span style={{ fontFamily: "Helvetica, Arial, sans-serif", fontWeight: 700, fontSize: size * 0.9, color: "var(--tp-ink, #191919)", letterSpacing: "-0.02em" }}>Trustpilot</span>
     </span>
   );
 }
@@ -92,12 +92,12 @@ export default function TestimonialsSection({
           <TrustpilotLogo size={26} />
           <TpStars rating={avgRating ?? 0} size={30} />
           {avgRating !== null ? (
-            <span className="text-base" style={{ color: "#191919" }}>
-              <strong style={{ color: "#007a52" }}>{fr(avgRating)} sur 5</strong>
-              <span style={{ color: "#555" }}> · {displayCount.toLocaleString("fr-FR")} avis</span>
+            <span className="text-base" style={{ color: "var(--tp-ink, #191919)" }}>
+              <strong style={{ color: "var(--tp-green, #007a52)" }}>{fr(avgRating)} sur 5</strong>
+              <span style={{ color: "var(--tp-soft, #555)" }}> · {displayCount.toLocaleString("fr-FR")} avis</span>
             </span>
           ) : (
-            <span className="text-base" style={{ color: "#555" }}>Donnez votre avis</span>
+            <span className="text-base" style={{ color: "var(--tp-soft, #555)" }}>Donnez votre avis</span>
           )}
         </span>
       </a>
@@ -107,23 +107,22 @@ export default function TestimonialsSection({
   return (
     <div>
       <div
-        className="rounded-2xl p-6 mb-8 flex flex-col sm:flex-row items-center justify-between gap-6 backdrop-blur-[24px] backdrop-saturate-[1.4]"
-        style={{ background: "rgba(255,255,255,0.85)", border: "1px solid rgba(197,161,72,0.22)", boxShadow: "0 2px 16px rgba(15,30,58,0.05)" }}
+        className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-6 mb-8 flex flex-col sm:flex-row items-center justify-between gap-6"
       >
         <div className="flex flex-col items-center sm:items-start gap-2">
           <TrustpilotLogo size={26} />
           {avgRating ? (
             <>
               <TpStars rating={avgRating} size={36} />
-              <p className="text-sm font-bold" style={{ color: "#191919" }}>
-                <span style={{ color: "#007a52" }}>{fr(avgRating)} sur 5</span>
-                <span className="font-normal" style={{ color: "#555" }}> · {displayCount} avis</span>
+              <p className="text-sm font-bold" style={{ color: "var(--tp-ink, #191919)" }}>
+                <span style={{ color: "var(--tp-green, #007a52)" }}>{fr(avgRating)} sur 5</span>
+                <span className="font-normal" style={{ color: "var(--tp-soft, #555)" }}> · {displayCount} avis</span>
               </p>
             </>
           ) : (
             <>
               <TpStars rating={0} size={36} />
-              <p className="text-sm text-gray-400">Soyez le premier à laisser un avis.</p>
+              <p className="text-sm text-gray-500">Soyez le premier à laisser un avis.</p>
             </>
           )}
         </div>
@@ -152,9 +151,9 @@ export default function TestimonialsSection({
             >
               <TpStars rating={r.rating} size={22} />
               {r.title && (
-                <p className="text-sm font-bold leading-snug" style={{ color: "#191919" }}>{r.title}</p>
+                <p className="text-sm font-bold leading-snug" style={{ color: "var(--tp-ink, #191919)" }}>{r.title}</p>
               )}
-              <p className="text-sm leading-relaxed flex-1" style={{ color: "#555" }}>
+              <p className="text-sm leading-relaxed flex-1" style={{ color: "var(--tp-soft, #555)" }}>
                 {r.text.length > 150 ? r.text.slice(0, 147) + "…" : r.text}
               </p>
               <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
@@ -165,7 +164,7 @@ export default function TestimonialsSection({
                   {r.name[0].toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold truncate" style={{ color: "#191919" }}>{r.name}</p>
+                  <p className="text-xs font-bold truncate" style={{ color: "var(--tp-ink, #191919)" }}>{r.name}</p>
                   <p className="text-[10px]" style={{ color: "#6b6b6b" }}>{r.total_reviews} avis</p>
                 </div>
                 {r.is_verified && (

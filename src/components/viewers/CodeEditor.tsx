@@ -7,7 +7,7 @@ import Emblem3D from "@/components/Emblem3D";
 import CustomMathKeyboard, { type MathKeyboardKey } from "@/components/CustomMathKeyboard";
 import { CODE_KEYBOARD } from "@/components/viewers/codeKeyboard";
 import { decrementMathKeyboardOpen, incrementMathKeyboardOpen } from "@/lib/mathKeyboardVisibility";
-import { applyCodeKey, highlightCode, shiftLines, type CodeEdit } from "@/lib/codeEditing";
+import { applyCodeKey, highlightCode, previousWordStart, shiftLines, type CodeEdit } from "@/lib/codeEditing";
 import { codeLanguage, summarizeError } from "@/lib/codeLanguages";
 import { isPythonReady, preloadPython, type PythonRun } from "@/lib/pyodideInteractive";
 import { runCode } from "@/lib/runCode";
@@ -122,7 +122,11 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
     if (key.cmd === "moveToPreviousChar") return move(Math.max(0, start - 1));
     if (key.cmd === "moveToNextChar") return move(Math.min(code.length, end + 1));
     if (key.cmd === "addRowAfter") return commit(applyCodeKey(state, "Enter")!);
-    if (key.cmd === "deleteBackward") {
+    if (key.cmd === "deletePreviousWord" && start === end) {
+      const from = previousWordStart(code, start);
+      return commit({ value: code.slice(0, from) + code.slice(end), start: from, end: from });
+    }
+    if (key.cmd === "deleteBackward" || key.cmd === "deletePreviousWord") {
       const from = start === end ? Math.max(0, start - 1) : start;
       commit(applyCodeKey(state, "Backspace") ?? { value: code.slice(0, from) + code.slice(end), start: from, end: from });
     }

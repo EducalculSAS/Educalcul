@@ -1,10 +1,11 @@
 "use client";
 
+import Emblem3D from "@/components/Emblem3D";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { getMyProfile } from "@/lib/updateMyProfile";
-import { User, Save, Eye, Crown, X } from "lucide-react";
+import { Save, Eye, Crown, X } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminTotpCard from "@/components/admin/AdminTotpCard";
 import WebAuthnCard from "@/components/WebAuthnCard";
@@ -137,13 +138,13 @@ export default function AdminProfileClient({ initialFormData }: {
         <div className="lg:col-span-2 space-y-8">
           {/* Personal Info Card */}
           <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] overflow-hidden">
-            <div className="bg-[var(--greek-blue)]/5 px-8 py-6 border-b border-[rgba(197,161,72,0.25)] flex items-center gap-3">
-              <User className="text-[var(--greek-blue)]" size={24} />
-              <h2 className="text-xl font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">
+            <div className="px-6 pt-6 flex items-center gap-2">
+              <Emblem3D kind="profile" size={28} float={false} />
+              <h2 className="text-xl font-bold text-[var(--greek-blue)]">
                 Profil public
               </h2>
             </div>
-            <div className="p-8">
+            <div className="p-6">
               <form onSubmit={handleUpdateProfile}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div>

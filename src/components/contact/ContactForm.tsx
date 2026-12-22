@@ -50,7 +50,7 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-8 shadow-sm" style={{ border: "1px solid #e5e7eb" }}>
+    <div className="bg-white rounded-[20px] p-6 sm:p-8 shadow-sm border border-[rgba(197,161,72,0.25)]">
       {status === "success" ? (
         <div className="text-center py-12">
           <Emblem3D kind="check" size={80} className="mx-auto mb-4" />

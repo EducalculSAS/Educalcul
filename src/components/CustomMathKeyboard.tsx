@@ -3,7 +3,8 @@
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassChoice from "@/components/ui/GlassChoice";
 import { useEffect, useRef, useState } from "react";
-import { Delete, ArrowLeft, ArrowRight, ChevronDown, CornerDownLeft, ArrowBigUp } from "lucide-react";
+import { Delete, ArrowLeft, ArrowRight, ChevronDown, CornerDownLeft, ArrowBigUp, ArrowBigUpDash } from "lucide-react";
+import { useKeyRepeat } from "@/components/useKeyRepeat";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 
 export type MathKeyboardKey = {
@@ -52,6 +53,8 @@ const GRID_HEIGHT = 4 * 44 + 3 * 6;
 
 const ACCENT_BOX = 34; // largeur d'une pastille dans le popup d'accents
 const LONG_PRESS_MS = 350;
+/** Barre d'espace gardée appuyée : le curseur avance d'un caractère tous les 9 px de glissé, comme sur iPhone. */
+const TRACKPAD_STEP = 9;
 
 type MathKeyboardStyle = {
   bg?: string;
@@ -142,7 +145,10 @@ export default function CustomMathKeyboard({
   const startTab = () => (initialTabId && tabs.some((t) => t.id === initialTabId) ? initialTabId : defaultTabId(tabs));
   const [activeTabId, setActiveTabId] = useState(startTab);
   const [closing, setClosing] = useState(false);
-  const [shiftOn, setShiftOn] = useState(false);
+  /** « once » : la prochaine lettre seulement ; « lock » : deux appuis rapprochés, tout en majuscules. */
+  const [shift, setShift] = useState<"off" | "once" | "lock">("off");
+  const shiftOn = shift !== "off";
+  const lastShiftRef = useRef(0);
   const [accentPopup, setAccentPopup] = useState<AccentPopupState | null>(null);
 
   // Appui long sur une lettre à variantes accentuées (façon iPhone) : on
@@ -153,6 +159,15 @@ export default function CustomMathKeyboard({
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const poppedRef = useRef(false);
   const startXRef = useRef(0);
+  const repeat = useKeyRepeat();
+  // Barre d'espace gardée appuyée : elle devient un pavé qui déplace le curseur.
+  const [trackpad, setTrackpad] = useState(false);
+  const spaceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const spaceRef = useRef({ x: 0, on: false, used: false });
+  useEffect(() => () => {
+    if (spaceTimerRef.current) clearTimeout(spaceTimerRef.current);
+    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+  }, []);
 
   useEffect(() => {
     if (!tabs.find((t) => t.id === activeTabId)) setActiveTabId(startTab());
@@ -177,9 +192,55 @@ export default function CustomMathKeyboard({
     }, 200);
   };
 
+  const erase = repeat("erase", (word) => onKey({ label: "⌫", cmd: word ? "deletePreviousWord" : "deleteBackward" }), true);
+  const previous = repeat("previous", () => onKey({ label: "←", cmd: "moveToPreviousChar" }));
+  const next = repeat("next", () => onKey({ label: "→", cmd: "moveToNextChar" }));
+
+  const pressShift = (e: React.MouseEvent) => {
+    const quick = e.timeStamp - lastShiftRef.current < 320;
+    lastShiftRef.current = e.timeStamp;
+    setShift(shift === "once" && quick ? "lock" : shift === "off" ? "once" : "off");
+  };
+
+  const endSpace = () => {
+    if (spaceTimerRef.current) clearTimeout(spaceTimerRef.current);
+    spaceRef.current.on = false;
+    setTrackpad(false);
+  };
+  const space = {
+    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      spaceRef.current = { x: e.clientX, on: false, used: false };
+      spaceTimerRef.current = setTimeout(() => {
+        spaceRef.current.on = spaceRef.current.used = true;
+        setTrackpad(true);
+      }, LONG_PRESS_MS);
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {
+      const s = spaceRef.current;
+      if (!s.on) {
+        s.x = e.clientX;
+        return;
+      }
+      const dx = e.clientX - s.x;
+      if (Math.abs(dx) < TRACKPAD_STEP) return;
+      // Un caractère par mouvement reçu : le reste du glissé compte pour le suivant.
+      s.x += Math.sign(dx) * TRACKPAD_STEP;
+      onKey(dx > 0 ? { label: "→", cmd: "moveToNextChar" } : { label: "←", cmd: "moveToPreviousChar" });
+    },
+    onPointerUp: endSpace,
+    onPointerCancel: endSpace,
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onClick: () => {
+      if (spaceRef.current.used) spaceRef.current.used = false;
+      else onKey({ label: "espace", text: " " });
+    },
+  };
+
   const commitLetter = (char: string) => {
     onKey({ label: char, text: char });
-    if (shiftOn) setShiftOn(false);
+    if (shift === "once") setShift("off");
   };
 
   const handleLetterPointerDown = (letter: string) => (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -293,7 +354,7 @@ export default function CustomMathKeyboard({
              rangées) et centrée verticalement, pour que TOUS les onglets
              (ABC compris) fassent exactement la même hauteur totale de
              clavier, qu'ils aient 2, 3 ou 4 rangées de touches. */}
-          <div className="flex flex-col justify-center gap-1.5" style={{ minHeight: GRID_HEIGHT }}>
+          <div className={`flex flex-col justify-center gap-1.5 transition-opacity duration-200 ${trackpad ? "opacity-30" : ""}`} style={{ minHeight: GRID_HEIGHT }}>
             {activeTab?.special === "abc"
               ? AZERTY_ROWS.map((row, i) => (
                   <div key={i} className="flex gap-1.5">
@@ -301,12 +362,13 @@ export default function CustomMathKeyboard({
                       <GlassChoice
                         aria-label="Majuscule"
                         onPointerDown={(e) => e.preventDefault()}
-                        onClick={() => setShiftOn((v) => !v)}
+                        onClick={pressShift}
+                        aria-pressed={shiftOn}
                         style={{
                           background: shiftOn ? style.accent : sideKeyBg,
                           color: shiftOn ? "#fff" : style.keyText,
                         }} shape="key" lite className="flex-[1.4] h-11 flex items-center justify-center">
-                        <ArrowBigUp className="w-4 h-4" />
+                        {shift === "lock" ? <ArrowBigUpDash className="w-4 h-4" /> : <ArrowBigUp className="w-4 h-4" />}
                       </GlassChoice>
                     )}
                     {row.map((letter) => {
@@ -331,10 +393,8 @@ export default function CustomMathKeyboard({
                        juste avant la première, même rangée, même hauteur. */}
                     {i === 2 && (
                       <GlassChoice
-                        aria-label="Effacer"
-                        onPointerDown={(e) => e.preventDefault()}
-                        onClick={() => onKey({ label: "⌫", cmd: "deleteBackward" })}
-                        style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="flex-[1.4] h-11 flex items-center justify-center">
+                        aria-label="Effacer" {...erase}
+                        style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="touch-none flex-[1.4] h-11 flex items-center justify-center">
                         <Delete className="w-4 h-4" />
                       </GlassChoice>
                     )}
@@ -365,33 +425,25 @@ export default function CustomMathKeyboard({
              il est déjà dans la rangée de lettres, à côté de la dernière). */}
           <div className="flex gap-1.5">
             <GlassChoice
-              aria-label="Caractère précédent"
-              onPointerDown={(e) => e.preventDefault()}
-              onClick={() => onKey({ label: "←", cmd: "moveToPreviousChar" })}
-              style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="flex-1 h-11 flex items-center justify-center">
+              aria-label="Caractère précédent" {...previous}
+              style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="touch-none flex-1 h-11 flex items-center justify-center">
               <ArrowLeft className="w-4 h-4" />
             </GlassChoice>
             <GlassChoice
-              aria-label="Caractère suivant"
-              onPointerDown={(e) => e.preventDefault()}
-              onClick={() => onKey({ label: "→", cmd: "moveToNextChar" })}
-              style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="flex-1 h-11 flex items-center justify-center">
+              aria-label="Caractère suivant" {...next}
+              style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="touch-none flex-1 h-11 flex items-center justify-center">
               <ArrowRight className="w-4 h-4" />
             </GlassChoice>
-            <GlassChoice
-              onPointerDown={(e) => e.preventDefault()}
-              onClick={() => onKey({ label: "espace", text: " " })}
-              style={{ background: style.keyBg, color: style.keyText }} shape="key" lite className={`h-11 text-sm font-semibold flex items-center justify-center ${
+            <GlassChoice {...space}
+              style={{ background: style.keyBg, color: style.keyText }} shape="key" lite className={`touch-none h-11 text-sm font-semibold flex items-center justify-center ${
                 activeTab?.special === "abc" ? "flex-[4]" : "flex-[3]"
               }`}>
-              espace
+              {trackpad ? "◂  glisse  ▸" : "espace"}
             </GlassChoice>
             {activeTab?.special !== "abc" && (
               <GlassChoice
-                aria-label="Effacer"
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => onKey({ label: "⌫", cmd: "deleteBackward" })}
-                style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="flex-1 h-11 flex items-center justify-center">
+                aria-label="Effacer" {...erase}
+                style={{ background: sideKeyBg, color: style.keyText }} shape="key" lite className="touch-none flex-1 h-11 flex items-center justify-center">
                 <Delete className="w-4 h-4" />
               </GlassChoice>
             )}

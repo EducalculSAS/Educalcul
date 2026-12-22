@@ -231,7 +231,7 @@ export default function ChildProfileSettings({
                 // Pas d'offres commerciales pour un élève : ce réglage n'existe que côté parent.
                 { key: "notif_weekly_reports", label: "Mon résumé de la semaine", desc: "Un récapitulatif de ce que tu as fait, chaque semaine" },
               ] as const).map(({ key, label, desc }) => (
-                <div key={key} className="flex items-center justify-between">
+                <div key={key} className="flex items-center justify-between gap-4">
                   <div>
                     <p className="text-sm font-semibold" style={{ color: "var(--greek-blue)" }}>{label}</p>
                     <p className="text-xs" style={{ color: "var(--text-muted)" }}>{desc}</p>

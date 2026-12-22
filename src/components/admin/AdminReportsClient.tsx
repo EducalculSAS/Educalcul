@@ -1,6 +1,6 @@
 "use client";
 
-import Emblem3D from "@/components/Emblem3D";
+import Emblem3D, { type EmblemKind } from "@/components/Emblem3D";
 import type { fetchAdminReports } from "@/lib/adminReports";
 
 type AdminReportsData = Awaited<ReturnType<typeof fetchAdminReports>>;
@@ -8,9 +8,9 @@ import { useState, useEffect, useCallback } from "react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
 import {
-  Users, BookOpen, MessageSquare, TrendingUp, Activity,
-  BarChart2, UserPlus, CreditCard, Dumbbell, Gift, RefreshCw, Clock,
-  Wifi, Globe, MapPin, Eye,
+  MessageSquare, TrendingUp,
+  BarChart2, UserPlus, Dumbbell, RefreshCw, Clock,
+  Globe, MapPin,
 } from "lucide-react";
 
 const REFRESH_SEC = 60;
@@ -96,26 +96,26 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
 
       {/* Stats row 1 — Utilisateurs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard title="Utilisateurs" value={stats.total_users} sub={`+${stats.new_today} aujourd'hui`} icon={<Users size={20} />} color="bg-blue-50 text-blue-600" />
-        <StatCard title="Parents" value={stats.total_parents} sub={`+${stats.new_this_week} cette semaine`} icon={<UserPlus size={20} />} color="bg-indigo-50 text-indigo-600" />
-        <StatCard title="Élèves" value={stats.total_children} icon={<Users size={20} />} color="bg-violet-50 text-violet-600" />
-        <StatCard title="Abonnements actifs" value={stats.active_subs} icon={<CreditCard size={20} />} color="bg-green-50 text-green-600" />
+        <StatCard title="Utilisateurs" value={stats.total_users} sub={`+${stats.new_today} aujourd'hui`} emblem="family" />
+        <StatCard title="Parents" value={stats.total_parents} sub={`+${stats.new_this_week} cette semaine`} emblem="profile" />
+        <StatCard title="Élèves" value={stats.total_children} emblem="cap" />
+        <StatCard title="Abonnements actifs" value={stats.active_subs} emblem="card" />
       </div>
 
       {/* Stats row 2 — Contenu & activité */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard title="Cours publiés" value={stats.total_courses} icon={<BookOpen size={20} />} color="bg-orange-50 text-orange-600" />
-        <StatCard title="Exercices" value={stats.total_exercises} sub={`${stats.exercise_attempts} tentatives`} icon={<Dumbbell size={20} />} color="bg-amber-50 text-amber-600" />
-        <StatCard title="Quiz" value={stats.total_quizzes} sub={stats.avg_quiz_score !== null ? `Moy. ${stats.avg_quiz_score}/20` : "Aucune tentative"} icon={<BookOpen size={20} />} color="bg-yellow-50 text-yellow-600" />
-        <StatCard title="Progressions cours" value={stats.course_progress} icon={<TrendingUp size={20} />} color="bg-teal-50 text-teal-600" />
+        <StatCard title="Cours publiés" value={stats.total_courses} emblem="book" />
+        <StatCard title="Exercices" value={stats.total_exercises} sub={`${stats.exercise_attempts} tentatives`} emblem="pencil" />
+        <StatCard title="Quiz" value={stats.total_quizzes} sub={stats.avg_quiz_score !== null ? `Moy. ${stats.avg_quiz_score}/20` : "Aucune tentative"} emblem="quiz" />
+        <StatCard title="Progressions cours" value={stats.course_progress} emblem="stairs" />
       </div>
 
       {/* Stats row 3 — Forum & parrainage */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard title="Sujets forum" value={stats.forum_posts} icon={<MessageSquare size={20} />} color="bg-purple-50 text-purple-600" />
-        <StatCard title="Commentaires forum" value={stats.forum_comments} icon={<MessageSquare size={20} />} color="bg-pink-50 text-pink-600" />
-        <StatCard title="Codes parrainage" value={stats.parrainage_codes} icon={<Gift size={20} />} color="bg-rose-50 text-rose-600" />
-        <StatCard title="Utilisations parrainage" value={stats.parrainage_uses} icon={<Gift size={20} />} color="bg-red-50 text-red-600" />
+        <StatCard title="Sujets forum" value={stats.forum_posts} emblem="chat" />
+        <StatCard title="Commentaires forum" value={stats.forum_comments} emblem="mail" />
+        <StatCard title="Codes parrainage" value={stats.parrainage_codes} emblem="gift" />
+        <StatCard title="Utilisations parrainage" value={stats.parrainage_uses} emblem="tag" />
       </div>
 
       {/* ── Performance & Trafic ─────────────────────────────────────────── */}
@@ -128,30 +128,26 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
           <PerfCard
             label="En ligne maintenant"
             value={stats.online_now}
-            icon={<Wifi size={16} />}
-            color="bg-green-500"
+            emblem="bell"
             sub="actifs < 5 min"
             pulse={stats.online_now > 0}
           />
           <PerfCard
             label="Actifs 24h"
             value={stats.active_24h}
-            icon={<Activity size={16} />}
-            color="bg-blue-500"
+            emblem="clock"
             sub={`${stats.total_users > 0 ? Math.round((stats.active_24h / stats.total_users) * 100) : 0}% des users`}
           />
           <PerfCard
             label="Actifs 7 jours"
             value={stats.active_7d}
-            icon={<TrendingUp size={16} />}
-            color="bg-indigo-500"
+            emblem="calendar"
             sub={`${stats.total_users > 0 ? Math.round((stats.active_7d / stats.total_users) * 100) : 0}% des users`}
           />
           <PerfCard
             label="Actifs 30 jours"
             value={stats.active_30d}
-            icon={<Eye size={16} />}
-            color="bg-purple-500"
+            emblem="trophy"
             sub={`${stats.total_users > 0 ? Math.round((stats.active_30d / stats.total_users) * 100) : 0}% des users`}
           />
         </div>
@@ -291,11 +287,11 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
   );
 }
 
-function StatCard({ title, value, sub, icon, color }: { title: string; value: number; sub?: string; icon: React.ReactNode; color: string }) {
+function StatCard({ title, value, sub, emblem }: { title: string; value: number; sub?: string; emblem: EmblemKind }) {
   return (
-    <div className="bg-white p-5 rounded-2xl shadow-sm border border-[rgba(197,161,72,0.25)] hover:shadow-md transition-shadow">
+    <div className="bg-white p-4 sm:p-5 rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-3">
-        <div className={`p-2 rounded-xl ${color}`}>{icon}</div>
+        <Emblem3D kind={emblem} size={44} float={false} />
         <span className="text-2xl font-bold text-[var(--greek-blue)]">{value}</span>
       </div>
       <p className="text-xs font-semibold text-gray-500">{title}</p>
@@ -304,15 +300,13 @@ function StatCard({ title, value, sub, icon, color }: { title: string; value: nu
   );
 }
 
-function PerfCard({ label, value, icon, color, sub, pulse }: {
-  label: string; value: number; icon: React.ReactNode; color: string; sub?: string; pulse?: boolean;
+function PerfCard({ label, value, emblem, sub, pulse }: {
+  label: string; value: number; emblem: EmblemKind; sub?: string; pulse?: boolean;
 }) {
   return (
     <div className="bg-gray-50 rounded-2xl p-4 border border-[rgba(197,161,72,0.15)]">
       <div className="flex items-center justify-between mb-1">
-        <div className={`w-8 h-8 rounded-lg ${color} flex items-center justify-center text-white`}>
-          {icon}
-        </div>
+        <Emblem3D kind={emblem} size={36} float={false} />
         <div className="flex items-center gap-1.5">
           {pulse && value > 0 && (
             <span className="relative flex h-2 w-2">

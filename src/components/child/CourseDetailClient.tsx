@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
@@ -17,7 +16,7 @@ import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
 // s'affiche vite sur téléphone, puis préchargé pendant les temps morts pour que le clic reste instantané.
 const loadCourseViewer = () => import("@/components/viewers/CourseViewer");
 const CourseViewer = dynamic(loadCourseViewer, { ssr: false, loading: () => <AppLoader /> });
-import { FullscreenViewer, useReaderOpen, DetailBackButton, HeroCaption } from "@/components/child/content/DetailParts";
+import { FullscreenViewer, useReaderOpen, DetailBackButton, ContentHero } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
 import GlassButton from "@/components/ui/GlassButton";
 import DifficultyBadge from "@/components/DifficultyBadge";
@@ -145,26 +144,12 @@ export default function CourseDetailClient({
         ref={contentRef}
         className={`bg-white rounded-[20px] shadow-lg border-2 ${difficultyBorderClass(course.difficulty_level)} overflow-hidden`}
       >
-        <div className="relative h-64 md:h-80 bg-[var(--greek-blue)] overflow-hidden">
-          {course.thumbnail_url ? (
-            <img
-              src={course.thumbnail_url}
-              alt={course.title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <div className="absolute inset-0 opacity-10 pattern-grid-lg" />
-              <Emblem3D kind="book" size={120} onDark className="-translate-y-8 md:-translate-y-10" />
-            </div>
-          )}
-          <HeroCaption badge={course.subject || "Mathématiques"} title={course.title} />
-        </div>
+        <ContentHero emblem="book" image={course.thumbnail_url} badge={course.subject || "Mathématiques"} title={course.title} />
 
-        <div className="p-8">
+        <div className="p-5 sm:p-8">
           <div className="flex flex-col md:flex-row gap-8">
             <div className="flex-grow">
-              <h2 className="text-2xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
+              <h2 className="text-xl sm:text-2xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
                 <Emblem3D kind="book" size={32} float={false} />
                 À propos de ce cours
               </h2>
@@ -176,10 +161,12 @@ export default function CourseDetailClient({
                 <h3 className="text-lg font-bold text-[var(--greek-blue)] mb-2">
                   Objectifs pédagogiques
                 </h3>
-                <ul className="list-disc list-inside text-gray-600 space-y-2">
-                  <li>Comprendre les concepts clés</li>
-                  <li>S&apos;exercer avec des exemples pratiques</li>
-                  <li>Valider ses connaissances avec un quiz</li>
+                <ul className="space-y-3 text-sm text-gray-600">
+                  {["Comprendre les concepts clés", "S'exercer avec des exemples pratiques", "Valider ses connaissances avec un quiz"].map((goal) => (
+                    <li key={goal} className="flex items-start gap-3">
+                      <CheckMark className="w-5 h-5 shrink-0" /> {goal}
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>

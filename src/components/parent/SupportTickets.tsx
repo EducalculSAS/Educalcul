@@ -171,8 +171,8 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
       {tickets.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] p-12 text-center shadow-sm">
           <div className="mb-4"><Emblem3D kind="mail" size={88} /></div>
-          <p className="text-gray-400 font-medium">Aucun message pour le moment</p>
-          <p className="text-gray-300 text-sm mt-1">L&apos;équipe Educalcul vous contactera ici si besoin</p>
+          <p className="text-gray-600 font-medium">Aucun message pour le moment</p>
+          <p className="text-gray-500 text-sm mt-1">L&apos;équipe Educalcul vous contactera ici si besoin</p>
         </div>
       ) : (
         <div className="space-y-4">

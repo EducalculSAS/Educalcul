@@ -156,10 +156,10 @@ export default async function ChildDashboard() {
             <p className="text-sm text-gray-500 mb-4">Choisi pour toi d&apos;après ton test de départ, tes erreurs et le programme.</p>
             <ol className="space-y-3">
               {path.map((step, i) => (
-                <li key={step.courseId} className="flex items-center gap-4 rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 p-4">
+                <li key={step.courseId} className="flex items-center gap-3 sm:gap-4 rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 p-3 sm:p-4">
                   <span className="w-9 h-9 rounded-full bg-[var(--greek-blue)] text-white font-bold flex items-center justify-center shrink-0">{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-gray-800 text-sm truncate">{step.title}</p>
+                    <p className="font-bold text-gray-800 text-sm line-clamp-2">{step.title}</p>
                     <p className="text-xs text-gray-500">{step.reason}</p>
                   </div>
                   <GlassButton href={`/child/cours/${step.courseId}`} variant="navy" size="sm" className="whitespace-nowrap">
@@ -180,12 +180,12 @@ export default async function ChildDashboard() {
           <div className="grid md:grid-cols-2 gap-4">
             {/* Prochain cours */}
             {nextCourse ? (
-              <div className="bg-[var(--greek-cream)] rounded-2xl p-5 border border-[rgba(197,161,72,0.25)] flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
+              <div className="bg-[var(--greek-cream)] rounded-2xl p-3.5 sm:p-5 border border-[rgba(197,161,72,0.25)] flex items-center justify-between gap-3 sm:gap-4">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                   <span className="shrink-0"><Emblem3D kind="book" size={52} float={false} /></span>
                   <div>
                     <p className="text-xs text-gray-500 font-semibold mb-0.5">Cours</p>
-                    <h4 className="font-bold text-gray-800 text-sm line-clamp-1">{nextCourse.title}</h4>
+                    <h4 className="font-bold text-gray-800 text-sm line-clamp-2">{nextCourse.title}</h4>
                     {nextCourse.subject && nextCourse.subject !== "Mathématiques" && <p className="text-xs text-gray-500">{nextCourse.subject}</p>}
                   </div>
                 </div>
@@ -202,12 +202,12 @@ export default async function ChildDashboard() {
 
             {/* Prochain exercice */}
             {nextExercise ? (
-              <div className="bg-orange-50 rounded-2xl p-5 border border-[rgba(197,161,72,0.25)] flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
+              <div className="bg-orange-50 rounded-2xl p-3.5 sm:p-5 border border-[rgba(197,161,72,0.25)] flex items-center justify-between gap-3 sm:gap-4">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                   <span className="shrink-0"><Emblem3D kind="pencil" size={52} float={false} /></span>
                   <div>
                     <p className="text-xs text-gray-500 font-semibold mb-0.5">Exercice</p>
-                    <h4 className="font-bold text-gray-800 text-sm line-clamp-1">{nextExercise.title}</h4>
+                    <h4 className="font-bold text-gray-800 text-sm line-clamp-2">{nextExercise.title}</h4>
                     <p className="text-xs text-gray-500">{DIFFICULTY_LABELS[normalizeDifficulty(nextExercise.difficulty_level)]}</p>
                   </div>
                 </div>

@@ -46,8 +46,8 @@ export default function AdminPageHeader({
 
   return (
     <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div>
-        <h1 className="text-3xl font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)] flex items-center gap-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)] flex items-center gap-3">
           {emblem ? <Emblem3D kind={emblem} size={42} float={false} className="shrink-0" /> : Icon ? <Icon className="text-[var(--greek-gold)]" size={30} aria-hidden="true" /> : null}
           {title}
         </h1>

@@ -69,7 +69,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
             onDragLeave={handleDragLeave}
             onDrop={(e) => handleDrop(e, folder.id)}
             onClick={() => { setCurrentFolderId(folder.id); setSearchQuery(""); }}
-            className={`bg-white rounded-2xl p-6 shadow-sm border transition-all group cursor-pointer relative overflow-hidden flex flex-col items-center justify-center text-center aspect-[4/3]
+            className={`bg-white rounded-2xl p-6 shadow-sm border transition-all group cursor-pointer relative overflow-hidden flex flex-col items-center justify-center text-center max-sm:pt-14 sm:aspect-[4/3]
               ${
                 dragOverFolderId === folder.id
                   ? "border-[var(--greek-blue)] ring-2 ring-[var(--greek-blue)]/20 bg-blue-50"
@@ -77,7 +77,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
               }`}
           >
             <div
-              className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 z-10"
+              className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity flex gap-1 z-10"
               onClick={(e) => e.stopPropagation()}
             >
               {canReorderFolders && folders.length > 1 && (
@@ -131,7 +131,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
             </div>
   
             <FolderEmblem icon={folder.icon} color={folder.color} size={56} />
-            <h3 className="font-bold text-gray-800 text-lg mb-1 truncate w-full px-2">
+            <h3 className="font-bold text-gray-800 text-lg mb-1 line-clamp-2 w-full px-2">
               {folder.name}
             </h3>
             {!folder.is_system && (

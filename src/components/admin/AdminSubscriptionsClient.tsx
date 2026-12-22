@@ -10,7 +10,7 @@ import GlassSwitch from "@/components/ui/GlassSwitch";
 import { useState, useRef } from "react";
 import { BORDER_STYLES, NAME_COLORS } from "@/lib/badgeStyles";
 import { normalizeDifficulty } from "@/lib/difficultyLevels";
-import { CreditCard, Plus, Edit, Trash2, AlertTriangle, Clock, X, Power, Users, Tag, TrendingUp, Copy, GripVertical } from "lucide-react";
+import { CreditCard, Plus, Edit, Trash2, AlertTriangle, Clock, X, Power, Users, Copy, GripVertical } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
@@ -429,7 +429,7 @@ export default function AdminSubscriptionsClient({
   const activePlans = plans.filter((p) => p.is_active).length;
   const promoCodes = codes.filter((c) => !c.owner);
   const parainageCodes = codes.filter((c) => !!c.owner);
-  const totalCodeUses = codes.reduce((a, c) => a + c.current_uses, 0);
+  const totalCodeUses = codes.reduce((a, c) => a + (c.current_uses ?? 0), 0);
 
   // ── Input helper ──────────────────────────────────────────────────────────
   const inputCls = "w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
@@ -458,16 +458,14 @@ export default function AdminSubscriptionsClient({
 
       {/* ── Stats row ── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        {[
-          { label: "Plans actifs",       value: activePlans,       icon: CreditCard,  color: "text-blue-600",  bg: "bg-blue-50" },
-          { label: "Abonnés actifs",     value: totalSubscribers,  icon: Users,       color: "text-green-600", bg: "bg-green-50" },
-          { label: "Codes promo",          value: promoCodes.length, icon: Tag,         color: "text-purple-600",bg: "bg-purple-50" },
-          { label: "Utilisations codes", value: totalCodeUses,     icon: TrendingUp,  color: "text-amber-600", bg: "bg-amber-50" },
-        ].map(({ label, value, icon: Icon, color, bg }) => (
-          <div key={label} className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5 flex items-center gap-4">
-            <div className={`w-10 h-10 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
-              <Icon className={`w-5 h-5 ${color}`} />
-            </div>
+        {([
+          { label: "Plans actifs",       value: activePlans,       emblem: "card" },
+          { label: "Abonnés actifs",     value: totalSubscribers,  emblem: "family" },
+          { label: "Codes promo",          value: promoCodes.length, emblem: "tag" },
+          { label: "Utilisations codes", value: totalCodeUses,     emblem: "stairs" },
+        ] as const).map(({ label, value, emblem }) => (
+          <div key={label} className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+            <Emblem3D kind={emblem} size={44} float={false} className="shrink-0" />
             <div>
               <p className="text-2xl font-bold text-gray-800">{value}</p>
               <p className="text-xs text-gray-500 mt-0.5">{label}</p>
@@ -785,7 +783,7 @@ export default function AdminSubscriptionsClient({
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm overflow-hidden">
               <div className="px-6 py-4 border-b border-[rgba(197,161,72,0.25)] flex items-center justify-between">
                 <p className="text-sm text-gray-500">{parainageCodes.length} utilisateur(s) avec un code actif</p>
-                <p className="text-sm text-gray-500">Total utilisations : <span className="font-bold text-gray-700">{parainageCodes.reduce((a, c) => a + c.current_uses, 0)}</span></p>
+                <p className="text-sm text-gray-500">Total utilisations : <span className="font-bold text-gray-700">{parainageCodes.reduce((a, c) => a + (c.current_uses ?? 0), 0)}</span></p>
               </div>
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 border-b border-[rgba(197,161,72,0.25)]">

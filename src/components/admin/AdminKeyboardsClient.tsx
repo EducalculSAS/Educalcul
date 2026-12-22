@@ -238,8 +238,8 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
 
         {/* Éditeur */}
         {selected ? (
-          <div className="space-y-4">
-            <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-6">
+          <div className="space-y-4 min-w-0">
+            <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-4 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">
                   {selected.label}
@@ -255,8 +255,8 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
 
               <div className="space-y-4">
                 {selected.config.tabs.map((tab, tabIndex) => (
-                  <div key={tabIndex} className="border border-[rgba(197,161,72,0.25)] rounded-xl p-4">
-                    <div className="flex items-center gap-2 mb-3">
+                  <div key={tabIndex} className="border border-[rgba(197,161,72,0.25)] rounded-xl p-3 sm:p-4">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
                       <input
                         value={tab.label}
                         onChange={(e) => updateTab(tabIndex, { label: e.target.value })}
@@ -281,11 +281,11 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
                       {tab.rows.map((row, rowIndex) => (
                         <div key={rowIndex} className="flex items-center gap-1.5 flex-wrap">
                           {row.map((key, keyIndex) => (
-                            <div key={keyIndex} className="flex items-center gap-0.5 bg-gray-50 border border-gray-200 rounded-lg p-1">
+                            <div key={keyIndex} className="max-sm:w-full min-w-0 flex items-center gap-0.5 bg-gray-50 border border-gray-200 rounded-lg p-1">
                               <input
                                 value={key.label}
                                 onChange={(e) => setKeyLabel(tabIndex, rowIndex, keyIndex, key, e.target.value)}
-                                className="w-12 text-center text-sm border-none bg-transparent"
+                                className="w-10 sm:w-12 shrink-0 text-center text-sm border-none bg-transparent"
                                 placeholder="touche"
                                 title="Texte affiché sur la touche"
                                 aria-label="Texte affiché sur la touche"
@@ -293,7 +293,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
                               <input
                                 value={valueOf(key)}
                                 onChange={(e) => setKeyValue(tabIndex, rowIndex, keyIndex, key, e.target.value)}
-                                className="w-24 text-xs border-l border-gray-200 pl-1 bg-transparent font-mono"
+                                className="w-24 min-w-0 max-sm:flex-1 text-xs border-l border-gray-200 pl-1 bg-transparent font-mono"
                                 placeholder="valeur"
                                 title="Ce qui est inséré quand on appuie sur la touche (identique au texte de la touche tant que tu ne l'as pas modifié)"
                                 aria-label="Valeur insérée"
@@ -301,7 +301,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
                               <select
                                 value={modeOf(key)}
                                 onChange={(e) => setKeyMode(tabIndex, rowIndex, keyIndex, key, e.target.value as KeyMode)}
-                                className="!py-0.5 !pl-1.5 !pr-6 !text-[11px] !rounded-md w-[78px]"
+                                className="!py-0.5 !pl-1.5 !pr-6 !text-[11px] !rounded-md w-[78px] shrink-0"
                                 title="Type de valeur : maths (LaTeX), texte, ou commande du clavier"
                                 aria-label="Type de valeur"
                               >

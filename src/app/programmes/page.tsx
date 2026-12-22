@@ -64,7 +64,7 @@ export default async function ProgrammesPage() {
           {/* Logos officiels + texte */}
           <FadeInSection translateY={24} durationMs={600} className="flex flex-col items-center text-center gap-5">
             <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-8">
-              <Image src="/logo-men.svg" alt="Ministère de l'Éducation Nationale" width={180} height={180} className="w-auto object-contain flex-shrink-0" style={{ height: 180 }} unoptimized />
+              <Image src="/logo-men.svg" alt="Ministère de l'Éducation Nationale" width={180} height={180} className="w-auto h-28 sm:h-44 object-contain flex-shrink-0" unoptimized />
               <div className="hidden sm:block w-px h-12" style={{ background: "var(--greek-border)" }} />
               <Image src="/eduscol.svg" alt="Eduscol" width={110} height={36} className="h-9 w-auto object-contain" unoptimized />
             </div>

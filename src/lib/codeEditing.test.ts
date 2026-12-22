@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyCodeKey, highlightCode, isCodeQuestion, shiftLines } from "./codeEditing";
+import { applyCodeKey, highlightCode, isCodeQuestion, previousWordStart, shiftLines } from "./codeEditing";
 
 const at = (value: string) => ({ value, start: value.length, end: value.length });
 
@@ -43,5 +43,15 @@ describe("isCodeQuestion", () => {
 describe("highlightCode", () => {
   it("échappe le HTML", () => {
     expect(highlightCode('if a < 2: print("<b>")')).not.toContain("<b>");
+  });
+});
+
+describe("previousWordStart", () => {
+  it("recule d'un mot, avec ses espaces", () => {
+    expect(previousWordStart("un élève sérieux", 16)).toBe(9);
+    expect(previousWordStart("un élève  ", 10)).toBe(3);
+    expect(previousWordStart("x += 12", 5)).toBe(2);
+    expect(previousWordStart("a\n", 2)).toBe(1);
+    expect(previousWordStart("", 0)).toBe(0);
   });
 });
