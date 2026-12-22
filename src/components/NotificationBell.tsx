@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { getBootstrap } from "@/lib/bootstrap";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import GlassButton from "@/components/ui/GlassButton";
+import GlassPopover from "@/components/ui/GlassPopover";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 
 interface Notification {
@@ -122,8 +123,14 @@ export default function NotificationBell() {
 
   return (
     <div ref={panelRef} className="relative">
+      <GlassPopover
+        open={open}
+        onDark
+        className="w-80 max-w-[calc(100vw-1.5rem)] max-sm:-right-8 z-[9999]"
+        trigger={(glass) => (
       <span className="relative inline-block">
         <GlassIconButton
+          glass={glass}
           icon={Bell}
           color="white"
           aria-label={unread > 0 ? `Notifications (${unread} non lues)` : "Notifications"}
@@ -135,9 +142,8 @@ export default function NotificationBell() {
           </span>
         )}
       </span>
-
-      {open && (
-        <div className="menu-from-button absolute right-0 top-full mt-2 glass-panel w-80 max-w-[calc(100vw-1.5rem)] rounded-3xl z-[9999] overflow-hidden backdrop-blur-[32px] backdrop-saturate-[1.4]">
+        )}
+      >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-[rgba(197,161,72,0.15)]">
             <h3 className="font-bold text-[var(--greek-blue)] text-sm">Notifications</h3>
@@ -187,8 +193,7 @@ export default function NotificationBell() {
               ))
             )}
           </div>
-        </div>
-      )}
+      </GlassPopover>
     </div>
   );
 }

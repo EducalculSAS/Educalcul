@@ -1,5 +1,6 @@
 "use client";
 
+import { CALIA_OPTICS, LiquidLayer } from "@/components/ui/LiquidGlass";
 import { renderUserText } from "@/lib/katexLoader";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -310,8 +311,9 @@ export default function CaliaChatDemo() {
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Ouvrir Calia"
-              className="liquid-glass-btn calia-glass calia-glass-ring backdrop-blur-[32px] backdrop-saturate-[1.4] relative w-20 h-20 rounded-full flex items-center justify-center"
+              data-glass-host="" data-glass-alone="" className="liquid-glass-btn calia-glass calia-glass-ring relative isolate w-20 h-20 rounded-full flex items-center justify-center"
             >
+          <LiquidLayer tint={0.84} optics={CALIA_OPTICS} />
               <span className="absolute inset-0 rounded-full border-2 border-[var(--greek-gold)] animate-ping opacity-50 pointer-events-none" />
               <Image src="/logoAI.png" alt="" width={44} height={44} style={{ width: 44, height: 44 }} className="object-contain" />
             </button>

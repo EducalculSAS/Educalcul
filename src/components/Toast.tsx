@@ -3,7 +3,10 @@
 import CheckMark from "@/components/ui/CheckMark";
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { AlertCircle, Info } from "lucide-react";
+import { LiquidLayer } from "@/components/ui/LiquidGlass";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
+
+const TOAST_OPTICS = { tintColor: "#14233f", saturation: 1.4, borderColor: "#ffffff", borderAlpha: 0.35, borderWidth: 0.6 };
 
 type ToastType = "success" | "error" | "info";
 
@@ -81,7 +84,9 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
       }`}
       style={cfg.style}
+      data-glass-host=""
     >
+      <LiquidLayer tint={0.82} blur={10} swell={false} optics={TOAST_OPTICS} />
       {cfg.icon}
       <p className="text-sm font-medium flex-1" style={{ color: "rgba(255,255,255,0.9)" }}>{toast.message}</p>
       <GlassCloseButton onClick={() => onRemove(toast.id)} variant="dark" size="sm" />

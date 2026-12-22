@@ -1,5 +1,6 @@
 "use client";
 
+import { LiquidPane } from "@/components/ui/LiquidGlass";
 import { createContext, useContext, useState, useCallback, useRef } from "react";
 import { AlertTriangle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -40,7 +41,8 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       {children}
       {state && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[2000] p-4 overlay-enter">
-          <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-dialog-title" className="glass-panel rounded-3xl w-full max-w-md overflow-hidden backdrop-blur-[32px] backdrop-saturate-[1.4] dialog-enter">
+          <div data-glass-host="" data-glass-surface="" role="alertdialog" aria-modal="true" aria-labelledby="confirm-dialog-title" className="glass-panel rounded-3xl w-full max-w-md overflow-hidden backdrop-blur-[32px] backdrop-saturate-[1.4] dialog-enter">
+            <LiquidPane />
             <div className="p-6 flex flex-col items-center text-center">
               <div
                 className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${

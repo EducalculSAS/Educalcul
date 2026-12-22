@@ -3,7 +3,9 @@
 ## Interface : toujours les composants du site
 - Ne jamais créer un nouveau contrôle quand le site en a déjà un. Réutiliser :
   - `src/components/ui/GlassSegmentedControl.tsx` pour tout sélecteur à onglets / curseur (« slider » liquid glass) ;
-  - `GlassButton`, `GlassIconButton`, `GlassCloseButton`, `GlassSwitch`, `GlassCheckbox`, `GlassDialog` (fenêtres) ;
+  - `GlassButton`, `GlassIconButton`, `GlassCloseButton`, `GlassSwitch`, `GlassCheckbox`, `GlassRange` (curseur), `GlassDialog` (fenêtres), `GlassPopover` (panneau qui sort de son bouton) ;
+  - `CheckMark` pour toute coche : le symbole seul, jamais dans un carré ou un rond ;
+  - verre liquide : passer par ces composants (moteur dans `src/components/liquid-glass`, chargé par `ui/LiquidGlass.tsx`). Sans carte graphique, le même style est fait en CSS : garder les deux versions identiques ;
   - `PageHero` (en-tête des pages élève/parent, avec `emblem`), `AvatarWithBorder` (avatars), `StreakFlame` (flamme) ;
   - `Emblem3D` pour toute illustration (rubriques, titres de section, écrans vides) : les icônes plates `lucide` sont réservées aux boutons et aux petits repères dans le texte ;
   - `DashboardTile` (tuiles des tableaux de bord), `StateScreen` (page introuvable, erreur, accès refusé), `BadgeEmblem` (badges).

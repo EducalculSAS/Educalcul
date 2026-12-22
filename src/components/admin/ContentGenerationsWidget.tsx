@@ -6,6 +6,7 @@ import { ChevronDown, Loader2, XCircle, X, BookOpen, PencilLine, ListChecks } fr
 import { useContentGenerations, type ContentGeneration, type ContentKind } from "@/contexts/ContentGenerationsContext";
 import { useSmoothPercentByKey } from "./useSmoothPercent";
 import ContentGenerationFullModal from "./ContentGenerationFullModal";
+import GlassPopover from "@/components/ui/GlassPopover";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 
@@ -114,8 +115,8 @@ export default function ContentGenerationsWidget() {
   return (
     <>
       <div>
-        <div className="relative">
-          <GlassButton variant="outline" size="sm" onClick={() => setOpen((o) => !o)}>
+          <GlassPopover open={open} className="w-80 z-50" trigger={(glass) => (
+          <GlassButton glass={glass} variant="outline" size="sm" onClick={() => setOpen((o) => !o)}>
             {active.length > 0 ? (
               <Loader2 size={16} className="animate-spin text-[var(--greek-gold)]" />
             ) : (
@@ -126,9 +127,8 @@ export default function ContentGenerationsWidget() {
               : "Générations récentes"}
             <ChevronDown size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
           </GlassButton>
-
-          {open && (
-            <div className="menu-from-button absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white rounded-xl shadow-2xl border border-[rgba(197,161,72,0.25)] py-2">
+          )}>
+            <div className="max-h-96 overflow-y-auto py-2">
               {visible.map((g) => (
                 <GenerationRow
                   key={g.id}
@@ -142,8 +142,7 @@ export default function ContentGenerationsWidget() {
                 />
               ))}
             </div>
-          )}
-        </div>
+          </GlassPopover>
       </div>
 
       {focusedId && <ContentGenerationFullModal />}

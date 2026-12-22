@@ -1,5 +1,6 @@
 "use client";
 
+import GlassRange from "@/components/ui/GlassRange";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useEffect, useState } from "react";
@@ -260,8 +261,7 @@ export default function QuizGeneratorModal({
                 <label className="block text-sm font-semibold text-[var(--greek-blue)] mb-1.5">
                   Nombre de questions : {params.questionCount}
                 </label>
-                <input
-                  type="range"
+                <GlassRange
                   min={3}
                   max={15}
                   value={params.questionCount}

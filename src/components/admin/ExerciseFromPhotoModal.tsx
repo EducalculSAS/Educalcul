@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import GlassRange from "@/components/ui/GlassRange";
 import Emblem3D from "@/components/Emblem3D";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Sparkles, Loader2, Upload, RefreshCw } from "lucide-react";
@@ -497,7 +498,7 @@ export default function ExerciseFromPhotoModal({ onGenerate, onGenerateBatch, on
                   Nombre de questions : {params.questionCount}
                   <span className="font-normal text-gray-500"> (dont {Math.min(sourceCount, params.questionCount)} reprises de l&apos;image, le reste est inventé)</span>
                 </label>
-                <input type="range" min={1} max={24} value={params.questionCount} onChange={(e) => setParams({ ...params, questionCount: parseInt(e.target.value) })} className="w-full accent-[var(--greek-blue)]" />
+                <GlassRange min={1} max={24} value={params.questionCount} onChange={(e) => setParams({ ...params, questionCount: parseInt(e.target.value) })} className="w-full accent-[var(--greek-blue)]" />
               </div>
               )}
 

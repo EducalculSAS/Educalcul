@@ -1,5 +1,6 @@
 "use client";
 
+import { LiquidPane } from "@/components/ui/LiquidGlass";
 import Emblem3D from "@/components/Emblem3D";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -71,7 +72,8 @@ export default function SessionStillHereModal() {
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[2000] p-4 modal-overlay">
-      <div className="glass-panel rounded-3xl w-full max-w-sm overflow-hidden backdrop-blur-[32px] backdrop-saturate-[1.4]">
+      <div data-glass-host="" data-glass-surface="" className="glass-panel rounded-3xl w-full max-w-sm overflow-hidden backdrop-blur-[32px] backdrop-saturate-[1.4]">
+            <LiquidPane />
         <div className="p-6 flex flex-col items-center text-center gap-3">
           <Emblem3D kind="clock" size={64} />
           <h2 className="text-lg font-semibold text-slate-800">Toujours là ?</h2>

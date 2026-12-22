@@ -45,6 +45,8 @@ const eslintConfig = defineConfig([
     // Fichier copié depuis node_modules (scripts/copy-maplibre-worker.cjs), minifié : pas du code du projet.
     "public/maplibre-gl-worker.mjs",
     "scripts/**/*.cjs",
+    // Moteur de verre liquide copié tel quel (MIT), voir son README.
+    "src/components/liquid-glass/**",
   ]),
 ]);
 

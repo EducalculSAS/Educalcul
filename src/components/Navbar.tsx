@@ -12,6 +12,7 @@ import { getDashboardPath } from "@/lib/authRedirect";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import dynamic from "next/dynamic";
 import GlassButton from "@/components/ui/GlassButton";
+import { LiquidSleep } from "@/components/ui/LiquidGlass";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { Menu, X, LogOut } from "lucide-react";
 
@@ -220,8 +221,10 @@ export default function Navbar() {
         </div>
 
         {/* Dropdown Menu */}
+        <LiquidSleep asleep={!isOpen}>
         <div
           data-glass-bounds
+          data-glass-alone
           // Menu fermé : hors de la tabulation et des lecteurs d'écran (sinon 11 liens invisibles à traverser au clavier).
           inert={!isOpen}
           aria-hidden={!isOpen}
@@ -379,6 +382,8 @@ export default function Navbar() {
                       setIsOpen(false);
                     }}
                     variant="danger"
+                    // Sur le bleu nuit du menu, le rouge habituel ne se lit pas.
+                    style={{ color: "#ffb4b4", backgroundColor: "rgba(220,38,38,0.28)" }}
                     size="sm"
                     fullWidth
                     className="font-[family-name:var(--font-display)]"
@@ -390,6 +395,7 @@ export default function Navbar() {
             ) : null}
           </div>
         </div>
+        </LiquidSleep>
       </div>
     </nav>
   );

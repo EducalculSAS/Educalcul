@@ -1,8 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 
 /**
- * La coche du site : la même pastille que la case cochée de `GlassCheckbox` (celle des check-lists de cours), pour tout ce qui
- * s'affiche « coché » sans être une case à cliquer (listes d'avantages, objectifs, états « fait », choix sélectionnés).
+ * La coche du site : le symbole seul, doré, au trait arrondi, sans carré ni pastille autour. Pour tout ce qui s'affiche « coché » sans
+ * être une case à cliquer (listes d'avantages, objectifs, états « fait », choix sélectionnés). Dans un bouton, elle prend la couleur du texte.
  * S'emploie comme une icône : `className` ou `size` fixent la taille. `tone="success"` = vert, pour « bonne réponse ».
  */
 export default function CheckMark({ className = "", size, checked = true, tone = "navy", ...props }: {
@@ -22,8 +22,8 @@ export default function CheckMark({ className = "", size, checked = true, tone =
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3.5 8.5l3 3 6-7" />
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2.5 8.8l3.6 3.7 7.4-8.6" />
       </svg>
     </span>
   );
