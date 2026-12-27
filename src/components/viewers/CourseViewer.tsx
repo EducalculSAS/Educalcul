@@ -815,7 +815,10 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                      ) : (
                        <p className="text-gray-400 italic">Aucune question pour le moment.</p>
                      )
-                   ) : currentLesson.blocks && currentLesson.blocks.length > 0 ? (
+                   ) : currentLesson.blocks && currentLesson.blocks.length > 0 && !currentLesson.content?.trim() ? (
+                     // Leçon avec blocs ET contenu : le contenu (dérivé des blocs à l'enregistrement) passe par le rendu
+                     // complet ci-dessous, qui sait rendre la check-list cochable et les figures. Ce chemin ne sert
+                     // qu'aux leçons sans contenu HTML.
                      <div ref={contentRef} className="space-y-6">
                        {(() => { let exerciseCount = 0; return currentLesson.blocks.map((block) => {
                          if (block.type === "text" || block.type === "table" || block.type === "graph") {
