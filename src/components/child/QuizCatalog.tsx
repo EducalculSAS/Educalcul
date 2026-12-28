@@ -8,6 +8,7 @@ import { isDifficultyAllowed } from "@/lib/difficultyAccess";
 import { normalizeDifficulty } from "@/lib/difficultyLevels";
 import ContentCard, { type ContentProgress } from "@/components/child/content/ContentCard";
 import CourseFilteredList from "@/components/child/content/CourseFilteredList";
+import ProgressiveList from "@/components/ui/ProgressiveList";
 import FolderBrowser from "@/components/child/content/FolderBrowser";
 import { useFolderNavigation, type CatalogFolder } from "@/components/child/content/useFolderNavigation";
 
@@ -67,7 +68,7 @@ export default function QuizCatalog({
         emptyText="Ce cours n'a pas encore de quiz associé."
         heading={<>Quiz {courseTitle ? ` : ${courseTitle}` : "de ce cours"}</>}
       >
-        {courseQuizzes.map((quiz, index) => renderQuizCard(quiz, index, 0))}
+        <ProgressiveList items={courseQuizzes}>{(quiz, index) => renderQuizCard(quiz, index, 0)}</ProgressiveList>
       </CourseFilteredList>
     );
   }
@@ -83,7 +84,7 @@ export default function QuizCatalog({
       emptyEmblem="trophy"
       emptyText="Reviens plus tard pour de nouveaux défis."
     >
-      {currentQuizzes.map((quiz, index) => renderQuizCard(quiz, index, nav.currentFolders.length))}
+      <ProgressiveList key={nav.displayParentId ?? "root"} items={currentQuizzes}>{(quiz, index) => renderQuizCard(quiz, index, nav.currentFolders.length)}</ProgressiveList>
     </FolderBrowser>
   );
 }

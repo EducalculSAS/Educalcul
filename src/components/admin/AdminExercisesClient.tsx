@@ -26,6 +26,7 @@ import { useContentList } from "@/components/admin/content/useContentList";
 import { useContentFolderActions } from "@/components/admin/content/useContentFolderActions";
 import { useItemOrder } from "@/components/admin/content/useItemOrder";
 
+import Frozen from "@/components/ui/Frozen";
 import ExerciseGrid from "@/components/admin/ExerciseGrid";
 
 // Fenêtres d'édition chargées à l'ouverture : la liste s'affiche sans attendre leur code.
@@ -533,11 +534,13 @@ export default function AdminExercisesClient({
 
 
       {/* Exercises Grid */}
+      <Frozen when={isModalOpen}>
       <ExerciseGrid
         folderCards={<FolderCards kind={EXERCISES_KIND} state={folderState} list={list} actions={folderActions} visible={filteredFolders} canReorder={canReorderFolders} onOpened={() => setSearchQuery("")} />}
         hasFolders={filteredFolders.length > 0}
         loading={loading} filteredExercises={filteredExercises} handleDragStart={handleDragStart} setDraggedExerciseId={setDraggedExerciseId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveItem={moveItem} getDifficultyBadge={getDifficultyBadge} getFullExercise={getFullExercise} handlePreview={handlePreview} openEditModal={openEditModal} duplicateExercise={duplicateExercise} handleDelete={handleDelete}
       />
+      </Frozen>
 
       {/* Folder Creation/Edit Modal */}
       {isFolderModalOpen && <ExerciseFolderModal editingFolder={editingFolder} setIsFolderModalOpen={setIsFolderModalOpen} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleSaveFolder={handleSaveFolder} folderFormData={folderFormData} />}

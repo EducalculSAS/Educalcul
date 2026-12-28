@@ -7,6 +7,7 @@ import { isDifficultyAllowed } from "@/lib/difficultyAccess";
 import { normalizeDifficulty } from "@/lib/difficultyLevels";
 import ContentCard, { type ContentProgress } from "@/components/child/content/ContentCard";
 import CourseFilteredList from "@/components/child/content/CourseFilteredList";
+import ProgressiveList from "@/components/ui/ProgressiveList";
 import FolderBrowser from "@/components/child/content/FolderBrowser";
 import { useFolderNavigation, type CatalogFolder } from "@/components/child/content/useFolderNavigation";
 
@@ -70,7 +71,7 @@ export default function ExercisesCatalog({
         emptyText="Ce cours n'a pas encore d'exercices associés."
         heading={<>Exercices {courseTitle ? ` : ${courseTitle}` : "de ce cours"}</>}
       >
-        {courseExercises.map((exercise, index) => renderExerciseCard(exercise, index, 0))}
+        <ProgressiveList items={courseExercises}>{(exercise, index) => renderExerciseCard(exercise, index, 0)}</ProgressiveList>
       </CourseFilteredList>
     );
   }
@@ -86,7 +87,7 @@ export default function ExercisesCatalog({
       emptyEmblem="calculator"
       emptyText="Il n'y a pas d'exercices ici pour le moment."
     >
-      {currentExercises.map((exercise, index) => renderExerciseCard(exercise, index, nav.currentFolders.length))}
+      <ProgressiveList key={nav.displayParentId ?? "root"} items={currentExercises}>{(exercise, index) => renderExerciseCard(exercise, index, nav.currentFolders.length)}</ProgressiveList>
     </FolderBrowser>
   );
 }

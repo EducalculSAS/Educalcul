@@ -1,6 +1,6 @@
 import type { FigTone, GeoItem, GeometryFig } from "@/lib/figures/types";
 import { angleAt, buildGeometry, dist, fmtNum, type GeoScene, type Vec } from "@/lib/figures/build";
-import { DASH, arrowHead, close, dot, fill, line, n, open, stroke, text } from "@/lib/figures/svg";
+import { DASH, arrowHead, close, dot, fill, line, n, open, stroke, text, textSize } from "@/lib/figures/svg";
 
 const WIDTH = { s: 300, m: 420, l: 560 } as const;
 const MAX_H = { s: 240, m: 320, l: 420 } as const;
@@ -11,12 +11,6 @@ type Screen = (p: Vec) => Vec;
 function unit(v: Vec): Vec {
   const l = Math.hypot(v.x, v.y);
   return l < 1e-9 ? { x: 0, y: 0 } : { x: v.x / l, y: v.y / l };
-}
-
-/** Encombrement approximatif d'un texte (police du site, chiffres et capitales). */
-export function textSize(t: string, size: number): { w: number; h: number } {
-  const chars = [...t].length;
-  return { w: Math.max(size * 0.7, chars * size * 0.6), h: size * 1.15 };
 }
 
 /** Le segment [pq] touche-t-il le rectangle (agrandi de `m`) ? */

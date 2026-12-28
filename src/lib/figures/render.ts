@@ -3,12 +3,17 @@ import { renderGeometry } from "@/lib/figures/renderGeometry";
 import { renderBar, renderGraph, renderLineChart, renderNumberLine, renderPie, renderProgram, renderSolid, renderTree } from "@/lib/figures/renderOther";
 import { renderBalance, renderBoxPlot, renderClock, renderFraction, renderGridPaint, renderTape, renderTrigCircle, renderUrn, renderVenn } from "@/lib/figures/renderMore";
 import { normalizeEduFig } from "@/lib/figures/normalize";
-import { esc } from "@/lib/figures/svg";
+import { esc, fitFrame } from "@/lib/figures/svg";
 
 /** Le dessin SVG d'une figure, et les problèmes relevés en la construisant (triangle impossible, point inconnu…). */
 export function renderEduFig(fig: EduFig): { svg: string; errors: string[] } {
+  const { svg, errors } = draw(fig);
+  return { svg: fitFrame(svg), errors };
+}
+
+function draw(fig: EduFig): { svg: string; errors: string[] } {
   switch (fig.kind) {
-    case "geometry": { const r = renderGeometry(fig); return { svg: r.svg, errors: r.errors }; }
+    case "geometry": return renderGeometry(fig);
     case "graph": return renderGraph(fig);
     case "numberline": return renderNumberLine(fig);
     case "bar": return renderBar(fig);

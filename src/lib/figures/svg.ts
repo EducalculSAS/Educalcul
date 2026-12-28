@@ -8,10 +8,10 @@ import type { FigTone } from "@/lib/figures/types";
 
 export const PALETTE: Record<FigTone, string> = {
   ink: "#0f1e3a",
-  accent: "#b8902f",
-  blue: "#2563eb",
-  green: "#15803d",
-  red: "#dc2626",
+  accent: "#c5a148",
+  blue: "#3a66a8",
+  green: "#3f7d58",
+  red: "#b5473c",
   gray: "#94a3b8",
 };
 
@@ -34,6 +34,45 @@ export function pretty(text: string): string {
     .replace(/\$/g, "")
     // A' → A′ (prime), sans toucher aux apostrophes du texte (« l'aire »).
     .replace(/\b([A-Z][0-9]?)('{1,3})(?![a-zà-ÿ])/g, (_m, l: string, q: string) => l + "′".repeat(q.length));
+}
+
+/** Encombrement approximatif d'un texte (police du site, chiffres et capitales). */
+export function textSize(t: string, size: number): { w: number; h: number } {
+  const chars = [...t].length;
+  return { w: Math.max(size * 0.7, chars * size * 0.6), h: size * 1.15 };
+}
+
+/** Taille de police pour qu'un texte tienne dans `room` pixels (jamais illisible : 8 au minimum). */
+export const fitSize = (t: string, room: number, size: number) => Math.max(8, Math.min(size, (size * room) / textSize(t, size).w));
+
+/** Coupe un texte en deux lignes au plus, à l'espace le plus proche du milieu, s'il ne tient pas dans `room`. */
+export function twoLines(t: string, room: number, size: number): string[] {
+  if (textSize(t, size).w <= room) return [t];
+  const spaces = [...t.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2));
+  return spaces.length ? [t.slice(0, spaces[0]), t.slice(spaces[0] + 1)] : [t];
+}
+
+/** Agrandit le cadre du dessin pour qu'aucun texte ne soit coupé au bord, quelle que soit la figure. */
+export function fitFrame(svg: string): string {
+  const box = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/);
+  if (!box) return svg;
+  const [x, y, w, h] = box.slice(1).map(Number);
+  let left = x, top = y, right = x + w, bottom = y + h;
+  const margin = 10;
+  for (const [, tx, ty, size, anchor, content] of svg.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"[^>]*?font-size="([\d.]+)"[^>]*?text-anchor="(\w+)"[^>]*>([^<]*)</g)) {
+    const t = textSize(content.replace(/&\w+;/g, "&"), Number(size));
+    const x0 = Number(tx) - (anchor === "end" ? t.w : anchor === "middle" ? t.w / 2 : 0);
+    // Seul un texte qui sort du cadre l'agrandit : les autres figures ne changent pas.
+    if (x0 < x + 2) left = Math.min(left, x0 - margin);
+    if (x0 + t.w > x + w - 2) right = Math.max(right, x0 + t.w + margin);
+    if (Number(ty) - t.h / 2 < y + 1) top = Math.min(top, Number(ty) - t.h / 2 - margin);
+    if (Number(ty) + t.h / 2 > y + h - 1) bottom = Math.max(bottom, Number(ty) + t.h / 2 + margin);
+  }
+  if (left === x && top === y && right === x + w && bottom === y + h) return svg;
+  const frame = [left, top, right - left, bottom - top].map(n);
+  return svg
+    .replace(box[0], `viewBox="${frame.join(" ")}"`)
+    .replace(/(<rect class="ef-paper") x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*"/, `$1 x="${frame[0]}" y="${frame[1]}" width="${frame[2]}" height="${frame[3]}"`);
 }
 
 export const stroke = (tone: FigTone = "ink", width = 1.8, extra = "") =>

@@ -5,6 +5,8 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import { errMessage } from "@/lib/safeError";
 import type { ContentKind } from "@/components/admin/content/contentKinds";
 
+const sameData = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 interface Listing<T> { items: T[]; allFolders: ContentFolder[] }
 
 /** Liste des contenus du dossier courant : chargement (avec cache admin),
@@ -57,8 +59,9 @@ export function useContentList<T extends { id: string; folder_id: number | null;
     try {
       const fresh = await read(currentFolderId);
       if (turn !== lastRead.current) return;
-      setAllFolders(fresh.allFolders);
-      setItems(fresh.items);
+      // Rien de nouveau (cas de presque toutes les relectures) : la page n'est pas redessinée.
+      setAllFolders((shown) => (sameData(shown, fresh.allFolders) ? shown : fresh.allFolders));
+      setItems((shown) => (sameData(shown, fresh.items) ? shown : fresh.items));
       setAdminCache(cacheKey(currentFolderId), fresh);
     } catch (error: unknown) {
       console.error("Error fetching contents:", errMessage(error) || error);

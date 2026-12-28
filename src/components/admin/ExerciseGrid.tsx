@@ -3,6 +3,7 @@
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
+import ProgressiveList from "@/components/ui/ProgressiveList";
 import { BookOpen } from "lucide-react";
 import ContentCardMenu from "@/components/admin/content/ContentCardMenu";
 import { formatDateFr } from "@/lib/formatDate";
@@ -50,7 +51,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
       <>
         {folderCards}
 
-        {filteredExercises.map((exercise) => (
+        <ProgressiveList key={filteredExercises[0]?.folder_id ?? "root"} items={filteredExercises}>{(exercise) => (
           <div
             key={exercise.id}
             draggable
@@ -121,7 +122,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
               </div>
             </div>
           </div>
-        ))}
+        )}</ProgressiveList>
   
         {!loading && filteredExercises.length === 0 && !hasFolders && (
           <div className="col-span-full text-center py-12 text-gray-500">

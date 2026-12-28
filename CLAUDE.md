@@ -27,6 +27,7 @@
 - Filtre, tri, recherche : en mémoire quand toute la liste est déjà chargée ; sinon garder l'ancienne liste à l'écran et ignorer les réponses en retard. Jamais de `loading.tsx` ni de squelette (visible à chaque rechargement, refusé par Ruben) : la page arrive complète, ses premières données chargées par le serveur (`initial…` en props) ; un indicateur éventuel n'apparaît qu'après 400 ms (`appear-late`). Pages serveur : requêtes indépendantes dans un `Promise.all`, contrôles d'accès lancés ensemble. Compter des lignes : `select("id", { count, head })`, jamais `"*"` (la base relirait tout le contenu).
 - Liens des espaces connectés : `components/AppLink.tsx`, jamais `next/link`. La page y est préchargée au survol ou au toucher, pas à l'affichage du menu (16 liens réveillaient 32 fois le serveur).
 - Gros moteurs (`mathlive`, `mathjs`, `jsxgraph`, `maplibre`) : jamais dans un import direct d'une page ou d'un lecteur, toujours à la demande (`MathInput`, `lib/lazyMathGraph.ts`). Un type pris dans un fichier d'éditeur admin s'importe avec `import type`, sinon tout l'éditeur part chez l'élève.
+- Longue liste de fiches : `components/ui/ProgressiveList.tsx` (24 fiches, la suite en défilant), jamais 400 fiches d'un coup ; grille derrière une fenêtre : `ui/Frozen.tsx`.
 - Bande qui défile en largeur : toujours `overflow-x-auto overflow-y-hidden`, sinon elle bouge aussi en hauteur.
 - Éviter les `backdrop-blur` sur de grandes surfaces qui défilent.
 
@@ -83,6 +84,8 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 - Correction par le serveur : `api/child/{exercises,quizzes}/[id]/grade`, `lib/structuredGrading.ts`, `mathAnswerCheck.ts` (exact, sans IA), `gradeFreeAnswer.ts` (IA en dernier recours).
 - Examens : `app/child/examens`, `lib/examPlan.ts` ; un sujet = exercice publié avec l'interrupteur « Sujet d'examen » (`category = "examen"`).
 - Référence de cours : 1704 « Équations » (4ème). Pas de Markdown ni de LaTeX nu, vraies listes HTML, étapes `.course-steps`, check-list, récapitulatif. Exercices : méthode ChingMath, sous-titre = lien source. Ne pas recréer les cours 1657, 1686, 1687, ni le niveau `terminale-generale`.
+
+- Figures : moteur `lib/figures` (redessine aussi les figures déjà enregistrées). Couleurs dans `svg.ts` ET `--ef-*` de `globals.css` ; `fitFrame` agrandit le cadre pour qu'aucun texte ne soit coupé (test `figureFrame`). Tableaux : `.math-table` dans `globals.css`, centrés.
 
 **Élève** : `app/child/*` ; parcours `lib/learningPath.ts`, révisions `srs.ts` et `reviewSession.ts`, statistiques `studentStats.ts`.
 **Parent** : `app/parent/*`, bulletin `lib/bulletin.ts`, lien de suivi `app/suivi/[token]`, alertes `parentAlerts.ts`.

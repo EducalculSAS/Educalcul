@@ -27,6 +27,7 @@ import { useContentList } from "@/components/admin/content/useContentList";
 import { useContentFolderActions } from "@/components/admin/content/useContentFolderActions";
 import { useItemOrder } from "@/components/admin/content/useItemOrder";
 
+import Frozen from "@/components/ui/Frozen";
 import CourseGrid from "@/components/admin/CourseGrid";
 
 // Fenêtres d'édition chargées à l'ouverture : la liste s'affiche sans attendre leur code.
@@ -392,11 +393,13 @@ export default function AdminCoursesClient({
 
 
       {/* Content Grid */}
+      <Frozen when={isModalOpen}>
       <CourseGrid
         folderCards={<FolderCards kind={COURSES_KIND} state={folderState} list={list} actions={folderActions} visible={filteredFolders} canReorder={canReorderFolders} onOpened={() => setSearchTerm("")} />}
         hasFolders={filteredFolders.length > 0}
         gridRef={gridRef} loading={loading} filteredCourses={filteredCourses} handleDragStart={handleDragStart} setDraggedCourseId={setDraggedCourseId} draggedCourseId={draggedCourseId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveCourse={moveCourse} getFullCourse={getFullCourse} handlePreview={handlePreview} handleOpenModal={handleOpenModal} handleDelete={handleDelete} openNewFolderModal={openNewFolderModal}
       />
+      </Frozen>
 
       {/* Create Course Modal */}
       {isAreasEditorOpen && <SubjectAreasEditor areas={subjectAreas} onSaved={setSubjectAreas} onClose={() => setIsAreasEditorOpen(false)} />}

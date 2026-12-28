@@ -1,7 +1,7 @@
 import { compile } from "mathjs";
 import type { BarFig, GraphFig, LineChartFig, NumberLineFig, PieFig, ProgramFig, SolidFig, TreeBranch, TreeFig } from "@/lib/figures/types";
 import { fmtNum } from "@/lib/figures/build";
-import { DASH, SERIES, arrowHead, close, dot, esc, fill, fmt, hash, line, n, niceStep, open, stroke, text } from "@/lib/figures/svg";
+import { DASH, PALETTE, SERIES, arrowHead, close, dot, esc, fill, fitSize, fmt, hash, line, n, niceStep, open, stroke, text, textSize, twoLines } from "@/lib/figures/svg";
 
 const W = { s: 320, m: 440, l: 580 } as const;
 
@@ -69,14 +69,19 @@ export function renderGraph(fig: GraphFig): { svg: string; errors: string[] } {
   const sy = (y: number) => height - pb - ((y - y0) / (y1 - y0)) * (height - pt - pb);
   const ox = Math.min(Math.max(0, x0), x1), oy = Math.min(Math.max(0, y0), y1);
   const id = "efc" + hash(JSON.stringify(fig));
-  // Étiquettes de courbes et de points : chacune prend la première place libre (ni étiquette ni bord).
+  // Étiquettes de courbes et de points : chacune prend la première place libre (ni étiquette, ni bord, ni tracé si possible).
   const taken: { x: number; y: number; w: number; h: number }[] = [];
+  // Points des courbes, segments et pointillés ; les étiquettes sont posées en dernier, une fois tout le tracé connu.
+  const traced: [number, number][] = [];
+  const trace = (xa: number, ya: number, xb: number, yb: number) => { for (let k = 0; k <= 60; k++) traced.push([xa + ((xb - xa) * k) / 60, ya + ((yb - ya) * k) / 60]); };
+  const curveLabels: (() => void)[] = [];
   type Anchor = "start" | "middle" | "end";
   const placeLabel = (cands: [number, number, Anchor][], label: string, size: number): [number, number, Anchor] => {
     const w = [...label].length * size * 0.6, h = size * 1.2;
     const box = ([x, y, a]: [number, number, Anchor]) => ({ x: a === "start" ? x : a === "end" ? x - w : x - w / 2, y: y - h / 2, w, h });
     const ok = (c: [number, number, Anchor]) => { const b = box(c); return b.x >= 2 && b.x + b.w <= width - 2 && b.y >= 2 && b.y + b.h <= height - 2 && !taken.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h); };
-    const pick = cands.find(ok) ?? cands[0];
+    const clear = (c: [number, number, Anchor]) => { const b = box(c); return !traced.some(([x, y]) => x > b.x - 2 && x < b.x + b.w + 2 && y > b.y - 1 && y < b.y + b.h + 1); };
+    const pick = cands.find((c) => ok(c) && clear(c)) ?? cands.find(ok) ?? cands[0];
     taken.push(box(pick));
     return pick;
   };
@@ -109,6 +114,7 @@ export function renderGraph(fig: GraphFig): { svg: string; errors: string[] } {
     const tone = c.tone ?? SERIES[(i + 1) % SERIES.length];
     const [a, b] = c.domain ?? [x0, x1];
     let d = "", pen = false, last: [number, number] | null = null;
+    const seen: [number, number][] = [];
     const N = 400;
     for (let k = 0; k <= N; k++) {
       const x = a + ((b - a) * k) / N, y = f(x);
@@ -117,29 +123,34 @@ export function renderGraph(fig: GraphFig): { svg: string; errors: string[] } {
       if (last && Math.abs(Y - last[1]) > height * 1.5) pen = false;
       d += `${pen ? "L" : "M"} ${n(X)} ${n(Y)} `;
       pen = true;
-      if (y >= y0 && y <= y1) last = [X, Y];
+      if (y >= y0 && y <= y1) { last = [X, Y]; seen.push(last); }
     }
     out += `<path d="${d.trim()}" fill="none" clip-path="url(#${id})" ${stroke(tone, 2.2)}${c.dashed ? " " + DASH : ""}/>`;
     // « f » devient 𝒞f (notation du cours) ; un nom en clair (« Lyon ») reste tel quel.
-    if (c.name && last) {
+    traced.push(...seen);
+    if (c.name && seen.length) {
       const label = c.name.length <= 2 && !c.name.startsWith("C") ? `𝒞${c.name}` : c.name;
-      const spot = placeLabel([[last[0] - 6, last[1] - 13, "end"], [last[0] - 6, last[1] + 14, "end"], [last[0] - 40, last[1] - 13, "end"]], label, 13);
-      out += text(spot[0], spot[1], label, { tone, italic: true, anchor: "end", size: 13 });
+      // Au bout de la courbe d'abord, puis de plus en plus loin du bout.
+      const cands = [1, 0.92, 0.84, 0.72, 0.6, 0.45].map((t) => seen[Math.round((seen.length - 1) * t)]).flatMap(([X, Y]): [number, number, Anchor][] => [[X - 6, Y - 13, "end"], [X - 6, Y + 14, "end"], [X - 14, Y - 6, "end"], [X - 14, Y + 6, "end"]]);
+      curveLabels.push(() => { const spot = placeLabel(cands, label, 13); out += text(spot[0], spot[1], label, { tone, italic: true, anchor: "end", size: 13 }); });
     }
   });
   (fig.segments ?? []).forEach((sg) => {
     out += line(sx(sg.from[0]), sy(sg.from[1]), sx(sg.to[0]), sy(sg.to[1]), sg.tone ?? "ink", 1.8, sg.dashed);
+    trace(sx(sg.from[0]), sy(sg.from[1]), sx(sg.to[0]), sy(sg.to[1]));
     if (sg.arrow) out += arrowHead(sx(sg.to[0]), sy(sg.to[1]), sx(sg.from[0]), sy(sg.from[1]), sg.tone ?? "ink");
   });
+  (fig.points ?? []).filter((p) => p.guides).forEach((p) => { trace(sx(p.x), sy(p.y), sx(p.x), sy(oy)); trace(sx(p.x), sy(p.y), sx(ox), sy(p.y)); });
   (fig.points ?? []).forEach((p) => {
-    const X = sx(p.x), Y = sy(p.y), tone = p.tone ?? "red";
+    const X = sx(p.x), Y = sy(p.y), tone = p.tone ?? "accent";
     if (p.guides) out += line(X, Y, X, sy(oy), "gray", 1.2, true) + line(X, Y, sx(ox), Y, "gray", 1.2, true);
     out += dot(X, Y, tone, 3.6);
     if (p.name) {
-      const spot = placeLabel([[X + 8, Y - 11, "start"], [X - 8, Y - 11, "end"], [X + 8, Y + 12, "start"], [X - 8, Y + 12, "end"], [X, Y - 16, "middle"], [X, Y + 17, "middle"]], p.name, 13);
+      const spot = placeLabel([[X + 8, Y - 11, "start"], [X - 8, Y - 11, "end"], [X + 8, Y + 12, "start"], [X - 8, Y + 12, "end"], [X, Y - 16, "middle"], [X, Y + 17, "middle"], [X + 14, Y + 5, "start"], [X + 14, Y - 5, "start"], [X - 14, Y - 5, "end"], [X - 14, Y + 5, "end"], [X + 8, Y + 22, "start"], [X - 8, Y - 22, "end"]], p.name, 13);
       out += text(spot[0], spot[1], p.name, { tone, anchor: spot[2], size: 13, weight: 700 });
     }
   });
+  curveLabels.forEach((put) => put());
   return { svg: out + close(), errors };
 }
 
@@ -149,12 +160,14 @@ export function renderNumberLine(fig: NumberLineFig): { svg: string; errors: str
   const errors: string[] = [];
   const width = W[fig.size ?? "m"];
   if (!(fig.max > fig.min) || !(fig.step > 0)) return { svg: "", errors: ["La droite graduée a besoin d'un minimum, d'un maximum plus grand et d'un pas positif."] };
-  const pl = 22, pr = 26;
+  // Marges : un nom écrit au-dessus du premier ou du dernier point garde de l'air autour de lui.
+  const over = (gap: (v: number) => number) => Math.max(0, ...(fig.points ?? []).map((p) => (p.name ? textSize(p.name, 13).w / 2 + 16 - (gap(p.value) / (fig.max - fig.min)) * (width - 60) : 0)));
+  const pl = Math.max(22, over((v) => v - fig.min)), pr = Math.max(26, over((v) => fig.max - v));
   // Place en haut pour les noms en quinconce quand des points sont serrés.
   const spanPx = width - pl - pr;
   const named = [...(fig.points ?? [])].filter((p) => p.name).sort((a, b) => a.value - b.value);
   const crowded = named.some((p, i) => i > 0 && ((p.value - named[i - 1].value) / (fig.max - fig.min)) * spanPx < 22);
-  const y = crowded ? 74 : 52, height = crowded ? 118 : 96;
+  const y = crowded ? 90 : 58, height = crowded ? 134 : 102;
   const sx = (v: number) => pl + ((v - fig.min) / (fig.max - fig.min)) * (width - pl - pr);
   let out = open(width, height, fig.alt ?? `Droite graduée de ${fmt(fig.min)} à ${fmt(fig.max)}`);
   for (const iv of fig.intervals ?? []) {
@@ -171,10 +184,13 @@ export function renderNumberLine(fig: NumberLineFig): { svg: string; errors: str
   out += line(pl - 8, y, width - pr + 10, y, "ink", 1.6) + arrowHead(width - pr + 16, y, pl, y, "ink", 9);
   const count = Math.round((fig.max - fig.min) / fig.step);
   const minor = fig.minor ?? 0;
+  // Graduations serrées : un nombre sur deux, sur cinq… est écrit, jamais l'un sur l'autre.
+  const widest = Math.max(...[fig.min, fig.min + fig.step, fig.max].map((v) => textSize(fmt(v), 11.5).w)) + 6;
+  const every = [1, 2, 5, 10, 20, 50].find((k) => k * (spanPx / count) >= widest) ?? count;
   for (let i = 0; i <= count; i++) {
     const v = fig.min + i * fig.step, X = sx(v);
     out += line(X, y - 7, X, y + 7, "ink", 1.5);
-    const show = (fig.labels ?? "all") === "all" || ((fig.labels === "ends") && (i === 0 || i === count || Math.abs(v) < 1e-9));
+    const show = ((fig.labels ?? "all") === "all" && i % every === 0) || ((fig.labels === "ends") && (i === 0 || i === count || Math.abs(v) < 1e-9));
     if (show) out += text(X, y + 24, fmt(v), { size: 11.5, weight: 500 });
     if (minor > 0 && i < count) for (let k = 1; k < minor; k++) { const Xm = sx(v + (fig.step * k) / minor); out += line(Xm, y - 3.5, Xm, y + 3.5, "ink", 1); }
   }
@@ -183,17 +199,19 @@ export function renderNumberLine(fig: NumberLineFig): { svg: string; errors: str
   const sorted = [...(fig.points ?? [])].sort((a, b) => a.value - b.value);
   for (const p of sorted) {
     if (p.value < fig.min || p.value > fig.max) { errors.push(`Le point ${p.name ?? fmt(p.value)} est hors de la droite.`); continue; }
-    const X = sx(p.value), tone = p.tone ?? "red";
+    const X = sx(p.value), tone = p.tone ?? "accent";
     out += dot(X, y, tone, 4.2);
     if (!p.name) continue;
-    const half = ([...p.name].length * 13.5 * 0.6) / 2 + 3;
+    const half = textSize(p.name, 13).w / 2 + 8;
     let row = 0;
     while (row < 3 && rows[row] !== undefined && rows[row] > X - half) row++;
     if (row === 3) row = 0;
     rows[row] = X + half;
-    const ly = y - 19 - row * 17;
-    if (row > 0) out += line(X, y - 6, X, ly + 7, tone, 1, true);
-    out += text(X, ly, p.name, { tone, size: 13.5, weight: 700 });
+    // Étiquette en pastille, comme les repères du site.
+    const ly = y - 25 - row * 25;
+    out += line(X, y - 6, X, ly + 10, tone, 1.2, row > 0);
+    out += `<rect x="${n(X - half)}" y="${n(ly - 10.5)}" width="${n(half * 2)}" height="21" rx="10.5" class="ef-pill ef-s-${tone}" fill="#fbf6e9" stroke="${PALETTE[tone]}" stroke-width="1.2"/>`;
+    out += text(X, ly, p.name, { size: 13, weight: 700, halo: false });
   }
   return { svg: out + close(), errors };
 }
@@ -212,21 +230,23 @@ export function renderBar(fig: BarFig): { svg: string; errors: string[] } {
   const errors: string[] = [];
   if (fig.categories.length !== fig.values.length) errors.push("Il faut autant de valeurs que de catégories.");
   const width = W[fig.size ?? "m"], height = Math.round(width * 0.66);
-  const pl = 42, pr = 14, pt = 22, pb = fig.xLabel ? 46 : 34;
   const vals = fig.values.slice(0, fig.categories.length);
+  const pl = 42, pr = 14, pt = 22, labelSize = vals.length > 7 ? 9.5 : 11;
+  const slot = (width - pl - pr) / Math.max(vals.length, 1);
+  const names = fig.categories.map((c) => twoLines(c, slot - 6, labelSize));
+  const pb = (fig.xLabel ? 46 : 34) + (names.some((l) => l.length > 1) ? 12 : 0);
   const { top, step, sy } = valueAxis(vals, height, pt, pb);
   let out = open(width, height, fig.alt ?? `Diagramme en barres : ${fig.categories.map((c, i) => `${c} ${fmt(vals[i] ?? 0)}`).join(", ")}`);
   for (let v = 0; v <= top + 1e-9; v += step) {
     out += `<line x1="${pl}" y1="${n(sy(v))}" x2="${width - pr}" y2="${n(sy(v))}" class="ef-grid" stroke="#e8ebf1" stroke-width="1"/>`;
     out += text(pl - 7, sy(v), fmt(v), { size: 10.5, weight: 500, tone: "gray", anchor: "end", halo: false });
   }
-  const slot = (width - pl - pr) / Math.max(vals.length, 1);
   const bw = fig.joined ? slot : Math.min(slot * 0.62, 56);
   vals.forEach((v, i) => {
     const x = pl + slot * i + (slot - bw) / 2, y = sy(v);
     out += `<rect x="${n(x)}" y="${n(y)}" width="${n(bw)}" height="${n(sy(0) - y)}" rx="${fig.joined ? 0 : 5}" ${fill(fig.tone ?? "accent", 0.85)} ${stroke(fig.tone ?? "accent", fig.joined ? 1.2 : 0)}/>`;
     out += text(x + bw / 2, y - 9, fmt(v), { size: 11, weight: 700 });
-    out += text(pl + slot * i + slot / 2, sy(0) + 13, fig.categories[i], { size: vals.length > 7 ? 9.5 : 11, weight: 500 });
+    names[i].forEach((l, k) => { out += text(pl + slot * i + slot / 2, sy(0) + 13 + k * 12, l, { size: fitSize(l, slot - 4, labelSize), weight: 500 }); });
   });
   out += line(pl, sy(0), width - pr, sy(0), "ink", 1.4) + line(pl, sy(0), pl, pt - 6, "ink", 1.4);
   if (fig.yLabel) out += text(pl - 4, pt - 12, fig.yLabel, { size: 11, anchor: "start", italic: true });
@@ -245,7 +265,8 @@ export function renderLineChart(fig: LineChartFig): { svg: string; errors: strin
     out += `<line x1="${pl}" y1="${n(sy(v))}" x2="${width - pr}" y2="${n(sy(v))}" class="ef-grid" stroke="#e8ebf1" stroke-width="1"/>`;
     out += text(pl - 7, sy(v), fmt(v), { size: 10.5, weight: 500, tone: "gray", anchor: "end", halo: false });
   }
-  fig.labels.forEach((l, i) => { out += text(sx(i), sy(0) + 14, l, { size: 10.5, weight: 500 }); });
+  const room = (width - pl - pr) / Math.max(fig.labels.length - 1, 1) - 4;
+  fig.labels.forEach((l, i) => { out += text(sx(i), sy(0) + 14, l, { size: fitSize(l, room, 10.5), weight: 500 }); });
   out += line(pl, sy(0), width - pr, sy(0), "ink", 1.4) + line(pl, sy(0), pl, pt - 6, "ink", 1.4);
   fig.series.forEach((s, k) => {
     const tone = s.tone ?? SERIES[k % SERIES.length];
@@ -297,19 +318,19 @@ export function renderTree(fig: TreeFig): { svg: string; errors: string[] } {
   /** Place une liste de branches partant de `from` et renvoie rien : chaque nœud se met au milieu de ses feuilles. */
   const place = (branches: TreeBranch[], level: number, from: [number, number]) => {
     for (const b of branches) {
-      const x = 22 + colW * (level + 1);
+      const x = 22 + colW * (level + 1), half = Math.max(14, textSize(b.label, 13).w / 2 + 5);
       let y: number;
       if (b.children?.length) {
         const first = leaf, count = leaves(b.children);
         y = 10 + (first + count / 2) * rowH;
-        place(b.children, level + 1, [x + 14, y]);
+        place(b.children, level + 1, [x + half, y]);
       } else {
         y = 10 + (leaf + 0.5) * rowH;
         leaf++;
       }
-      lines += line(from[0], from[1], x - 16, y, "ink", 1.5);
+      lines += line(from[0], from[1], x - half, y, "ink", 1.5);
       if (b.p) {
-        const t = 0.55, mx = from[0] + (x - 16 - from[0]) * t, my = from[1] + (y - from[1]) * t;
+        const t = 0.55, mx = from[0] + (x - half - from[0]) * t, my = from[1] + (y - from[1]) * t;
         labels += text(mx, my + (y < from[1] ? -10 : y > from[1] ? 10 : -10), b.p, { size: 11.5, tone: "accent" });
       }
       labels += text(x, y, b.label, { size: 13, weight: 700 });
@@ -364,7 +385,10 @@ export function renderSolid(fig: SolidFig): { svg: string; errors: string[] } {
     const s = fit(a + dx, h + dy), ox = (width - (a + dx) * s) / 2, oy = height - (height - (h + dy / 2) * s) / 2 + 4;
     const S = draw(pts, [[0, 3], [3, 2], [3, 4], [4, 5]], [[0, 1], [1, 2], [0, 4], [1, 4], [2, 4]], s, ox, oy);
     labelNames.slice(0, 5).forEach((nm, i) => { const p = S(pts[i]); out += text(p[0] + (i === 4 ? 0 : i === 0 || i === 3 ? -12 : 12), p[1] + (i === 4 ? -13 : 10), nm, { size: 13, weight: 700 }); });
-    if (fig.showDims) { const T = S(pts[4]), O = S(pts[5]); out += text(T[0] + 8, (T[1] + O[1]) / 2, L(h), { size: 12, anchor: "start" }); const A = S(pts[0]), B = S(pts[1]); out += text((A[0] + B[0]) / 2, A[1] + 15, L(a), { size: 12 }); }
+    if (fig.showDims) { const T = S(pts[4]), A = S(pts[0]), B = S(pts[1]);
+      // Hauteur écrite à droite du dessin : à l'intérieur, elle tombait toujours sur une arête.
+      const R = S(pts[2]);
+      out += text((T[0] + R[0]) / 2 + 10, (T[1] + R[1]) / 2, `h = ${L(h)}`, { size: 12, anchor: "start" }); out += text((A[0] + B[0]) / 2, A[1] + 15, L(a), { size: 12 }); }
   } else if (fig.shape === "prism") {
     const a = d.a ?? 4, h = d.h ?? 3, len = d.b ?? 4;
     const dx = len * k * Math.cos(ang), dy = len * k * Math.sin(ang);
@@ -394,7 +418,7 @@ export function renderSolid(fig: SolidFig): { svg: string; errors: string[] } {
     if (fig.showDims) {
       out += text(cx + rx / 2, base + ry + 15, `r = ${L(r)}`, { size: 12 });
       out += fig.shape === "cone"
-        ? text(cx - 7, (base + topY) / 2 + 4, L(h), { size: 12, anchor: "end" })
+        ? text(cx - 6, base - (base - topY) * 0.25, L(h), { size: fitSize(L(h), rx * 0.75 - 12, 12), anchor: "end" })
         : text(cx + rx + 8, (base + topY) / 2, L(h), { size: 12, anchor: "start" });
     }
   } else if (fig.shape === "sphere") {
@@ -421,7 +445,7 @@ export function renderProgram(fig: ProgramFig): { svg: string; errors: string[] 
     const first = i === 0, last = i === fig.steps.length - 1;
     const tone = first || last ? "accent" : "ink";
     out += `<rect x="${n(x)}" y="${n(y)}" width="${n(bw)}" height="${boxH}" rx="${first || last ? boxH / 2 : 9}" ${fill(tone, 0.1)} ${stroke(tone, 1.6)}/>`;
-    out += text(width / 2, y + boxH / 2, st, { size: 12.5, weight: first || last ? 700 : 600 });
+    out += text(width / 2, y + boxH / 2, st, { size: fitSize(st, bw - 24, 12.5), weight: first || last ? 700 : 600 });
     if (!last) out += line(width / 2, y + boxH + 2, width / 2, y + boxH + gap - 4, "ink", 1.5) + arrowHead(width / 2, y + boxH + gap - 1, width / 2, y + boxH, "ink", 7);
   });
   return { svg: out + close(), errors: [] };

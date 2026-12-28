@@ -190,31 +190,16 @@ main,
     overflow-wrap: break-word;
   }
 
-  /* Carte « liquid glass » Educalcul : verre translucide, halo doré, ombre
-     douce — identique aux autres composants du site. Le tracé lui-même (SVG)
-     est sur une feuille blanche quadrillée pour rester lisible. */
+  /* Même carte que les figures récentes (.edu-fig) et les sections. Pas de flou : plusieurs figures par leçon. */
   .course-figure {
     @apply relative my-6 flex flex-col items-center justify-center gap-2 mx-auto;
     counter-increment: educalcul-figure;
     max-width: 440px;
     padding: 0.9rem 0.9rem 0.7rem;
-    background: linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.68),
-      rgba(255, 255, 255, 0.42)
-    );
-    /* Blur modéré : plusieurs figures par leçon, un blur trop fort sature le
-       compositeur (frames noires observées avec 22px sur 40 cartes). */
-    -webkit-backdrop-filter: blur(10px) saturate(1.4);
-    backdrop-filter: blur(10px) saturate(1.4);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-top-color: rgba(255, 255, 255, 0.9);
-    border-radius: 22px;
-    box-shadow:
-      0 12px 34px rgba(15, 30, 58, 0.13),
-      0 2px 6px rgba(15, 30, 58, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      inset 0 0 0 1px rgba(197, 161, 72, 0.12);
+    background: #ffffff;
+    border: 1px solid rgba(197, 161, 72, 0.25);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(15, 30, 58, 0.06), 0 6px 18px rgba(15, 30, 58, 0.06);
   }
 
   /* Un SVG généré sans width/height explicites s'étirait à la taille du
@@ -225,10 +210,8 @@ main,
     @apply block h-auto w-full;
     max-width: min(100%, 22rem);
     max-height: 18rem;
-    /* Filet de sécurité : tout tracé qui sortirait du viewBox (étiquette trop
-       longue, carré débordant...) est rogné au cadre de la figure au lieu de
-       chevaucher le texte autour. */
-    overflow: hidden;
+    /* Une étiquette trop longue s'écrit dans la marge de la carte au lieu d'être coupée. */
+    overflow: visible;
   }
 
   /* Feuille quadrillée : la carte glass fournit déjà l'ombre, le SVG garde
@@ -1511,31 +1494,58 @@ html[data-theme="dark"] :is(div, section, article, aside, li, details, a).bg-whi
   animation: progressIndeterminate 1.4s ease-in-out infinite;
 }
 
-/* Math tables (value / sign / variation tables) */
-.math-table {
-  border-collapse: collapse;
-  margin: 1rem auto;
-  font-size: 0.95rem;
+/* Tableaux des contenus (valeurs, signes, variations, libres) : centrés, à leur largeur, même carte que les sections.
+   `display: block` + `fit-content` : .prose les étirait à 100 %, le tableau restait collé à gauche. Trop large : il défile. */
+.math-table,
+:is(.prose, .latex-content) table:not(.column-operation) {
   display: block;
+  width: fit-content;
   max-width: 100%;
+  margin: 1.5rem auto;
   overflow-x: auto;
   overflow-y: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid rgba(197, 161, 72, 0.45);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 30, 58, 0.06), 0 6px 18px rgba(15, 30, 58, 0.06);
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
-.math-table th,
-.math-table td {
-  border: 1px solid #c5a148;
-  padding: 0.4rem 0.9rem;
+.math-table :is(th, td),
+:is(.prose, .latex-content) table:not(.column-operation) :is(th, td) {
+  border: 0 solid rgba(197, 161, 72, 0.3);
+  padding: 0.6rem 1.1rem;
+  min-width: 3rem;
   text-align: center;
-  min-width: 2.5rem;
+  vertical-align: middle;
+  color: var(--greek-blue);
 }
-.math-table th {
-  background: rgba(197, 161, 72, 0.12);
-  font-weight: 600;
+/* Traits intérieurs seulement : le contour arrondi est celui du tableau. */
+.math-table :is(th, td) + :is(th, td),
+:is(.prose, .latex-content) table:not(.column-operation) :is(th, td) + :is(th, td) { border-left-width: 1px; }
+.math-table :is(tbody tr + tr, thead + tbody tr) > *,
+:is(.prose, .latex-content) table:not(.column-operation) :is(tbody tr + tr, thead + tbody tr) > * { border-top-width: 1px; }
+.math-table th,
+:is(.prose, .latex-content) table:not(.column-operation) th {
+  background: #fbf6e9;
+  font-weight: 700;
 }
-.math-table-sign td,
-.math-table-variation td {
-  font-size: 1.1rem;
+.math-table thead th,
+:is(.prose, .latex-content) table:not(.column-operation) thead th {
+  background: var(--greek-blue);
+  color: #ffffff;
 }
+.math-table tbody tr:nth-child(even) td { background: #fdfbf5; }
+.math-table:is(.math-table-sign, .math-table-variation) td { font-size: 1.1rem; }
+/* Première colonne d'un tableau de signes ou de variations : le nom de la ligne. */
+.math-table:is(.math-table-sign, .math-table-variation) td:first-child { background: #fbf6e9; font-size: 0.95rem; font-weight: 700; }
+html[data-theme="dark"] :is(.math-table, :is(.prose, .latex-content) table:not(.column-operation)) { background: var(--dm-surface); box-shadow: none; }
+html[data-theme="dark"] :is(.math-table, :is(.prose, .latex-content) table:not(.column-operation)) :is(th, td) { color: var(--dm-ink); }
+html[data-theme="dark"] :is(.math-table, :is(.prose, .latex-content) table:not(.column-operation)) th,
+html[data-theme="dark"] .math-table:is(.math-table-sign, .math-table-variation) td:first-child { background: rgba(197, 161, 72, 0.14); }
+html[data-theme="dark"] .math-table tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.03); }
 
 /* Opération posée en colonnes (addition, soustraction, multiplication...) —
    rendu déterministe côté serveur (voir compiler.ts), pas du LaTeX
@@ -2041,7 +2051,7 @@ html[data-theme="dark"] :is(div, section, article, aside, li, details, a).bg-whi
 .course-figure-fraction-strips svg { max-width: 320px; }
 
 /* Tableau de numération (cf. renderPlaceValueChart) */
-.course-figure-place-value table { margin: 0 auto; }
+.course-figure-place-value .math-table { margin: 0 auto; }
 .course-figure-place-value .math-table th,
 .course-figure-place-value .math-table td {
   padding: 0.35rem 0.5rem;
@@ -3447,8 +3457,8 @@ html[data-shield] main :is(input, textarea, [contenteditable="true"]) { -webkit-
 /* ═══ EduFig : les figures du site (src/lib/figures). Une carte blanche bordée d'or, comme les sections ; toutes les
    couleurs passent par des variables, redéfinies en mode sombre. Pas de flou d'arrière-plan (plusieurs figures par page). */
 .edu-fig {
-  --ef-ink: #0f1e3a; --ef-accent: #b8902f; --ef-blue: #2563eb; --ef-green: #15803d; --ef-red: #dc2626; --ef-gray: #94a3b8;
-  --ef-paper: #ffffff; --ef-grid: #e8ebf1; --ef-halo: #ffffff;
+  --ef-ink: #0f1e3a; --ef-accent: #c5a148; --ef-accent-text: #876a16; --ef-blue: #3a66a8; --ef-green: #3f7d58; --ef-red: #b5473c; --ef-gray: #94a3b8;
+  --ef-paper: #ffffff; --ef-grid: #efe8d6; --ef-halo: #ffffff; --ef-pill: #fbf6e9;
   counter-increment: educalcul-figure;
   margin: 1.5rem auto; max-width: 30rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
 }
@@ -3462,19 +3472,21 @@ html[data-shield] main :is(input, textarea, [contenteditable="true"]) { -webkit-
   display: block; width: 100%; height: auto; overflow: hidden;
   border-radius: 20px; border: 1px solid rgba(197, 161, 72, 0.25);
   box-shadow: 0 1px 2px rgba(15, 30, 58, 0.06), 0 6px 18px rgba(15, 30, 58, 0.06);
-  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-family: var(--font-body);
   user-select: none; -webkit-user-select: none; touch-action: manipulation;
 }
 /* Vignettes de l'atelier de figures (admin) : la figure seule, sans cadre ni ombre, ajustée à la carte. */
 .edu-fig.ef-thumb > svg { border: 0; box-shadow: none; border-radius: 0; width: auto; max-width: 100%; height: 100%; max-height: 100%; }
 .edu-fig.ef-thumb .ef-paper { fill: transparent; }
 .edu-fig figcaption { text-align: center; font-size: 0.875rem; color: #6b7280; max-width: 100%; }
-.edu-fig figcaption::before { content: "Figure " counter(educalcul-figure) " · "; font-weight: 600; color: var(--greek-blue); }
+.edu-fig figcaption::before { content: "Figure " counter(educalcul-figure) " · "; font-weight: 700; color: var(--greek-gold-text); }
 .edu-fig .ef-paper { fill: var(--ef-paper); }
+.edu-fig .ef-pill { fill: var(--ef-pill); }
+.edu-fig .ef-dot { stroke: var(--ef-paper); stroke-width: 1.5px; }
 .edu-fig .ef-grid { stroke: var(--ef-grid); }
 .edu-fig .ef-halo { paint-order: stroke; stroke: var(--ef-halo); stroke-width: 3.5px; stroke-linejoin: round; }
 .edu-fig .ef-s-ink { stroke: var(--ef-ink); } .edu-fig .ef-f-ink { fill: var(--ef-ink); } .edu-fig .ef-t-ink { fill: var(--ef-ink); }
-.edu-fig .ef-s-accent { stroke: var(--ef-accent); } .edu-fig .ef-f-accent { fill: var(--ef-accent); } .edu-fig .ef-t-accent { fill: var(--ef-accent); }
+.edu-fig .ef-s-accent { stroke: var(--ef-accent); } .edu-fig .ef-f-accent { fill: var(--ef-accent); } .edu-fig .ef-t-accent { fill: var(--ef-accent-text); }
 .edu-fig .ef-s-blue { stroke: var(--ef-blue); } .edu-fig .ef-f-blue { fill: var(--ef-blue); } .edu-fig .ef-t-blue { fill: var(--ef-blue); }
 .edu-fig .ef-s-green { stroke: var(--ef-green); } .edu-fig .ef-f-green { fill: var(--ef-green); } .edu-fig .ef-t-green { fill: var(--ef-green); }
 .edu-fig .ef-s-red { stroke: var(--ef-red); } .edu-fig .ef-f-red { fill: var(--ef-red); } .edu-fig .ef-t-red { fill: var(--ef-red); }
@@ -3484,13 +3496,13 @@ html[data-shield] main :is(input, textarea, [contenteditable="true"]) { -webkit-
 .edu-fig .ef-drag:active { cursor: grabbing; }
 .edu-fig[data-interactive] > svg { touch-action: none; }
 html[data-theme="dark"] .edu-fig {
-  --ef-ink: #e6ecf7; --ef-accent: #e2c46e; --ef-blue: #7aa7ff; --ef-green: #5fd38a; --ef-red: #ff8a8a; --ef-gray: #8a97ad;
+  --ef-ink: #e6ecf7; --ef-accent: #e2c46e; --ef-accent-text: #e2c46e; --ef-pill: #1b2843; --ef-blue: #8fb4ea; --ef-green: #7cc79a; --ef-red: #f0988d; --ef-gray: #8a97ad;
   --ef-paper: #111c31; --ef-grid: #1f2c45; --ef-halo: #111c31;
 }
 html[data-theme="dark"] .edu-fig > svg { border-color: rgba(226, 196, 110, 0.25); box-shadow: none; }
 html[data-theme="dark"] .edu-fig .ef-t-gray { fill: #a3aec2; }
 html[data-theme="dark"] .edu-fig figcaption { color: #a3aec2; }
-html[data-theme="dark"] .edu-fig figcaption::before { color: #e6ecf7; }
+html[data-theme="dark"] .edu-fig figcaption::before { color: #e2c46e; }
 
 /* Éditeur de code (CodeEditor) : clair sur le site clair, sombre sur le site sombre. */
 [data-code-editor] {
@@ -3521,8 +3533,6 @@ html[data-theme="dark"] .course-figure {
   background: var(--dm-surface);
   border-color: rgba(197, 161, 72, 0.3);
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 html[data-theme="dark"] :is(.course-emphasis, .course-image figcaption, .g-param-control, .tc-readout, .clock-controls, .fraction-label, .coin-purse-zone,
   .g-reset-btn, .math-table th) { color: var(--dm-ink); }

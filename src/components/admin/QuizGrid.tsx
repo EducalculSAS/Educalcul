@@ -5,6 +5,7 @@ import { quizThumbnailSrc } from "@/lib/quizThumbnail";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
+import ProgressiveList from "@/components/ui/ProgressiveList";
 import { BookOpen, Clock } from "lucide-react";
 import ContentCardMenu from "@/components/admin/content/ContentCardMenu";
 import { formatDateFr } from "@/lib/formatDate";
@@ -51,7 +52,7 @@ export default function QuizGrid(props: QuizGridProps) {
       <>
         {folderCards}
 
-        {filteredQuizzes.map((quiz) => (
+        <ProgressiveList key={filteredQuizzes[0]?.folder_id ?? "root"} items={filteredQuizzes}>{(quiz) => (
           <div
             key={quiz.id}
             draggable
@@ -130,7 +131,7 @@ export default function QuizGrid(props: QuizGridProps) {
               </div>
             </div>
           </div>
-        ))}
+        )}</ProgressiveList>
   
         {!loading && filteredQuizzes.length === 0 && !hasFolders && (
           <div className="col-span-full text-center py-12 text-gray-500">

@@ -24,6 +24,7 @@ import { useContentList } from "@/components/admin/content/useContentList";
 import { useContentFolderActions } from "@/components/admin/content/useContentFolderActions";
 import { useItemOrder } from "@/components/admin/content/useItemOrder";
 
+import Frozen from "@/components/ui/Frozen";
 import QuizGrid from "@/components/admin/QuizGrid";
 
 // Fenêtres d'édition chargées à l'ouverture : la liste s'affiche sans attendre leur code.
@@ -426,11 +427,13 @@ export default function AdminQuizzesClient({
 
 
       {/* Quiz Grid */}
+      <Frozen when={isModalOpen}>
       <QuizGrid
         folderCards={<FolderCards kind={QUIZZES_KIND} state={folderState} list={list} actions={folderActions} visible={filteredFolders} canReorder={canReorderFolders} onOpened={() => setSearchQuery("")} />}
         hasFolders={filteredFolders.length > 0}
         loading={loading} filteredQuizzes={filteredQuizzes} handleDragStart={handleDragStart} setDraggedQuizId={setDraggedQuizId} draggedQuizId={draggedQuizId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveItem={moveItem} getFullQuiz={getFullQuiz} handlePreview={handlePreview} handleOpenModal={handleOpenModal} handleDelete={handleDelete}
       />
+      </Frozen>
 
       {/* Folder Creation/Edit Modal */}
       {isFolderModalOpen && <QuizFolderModal editingFolder={editingFolder} setIsFolderModalOpen={setIsFolderModalOpen} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleSaveFolder={handleSaveFolder} folderFormData={folderFormData} />}

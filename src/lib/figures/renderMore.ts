@@ -1,5 +1,5 @@
 import type { BalanceFig, BoxPlotFig, ClockFig, FigTone, FractionFig, GridPaintFig, TapeFig, TrigCircleFig, UrnFig, VennFig } from "@/lib/figures/types";
-import { SERIES, close, dot, fill, fmt, hash, line, n, niceStep, open, stroke, text } from "@/lib/figures/svg";
+import { SERIES, close, dot, fill, fitSize, fmt, hash, line, n, niceStep, open, stroke, text, textSize } from "@/lib/figures/svg";
 
 /**
  * Figures « outils » d'EduFig : diagramme en boîte, Venn, fractions, horloge, cercle trigonométrique, quadrillage à
@@ -97,7 +97,7 @@ export function renderVenn(fig: VennFig): Out {
   for (const [key, value] of Object.entries(reg)) {
     const norm = key === "out" ? "out" : [...key.toUpperCase()].filter((c) => letters.includes(c)).sort().join("");
     const p = spot[norm];
-    if (p) out += text(p.x, p.y, value, { size: 13, weight: 600 });
+    if (p) out += text(p.x, p.y, value, { size: norm === "out" ? 13 : fitSize(value, r * (norm.length === 1 ? 0.9 : 0.7), 13), weight: 600 });
   }
   return { svg: out + close(), errors: [] };
 }
@@ -297,7 +297,7 @@ export function renderTape(fig: TapeFig): Out {
       const w = p.value * scale;
       const tone = p.tone ?? (i % 2 === 0 ? "accent" : "blue");
       out += `<rect x="${n(x)}" y="${y}" width="${n(w)}" height="${bh}" ${fill(tone, p.label.trim() === "?" ? 0.08 : 0.28)} ${stroke("ink", 1.6)}/>`;
-      out += text(x + w / 2, y + bh / 2, p.label, { size: 13, weight: 700 });
+      out += text(x + w / 2, y + bh / 2, p.label, { size: fitSize(p.label, w - 6, 13), weight: 700 });
       x += w;
     });
     return x;
@@ -334,12 +334,13 @@ export function renderBalance(fig: BalanceFig): Out {
     out += `<path d="M ${n(p.x - pw / 2)} ${n(py)} Q ${n(p.x)} ${n(py + 16)} ${n(p.x + pw / 2)} ${n(py)} Z" ${fill("accent", 0.35)} ${stroke("ink", 1.6)}/>`;
     // Objets posés : petites boîtes côte à côte, empilées si le plateau est plein.
     const perRow = Math.max(1, Math.floor(pw / 40));
+    const most = pw / Math.min(perRow, Math.max(items.length, 1)) - 4;
     items.forEach((it, k) => {
       const row = Math.floor(k / perRow), inRow = Math.min(perRow, items.length - row * perRow), col = k % perRow;
-      const bw = Math.max(30, Math.min(56, [...it].length * 9 + 14));
+      const bw = Math.max(30, Math.min(most, textSize(it, 13).w + 14));
       const x = p.x + (col - (inRow - 1) / 2) * (bw + 4), y = py - 16 - row * 30;
       out += `<rect x="${n(x - bw / 2)}" y="${n(y - 13)}" width="${n(bw)}" height="26" rx="6" ${fill(/^[a-z]$/i.test(it) ? "blue" : "ink", 0.14)} ${stroke("ink", 1.4)}/>`;
-      out += text(x, y, it, { size: 13, weight: 700, halo: false });
+      out += text(x, y, it, { size: fitSize(it, bw - 8, 13), weight: 700, halo: false });
     });
   };
   plate(L, fig.left);
