@@ -4,6 +4,7 @@ import { stripe, subscriptionIsEntitled, subscriptionPeriodEnd } from '@/lib/str
 import { supabaseAdmin } from '@/lib/supabaseClient';
 import { getAuthenticatedUser } from '@/lib/apiAuth';
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
+import { cancelPreviousSubscription } from '@/lib/replaceSubscription';
 import { rateLimitWithBackoff } from '@/lib/rateLimitAdvanced';
 
 /** Au-delà, un identifiant de session de paiement n'est plus accepté. */
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
     if (userId && planId && session.subscription) {
       const sub = await stripe.subscriptions.retrieve(session.subscription as string);
       if (subscriptionIsEntitled(sub)) {
+        await cancelPreviousSubscription(userId, sub.id);
         const { error } = await supabaseAdmin.from('subscriptions').upsert(
           {
             user_id: userId,

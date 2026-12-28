@@ -4,6 +4,7 @@ import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { stripe, subscriptionIsEntitled, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
+import { cancelPreviousSubscription } from "@/lib/replaceSubscription";
 
 // POST — sync after Stripe checkout redirect with session_id
 export async function POST(req: Request) {
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, plan_id: planId, unchanged: true });
     }
 
+    await cancelPreviousSubscription(authId, sub.id);
     await supabaseAdmin.from("subscriptions").upsert({
       user_id: authId,
       plan_id: planId,

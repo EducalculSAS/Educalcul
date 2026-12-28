@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Stripe from "stripe";
 import { FakeDb } from "@/test/fakeDb";
 
@@ -9,6 +9,25 @@ const db = new FakeDb();
 const sent: { toEmail: string; subject: string }[] = [];
 const notified: { type: string }[] = [];
 
+// Appels à Stripe simulés (la signature, elle, reste la vraie).
+const cancelled: string[] = [];
+const invoices: Record<string, unknown> = {};
+let subStatus = "active";
+vi.mock("@/lib/stripe", async () => {
+  const Real = (await import("stripe")).default;
+  return {
+    stripe: {
+      webhooks: new Real("sk_test_dummy").webhooks,
+      subscriptions: {
+        retrieve: async (id: string) => ({ id, status: subStatus, items: { data: [] } }),
+        cancel: async (id: string) => { cancelled.push(id); },
+        update: async () => ({}),
+      },
+      invoices: { retrieve: async (id: string) => invoices[id] },
+    },
+    subscriptionPeriodEnd: () => "2030-01-01T00:00:00.000Z",
+  };
+});
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabaseClient", () => ({ supabaseAdmin: { from: (t: string) => db.from(t), rpc: () => db.rpc() } }));
 vi.mock("@/lib/mailer", () => ({ sendEmail: async (m: { toEmail: string; subject: string }) => { sent.push(m); return { success: true }; } }));
@@ -79,5 +98,70 @@ describe("webhook Stripe", () => {
     const res = await post(evt("evt_6", "some.unknown.event", {}));
     expect(res.status).toBe(200);
     expect(sent).toHaveLength(0);
+  });
+});
+
+describe("premier paiement, quel que soit l'ordre des événements", () => {
+  const invoice = (over: object = {}) => ({ id: "in_first", customer: "cus_2", subscription: "sub_2", amount_paid: 2700, hosted_invoice_url: "https://stripe.test/in", billing_reason: "subscription_create", lines: { data: [] }, ...over });
+  const order = (over: object = {}) => ({ id: "cs_1", metadata: { userId: "auth-2", planId: "3", referralCode: "AMI" }, customer: "cus_2", subscription: "sub_2", invoice: "in_first", payment_status: "paid", amount_total: 2700, ...over });
+  const paid = () => sent.filter((m) => m.toEmail === "lea@example.com");
+  const sponsor = () => db.rows("users").find((u) => u.id === 9)!;
+
+  beforeEach(() => {
+    cancelled.length = 0;
+    subStatus = "active";
+    invoices.in_first = invoice();
+    db.rows("users").push({ id: 8, auth_id: "auth-2", first_name: "Léa", email: "lea@example.com" }, { id: 9, auth_id: "auth-3", referral_free_days: 0 });
+    db.rows("referral_codes").push({ id: 4, code: "AMI", owner_user_id: 9, current_uses: 0 });
+    // Comme en base : has_paid et confirmed_paid valent false par défaut.
+    const table = db.from.bind(db);
+    vi.spyOn(db, "from").mockImplementation((name: string) => {
+      db.rows("subscriptions").forEach((r) => (r.has_paid ??= false));
+      db.rows("referral_uses").forEach((r) => (r.confirmed_paid ??= false));
+      return table(name);
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const expectOnce = () => {
+    expect(db.rows("subscriptions").find((s) => s.user_id === "auth-2")!.has_paid).toBe(true);
+    expect(sponsor().referral_free_days).toBe(7);
+    expect(paid()).toHaveLength(1);
+    expect(notified.filter((n) => n.type === "payment")).toHaveLength(1);
+  };
+
+  it("facture avant la commande", async () => {
+    await post(evt("a", "invoice.payment_succeeded", invoice()));
+    expect(paid()).toHaveLength(0);
+    await post(evt("b", "checkout.session.completed", order()));
+    expectOnce();
+  });
+
+  it("commande avant la facture, puis relivraisons", async () => {
+    const done = evt("b", "checkout.session.completed", order());
+    const billed = evt("a", "invoice.payment_succeeded", invoice());
+    for (const e of [done, billed, done, billed]) await post(e);
+    // Relivraison sous un autre identifiant : le parrain n'est pas récompensé une 2e fois.
+    await post(evt("c", "invoice.payment_succeeded", invoice()));
+    expectOnce();
+  });
+
+  it("essai : rien à la commande, tout au premier prélèvement", async () => {
+    subStatus = "trialing";
+    await post(evt("b", "checkout.session.completed", order({ payment_status: "no_payment_required", amount_total: 0 })));
+    await post(evt("a", "invoice.payment_succeeded", invoice({ amount_paid: 0 })));
+    expect(db.rows("subscriptions").find((s) => s.user_id === "auth-2")!.has_paid).toBeFalsy();
+    expect(paid()).toHaveLength(0);
+    await post(evt("c", "invoice.payment_succeeded", invoice({ billing_reason: "subscription_cycle" })));
+    expectOnce();
+  });
+
+  it("nouvel abonnement d'un compte ayant déjà payé : l'ancien est arrêté, le parrain n'est pas récompensé", async () => {
+    db.rows("subscriptions").push({ id: 2, user_id: "auth-2", stripe_subscription_id: "sub_old", has_paid: true });
+    db.unique.subscriptions = "user_id";
+    await post(evt("b", "checkout.session.completed", order()));
+    expect(cancelled).toEqual(["sub_old"]);
+    expect(sponsor().referral_free_days).toBe(0);
+    expect(paid()).toHaveLength(1);
   });
 });

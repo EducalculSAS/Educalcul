@@ -27,7 +27,8 @@ import PageHero from "@/components/PageHero";
 import { formatDateFr } from "@/lib/formatDate";
 import PageLoader from "@/components/PageLoader";
 import AppLoader from "@/components/AppLoader";
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
+import { openBillingPortal } from "@/lib/billingPortal";
 import { CreditCard, Clock, AlertTriangle, Download, Gift, Copy, Users, Undo2 } from "lucide-react";
 import GlassDialog from "@/components/ui/GlassDialog";
 import { supabase } from "@/lib/supabaseClient";
@@ -411,26 +412,24 @@ function SubscriptionPageContent({
 
     setSubLoading(true);
     try {
-      const response = await fetch("/api/create-portal-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.id }),
-      });
-
-      const data = await response.json();
-
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        toastError("Impossible d'accéder au portail de paiement.");
-      }
+      if (await openBillingPortal()) portalOpened.current = true;
     } catch (error) {
       console.error("Erreur:", error);
-      toastError("Une erreur est survenue.");
+      toastError("Impossible d'accéder au portail de paiement.");
     } finally {
       setSubLoading(false);
     }
   };
+
+  // De retour du portail : la page relit l'abonnement sans se recharger.
+  const portalOpened = useRef(false);
+  useEffect(() => {
+    const refresh = () => {
+      if (portalOpened.current && document.visibilityState === "visible") router.refresh();
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [router]);
 
   /** Reprendre la formule terminée ; si elle n'est plus vendue, montrer les formules. */
   const resume = () => {
