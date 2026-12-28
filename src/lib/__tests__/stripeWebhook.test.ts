@@ -26,6 +26,7 @@ vi.mock("@/lib/stripe", async () => {
       invoices: { retrieve: async (id: string) => invoices[id] },
     },
     subscriptionPeriodEnd: () => "2030-01-01T00:00:00.000Z",
+    subscriptionPeriodStart: () => "2029-10-01T00:00:00.000Z",
   };
 });
 vi.mock("server-only", () => ({}));

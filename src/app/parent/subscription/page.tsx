@@ -7,6 +7,7 @@ import { normalizePricingConfig, DEFAULT_PRICING_CONFIG } from "@/lib/pricingCon
 import { fetchParentSubscriptionDetails } from "@/lib/parentSubscriptionDetails";
 import { currentPlanOf } from "@/lib/currentPlan";
 import { isTrialEligible } from "@/lib/trialEligibility";
+import { canWithdraw } from "@/lib/withdrawal";
 import SubscriptionClient from "@/components/parent/SubscriptionClient";
 
 function generateReferralCode(length = 8) {
@@ -43,7 +44,7 @@ export default async function SubscriptionPage({
   if (!authUser) redirect("/auth/connexion");
 
   const supabase = await createSupabaseServerClient();
-  const [{ data: { session } }, { data: plansData }, { data: pricingRow }, { data: userRow }, subDetails, { data: existing }, trialEligible] = await Promise.all([
+  const [{ data: { session } }, { data: plansData }, { data: pricingRow }, { data: userRow }, subDetails, { data: existing }, trialEligible, withdrawable] = await Promise.all([
     supabase.auth.getSession(),
     supabaseAdmin
       .from("subscription_plans")
@@ -65,6 +66,7 @@ export default async function SubscriptionPage({
     }),
     supabaseAdmin.from("referral_codes").select("*").eq("owner_user_id", authUser.id).eq("is_active", true).maybeSingle(),
     isTrialEligible(authUser.authId),
+    canWithdraw(authUser.authId),
   ]);
   const authEmail = session?.user?.email ?? null;
   const plans = (plansData || []).filter((p) => p.is_active);
@@ -114,6 +116,7 @@ export default async function SubscriptionPage({
       initialCurrentPlan={currentPlan}
       initialBillingHistory={subDetails.invoices || []}
       trialEligible={trialEligible}
+      canWithdraw={withdrawable}
     />
   );
 }

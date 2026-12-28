@@ -1,6 +1,6 @@
 import { reconcileCosmeticsForFamily } from "@/lib/cosmeticEntitlements";
 import { NextResponse } from "next/server";
-import { stripe, subscriptionPeriodEnd } from "@/lib/stripe";
+import { stripe, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
 import { subscriptionFields } from "@/lib/stripeSync";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { frDate, getSubscriber, mail } from "@/lib/stripeSubscriber";
@@ -132,7 +132,7 @@ export async function POST(req: Request) {
           status: "active",
           stripe_customer_id: session.customer as string,
           stripe_subscription_id: stripeSubId,
-          current_period_start: new Date().toISOString(),
+          current_period_start: subscriptionPeriodStart(stripeSub) ?? new Date().toISOString(),
           current_period_end: periodEnd,
           cancel_at_period_end: false,
           updated_at: new Date().toISOString(),

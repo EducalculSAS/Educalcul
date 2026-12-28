@@ -11,6 +11,7 @@ vi.mock("@/lib/stripe", () => ({
   stripe: { subscriptions: { retrieve } },
   subscriptionIsEntitled: (s: { status: string }) => s.status === "active" || s.status === "trialing",
   subscriptionPeriodEnd: (s: { current_period_end?: number }) => (s.current_period_end ? new Date(s.current_period_end * 1000).toISOString() : null),
+  subscriptionPeriodStart: (s: { current_period_start?: number }) => (s.current_period_start ? new Date(s.current_period_start * 1000).toISOString() : null),
 }));
 
 import { syncEndedSubscriptions } from "@/lib/stripeSync";
@@ -25,10 +26,10 @@ beforeEach(() => {
 });
 
 describe("syncEndedSubscriptions", () => {
-  it("renouvelé chez Stripe : nouvelle période, toujours actif", async () => {
-    retrieve.mockResolvedValue({ status: "active", current_period_end: NEXT });
+  it("renouvelé chez Stripe : début et fin de période avancent, toujours actif", async () => {
+    retrieve.mockResolvedValue({ status: "active", current_period_start: 4094668800, current_period_end: NEXT });
     expect(await syncEndedSubscriptions("p-1")).toBe(1);
-    expect(row()).toMatchObject({ status: "active", current_period_end: "2100-01-01T00:00:00.000Z" });
+    expect(row()).toMatchObject({ status: "active", current_period_start: "2099-10-03T00:00:00.000Z", current_period_end: "2100-01-01T00:00:00.000Z" });
   });
 
   it("annulé : « cancelled » à la date de fin réelle", async () => {

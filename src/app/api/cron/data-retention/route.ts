@@ -2,8 +2,9 @@ import { reconcileAllCosmetics } from "@/lib/cosmeticEntitlements";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { selectAllPages } from "@/lib/selectAllPages";
+import { sendRenewalReminders } from "@/lib/renewalReminders";
 import { sendEmail } from "@/lib/mailer";
-import { inactivityWarningEmail, renewalReminderEmail } from "@/lib/emailTemplates";
+import { inactivityWarningEmail } from "@/lib/emailTemplates";
 import { deleteParentAccount } from "@/lib/deleteParentAccount";
 import { cronSecretGuard } from "@/lib/cronAuth";
 
@@ -51,35 +52,8 @@ export async function GET(req: Request) {
     .lt("last_seen", new Date(now - 182 * DAY).toISOString());
   report.errorsPurged = el ?? 0;
 
-  // 2. Rappels de reconduction (abonnements annuels)
-  const subs = await selectAllPages((from, to) =>
-    supabaseAdmin
-      .from("subscriptions")
-      .select("id, user_id, plan_id, status, cancel_at_period_end, current_period_start, current_period_end, renewal_reminder_for")
-      .in("status", ["active", "trialing"])
-      .eq("cancel_at_period_end", false)
-      .gte("current_period_end", new Date(now + 30 * DAY).toISOString())
-      .lte("current_period_end", new Date(now + 60 * DAY).toISOString())
-      .order("id")
-      .range(from, to),
-  );
-  for (const s of subs) {
-    const start = new Date(s.current_period_start).getTime();
-    const end = new Date(s.current_period_end).getTime();
-    const annual = end - start > 300 * DAY;
-    if (!annual || (s.renewal_reminder_for && new Date(s.renewal_reminder_for).getTime() === end)) continue;
-    const [{ data: parent }, { data: plan }] = await Promise.all([
-      supabaseAdmin.from("users").select("first_name, email").eq("auth_id", s.user_id).maybeSingle(),
-      supabaseAdmin.from("subscription_plans").select("name").eq("id", s.plan_id).maybeSingle(),
-    ]);
-    if (!parent?.email) continue;
-    const tmpl = renewalReminderEmail(parent.first_name || "", plan?.name || "Educalcul", frDate(new Date(end)));
-    const sent = await sendEmail({ toEmail: parent.email, toName: parent.first_name || "", ...tmpl });
-    if (sent?.success !== false) {
-      await supabaseAdmin.from("subscriptions").update({ renewal_reminder_for: s.current_period_end }).eq("id", s.id);
-      report.renewalReminders++;
-    }
-  }
+  // 2. Rappels de reconduction
+  report.renewalReminders = await sendRenewalReminders(now);
 
   // 3. Comptes inactifs depuis 3 ans (parent ET enfants)
   const threeYears = new Date(now - 3 * 365 * DAY).toISOString();

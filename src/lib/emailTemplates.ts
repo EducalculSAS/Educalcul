@@ -611,13 +611,13 @@ L'équipe Educalcul`,
 
 // ── Rappels légaux (reconduction, inactivité) ───────────────────────────────
 
-/** Rappel avant la reconduction tacite d'un abonnement annuel (Code de la consommation, art. L.215-1). */
-export function renewalReminderEmail(firstName: string, planName: string, renewalDate: string) {
+/** Rappel avant la reconduction tacite (Code de la consommation, art. L.215-1). `period` : « 3 mois », « 1 an »… */
+export function renewalReminderEmail(firstName: string, planName: string, renewalDate: string, period: string) {
   return {
     subject: "Votre abonnement Educalcul sera renouvelé prochainement",
     textPart: `Bonjour ${firstName},
 
-Votre abonnement ${planName} sera renouvelé automatiquement le ${renewalDate}, pour une nouvelle année.
+Votre abonnement ${planName} sera renouvelé automatiquement le ${renewalDate}, pour une nouvelle période de ${period}.
 
 Vous pouvez le résilier à tout moment avant cette date depuis votre espace Abonnement : ${SUB_URL}
 
@@ -627,7 +627,7 @@ L'équipe Educalcul`,
       preheader: `Renouvellement automatique le ${renewalDate}`,
       body: `
         ${hello(firstName)}
-        ${p(`Votre abonnement <strong>${escapeHtml(planName)}</strong> sera renouvelé automatiquement le <strong>${escapeHtml(renewalDate)}</strong>, pour une nouvelle année.`)}
+        ${p(`Votre abonnement <strong>${escapeHtml(planName)}</strong> sera renouvelé automatiquement le <strong>${escapeHtml(renewalDate)}</strong>, pour une nouvelle période de ${escapeHtml(period)}.`)}
         ${p("Si vous ne souhaitez pas le poursuivre, vous pouvez le résilier en quelques clics depuis votre espace Abonnement avant cette date : aucun prélèvement n'aura alors lieu.", true)}
       `,
       cta: { label: "Gérer mon abonnement", url: SUB_URL },

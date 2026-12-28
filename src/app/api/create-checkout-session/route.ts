@@ -107,7 +107,7 @@ export async function POST(req: Request) {
     const baseUrl = getRequestSiteUrl(req);
     let {
       planId, userId, email, referralCode, isNewSignup, customConfig,
-      firstName, lastName, password,
+      firstName, lastName, password, acceptCgv,
     } = (await req.json().catch(() => null)) ?? {};
 
     if ((!planId && !customConfig) || !email) {
@@ -159,7 +159,11 @@ export async function POST(req: Request) {
 
     let plan: Pick<Row<'subscription_plans'>, 'id' | 'name' | 'price' | 'billing_interval' | 'trial_days' | 'is_active'>;
 
+    // Aucun paiement sans l'accord affiché avec la case à cocher (CGV et accès immédiat, voir CgvConsent).
+    const cgvRefused = () => NextResponse.json({ error: "Acceptez les CGV et l'accès immédiat au service pour continuer vers le paiement." }, { status: 400 });
+
     if (customConfig) {
+      if (acceptCgv !== true) return cgvRefused(); // avant de créer la ligne de la formule sur mesure
       // SECURITY: never trust a client-supplied price/features. Recompute the
       // custom plan authoritatively from the raw config server-side, using the
       // pricing parameters loaded from the DB (editable in admin) — never from
@@ -213,6 +217,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Invalid plan ID' }, { status: 400 });
       }
       plan = dbPlan;
+      if (Number(plan.price) > 0 && acceptCgv !== true) return cgvRefused();
     }
 
     if (plan.price === 0) {

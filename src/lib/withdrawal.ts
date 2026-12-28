@@ -11,7 +11,7 @@ import { withdrawalConfirmedEmail } from "@/lib/emailTemplates";
  * Droit de rétractation (Code de la consommation, art. L.221-18) et
  * « fonction de rétractation » en ligne (directive (UE) 2023/2673, en
  * vigueur depuis le 19 juin 2026) : pendant 14 jours après la souscription,
- * le parent se rétracte depuis son espace Abonnement, en deux clics.
+ * le parent se rétracte depuis son espace Abonnement, en trois clics au plus.
  * L'abonnement est arrêté tout de suite et, comme l'accès immédiat a été
  * demandé au paiement (voir create-checkout-session), le remboursement est
  * calculé au prorata de la période non utilisée (CGV).
@@ -63,6 +63,11 @@ async function planName(planId: string | null) {
   if (!planId) return "Educalcul";
   const { data } = await supabaseAdmin.from("subscription_plans").select("name").eq("id", planId).maybeSingle();
   return (data?.name as string) || "Educalcul";
+}
+
+/** Le bouton « Se rétracter » : connu dès l'arrivée de la page ; le montant se calcule à l'ouverture de la fenêtre. */
+export async function canWithdraw(authId: string): Promise<boolean> {
+  return !!(await loadContract(authId));
 }
 
 export async function getWithdrawalQuote(authId: string): Promise<WithdrawalQuote> {

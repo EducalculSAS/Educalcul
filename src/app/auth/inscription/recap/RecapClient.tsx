@@ -1,5 +1,6 @@
 "use client";
 
+import CgvConsent from "@/components/parent/CgvConsent";
 import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect } from "react";
 import LoaderDots from "@/components/LoaderDots";
@@ -37,6 +38,7 @@ export default function RecapClient() {
   const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid">("idle");
   const [referralValidating, setReferralValidating] = useState(false);
   const [signupMode, setSignupMode] = useState<string>("email");
+  const [acceptCgv, setAcceptCgv] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -84,6 +86,8 @@ export default function RecapClient() {
 
   const custom = selectedPlan?.custom ? computeCustomPlan(selectedPlan.config, pricingConfig.custom || DEFAULT_CUSTOM_PRICING) : null;
 
+  const isFree = (!selectedPlan?.custom && selectedPlan?.price === 0) || custom?.price === 0;
+
   const confirmAndPay = async () => {
     if (processing || !signupData || !selectedPlan) return;
     setProcessing(true);
@@ -95,7 +99,6 @@ export default function RecapClient() {
       await patchSignupSession({ data: updatedData });
 
       const email = updatedData.email || (await supabase.auth.getUser()).data.user?.email || "";
-      const isFreePlan = (!selectedPlan.custom && selectedPlan.price === 0) || custom?.price === 0;
 
       // Plan gratuit + inscription email/mot de passe (pas Google, deja
       // authentifie autrement) : rien a payer, donc pas besoin de passer par
@@ -107,7 +110,7 @@ export default function RecapClient() {
       // same-origin), forcant un mot de passe aleatoire inconnu de
       // l'utilisateur (bug constate en test : compte cree mais impossible a
       // se connecter dessus ensuite).
-      if (isFreePlan && signupMode === "email") {
+      if (isFree && signupMode === "email") {
         const pwd = getPendingSignupPassword();
         const createRes = await fetch("/api/auth/create-account", {
           method: "POST",
@@ -164,6 +167,7 @@ export default function RecapClient() {
           lastName: updatedData.lastName,
           password: getPendingSignupPassword(),
           referralCode: rc,
+          acceptCgv,
           ...body,
         }),
       });
@@ -304,10 +308,12 @@ export default function RecapClient() {
           )}
         </div>
 
-        <GlassButton onClick={confirmAndPay} variant="navy" fullWidth disabled={processing} className="text-lg">
+        {!isFree && <div className="mb-4"><CgvConsent checked={acceptCgv} onChange={setAcceptCgv} /></div>}
+
+        <GlassButton onClick={confirmAndPay} variant="navy" fullWidth disabled={processing || (!isFree && !acceptCgv)} className="text-lg">
           {processing
             ? <><LoaderDots /> Traitement…</>
-            : (!selectedPlan.custom && selectedPlan.price === 0) || custom?.price === 0
+            : isFree
             ? "Confirmer et créer mon compte"
             : "Confirmer et payer"}
         </GlassButton>

@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { stripe, subscriptionIsEntitled, subscriptionPeriodEnd } from "@/lib/stripe";
+import { stripe, subscriptionIsEntitled, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { reconcileCosmeticsForFamily } from "@/lib/cosmeticEntitlements";
 
@@ -8,11 +8,13 @@ export function subscriptionFields(sub: Stripe.Subscription) {
   const canceled = sub.status === "canceled";
   // Résilié tout de suite : Stripe garde la fin de période prévue, la vraie fin est `ended_at`.
   const end = canceled && sub.ended_at ? new Date(sub.ended_at * 1000).toISOString() : subscriptionPeriodEnd(sub);
+  const start = subscriptionPeriodStart(sub);
   return {
     // Un essai en cours donne accès : partout dans l'app, seul « active » est reconnu.
     status: subscriptionIsEntitled(sub) ? "active" : canceled ? "cancelled" : sub.status,
     cancel_at_period_end: !!sub.cancel_at_period_end || !!sub.cancel_at,
     updated_at: new Date().toISOString(),
+    ...(start ? { current_period_start: start } : {}),
     ...(end ? { current_period_end: end } : {}),
   };
 }

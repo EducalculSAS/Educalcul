@@ -130,6 +130,7 @@ export async function fetchParentSubscriptionDetails(userId: string) {
       if (
         fields.status !== subscription.status ||
         fields.cancel_at_period_end !== !!subscription.cancel_at_period_end ||
+        (fields.current_period_start && time(fields.current_period_start) !== time(subscription.current_period_start)) ||
         (fields.current_period_end && time(fields.current_period_end) !== time(subscription.current_period_end))
       ) {
         await supabaseAdmin.from("subscriptions").update(fields).eq("id", subscription.id);
