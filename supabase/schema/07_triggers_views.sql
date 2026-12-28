@@ -12,6 +12,10 @@ create extension if not exists "supabase_vault";
 create extension if not exists "uuid-ossp";
 
 CREATE TRIGGER course_folders_inherit_level BEFORE INSERT OR UPDATE OF parent_id, grade_level ON public.course_folders FOR EACH ROW EXECUTE FUNCTION course_folders_inherit_level();
+create trigger keep_folders_on_delete before delete on public.courses
+  for each row execute function public.mark_folders_of_deleted_course();
+create trigger relink_folders_on_restore after insert on public.courses
+  for each row execute function public.relink_folders_of_restored_course();
 CREATE TRIGGER courses_sync_folder_names AFTER UPDATE OF title ON public.courses FOR EACH ROW EXECUTE FUNCTION sync_folder_names_from_course();
 CREATE TRIGGER exercise_folders_inherit_style BEFORE INSERT ON public.exercise_folders FOR EACH ROW EXECUTE FUNCTION inherit_folder_style_from_parent();
 CREATE TRIGGER forum_comments_counters AFTER INSERT OR DELETE ON public.forum_comments FOR EACH ROW EXECUTE FUNCTION forum_comment_counters();

@@ -68,6 +68,7 @@ export default function FolderCard({
 
       <FolderEmblem icon={folder.icon} color={folder.color} size={56} />
       <h3 className="font-bold text-gray-800 text-lg leading-snug mb-1 w-full text-balance break-words">{folder.name}</h3>
+      {!!folder.deleted_course_id && <p className="mb-1 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">Cours supprimé</p>}
       {!folder.is_system && <p className="text-xs text-gray-400 font-medium">{STATUS_LABELS[folder.status] ?? "Brouillon"}</p>}
       {counts.length > 0 && <p className="text-xs text-gray-400 mt-1">{counts.join(" · ")}</p>}
     </div>

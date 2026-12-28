@@ -16,6 +16,8 @@ export interface ContentFolder {
   grade_level: string | null;
   display_order: number | null;
   is_system: boolean | null;
+  /** Dossier d'exercices ou de quiz dont le cours a été supprimé : il reste en place, avec son contenu. */
+  deleted_course_id?: number | null;
   /** Nombre d'éléments (cours / exercices / quiz) rangés DIRECTEMENT dans ce
    * dossier, agrégé côté base par la route de liste. */
   item_count?: number;
@@ -32,6 +34,7 @@ const folderSchema = z.looseObject({
   grade_level: z.string().nullable().default(null),
   display_order: z.number().nullable().default(null),
   is_system: z.boolean().nullable().default(null),
+  deleted_course_id: z.number().nullable().optional(),
   item_count: z.number().optional(),
 });
 

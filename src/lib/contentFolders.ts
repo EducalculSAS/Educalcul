@@ -38,12 +38,14 @@ const FOLDER_LIST_COLUMNS =
 export async function loadFoldersWithCounts(type: FolderType) {
   const table = FOLDER_TABLES[type];
   const pageSize = 1000;
+  // Seuls les dossiers d'exercices et de quiz sont liés à un cours.
+  const columns = type === "course" ? FOLDER_LIST_COLUMNS : `${FOLDER_LIST_COLUMNS}, deleted_course_id`;
   const loadFolders = async () => {
     const rows: Omit<ContentFolder, "item_count">[] = [];
     for (let from = 0; ; from += pageSize) {
       const { data, error } = await supabaseAdmin
         .from(table)
-        .select(FOLDER_LIST_COLUMNS)
+        .select(columns)
         .order("display_order", { ascending: true })
         .order("name", { ascending: true })
         .range(from, from + pageSize - 1)

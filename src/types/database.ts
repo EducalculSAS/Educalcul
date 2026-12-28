@@ -1144,6 +1144,7 @@ export type Database = {
           color: string | null
           course_id: number | null
           created_at: string | null
+          deleted_course_id: number | null
           created_by: number | null
           description: string | null
           display_order: number | null
@@ -1162,6 +1163,7 @@ export type Database = {
           color?: string | null
           course_id?: number | null
           created_at?: string | null
+          deleted_course_id?: number | null
           created_by?: number | null
           description?: string | null
           display_order?: number | null
@@ -1180,6 +1182,7 @@ export type Database = {
           color?: string | null
           course_id?: number | null
           created_at?: string | null
+          deleted_course_id?: number | null
           created_by?: number | null
           description?: string | null
           display_order?: number | null
@@ -2338,6 +2341,7 @@ export type Database = {
           color: string | null
           course_id: number | null
           created_at: string | null
+          deleted_course_id: number | null
           description: string | null
           display_order: number | null
           grade_level: string | null
@@ -2353,6 +2357,7 @@ export type Database = {
           color?: string | null
           course_id?: number | null
           created_at?: string | null
+          deleted_course_id?: number | null
           description?: string | null
           display_order?: number | null
           grade_level?: string | null
@@ -2368,6 +2373,7 @@ export type Database = {
           color?: string | null
           course_id?: number | null
           created_at?: string | null
+          deleted_course_id?: number | null
           description?: string | null
           display_order?: number | null
           grade_level?: string | null

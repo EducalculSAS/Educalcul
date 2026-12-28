@@ -17,7 +17,7 @@ alter table only public.courses add constraint courses_created_by_fkey FOREIGN K
 alter table only public.courses add constraint courses_folder_id_fkey FOREIGN KEY (folder_id) REFERENCES course_folders(id) ON DELETE SET NULL;
 alter table only public.data_export_requests add constraint data_export_requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 alter table only public.error_logs add constraint error_logs_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;
-alter table only public.exercise_folders add constraint exercise_folders_course_id_fkey FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE;
+alter table only public.exercise_folders add constraint exercise_folders_course_id_fkey FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL;
 alter table only public.exercise_folders add constraint exercise_folders_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
 alter table only public.exercise_folders add constraint exercise_folders_parent_id_fkey FOREIGN KEY (parent_id) REFERENCES exercise_folders(id) ON DELETE CASCADE;
 alter table only public.exercises add constraint exercises_course_id_fkey FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL;
@@ -47,7 +47,7 @@ alter table only public.impersonation_sessions add constraint impersonation_sess
 alter table only public.impersonation_sessions add constraint impersonation_sessions_target_id_fkey FOREIGN KEY (target_id) REFERENCES users(id) ON DELETE CASCADE;
 alter table only public.minigame_sessions add constraint minigame_sessions_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 alter table only public.parent_alert_prefs add constraint parent_alert_prefs_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-alter table only public.quiz_folders add constraint quiz_folders_course_id_fkey FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE;
+alter table only public.quiz_folders add constraint quiz_folders_course_id_fkey FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL;
 alter table only public.quiz_folders add constraint quiz_folders_parent_id_fkey FOREIGN KEY (parent_id) REFERENCES quiz_folders(id) ON DELETE CASCADE;
 alter table only public.quizzes add constraint quizzes_course_id_fkey FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL;
 alter table only public.quizzes add constraint quizzes_folder_id_fkey FOREIGN KEY (folder_id) REFERENCES quiz_folders(id) ON DELETE SET NULL;
