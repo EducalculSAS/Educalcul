@@ -67,6 +67,12 @@ function getCleanSelectionText(range: Range): string {
   return (container.textContent || "").replace(/\s+/g, " ").trim();
 }
 
+/** Progression enregistrée d'un élève dans un cours (réponse de `/api/child/courses/[id]/progress`). */
+export interface SavedProgress {
+  progress: { lessonsCompleted?: string[]; lastChapterIndex?: number; lastLessonIndex?: number; lessonState?: Record<string, unknown>; timeSpent?: number } | null;
+  status: string | null;
+}
+
 export interface CourseViewerProps {
   course: {
     id?: string | number;
@@ -83,9 +89,11 @@ export interface CourseViewerProps {
   /** Affiché sous une barre qui porte déjà le titre et la croix : pas de second bouton retour ni de titre répété. */
   embedded?: boolean;
   reviewMode?: boolean;
+  /** Progression que la page vient de relire : évite de la redemander à l'ouverture. */
+  saved?: SavedProgress | null;
 }
 
-export default function CourseViewer({ course, onComplete, onChapterComplete, onBack, embedded = false, reviewMode }: CourseViewerProps) {
+export default function CourseViewer({ course, onComplete, onChapterComplete, onBack, embedded = false, reviewMode, saved }: CourseViewerProps) {
   // Calia se pose au-dessus de la barre « Précédent / Suivant » au lieu de la recouvrir.
   const caliaFloorRef = useCaliaFloor();
   const { setPageContext } = useAITutor();
@@ -365,7 +373,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   // seule source de vérité pour la position/progression, plus de double
   // écriture locale en parallèle.
   useEffect(() => {
-    const restore = (p: { lessonsCompleted?: string[]; lastChapterIndex?: number; lastLessonIndex?: number; lessonState?: Record<string, unknown>; timeSpent?: number } | null | undefined) => {
+    const restore = (p: SavedProgress["progress"] | undefined) => {
       if (p?.lessonState) memoryRef.current = p.lessonState;
       if (p?.lessonsCompleted?.length) setCompletedLessons(new Set(p.lessonsCompleted));
       const ci = Math.min(p?.lastChapterIndex ?? 0, Math.max(0, chapters.length - 1));
@@ -380,6 +388,19 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
       setProgressLoaded(true);
       return;
     }
+    const apply = (data: SavedProgress | null) => {
+      restore(data?.progress);
+      canSaveRef.current = true;
+      if (data?.status === "completed") {
+        wasCompletedRef.current = true;
+        if (!reviewMode && !data.progress?.lessonState) setCourseCompleted(true);
+      }
+    };
+    if (saved) {
+      apply(saved);
+      setProgressLoaded(true);
+      return;
+    }
     (async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
@@ -387,13 +408,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
         const res = await fetch(`/api/child/courses/${courseId}/progress?userId=${session.user.id}`);
         // Lecture ratée : on n'enregistrera rien, pour ne pas écraser la progression avec une page vierge.
         if (!res.ok) return;
-        const data = await res.json();
-        restore(data?.progress);
-        canSaveRef.current = true;
-        if (data?.status === "completed") {
-          wasCompletedRef.current = true;
-          if (!reviewMode && !data?.progress?.lessonState) setCourseCompleted(true);
-        }
+        apply(await res.json());
       } catch (e) {
         console.error("Failed to load course progress", e);
       } finally {

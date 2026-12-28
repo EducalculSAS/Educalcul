@@ -8,6 +8,7 @@ import { getClientIp } from "@/lib/ipGeo";
 import { hashTwoFactorValue } from "@/lib/twoFactor";
 import { getTwoFactorCookie } from "@/lib/twoFactorCookie";
 import { IMPERSONATION_COOKIE_NAME } from "@/lib/impersonationCookie";
+import { one } from "@/lib/relations";
 import AdminShell from "@/components/admin/AdminShell";
 
 // Espace connecté : jamais indexé (le contenu est privé).
@@ -27,15 +28,26 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Le proxy vient de confirmer la session auprès du serveur Auth pour cette même requête : ici, la signature du jeton
+  // suffit (vérifiée en local), et toutes les lectures partent ensemble. Avant, elles s'enchaînaient à chaque page.
   const supabase = await createSupabaseServerClient();
-  const { data: { user: authUser }, error: authError } = await supabase.auth.getUser();
-  if (authError || !authUser) redirect("/auth/connexion");
+  const [{ data: claimsData }, twoFactorToken, reqHeaders, cookieStore] = await Promise.all([
+    supabase.auth.getClaims(), getTwoFactorCookie(), headers(), cookies(),
+  ]);
+  const authId = claimsData?.claims?.sub;
+  if (!authId) redirect("/auth/connexion");
 
-  const { data: userData, error } = await supabaseAdmin
-    .from("users")
-    .select("id, role, status, ban_reason, admin_level")
-    .eq("auth_id", authUser.id)
-    .maybeSingle();
+  const [{ data: userData, error }, { data: twoFactorSession }, ipAllowed] = await Promise.all([
+    supabaseAdmin
+      .from("users")
+      .select("id, role, status, ban_reason, admin_level, two_factor_totp(confirmed_at)")
+      .eq("auth_id", authId)
+      .maybeSingle(),
+    twoFactorToken
+      ? supabaseAdmin.from("two_factor_sessions").select("user_id, expires_at").eq("token_hash", hashTwoFactorValue(twoFactorToken)).maybeSingle()
+      : { data: null },
+    isAdminIpAllowed(getClientIp({ headers: reqHeaders })),
+  ]);
 
   // Une vraie erreur réseau/DB ne veut RIEN dire sur le rôle — la traiter
   // comme "pas admin" renvoyait vers /dashboard qui, lui, réussissait
@@ -72,7 +84,6 @@ export default async function AdminLayout({
   // manuellement pendant qu'il impersonnait, invalidant le refresh_token
   // d'origine stocké et cassant "Quitter"). On la nettoie pour éviter que la
   // bannière reste bloquée affichée à tort.
-  const cookieStore = await cookies();
   const impersonationCookie = cookieStore.get(IMPERSONATION_COOKIE_NAME)?.value;
   if (impersonationCookie) {
     cookieStore.delete(IMPERSONATION_COOKIE_NAME);
@@ -83,41 +94,18 @@ export default async function AdminLayout({
   // TOTP soit configuré ou non (sans TOTP : code e-mail, puis AdminShell fait
   // configurer l'application). Le proxy applique la même règle à chaque
   // requête, y compris aux navigations qui ne ré-exécutent pas ce layout.
-  // Le TOTP est-il déjà configuré ? Lu ici, en même temps que la session 2FA, pour que la coquille s'affiche
-  // directement (avant, elle attendait trois appels réseau derrière un écran de chargement).
-  let needsTotpSetup = false;
-  {
-    const twoFactorToken = await getTwoFactorCookie();
-    const [{ data: totp }, { data: twoFactorSession }] = await Promise.all([
-      supabaseAdmin.from("two_factor_totp").select("confirmed_at").eq("user_id", userData.id).maybeSingle(),
-      twoFactorToken
-        ? supabaseAdmin
-            .from("two_factor_sessions")
-            .select("expires_at")
-            .eq("user_id", userData.id)
-            .eq("token_hash", hashTwoFactorValue(twoFactorToken))
-            .maybeSingle()
-        : Promise.resolve({ data: null }),
-    ]);
-    needsTotpSetup = !totp?.confirmed_at;
-    const validTwoFactorSession =
-      !!twoFactorSession && new Date(twoFactorSession.expires_at) > new Date();
-    if (!validTwoFactorSession) {
-      // Chemin réellement demandé (posé par proxy.ts) plutôt qu'un
-      // /admin/dashboard fixe — sinon revenir de /auth/2fa-verify après une
-      // impersonation (returnTo = /admin/users/[id], par ex.) renvoyait
-      // systématiquement au dashboard au lieu de la page d'origine.
-      const currentPath = (await headers()).get("x-pathname") || "/admin/dashboard";
-      redirect(`/auth/2fa-verify?redirect=${encodeURIComponent(currentPath)}`);
-    }
+  if (!twoFactorSession || twoFactorSession.user_id !== userData.id || new Date(twoFactorSession.expires_at) <= new Date()) {
+    // Chemin réellement demandé (posé par proxy.ts) plutôt qu'un /admin/dashboard fixe — sinon revenir de
+    // /auth/2fa-verify après une impersonation (returnTo = /admin/users/[id], par ex.) renvoyait systématiquement
+    // au dashboard au lieu de la page d'origine.
+    redirect(`/auth/2fa-verify?redirect=${encodeURIComponent(reqHeaders.get("x-pathname") || "/admin/dashboard")}`);
   }
+  const needsTotpSetup = !one(userData.two_factor_totp)?.confirmed_at;
 
   // Même garde IP que proxy.ts pour les routes /api/admin/* — ici pour que
   // les PAGES admin refusent aussi de s'afficher (sinon elles se chargeraient
   // sans données, tous leurs appels /api/admin/* étant rejetés en silence).
-  const reqHeaders = await headers();
-  const ip = getClientIp({ headers: reqHeaders });
-  if (!(await isAdminIpAllowed(ip))) {
+  if (!ipAllowed) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--greek-cream)] px-4">
         <div className="max-w-sm text-center">

@@ -8,7 +8,7 @@ import { Megaphone, Plus, Search, Settings2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import {
-  AUDIENCE_LABELS, type ForumCategory, type ForumFilter, type ForumRole, type ForumSort, type ForumThread,
+  AUDIENCE_LABELS, type ForumCategory, type ForumFilter, type ForumInitial, type ForumRole, type ForumSort, type ForumThread,
 } from "@/lib/forumTypes";
 import { forumApi } from "./forumApi";
 import { useToast } from "@/components/Toast";
@@ -47,7 +47,7 @@ const SORTS: { id: ForumSort; label: string }[] = [
  * bouton retour du navigateur marche, et les notifications ouvrent le bon
  * sujet. Les anciens liens (`?view=thread&postId=`) restent compris.
  */
-export default function ForumApp({ role }: { role: ForumRole }) {
+export default function ForumApp({ role, initial }: { role: ForumRole; initial: ForumInitial }) {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -72,12 +72,12 @@ export default function ForumApp({ role }: { role: ForumRole }) {
   );
 
   const toast = useToast();
-  const [categories, setCategories] = useState<ForumCategory[]>([]);
+  const [categories, setCategories] = useState<ForumCategory[]>(initial.categories);
   const [search, setSearch] = useState(q);
   const [composerOpen, setComposerOpen] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false);
   // Sujets déjà ouverts : réaffichés tout de suite, puis relus.
-  const [threadCache] = useState(() => new Map<number, ForumThread>());
+  const [threadCache] = useState(() => new Map<number, ForumThread>(initial.thread ? [[initial.thread.id, initial.thread]] : []));
 
   const loadCategories = useCallback(() => {
     forumApi.categories().then(setCategories).catch(() => {});
@@ -85,7 +85,7 @@ export default function ForumApp({ role }: { role: ForumRole }) {
   useEffect(loadCategories, [loadCategories]);
 
   const { page, items, stale, error, loadingMore, reload, loadMore, hide, unhide } =
-    useForumList({ categoryId, q, filter, sort }, !threadId);
+    useForumList({ categoryId, q, filter, sort }, !threadId, initial.list);
 
   // Recherche : appliquée 350 ms après la dernière frappe.
   useEffect(() => setSearch(q), [q]);
@@ -220,17 +220,7 @@ export default function ForumApp({ role }: { role: ForumRole }) {
           </div>
         )}
 
-        {!page ? (error ? null : (
-          <div className="space-y-3" aria-busy="true" aria-label="Chargement des sujets">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] p-5 animate-pulse">
-                <div className="h-4 w-2/3 bg-gray-100 rounded mb-3" />
-                <div className="h-3 w-full bg-gray-100 rounded mb-2" />
-                <div className="h-3 w-1/2 bg-gray-100 rounded" />
-              </div>
-            ))}
-          </div>
-        )) : items.length === 0 ? (
+        {!page ? null : items.length === 0 ? (
           <EmptyState filter={page.filter} q={page.q} onCreate={() => setComposerOpen(true)} />
         ) : (
           <ul className="space-y-3">

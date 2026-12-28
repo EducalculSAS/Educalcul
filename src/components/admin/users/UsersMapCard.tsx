@@ -6,7 +6,7 @@ import { isOnline, type User } from "./types";
 
 const UserMap = dynamic(
   () => import("./UserMap"),
-  { ssr: false, loading: () => <div className="h-full w-full bg-gray-50 animate-pulse flex items-center justify-center text-gray-400 text-sm">Chargement de la carte...</div> }
+  { ssr: false, loading: () => <div className="h-full w-full bg-gray-50" aria-busy="true" /> }
 );
 
 export default function UsersMapCard({ users, currentAuthId }: { users: User[]; currentAuthId: string }) {

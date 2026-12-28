@@ -8,6 +8,7 @@ import type { Chapter } from "@/components/admin/CourseBuilder";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
 import { Play, Clock, BookOpen } from "lucide-react";
+import type { SavedProgress } from "@/components/viewers/CourseViewer";
 import AppLoader from "@/components/AppLoader";
 import dynamic from "next/dynamic";
 import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
@@ -40,22 +41,36 @@ export interface CourseDetail {
   content_json: (Chapter & { blocks?: { content?: string; text?: string }[] })[] | null;
 }
 
+/** État « reprendre » affiché sur la page ; null si le cours n'a pas été commencé. */
+function resumeFrom(course: CourseDetail | null, saved: SavedProgress | null) {
+  const p = saved?.progress;
+  const total = (course?.content_json || []).reduce((n, ch) => n + (ch.lessons?.length || 0), 0);
+  const pct = total > 0 ? Math.round(((p?.lessonsCompleted?.length ?? 0) / total) * 100) : 0;
+  const status = saved?.status === "completed" || pct >= 100 ? "completed" : saved?.status || "not_started";
+  return status !== "not_started" || pct > 0 ? { pct, chapterIndex: p?.lastChapterIndex ?? 0, status } : null;
+}
+
 export default function CourseDetailClient({
   courseId,
   initialCourse,
+  initialProgress = null,
 }: {
   courseId: string;
   initialCourse: CourseDetail | null;
+  initialProgress?: SavedProgress | null;
 }) {
   useEffect(() => preloadWhenIdle(loadCourseViewer), []);
   const { setPageContext, clearContext } = useAITutor();
   const isPreview = courseId === "preview";
 
-  const [loading] = useState(false);
   const [course] = useState(initialCourse);
-  const [resumeInfo, setResumeInfo] = useState<{ pct: number; chapterIndex: number; status: string } | null>(null);
+  const [resumeInfo, setResumeInfo] = useState(() => resumeFrom(initialCourse, initialProgress));
   const [started, setStarted] = useReaderOpen();
   const [progressKnown, setProgressKnown] = useState(isPreview);
+  // Relue à l'arrivée (la page peut sortir du cache du navigateur), puis donnée au lecteur : il s'ouvre sans attendre.
+  // Valable pour la première ouverture seulement ; ensuite le lecteur relit ce qu'il vient d'enregistrer.
+  const [saved, setSaved] = useState<SavedProgress | null>(null);
+  useEffect(() => (started ? () => setSaved(null) : undefined), [started]);
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Progression (serveur) + contexte AI tutor.
@@ -66,15 +81,10 @@ export default function CourseDetailClient({
         const { data: { session } } = await supabase.auth.getSession();
         if (!session?.user) return;
         const res = await fetch(`/api/child/courses/${courseId}/progress?userId=${session.user.id}`);
-        const data = await res.json();
-        const p = data?.progress;
-        const done = p?.lessonsCompleted || [];
-        const chIdx = typeof p?.lastChapterIndex === "number" ? p.lastChapterIndex : 0;
-        const totalL = (course.content_json || []).reduce((a, ch) => a + (ch.lessons?.length || 0), 0);
-        const pct = totalL > 0 ? Math.round((done.length / totalL) * 100) : 0;
-        const status = data?.status || "not_started";
-        const effectiveStatus = status === "completed" || pct >= 100 ? "completed" : status;
-        if (effectiveStatus !== "not_started" || pct > 0) setResumeInfo({ pct, chapterIndex: chIdx, status: effectiveStatus });
+        if (!res.ok) return;
+        const data = (await res.json()) as SavedProgress;
+        setSaved(data);
+        setResumeInfo(resumeFrom(course, data));
       } catch (e) {
         console.error("Failed to load course progress", e);
       } finally {
@@ -100,15 +110,7 @@ export default function CourseDetailClient({
   // Load KaTeX for Math rendering on the landing page
   // Formules rendues en place, sans masquer la page (avant : opacité 0 puis 1,
   // la page « clignotait » à chaque mise à jour).
-  useKatexIn(contentRef, [loading, course, started]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <AppLoader />
-      </div>
-    );
-  }
+  useKatexIn(contentRef, [course, started]);
 
   if (!course) {
     return (
@@ -126,6 +128,7 @@ export default function CourseDetailClient({
         <CourseViewer
           embedded
           course={{ ...course, description: course.description ?? undefined, level: course.level ?? undefined }}
+          saved={saved}
           reviewMode={resumeInfo?.status === "completed"}
           onBack={() => { if (!isPreview) setStarted(false); }}
           onChapterComplete={(chapterIndex) => {

@@ -3,130 +3,23 @@ import { forumTextIssue, FORUM_FILTER_MESSAGE } from "@/lib/forumFilter";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
+import { loadForumThread } from "@/lib/forumRead";
 import { notify } from "@/lib/notify";
 import {
-  AUTHOR_COLUMNS, CONTENT_MAX, TITLE_MAX, TITLE_MIN,
-  cleanText, loadVisiblePost, parseId, publicAuthor, threadLink,
+  CONTENT_MAX, TITLE_MAX, TITLE_MIN,
+  cleanText, loadVisiblePost, parseId, threadLink,
 } from "@/lib/forum";
-import type { ForumComment, ForumThread } from "@/lib/forumTypes";
 
-const MAX_COMMENTS = 500;
 
 /** Un sujet complet : message, réponses, j'aime et suivi de l'utilisateur. */
-/** Lignes lues (les chaînes `select` sont dynamiques : le type n'est pas déduit). */
-interface ForumCommentRow {
-  id: number;
-  content: string | null;
-  author: Record<string, unknown> | null;
-  author_id: number | null;
-  created_at: string;
-  updated_at: string | null;
-  like_count: number | null;
-  quoted_comment_id: number | null;
-}
-interface ForumPostRow {
-  id: number;
-  title: string;
-  content: string;
-  category: { id: number; name: string; color: string | null } | null;
-  author: Record<string, unknown> | null;
-  author_id: number | null;
-  is_pinned: boolean | null;
-  is_locked: boolean | null;
-  solved_comment_id: number | null;
-  like_count: number | null;
-  view_count: number | null;
-  comment_count: number | null;
-  created_at: string;
-  updated_at: string | null;
-}
-
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
     const id = parseId((await params).id);
-    const visible = id ? await loadVisiblePost(me, id) : null;
-    if (!id || !visible) return NextResponse.json({ error: "Sujet introuvable" }, { status: 404 });
-
-    const [{ data: post, error }, { data: comments }, { data: follow }] = await Promise.all([
-      supabaseAdmin
-        .from("forum_posts")
-        .select(`id, title, content, author_id, is_pinned, is_locked, solved_comment_id, like_count, view_count, comment_count, created_at, updated_at,
-                 category:forum_categories!category_id(id, name, color),
-                 author:user_public_profiles!author_id(${AUTHOR_COLUMNS})`)
-        .eq("id", id)
-        .single<ForumPostRow>(),
-      supabaseAdmin
-        .from("forum_comments")
-        .select(`id, content, author_id, created_at, updated_at, like_count, quoted_comment_id,
-                 author:user_public_profiles!author_id(${AUTHOR_COLUMNS})`)
-        .eq("post_id", id)
-        .order("created_at", { ascending: true })
-        .limit(MAX_COMMENTS)
-        .returns<ForumCommentRow[]>(),
-      supabaseAdmin.from("forum_follows").select("post_id").eq("user_id", me.id).eq("post_id", id).maybeSingle(),
-    ]);
-    if (error || !post) throw error ?? new Error("Sujet introuvable");
-
-    const commentRows = comments ?? [];
-    const commentIds = commentRows.map((c) => c.id);
-    const likeFilter = commentIds.length
-      ? `post_id.eq.${id},comment_id.in.(${commentIds.join(",")})`
-      : `post_id.eq.${id}`;
-    const { data: myLikes } = await supabaseAdmin
-      .from("forum_likes")
-      .select("post_id, comment_id")
-      .eq("user_id", me.id)
-      .or(likeFilter);
-    const likedComments = new Set((myLikes ?? []).map((l) => l.comment_id).filter(Boolean));
-    const likedPost = (myLikes ?? []).some((l) => l.post_id === id);
-
-    const byId = new Map(commentRows.map((c) => [c.id, c]));
-    const isAdmin = me.role === "admin";
-    const p = post;
-
-    const thread: ForumThread = {
-      id: p.id,
-      title: p.title,
-      content: p.content,
-      category: p.category ? { id: p.category.id, name: p.category.name, color: p.category.color } : null,
-      author: publicAuthor(p.author),
-      is_pinned: !!p.is_pinned,
-      is_locked: !!p.is_locked,
-      solved_comment_id: p.solved_comment_id,
-      like_count: p.like_count ?? 0,
-      view_count: p.view_count ?? 0,
-      comment_count: p.comment_count ?? 0,
-      created_at: p.created_at,
-      updated_at: p.updated_at,
-      liked: likedPost,
-      following: !!follow,
-      canEdit: isAdmin || p.author_id === me.id,
-      canModerate: isAdmin,
-      canMarkSolution: isAdmin || p.author_id === me.id,
-      comments: commentRows.map((c): ForumComment => {
-        const quoted = c.quoted_comment_id ? byId.get(c.quoted_comment_id) : null;
-        return {
-          id: c.id,
-          content: c.content ?? "",
-          author: publicAuthor(c.author),
-          created_at: c.created_at,
-          updated_at: c.updated_at,
-          like_count: c.like_count ?? 0,
-          liked: likedComments.has(c.id),
-          quoted: quoted
-            ? {
-                id: quoted.id,
-                excerpt: String(quoted.content || "").replace(/\s+/g, " ").slice(0, 160),
-                authorName: publicAuthor(quoted.author)?.displayName ?? "Utilisateur",
-              }
-            : null,
-          canEdit: isAdmin || c.author_id === me.id,
-        };
-      }),
-    };
+    const thread = id ? await loadForumThread(me, id) : null;
+    if (!thread) return NextResponse.json({ error: "Sujet introuvable" }, { status: 404 });
     return NextResponse.json(thread);
   } catch (error: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(error)) }, { status: 500 });

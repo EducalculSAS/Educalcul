@@ -90,18 +90,7 @@ export default function ForumThreadView({
     );
   }
 
-  if (!thread) {
-    return (
-      <div className="space-y-4 animate-pulse" aria-busy="true" aria-label="Chargement du sujet">
-        <div className="h-9 w-32 bg-white rounded-full" />
-        <div className="bg-white rounded-[20px] p-6 space-y-3">
-          <div className="h-6 w-2/3 bg-gray-100 rounded" />
-          <div className="h-3 w-full bg-gray-100 rounded" />
-          <div className="h-3 w-5/6 bg-gray-100 rounded" />
-        </div>
-      </div>
-    );
-  }
+  if (!thread) return null;
 
   const solution = thread.solved_comment_id ? thread.comments.find((c) => c.id === thread.solved_comment_id) : null;
 

@@ -60,7 +60,7 @@ export interface LoadedPost {
 }
 
 /** Sujet + sa catégorie, SI l'utilisateur a le droit de le voir. */
-export async function loadVisiblePost(me: AuthenticatedUser, postId: number): Promise<LoadedPost | null> {
+export async function loadVisiblePost(me: Pick<AuthenticatedUser, "role">, postId: number): Promise<LoadedPost | null> {
   if (!Number.isInteger(postId) || postId <= 0) return null;
   const { data } = await supabaseAdmin
     .from("forum_posts")

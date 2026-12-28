@@ -3,26 +3,13 @@
 import { COLOR_BY_KEY } from "@/lib/cosmetics/catalog";
 import { useEffect, useRef, useState } from "react";
 import { Clock } from "lucide-react";
-import PageLoader from "@/components/PageLoader";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import Emblem3D from "@/components/Emblem3D";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
+import type { Leaderboard } from "@/lib/minigames/leaderboard";
 import { GAMES, formatDuration, type GameKey } from "@/lib/minigames/catalog";
 
-interface Entry {
-  rank: number;
-  userId: number;
-  firstName: string;
-  avatar: string | null;
-  equippedBorder: string | null;
-  nameColor: string | null;
-  total: number;
-  bestDurationSeconds: number | null;
-  totalDurationSeconds: number | null;
-  isMe: boolean;
-}
-
-interface Board { leaderboard: Entry[]; me: { total: number; rank: number | null } }
+type Board = Pick<Leaderboard, "leaderboard" | "me">;
 
 /** Pastille de rang : or, argent, bronze pour le podium. */
 const MEDAL: Record<number, { bg: string; fg: string }> = {
@@ -35,12 +22,17 @@ const MEDAL: Record<number, { bg: string; fg: string }> = {
  * Classement d'un jeu, entre élèves du même niveau. Avec `selectable`, un sélecteur permet de passer d'un jeu à
  * l'autre (catalogue) ; sinon le classement est celui du jeu donné (écran de fin de partie).
  */
-export default function MinigamesLeaderboard({ gameType, selectable = false }: { gameType: GameKey; selectable?: boolean }) {
+export default function MinigamesLeaderboard({ gameType, selectable = false, initial }: {
+  gameType: GameKey;
+  selectable?: boolean;
+  /** Classement de la semaine déjà chargé par la page. */
+  initial?: Board | null;
+}) {
   const [game, setGame] = useState<GameKey>(gameType);
   const [period, setPeriod] = useState<"week" | "all">("week");
   // L'ancien classement reste affiché pendant la relecture ; les filtres déjà vus reviennent tout de suite.
   const cache = useRef(new Map<string, Board | null>());
-  const [data, setData] = useState<Board | null | undefined>(undefined);
+  const [data, setData] = useState<Board | null | undefined>(initial ?? undefined);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,7 +69,7 @@ export default function MinigamesLeaderboard({ gameType, selectable = false }: {
       </div>
 
       {data === undefined ? (
-        <PageLoader className="h-32" />
+        <div className="h-32" aria-busy="true" />
       ) : !data || data.leaderboard.length === 0 ? (
         <div className="text-center py-6">
           <Emblem3D kind="flag" size={72} />

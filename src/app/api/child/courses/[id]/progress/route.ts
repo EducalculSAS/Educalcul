@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { loadCourseProgress } from "@/lib/courseProgress";
 import { getAuthenticatedUser, canActOnAuthId } from "@/lib/apiAuth";
 
 // GET: Fetch saved course progress (lessons completed, current position, status)
@@ -32,20 +33,7 @@ export async function GET(
       return NextResponse.json({ progress: null, status: null });
     }
 
-    const { data, error } = await supabaseAdmin
-      .from("user_course_progress")
-      .select("progress_json, chapter_index, status")
-      .eq("user_id", userRecord.id)
-      .eq("course_id", id)
-      .maybeSingle();
-
-    if (error) throw error;
-
-    return NextResponse.json({
-      progress: data?.progress_json || null,
-      chapterIndex: data?.chapter_index ?? null,
-      status: data?.status || null,
-    });
+    return NextResponse.json(await loadCourseProgress(userRecord.id, id));
   } catch (error: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(error)) }, { status: 500 });
   }

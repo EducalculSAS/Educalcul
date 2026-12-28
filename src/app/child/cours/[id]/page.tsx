@@ -2,8 +2,10 @@ import { redirect } from "next/navigation";
 import { mayOpenCourse } from "@/lib/freeAccess";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { loadCourseProgress } from "@/lib/courseProgress";
 import { childMayOpen } from "@/lib/levelAccess";
 import CourseDetailClient, { type CourseDetail } from "@/components/child/CourseDetailClient";
+import type { SavedProgress } from "@/components/viewers/CourseViewer";
 
 export default async function CourseDetailPage({
   params,
@@ -38,25 +40,27 @@ export default async function CourseDetailPage({
   const authUser = await getServerUser();
   if (!authUser) redirect("/auth/connexion");
 
-  const { data: courseData, error } = await supabaseAdmin
-    .from("courses")
-    .select("id, title, description, content_json, subject, level, thumbnail_url, status, folder_id, estimated_time, difficulty_level")
-    .eq("id", courseId)
-    .maybeSingle();
+  // Lus ensemble ; rien n'est envoyé au navigateur avant les contrôles plus bas.
+  const [{ data: courseData, error }, planOk, saved] = await Promise.all([
+    supabaseAdmin
+      .from("courses")
+      .select("id, title, description, content_json, subject, level, thumbnail_url, status, folder_id, estimated_time, difficulty_level")
+      .eq("id", courseId)
+      .maybeSingle(),
+    mayOpenCourse(authUser, courseId),
+    loadCourseProgress(authUser.id, courseId).catch(() => null),
+  ]);
 
   // Un brouillon n'existe pas pour un élève : le catalogue ne le montre pas, et l'adresse directe non plus.
   if (courseData && authUser.role !== "admin" && courseData.status !== "published") redirect("/child/cours");
-  // Deux contrôles indépendants, lancés ensemble : le niveau de l'élève (comme le catalogue) et la formule gratuite
+  // Deux contrôles : le niveau de l'élève (comme le catalogue) et la formule gratuite
   // (seul le premier chapitre s'ouvre ; le contenu d'un cours verrouillé n'est jamais envoyé).
   if (courseData) {
-    const [levelOk, planOk] = await Promise.all([
-      childMayOpen(authUser, { kind: "course", id: courseId, level: courseData.level, folder_id: courseData.folder_id }, "course_folders"),
-      mayOpenCourse(authUser, courseId),
-    ]);
+    const levelOk = await childMayOpen(authUser, { kind: "course", id: courseId, level: courseData.level, folder_id: courseData.folder_id }, "course_folders");
     if (!levelOk) redirect("/child/cours");
     if (!planOk) redirect("/child/cours?verrou=1");
   }
   const course = error || !courseData ? null : courseData;
 
-  return <CourseDetailClient courseId={courseId} initialCourse={course as CourseDetail | null} />;
+  return <CourseDetailClient courseId={courseId} initialCourse={course as CourseDetail | null} initialProgress={saved as SavedProgress | null} />;
 }

@@ -12,7 +12,7 @@ export default async function ParentProfilePage() {
   if (!authUser) redirect("/auth/connexion");
 
   const supabase = await createSupabaseServerClient();
-  const [{ data: { session } }, { data: profile }, { count: childrenCount }, alertPrefs] = await Promise.all([
+  const [{ data: { session } }, { data: profile }, { count: childrenCount }, alertPrefs, sub] = await Promise.all([
     supabase.auth.getSession(),
     supabaseAdmin
       .from("users")
@@ -21,12 +21,12 @@ export default async function ParentProfilePage() {
       .maybeSingle(),
     supabaseAdmin.from("users").select("id", { count: "exact", head: true }).eq("parent_id", authUser.id).eq("role", "child"),
     getAlertPrefs(authUser.id),
+    getLiveSubscription<{ cancel_at_period_end: boolean | null }>(authUser.authId, "cancel_at_period_end"),
   ]);
   if (!profile || profile.role !== "parent") redirect("/dashboard");
 
   const au = session?.user;
   const googleLinked = !!au?.identities?.some((id) => id.provider === "google");
-  const sub = au?.id ? await getLiveSubscription<{ cancel_at_period_end: boolean | null }>(au.id, "cancel_at_period_end") : null;
   const hasActiveSubscription = !!sub && !sub.cancel_at_period_end;
 
   return (

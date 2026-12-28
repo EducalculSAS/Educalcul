@@ -113,3 +113,12 @@ export function publicAuthor(row: Record<string, unknown> | null | undefined): F
     featuredBadges: Array.isArray(row.featured_badges) ? (row.featured_badges as number[]) : [],
   };
 }
+
+export interface ForumListQuery { categoryId: number | null; q: string; filter: ForumFilter; sort: ForumSort }
+
+/** Première vue du forum, chargée par le serveur avec la page (aucun écran d'attente). */
+export interface ForumInitial {
+  categories: ForumCategory[];
+  thread: ForumThread | null;
+  list: (ForumListQuery & { items: ForumPostSummary[]; hasMore: boolean }) | null;
+}

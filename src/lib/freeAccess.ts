@@ -1,3 +1,4 @@
+import { cache } from "react";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getLiveSubscription } from "@/lib/subscriptionLive";
@@ -86,7 +87,15 @@ export function isContentOpen(open: Set<string> | null, courseId: string | numbe
 
 /** Le compte (ou son parent, pour un élève) a-t-il une formule payante en cours ? */
 export async function hasPaidPlan(user: FreeUser): Promise<boolean> {
-  let authId = user.authId;
+  const [sub, { data: plans }] = await Promise.all([
+    payerAuthId(user).then((authId) => getLiveSubscription(authId)),
+    supabaseAdmin.from("subscription_plans").select("id").gt("price", 0),
+  ]);
+  return !!sub?.plan_id && !!plans?.some((p) => p.id === Number(sub.plan_id));
+}
+
+/** Compte dont on lit l'abonnement : celui du parent pour un élève lié. */
+async function payerAuthId(user: FreeUser): Promise<string> {
   if (user.role === "child") {
     let parentId = user.parentId;
     if (parentId === undefined) {
@@ -95,32 +104,31 @@ export async function hasPaidPlan(user: FreeUser): Promise<boolean> {
     }
     if (parentId) {
       const { data: parent } = await supabaseAdmin.from("users").select("auth_id").eq("id", parentId).maybeSingle();
-      if (parent?.auth_id) authId = parent.auth_id;
+      if (parent?.auth_id) return parent.auth_id;
     }
   }
-  const sub = await getLiveSubscription(authId);
-  if (!sub?.plan_id) return false;
-  const { data: plan } = await supabaseAdmin.from("subscription_plans").select("price").eq("id", Number(sub.plan_id)).maybeSingle();
-  return Number(plan?.price) > 0;
+  return user.authId;
 }
 
 /**
  * Cours ouverts à cet élève en formule gratuite. `null` : aucune restriction (formule payante, parent, admin).
  * Sinon l'ensemble des identifiants de cours du premier chapitre de chacun de ses niveaux.
+ * Mémorisé le temps d'une page : la mise en page de l'espace élève le lance d'avance.
  */
-export async function freeCourseIds(user: FreeUser): Promise<Set<string> | null> {
+export const freeCourseIds = cache(async (user: FreeUser): Promise<Set<string> | null> => {
   if (user.role !== "child") return null;
-  if (await hasPaidPlan(user)) return null;
 
-  const [{ data: u }, folders] = await Promise.all([
+  const [paid, { data: u }, folders] = await Promise.all([
+    hasPaidPlan(user),
     supabaseAdmin.from("users").select("grade_level, extra_levels").eq("id", user.id).maybeSingle(),
     loadPublishedFolders("course_folders", "id, parent_id, name, grade_level, display_order", isFolder),
   ]);
+  if (paid) return null;
   const scope = resolveLevelScope(folders, visibleLevels(u?.grade_level, u?.extra_levels));
   const courses = await loadPublishedCatalog("courses", "id, folder_id, chapter_order", { folderIds: scope.folderIds }, isCourseRef);
 
   return firstChapterCourseIds(courses, folders, scope.rootFolderIds ?? (scope.levelFolderId != null ? [scope.levelFolderId] : []));
-}
+});
 
 /** Ce cours est-il ouvert à cet élève ? (toujours vrai hors formule gratuite) */
 export async function mayOpenCourse(user: FreeUser, courseId: string | number | null | undefined): Promise<boolean> {

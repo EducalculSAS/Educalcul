@@ -24,7 +24,7 @@
 - Animations d'ouverture à 60 images/s : seulement `transform` et `opacity`. Exception : la cloche (`GlassPopover`) garde l'animation d'origine de Liquid Glass (`opening: "grow"`), ne pas la réécrire. Le menu ☰ garde son ouverture simple.
 - Pas d'animation infinie hors écran : les contours et titres animés sont mis en pause hors de la fenêtre (voir `AnimationGovernor`).
 - Affichage instantané : après une action, modifier la liste tout de suite, puis revenir en arrière avec un message si le serveur refuse ; jamais de `reload` ni de liste vidée pour se rafraîchir. Bibliothèques admin : `components/admin/content/useContentList.ts` (relecture discrète toutes les 20 s).
-- Filtre, tri, recherche : en mémoire quand toute la liste est déjà chargée ; sinon garder l'ancienne liste à l'écran et ignorer les réponses en retard. Clic sur un lien : `loading.tsx` montre la silhouette de la page (`ui/PageSkeleton`). Pages serveur : requêtes indépendantes dans un `Promise.all`.
+- Filtre, tri, recherche : en mémoire quand toute la liste est déjà chargée ; sinon garder l'ancienne liste à l'écran et ignorer les réponses en retard. Jamais de `loading.tsx` ni de squelette (visible à chaque rechargement, refusé par Ruben) : la page arrive complète, ses premières données chargées par le serveur (`initial…` en props) ; un indicateur éventuel n'apparaît qu'après 400 ms (`appear-late`). Pages serveur : requêtes indépendantes dans un `Promise.all`, contrôles d'accès lancés ensemble. Compter des lignes : `select("id", { count, head })`, jamais `"*"` (la base relirait tout le contenu).
 - Bande qui défile en largeur : toujours `overflow-x-auto overflow-y-hidden`, sinon elle bouge aussi en hauteur.
 - Éviter les `backdrop-blur` sur de grandes surfaces qui défilent.
 

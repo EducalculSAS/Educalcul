@@ -48,7 +48,6 @@ export default function ExerciseDetailClient({
   const { setPageContext, clearContext } = useAITutor();
   const isPreview = exerciseId === "preview";
 
-  const [loading] = useState(false);
   const [exercise] = useState(initialExercise);
   const [started, setStarted] = useReaderOpen();
   const savedAttempts = isPreview ? [] : initialAttemptsHistory;
@@ -95,15 +94,7 @@ export default function ExerciseDetailClient({
   // Load KaTeX for Math rendering on the landing page
   // Formules rendues en place, sans masquer la page (avant : opacité 0 puis 1,
   // la page « clignotait » à chaque mise à jour).
-  useKatexIn(contentRef, [loading, exercise, started]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <AppLoader />
-      </div>
-    );
-  }
+  useKatexIn(contentRef, [exercise, started]);
 
   if (!exercise) {
     return (

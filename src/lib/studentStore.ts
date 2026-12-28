@@ -1,3 +1,4 @@
+import { cache } from "react";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 
@@ -65,10 +66,10 @@ export async function getChildPrefsMany(childIds: number[]): Promise<Map<string,
   return out;
 }
 
-export async function getChildPrefs(childId: number): Promise<ChildPrefs> {
+export const getChildPrefs = cache(async (childId: number): Promise<ChildPrefs> => {
   const { data } = await supabaseAdmin.from("student_prefs").select(PREFS_COLUMNS).eq("user_id", childId).maybeSingle();
   return data ? prefsFromRow(data as PrefsRow) : DEFAULT_CHILD_PREFS;
-}
+});
 
 export async function setChildPrefs(childId: number, p: ChildPrefs): Promise<void> {
   const { error } = await supabaseAdmin.from("student_prefs").upsert(

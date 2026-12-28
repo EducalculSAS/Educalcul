@@ -44,7 +44,6 @@ export default function QuizDetailClient({
   const { setPageContext, clearContext } = useAITutor();
   const isPreview = quizId === "preview";
 
-  const [loading] = useState(false);
   const [quiz] = useState(initialQuiz);
   const [started, setStarted] = useReaderOpen();
   const attemptsHistory = isPreview ? [] : initialAttemptsHistory;
@@ -67,15 +66,7 @@ export default function QuizDetailClient({
   // Load KaTeX for Math rendering on the landing page
   // Formules rendues en place, sans masquer la page (avant : opacité 0 puis 1,
   // la page « clignotait » à chaque mise à jour).
-  useKatexIn(contentRef, [loading, quiz, started]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <AppLoader />
-      </div>
-    );
-  }
+  useKatexIn(contentRef, [quiz, started]);
 
   if (!quiz) {
     return (

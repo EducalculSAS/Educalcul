@@ -10,6 +10,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { checkMinigamesAccess } from "@/lib/checkSubscription";
 import { loadMinigamesHub } from "@/lib/minigames/hub";
 import { GAME_BY_KEY, UPCOMING_GAME, formatDuration, scoreLabel } from "@/lib/minigames/catalog";
+import { loadLeaderboard } from "@/lib/minigames/leaderboard";
 import MinigamesLeaderboard from "@/components/minigames/MinigamesLeaderboard";
 import { NextSheetCountdown } from "@/components/minigames/GameShell";
 
@@ -25,7 +26,12 @@ export default async function MinigamesPage() {
     const { data: me } = await supabaseAdmin.from("users").select("grade_level").eq("id", authUser.id).maybeSingle();
     return loadMinigamesHub(authUser.id, me?.grade_level ?? null);
   };
-  const [hub, access] = await Promise.all([loadHub(), checkMinigamesAccess(authUser.authId)]);
+  const [hub, access, board] = await Promise.all([
+    loadHub(),
+    checkMinigamesAccess(authUser.authId),
+    // Un classement illisible ne doit pas empêcher de jouer.
+    loadLeaderboard(authUser.id, "mathador", "week").catch(() => null),
+  ]);
   const allDone = hub.availableCount > 0 && hub.doneToday >= hub.availableCount;
   const pct = hub.availableCount > 0 ? Math.round((hub.doneToday / hub.availableCount) * 100) : 0;
 
@@ -143,7 +149,7 @@ export default async function MinigamesPage() {
         </ul>
 
         <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start">
-          <MinigamesLeaderboard gameType="mathador" selectable />
+          <MinigamesLeaderboard gameType="mathador" selectable initial={board} />
 
           <section className={CARD}>
             <div className="flex items-center gap-3 mb-4">

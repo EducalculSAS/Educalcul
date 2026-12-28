@@ -6,7 +6,7 @@ type CountQuery = ReturnType<ReturnType<typeof supabaseAdmin.from>["select"]>;
 
 async function safeCount(table: string, filter?: (q: CountQuery) => CountQuery): Promise<number> {
   try {
-    let q: CountQuery = supabaseAdmin.from(table).select("*", { count: "exact", head: true });
+    let q: CountQuery = supabaseAdmin.from(table).select("id", { count: "exact", head: true });
     if (filter) q = filter(q);
     const { count, error } = await q;
     return error ? 0 : (count ?? 0);

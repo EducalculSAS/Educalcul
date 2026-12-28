@@ -9,9 +9,15 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export async function updateSession(
   request: NextRequest,
-  /** Pages sensibles (admin) : l'identité est confirmée auprès du serveur Auth (révocation de session détectée). */
+  /** Pages sensibles (admin) : l'identité est aussi confirmée auprès du serveur Auth (révocation de session détectée). */
   options: { strict?: boolean } = {},
-): Promise<{ response: NextResponse; authId: string | null }> {
+): Promise<{
+  /** À lire en dernier : la réponse est recréée quand la session change. */
+  response: () => NextResponse;
+  authId: string | null;
+  /** Toujours vrai hors `strict`. À attendre avant d'ouvrir la page : lancé sans bloquer, pour que l'appelant lise le compte en même temps. */
+  confirmed: Promise<boolean>;
+}> {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -41,10 +47,10 @@ export async function updateSession(
   // Limite connue : un jeton non expiré reste accepté après une révocation de session, jusqu'à son expiration ;
   // le statut banni/inactif est, lui, relu en base (getRole / getServerUser). Les pages admin demandent la
   // vérification stricte auprès du serveur Auth (options.strict).
-  if (options.strict) {
-    const { data } = await supabase.auth.getUser();
-    return { response: supabaseResponse, authId: data?.user?.id ?? null };
-  }
   const { data } = await supabase.auth.getClaims();
-  return { response: supabaseResponse, authId: data?.claims?.sub ?? null };
+  const authId = data?.claims?.sub ?? null;
+  const confirmed = options.strict && authId
+    ? supabase.auth.getUser().then((r) => r.data.user?.id === authId, () => false)
+    : Promise.resolve(!options.strict || !!authId);
+  return { response: () => supabaseResponse, authId, confirmed };
 }

@@ -17,14 +17,14 @@ export async function fetchAdminStats() {
     { data: recentCourses },
     { data: recentPosts },
   ] = await Promise.all([
-    supabaseAdmin.from('users').select('*', { count: 'exact', head: true }),
-    supabaseAdmin.from('subscriptions').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-    supabaseAdmin.from('courses').select('*', { count: 'exact', head: true }).eq('status', 'published'),
-    supabaseAdmin.from('exercises').select('*', { count: 'exact', head: true }).eq('status', 'published'),
-    supabaseAdmin.from('quizzes').select('*', { count: 'exact', head: true }).eq('status', 'published'),
-    supabaseAdmin.from('support_tickets').select('*', { count: 'exact', head: true }).eq('status', 'Ouvert').eq('is_archived', false),
-    supabaseAdmin.from('forum_reports').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-    supabaseAdmin.from('users').select('*', { count: 'exact', head: true }).gte('created_at', sevenDaysAgo),
+    supabaseAdmin.from('users').select('id', { count: 'exact', head: true }),
+    supabaseAdmin.from('subscriptions').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+    supabaseAdmin.from('courses').select('id', { count: 'exact', head: true }).eq('status', 'published'),
+    supabaseAdmin.from('exercises').select('id', { count: 'exact', head: true }).eq('status', 'published'),
+    supabaseAdmin.from('quizzes').select('id', { count: 'exact', head: true }).eq('status', 'published'),
+    supabaseAdmin.from('support_tickets').select('id', { count: 'exact', head: true }).eq('status', 'Ouvert').eq('is_archived', false),
+    supabaseAdmin.from('forum_reports').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabaseAdmin.from('users').select('id', { count: 'exact', head: true }).gte('created_at', sevenDaysAgo),
     supabaseAdmin.from('users')
       .select('id, first_name, last_name, role, avatar, equipped_border, created_at')
       .order('created_at', { ascending: false }).limit(6),

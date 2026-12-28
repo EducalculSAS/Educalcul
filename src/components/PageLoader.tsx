@@ -6,7 +6,7 @@ import Image from "next/image";
  */
 export default function PageLoader({ className = "h-64" }: { className?: string }) {
   return (
-    <div className={`flex items-center justify-center w-full ${className}`}>
+    <div className={`flex items-center justify-center w-full appear-late ${className}`}>
       <div className="text-center">
         <Image
           src="/logo.png"

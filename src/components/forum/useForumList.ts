@@ -1,18 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ForumFilter, ForumPostSummary, ForumSort } from "@/lib/forumTypes";
+import type { ForumInitial, ForumListQuery, ForumPostSummary } from "@/lib/forumTypes";
 import { forumApi } from "./forumApi";
 
-interface Query { categoryId: number | null; q: string; filter: ForumFilter; sort: ForumSort }
-type Page = Query & { key: string; items: ForumPostSummary[]; hasMore: boolean };
+const keyOf = (q: ForumListQuery) => JSON.stringify([q.categoryId, q.q, q.filter, q.sort]);
+type Page = ForumListQuery & { key: string; items: ForumPostSummary[]; hasMore: boolean };
 
 /** Liste des sujets : l'ancienne reste à l'écran pendant la relecture, les filtres déjà vus reviennent tout de suite. */
-export function useForumList({ categoryId, q, filter, sort }: Query, enabled: boolean) {
-  const key = JSON.stringify([categoryId, q, filter, sort]);
+export function useForumList({ categoryId, q, filter, sort }: ForumListQuery, enabled: boolean, initial: ForumInitial["list"]) {
+  const key = keyOf({ categoryId, q, filter, sort });
   const cache = useRef(new Map<string, Page>());
   const latest = useRef(0);
-  const [page, setPage] = useState<Page | null>(null);
+  const [page, setPage] = useState<Page | null>(() => initial && { key: keyOf(initial), ...initial });
   const [error, setError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   // Sujets en cours de suppression : masqués même si le serveur les renvoie encore.

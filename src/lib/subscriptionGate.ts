@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { getLiveSubscription } from "@/lib/subscriptionLive";
+import { isSubscriptionLive } from "@/lib/subscriptionLive";
 
 /**
  * true si ce compte (identifié par son auth_id) a un abonnement actif dans
@@ -12,13 +12,9 @@ import { getLiveSubscription } from "@/lib/subscriptionLive";
  * même logique que subscription-status/route.ts, à garder synchronisée.
  */
 export async function hasActiveSubscription(authId: string): Promise<boolean> {
-  if (await getLiveSubscription(authId, "id")) return true;
-
-  const { data: everSubscribed } = await supabaseAdmin
+  const { data: subs } = await supabaseAdmin
     .from("subscriptions")
-    .select("id")
-    .eq("user_id", authId)
-    .limit(1)
-    .maybeSingle();
-  return !everSubscribed;
+    .select("status, current_period_end, stripe_subscription_id")
+    .eq("user_id", authId);
+  return !subs?.length || subs.some((sub) => isSubscriptionLive(sub));
 }

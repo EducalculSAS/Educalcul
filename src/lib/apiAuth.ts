@@ -34,11 +34,18 @@ export async function getAuthenticatedUser(req: Request): Promise<AuthenticatedU
   const identity = await verifySupabaseJwt(req);
   if (!identity) return null;
 
-  const { data: row } = await supabaseAdmin
-    .from("users")
-    .select("id, role, parent_id, status, ban_reason, two_factor_enabled, has_passkey, admin_level, admin_allowed_ips")
-    .eq("auth_id", identity.authId)
-    .maybeSingle();
+  // Session 2FA lue en même temps que le compte (son propriétaire est comparé plus bas) : un aller-retour de moins par appel.
+  const twoFAToken = getTwoFactorCookieFromRequest(req);
+  const [{ data: row }, { data: session }] = await Promise.all([
+    supabaseAdmin
+      .from("users")
+      .select("id, role, parent_id, status, ban_reason, two_factor_enabled, has_passkey, admin_level, admin_allowed_ips")
+      .eq("auth_id", identity.authId)
+      .maybeSingle(),
+    twoFAToken
+      ? supabaseAdmin.from("two_factor_sessions").select("user_id, expires_at").eq("token_hash", hashTwoFactorValue(twoFAToken)).maybeSingle()
+      : { data: null },
+  ]);
 
   if (!row) return null;
 
@@ -63,17 +70,7 @@ export async function getAuthenticatedUser(req: Request): Promise<AuthenticatedU
   // cette ligne, elle n'était vérifiée que dans le navigateur, et un appel
   // direct à l'API avec le seul mot de passe passait.
   const requires2FA = row.role === "admin" || row.two_factor_enabled || row.has_passkey;
-  if (requires2FA) {
-    const twoFAToken = getTwoFactorCookieFromRequest(req);
-    if (!twoFAToken) return null;
-    const { data: session } = await supabaseAdmin
-      .from("two_factor_sessions")
-      .select("expires_at")
-      .eq("user_id", row.id)
-      .eq("token_hash", hashTwoFactorValue(twoFAToken))
-      .maybeSingle();
-    if (!session || new Date(session.expires_at) < new Date()) return null;
-  }
+  if (requires2FA && (!session || session.user_id !== row.id || new Date(session.expires_at) < new Date())) return null;
 
   return { authId: identity.authId, id: row.id, role: row.role, parent_id: row.parent_id, adminLevel: row.admin_level };
 }

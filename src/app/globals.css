@@ -2387,34 +2387,9 @@ html[data-theme="dark"] .course-step {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-/* Squelette de chargement : affiché tout de suite (il avait un délai de 400 ms avant son apparition, donc un écran vide
-   à chaque navigation un peu lente). */
+/* Indicateur d'attente : rien avant 400 ms, pour qu'un chargement normal ne fasse rien clignoter. */
 .appear-late {
-  animation: appear-late 0.1s ease both;
-}
-
-@keyframes skeleton-shimmer {
-  100% { transform: translateX(100%); }
-}
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background: rgba(15, 30, 58, 0.07);
-  border-radius: 12px;
-}
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-  animation: skeleton-shimmer 1.5s ease-in-out infinite;
-}
-.skeleton-dark {
-  background: rgba(255, 255, 255, 0.1);
-}
-.skeleton-dark::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  animation: appear-late 0.15s ease 0.4s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2424,9 +2399,6 @@ html[data-theme="dark"] .course-step {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-  }
-  .skeleton::after {
-    animation: none;
   }
 }
 

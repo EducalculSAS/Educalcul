@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { updateSession } from "@/lib/supabase/middleware";
 import { ipMatchesCidr } from "@/lib/adminIpAllowlist";
 import { getClientIp } from "@/lib/ipGeo";
+import { verifySupabaseJwt } from "@/lib/supabaseJwt";
 import { getDisabledFeatures } from "@/lib/featureFlags";
 import { isStrictCspPath, makeNonce, standardCsp, strictCsp } from "@/lib/csp";
 import { FEATURE_BY_KEY, MAINTENANCE_KEY, blockingFeature, exemptFromMaintenance } from "@/lib/featureCatalog";
@@ -93,23 +94,24 @@ async function getRole(authId: string): Promise<{ role: string; id: number; admi
   }
 }
 
-async function has2FASession(userId: number, req: NextRequest): Promise<boolean> {
+/** Compte à qui appartient la session 2FA valide de ce navigateur (à comparer au compte connecté), ou null. */
+async function twoFactorUserId(req: NextRequest): Promise<number | null> {
   // Cookie httpOnly (voir src/lib/twoFactorCookie.ts) — nom en dur ici plutôt
   // qu'importé pour ne pas tirer next/headers dans ce fichier Edge Middleware.
   const token = req.cookies.get("edu_2fa")?.value;
-  if (!token) return false;
+  if (!token) return null;
   try {
     const tokenHash = await sha256Hex(token);
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/two_factor_sessions?user_id=eq.${userId}&token_hash=eq.${tokenHash}&select=expires_at`,
+      `${SUPABASE_URL}/rest/v1/two_factor_sessions?token_hash=eq.${tokenHash}&select=user_id,expires_at`,
       { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } }
     );
-    if (!res.ok) return false;
+    if (!res.ok) return null;
     const rows = await res.json();
     const row = rows?.[0];
-    return !!row && new Date(row.expires_at) > new Date();
+    return row && new Date(row.expires_at) > new Date() ? row.user_id : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -225,27 +227,30 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
     if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    // La liste d'IP ne dépend pas de l'identité : elle part en même temps que la vérification du jeton.
-    const ipCheck = isIpAllowed(req);
-    const authId = await getAuthUserId(token);
-    if (!authId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    // Signature vérifiée en local, puis toutes les vérifications partent ensemble (un seul aller-retour d'attente) :
+    // session confirmée par le serveur Auth, compte, 2FA et liste d'IP. Toutes doivent passer.
+    const claims = await verifySupabaseJwt(req);
+    if (!claims) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const [authId, user, twoFactorId, ipOk] = await Promise.all([
+      getAuthUserId(token), getRole(claims.authId), twoFactorUserId(req), isIpAllowed(req),
+    ]);
+    if (authId !== claims.authId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     // getRole() renvoie null aussi bien pour "profil introuvable" que pour
     // "compte banni" : dans les deux cas l'accès doit être refusé, y compris
     // aux endpoints normalement ouverts à tout utilisateur authentifié.
-    const user = await getRole(authId);
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     if (user.role !== "admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-    if (!(await ipCheck)) {
+    if (!ipOk) {
       return NextResponse.json({ error: "IP non autorisée" }, { status: 403 });
     }
 
     // 2FA obligatoire pour tout compte admin, dès sa création : un admin sans
     // TOTP passe par le code e-mail, puis configure son TOTP (routes
     // /api/auth/2fa/totp/*, hors de /api/admin/*).
-    if (!(await has2FASession(user.id, req))) {
+    if (twoFactorId !== user.id) {
       return NextResponse.json({ error: "2FA required" }, { status: 401 });
     }
     if (user.adminLevel === "support" && !within(pathname, SUPPORT_APIS)) {
@@ -307,12 +312,9 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(new URL("/auth/connexion", req.url));
   }
 
-  const { response, authId } = await updateSession(req, { strict: pathname === "/admin" || pathname.startsWith("/admin/") });
-
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    return guardAdminPage(req, response, authId);
-  }
-  return response;
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
+  const session = await updateSession(req, { strict: isAdminPage });
+  return isAdminPage ? guardAdminPage(req, session) : session.response();
 }
 
 /**
@@ -350,30 +352,32 @@ export async function proxy(req: NextRequest) {
  * valide (y compris pour un admin qui n'a pas encore configuré son TOTP : il
  * passe d'abord par le code e-mail), liste d'IP.
  */
-async function guardAdminPage(req: NextRequest, response: NextResponse, authId: string | null): Promise<NextResponse> {
+async function guardAdminPage(req: NextRequest, session: Awaited<ReturnType<typeof updateSession>>): Promise<NextResponse> {
   // La redirection doit emporter les cookies de session éventuellement
   // rafraîchis par updateSession, sinon la page suivante verrait un jeton périmé.
   const redirectTo = (path: string) => {
     const res = NextResponse.redirect(new URL(path, req.url));
-    response.cookies.getAll().forEach((c) => res.cookies.set(c));
+    session.response().cookies.getAll().forEach((c) => res.cookies.set(c));
     return res;
   };
 
-  if (!authId) return redirectTo("/auth/connexion");
-  const user = await getRole(authId);
-  if (!user) return redirectTo("/auth/connexion");
+  if (!session.authId) return redirectTo("/auth/connexion");
+  // Toutes les vérifications partent ensemble ; toutes doivent passer.
+  const [confirmed, user, twoFactorId, ipOk] = await Promise.all([
+    session.confirmed, getRole(session.authId), twoFactorUserId(req), isIpAllowed(req),
+  ]);
+  if (!confirmed || !user) return redirectTo("/auth/connexion");
   if (user.role !== "admin") return redirectTo(dashboardPathForRole(user.role));
 
-  const [twoFactorOk, ipOk] = await Promise.all([has2FASession(user.id, req), isIpAllowed(req)]);
   if (!ipOk) return new NextResponse("Accès admin refusé depuis cette adresse IP.", { status: 403 });
-  if (!twoFactorOk) {
+  if (twoFactorId !== user.id) {
     return redirectTo(`/auth/2fa-verify?redirect=${encodeURIComponent(req.nextUrl.pathname)}`);
   }
   const path = req.nextUrl.pathname;
   if (user.adminLevel === "support" && path !== "/admin" && !within(path, SUPPORT_PAGES)) {
     return redirectTo("/admin/dashboard");
   }
-  return response;
+  return session.response();
 }
 
 export const config = {
