@@ -18,7 +18,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 
 ## Contenus
 - 4ème, repérage dans l'espace (cours 1694, quiz 1552) : garder le repérage dans un pavé droit, retirer la distance et le milieu dans l'espace, hors programme.
-- Quiz 1483 (question 1, doublon et réponse fausse) et 1504 (questions 1 à 5 identiques) : à refaire.
+- Quiz 1504 (questions 1 à 5 identiques) : à refaire.
 - Cours 1701 : barème et épreuves du brevet à vérifier (réforme 2026). Cours 1661 : titre « ES » étrange.
 - Cours de 3ème sans étapes `.course-steps` : 1662, 1664, 1667, 1673, 1674, 1678, 1680, 1697. Cours 1701 sans check-list ni étapes.
 - Quiz sans cours, 3ème : bilans 1488, 1494, 1506, 1512, 1517 ; notions absentes des cours 1492 (inéquations), 1504, 1505, 1515, 1516, 1520 ; 1565 est un quiz de test publié.
