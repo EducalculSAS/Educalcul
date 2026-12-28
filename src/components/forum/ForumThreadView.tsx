@@ -107,15 +107,18 @@ export default function ForumThreadView({
     }
   };
 
-  const toggleFollow = async () => {
+  // Affiche le changement tout de suite ; remet le sujet en l'état si le serveur refuse.
+  const optimistic = async (patch: (t: ForumThread) => Partial<ForumThread>, fn: () => Promise<unknown>, success?: string) => {
     if (!thread) return;
-    try {
-      const r = await forumApi.follow(thread.id);
-      patchThread(r);
-      toast.success(r.following ? "Tu seras prévenu des nouvelles réponses." : "Tu ne suis plus ce sujet.");
-    } catch (e) {
-      toast.error((e as Error).message);
-    }
+    const previous = thread;
+    patchThread(patch(thread));
+    if (!(await run(fn, success))) setThread(previous);
+  };
+
+  const toggleFollow = () => {
+    if (!thread) return;
+    const following = !thread.following;
+    void optimistic(() => ({ following }), () => forumApi.follow(thread.id), following ? "Tu seras prévenu des nouvelles réponses." : "Tu ne suis plus ce sujet.");
   };
 
   const copyLink = async () => {
@@ -153,18 +156,14 @@ export default function ForumThreadView({
 
   const deleteComment = async (id: number) => {
     if (!(await confirm("Cette réponse sera supprimée.", { title: "Supprimer la réponse ?", confirmLabel: "Supprimer" }))) return;
-    if (await run(() => forumApi.deleteComment(id), "Réponse supprimée.")) load();
+    await optimistic((t) => ({ comments: t.comments.filter((c) => c.id !== id) }), () => forumApi.deleteComment(id), "Réponse supprimée.");
+    void load();
   };
 
-  const setSolution = async (commentId: number | null) => {
-    if (await run(() => forumApi.updatePost(postId, { solved_comment_id: commentId }), commentId ? "Réponse marquée comme solution." : "Solution retirée.")) {
-      patchThread({ solved_comment_id: commentId });
-    }
-  };
+  const setSolution = (commentId: number | null) =>
+    optimistic(() => ({ solved_comment_id: commentId }), () => forumApi.updatePost(postId, { solved_comment_id: commentId }), commentId ? "Réponse marquée comme solution." : "Solution retirée.");
 
-  const moderate = async (patch: { is_pinned?: boolean; is_locked?: boolean }) => {
-    if (await run(() => forumApi.updatePost(postId, patch))) patchThread(patch);
-  };
+  const moderate = (patch: { is_pinned?: boolean; is_locked?: boolean }) => optimistic(() => patch, () => forumApi.updatePost(postId, patch));
 
   if (error) {
     return (

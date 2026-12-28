@@ -3,7 +3,6 @@
 // le bundle du navigateur.
 import "server-only";
 import type { JsonSchemaContract } from "@/lib/ai/schemas";
-import { providerRouteActive } from "./llmProviders";
 import { AI } from "@/lib/ai/models";
 import { dispatch, parseJSON, Message, callMistralModel, extractMistralText, repairStructuredJSON, retryDelayMs } from "./llmCore";
 import { runInteractive } from "./llmCore";
@@ -343,8 +342,7 @@ ${JSON.stringify(contract.schema)}`;
     );
   };
 
-  // Fournisseurs aiguillés (gpt-oss) : json_object + contrat écrit dans la consigne, comme pour les modèles Labs.
-  if (!shouldAttemptJsonSchema(AI.chat.model) || providerRouteActive()) {
+  if (!shouldAttemptJsonSchema(AI.chat.model)) {
     return callJsonObjectMode();
   }
 

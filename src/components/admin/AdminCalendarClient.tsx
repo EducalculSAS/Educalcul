@@ -1,5 +1,7 @@
 "use client";
 
+import GlassMenu from "@/components/ui/GlassMenu";
+import { useRouter } from "next/navigation";
 import GlassChoice from "@/components/ui/GlassChoice";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import Emblem3D from "@/components/Emblem3D";
@@ -22,7 +24,6 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
-import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassDialog from "@/components/ui/GlassDialog";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import { MONTHS_SHORT, addDaysIso, fromIso, todayIso } from "@/components/calendar/calendarUtils";
@@ -111,6 +112,7 @@ function groupEvents(events: GlobalEvent[]): Group[] {
  */
 export default function AdminCalendarClient({ initialEvents }: { authId?: string; initialEvents: GlobalEvent[] }) {
   const confirm = useConfirm();
+  const router = useRouter();
   const toast = useToast();
   const [events, setEvents] = useState<GlobalEvent[]>(initialEvents);
   const [year, setYear] = useState(() => schoolYearOf(todayIso()));
@@ -149,6 +151,7 @@ export default function AdminCalendarClient({ initialEvents }: { authId?: string
   const reload = async () => {
     const res = await fetch("/api/admin/calendar-events");
     if (res.ok) setEvents((await res.json()).events ?? []);
+    router.refresh();
   };
 
   const removeGroup = async (g: Group) => {
@@ -159,6 +162,8 @@ export default function AdminCalendarClient({ initialEvents }: { authId?: string
       danger: true,
     });
     if (!ok) return;
+    const gone = new Set(g.rows.map((r) => r.id));
+    setEvents((list) => list.filter((e) => !gone.has(e.id)));
     const results = await Promise.all(g.rows.map((r) => fetch(`/api/admin/calendar-events/${r.id}`, { method: "DELETE" })));
     if (results.some((r) => !r.ok)) toast.error("Une partie de la suppression a échoué.");
     else toast.success("Période supprimée.");
@@ -251,9 +256,14 @@ export default function AdminCalendarClient({ initialEvents }: { authId?: string
                     </div>
                   </div>
                   <div className="flex gap-1.5 shrink-0">
-                    <GlassIconButton icon={Pencil} color="navy" size="sm" onClick={() => setEditor({ group: g })} aria-label={`Modifier ${g.title}`} />
-                    <GlassIconButton icon={Copy} color="gray" size="sm" onClick={() => setEditor({ group: null, preset: g })} aria-label={`Dupliquer ${g.title}`} />
-                    <GlassIconButton icon={Trash2} color="red" size="sm" onClick={() => removeGroup(g)} aria-label={`Supprimer ${g.title}`} />
+                    <GlassMenu
+                      label={`Actions de ${g.title}`}
+                      items={[
+                        { label: "Modifier", icon: Pencil, onSelect: () => setEditor({ group: g }) },
+                        { label: "Dupliquer", icon: Copy, onSelect: () => setEditor({ group: null, preset: g }) },
+                        { label: "Supprimer", icon: Trash2, onSelect: () => removeGroup(g), danger: true },
+                      ]}
+                    />
                   </div>
                 </li>
               );
@@ -322,7 +332,7 @@ function Timeline({
   const zones = TIMELINE_ZONES.filter((z) => zoneFilter === "toutes" || z === zoneFilter || z === "all");
 
   return (
-    <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-4 overflow-x-auto">
+    <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-4 overflow-x-auto overflow-y-hidden">
       <div className="min-w-[760px]">
         <div className="grid grid-cols-[130px_1fr] gap-3 mb-2">
           <span />

@@ -81,17 +81,15 @@ export const RATE_LIMITS = {
   // maths de l'enfant, et vice versa.
   'ai:parent-support': { maxAttempts: 40, windowMs: 60 * 60 * 1000, name: 'Parent support chat' },
   'ai:child-support': { maxAttempts: 40, windowMs: 60 * 60 * 1000, name: 'Child support chat' },
-  'ai:edit': { maxAttempts: 20, windowMs: 60 * 60 * 1000, name: 'AI Edit' },
   // Le cache 1x/jour de child-analysis est contournable via ?force=1 — sans
   // limite ici, une session parent valide pouvait boucler dessus sans frein.
   'parent:child-analysis': { maxAttempts: 15, windowMs: 60 * 60 * 1000, name: 'Analyse IA enfant' },
-  'ai:generate': { maxAttempts: 15, windowMs: 60 * 60 * 1000, name: 'AI Generate' },
   'ai:grade': { maxAttempts: 150, windowMs: 60 * 60 * 1000, name: 'AI Grading' }, // une copie entière = 1 appel
 
   // Admin AI endpoints - generous (production tool, only reachable by an
   // authenticated admin via proxy.ts). Not meant to throttle normal usage —
   // just a backstop against a compromised token or a runaway client bug.
-  'ai:admin': { maxAttempts: 300, windowMs: 60 * 60 * 1000, name: 'Admin AI generation' },
+  'ai:admin': { maxAttempts: 300, windowMs: 60 * 60 * 1000, name: 'Admin mini-jeux' },
   'scanner:run': { maxAttempts: 100, windowMs: 60 * 60 * 1000, name: 'Scanner IA' },
   'minigames:play': { maxAttempts: 60, windowMs: 60 * 60 * 1000, name: 'Mini-jeux' },
 

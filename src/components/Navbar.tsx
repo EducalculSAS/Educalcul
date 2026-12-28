@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { loadSupabase, useSupabaseWhenSession } from "@/lib/supabaseLazy";
-import { getMyProfile } from "@/lib/updateMyProfile";
+import { getMyProfile, PROFILE_UPDATED } from "@/lib/updateMyProfile";
 import { trackLogout } from "@/lib/trackLogout";
 import { getDashboardPath } from "@/lib/authRedirect";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
@@ -101,6 +101,7 @@ export default function Navbar() {
 
     // Visiteur sans session : menu public, sans charger le client de connexion.
     if (!supabase) return;
+    window.addEventListener(PROFILE_UPDATED, fetchUserData);
 
     // Vérification initiale : getUser() authentifie l'identité auprès de Supabase Auth.
     supabase.auth.getUser().then(({ data: { user: authUser } }) => {

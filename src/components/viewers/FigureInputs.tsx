@@ -88,7 +88,7 @@ export default function FigureInputs({ spec, values, disabled, expected, submitt
   if (spec.kind === "brick_pyramid") {
     const size = { w: 58, h: 34 };
     return (
-      <div className="flex flex-col items-center gap-1 my-3 overflow-x-auto" role="group" aria-label="Pyramide à compléter">
+      <div className="flex flex-col items-center gap-1 my-2 py-1 overflow-x-auto overflow-y-hidden" role="group" aria-label="Pyramide à compléter">
         {spec.levels.map((row, r) => (
           <div key={r} className="flex gap-1">
             {row.map((text, c) => cell(text, `${r}-${c}`, "pyramid", size, r, c))}

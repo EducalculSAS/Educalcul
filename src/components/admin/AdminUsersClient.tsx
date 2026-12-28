@@ -98,9 +98,9 @@ export default function AdminUsersClient({
   }
 
   /** Après une création, un bannissement ou une suppression : la liste en cache est périmée. */
-  const reload = (silent = false) => {
+  const reload = () => {
     invalidateAdminCache("users:");
-    fetchUsers(silent);
+    fetchUsers(true);
   };
 
   const filteredUsers = users.filter(u => {
@@ -167,7 +167,7 @@ export default function AdminUsersClient({
         onDelete={setDeleteTarget}
       />
 
-      <GradePromotionPanel />
+      <GradePromotionPanel onChanged={reload} />
       <PlacementQuizPanel />
 
       {exportTarget && (
@@ -184,11 +184,18 @@ export default function AdminUsersClient({
           currentAuthId={currentAuthId}
           plans={plans}
           onClose={() => setShowFormModal(false)}
-          onCreated={() => reload()}
+          onCreated={reload}
         />
       )}
       {banTarget && (
-        <BanUserModal user={banTarget} onClose={() => setBanTarget(null)} onDone={() => reload(true)} />
+        <BanUserModal
+          user={banTarget}
+          onClose={() => setBanTarget(null)}
+          onDone={(status) => {
+            setUsers((prev) => prev.map((u) => (u.id === banTarget.id ? { ...u, status } : u)));
+            reload();
+          }}
+        />
       )}
       {deleteTarget && (
         <DeleteUserModal

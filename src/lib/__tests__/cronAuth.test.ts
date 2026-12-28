@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cronAuthHeader, cronSecretGuard, isCronRequest } from "@/lib/cronAuth";
+import { cronSecretGuard } from "@/lib/cronAuth";
 
 const req = (auth?: string) => new Request("http://localhost/api/cron/x", { headers: auth ? { authorization: auth } : {} });
 
@@ -25,24 +25,5 @@ describe("cronSecretGuard", () => {
 
   it("renvoie null avec le bon en-tête", () => {
     expect(cronSecretGuard(req("Bearer s3cret"))).toBeNull();
-  });
-});
-
-describe("isCronRequest", () => {
-  it("n'accepte que le bon en-tête", () => {
-    expect(isCronRequest(req("Bearer s3cret"))).toBe(true);
-    expect(isCronRequest(req("Bearer autre"))).toBe(false);
-    expect(isCronRequest(req())).toBe(false);
-  });
-
-  it("refuse tout si le secret n'est pas configuré", () => {
-    delete process.env.CRON_SECRET;
-    expect(isCronRequest(req("Bearer undefined"))).toBe(false);
-  });
-});
-
-describe("cronAuthHeader", () => {
-  it("construit l'en-tête Authorization", () => {
-    expect(cronAuthHeader()).toEqual({ Authorization: "Bearer s3cret" });
   });
 });

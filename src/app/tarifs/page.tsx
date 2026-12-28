@@ -115,7 +115,7 @@ export default async function Tarifs() {
               <div className="max-w-3xl mx-auto border-t-2 border-[var(--greek-gold)] pt-6">
                 <h2 id="tous-les-tarifs" className="text-xl font-bold text-[var(--greek-blue)]">Tous les tarifs en un coup d&apos;œil</h2>
                 <p className="text-sm text-gray-500 mt-1 mb-4">Prix en euros par période de facturation (TVA non applicable), sans engagement. 7 jours d&apos;essai gratuits au premier abonnement.</p>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto overflow-y-hidden">
                   <table className="w-full text-xs sm:text-sm text-left">
                     <caption className="sr-only">Prix des formules Solo et Family selon la période de facturation</caption>
                     <thead>

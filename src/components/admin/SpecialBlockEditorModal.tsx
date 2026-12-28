@@ -211,7 +211,7 @@ export default function SpecialBlockEditorModal({
             <p className="text-sm text-red-600">{error}</p>
           ) : (
             <div
-              className="latex-content border border-[rgba(197,161,72,0.15)] rounded-lg p-3 bg-gray-50 overflow-x-auto"
+              className="latex-content border border-[rgba(197,161,72,0.15)] rounded-lg p-3 bg-gray-50 overflow-x-auto overflow-y-hidden"
               dangerouslySetInnerHTML={{ __html: selectedType === "jsx_figure" ? "" : renderLatexInHTML(renderMathGraphPlaceholders(html)) }}
             />
           )}

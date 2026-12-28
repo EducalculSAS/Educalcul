@@ -1,5 +1,7 @@
 "use client";
 
+import GlassMenu from "@/components/ui/GlassMenu";
+import { useRouter } from "next/navigation";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
@@ -75,6 +77,7 @@ export default function AdminEmailsClient({
   initialSiteUsers: SiteUser[];
 }) {
   const confirm = useConfirm();
+  const router = useRouter();
   const [templates, setTemplates] = useState<EmailTemplate[]>(initialTemplates);
   const [siteUsers] = useState<SiteUser[]>(initialSiteUsers);
 
@@ -105,6 +108,7 @@ export default function AdminEmailsClient({
   const fetchTemplates = async () => {
     const res = await fetch("/api/admin/email-templates");
     if (res.ok) setTemplates(await res.json());
+    router.refresh();
   };
 
   const handleEdit = (tmpl: EmailTemplate) => {
@@ -122,7 +126,12 @@ export default function AdminEmailsClient({
       body: JSON.stringify({ id: editTmpl.id, ...editForm }),
     });
     setSaving(false);
-    if (res.ok) { showToast("Template mis à jour"); setEditTmpl(null); fetchTemplates(); }
+    if (res.ok) {
+      showToast("Template mis à jour");
+      setTemplates((list) => list.map((t) => (t.id === editTmpl.id ? { ...t, ...editForm } : t)));
+      setEditTmpl(null);
+      void fetchTemplates();
+    }
     else showToast("Erreur lors de la sauvegarde", false);
   };
 
@@ -182,7 +191,11 @@ export default function AdminEmailsClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: tmpl.id }),
     });
-    if (res.ok) { showToast("Template supprimé"); fetchTemplates(); }
+    if (res.ok) {
+      showToast("Template supprimé");
+      setTemplates((list) => list.filter((t) => t.id !== tmpl.id));
+      void fetchTemplates();
+    }
     else showToast("Erreur lors de la suppression", false);
   };
 
@@ -202,7 +215,8 @@ export default function AdminEmailsClient({
     });
     const data = await res.json();
     setSending(false);
-    if (res.ok) setSendResult(data);
+    // La carte affiche aussitôt le nouveau compteur d'envois.
+    if (res.ok) { setSendResult(data); void fetchTemplates(); }
     else showToast(data.error || "Erreur d'envoi", false);
   };
 
@@ -259,9 +273,6 @@ export default function AdminEmailsClient({
         <GlassButton size="sm" variant="outline" onClick={() => setPreviewTmpl(tmpl)}>
           <Eye className="w-3.5 h-3.5" /> Aperçu
         </GlassButton>
-        <GlassButton size="sm" variant="outline" onClick={() => handleEdit(tmpl)}>
-          <Edit2 className="w-3.5 h-3.5" /> Modifier
-        </GlassButton>
         {tmpl.target !== "triggered" && (
           <GlassButton
             size="sm"
@@ -271,15 +282,15 @@ export default function AdminEmailsClient({
             <Send className="w-3.5 h-3.5" /> Envoyer
           </GlassButton>
         )}
-        {tmpl.is_deletable && (
-          <GlassIconButton
-            icon={Trash2}
-            onClick={() => handleDelete(tmpl)}
-            color="red"
-            size="sm"
-            aria-label="Supprimer le template"
+        <div className="ml-auto">
+          <GlassMenu
+            label={`Actions de ${tmpl.name}`}
+            items={[
+              { label: "Modifier", icon: Edit2, onSelect: () => handleEdit(tmpl) },
+              ...(tmpl.is_deletable ? [{ label: "Supprimer", icon: Trash2, onSelect: () => handleDelete(tmpl), danger: true }] : []),
+            ]}
           />
-        )}
+        </div>
       </div>
     </div>
   );

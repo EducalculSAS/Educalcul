@@ -9,7 +9,7 @@ import { runScan } from "@/lib/scanner/runScan";
 
 // Plafond de sécurité — le vrai travail tourne via after() après la réponse
 // HTTP, ce plafond couvre la fenêtre où Vercel maintient la fonction active
-// (même patron que /api/admin/ai/course).
+// (le client suit l'avancement par interrogation).
 export const maxDuration = 300;
 
 /**

@@ -18,5 +18,5 @@ export default async function UserDetailPage({
 
   if (!detail) return <StateScreen fill="block" emblem="profile" title="Utilisateur introuvable" actions={[{ label: "Retour aux utilisateurs", href: "/admin/users" }]}>Ce compte n&apos;existe pas ou a été supprimé.</StateScreen>;
 
-  return <AdminUserDetailClient id={id} initialData={detail} initialPlans={plans || []} />;
+  return <AdminUserDetailClient key={id} id={id} initialData={detail} initialPlans={plans || []} />;
 }

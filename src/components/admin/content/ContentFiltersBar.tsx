@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import { SCHOOL_CYCLES } from "@/lib/constants";
 
 /** Barre de recherche + filtres d'une page admin de contenu. Ordre des listes :
- * statut, difficulté (si fournie), niveau, cours (si fourni).
+ * statut, niveau, cours (si fourni).
  * `searchIconSize` : taille en pixels de la loupe (sinon classes `w-5 h-5`). */
 export default function ContentFiltersBar({
   searchPlaceholder,
@@ -13,7 +13,6 @@ export default function ContentFiltersBar({
   onStatusChange,
   cycleFilter,
   onCycleChange,
-  difficulty,
   course,
 }: {
   searchPlaceholder: string;
@@ -24,7 +23,6 @@ export default function ContentFiltersBar({
   onStatusChange: (value: string) => void;
   cycleFilter: string;
   onCycleChange: (value: string) => void;
-  difficulty?: { value: string; onChange: (value: string) => void };
   course?: { value: string; onChange: (value: string) => void; courses: { id: string; title: string }[] };
 }) {
   return (
@@ -51,15 +49,6 @@ export default function ContentFiltersBar({
             <option value="draft">Brouillon</option>
             <option value="archived">Archivé</option>
           </select>
-
-          {difficulty && (
-            <select value={difficulty.value} onChange={(e) => difficulty.onChange(e.target.value)} className="min-w-0 max-sm:!pl-3 max-sm:!pr-7 text-ellipsis sm:min-w-[160px]">
-              <option value="all">Toutes difficultés</option>
-              <option value="easy">Facile</option>
-              <option value="medium">Moyen</option>
-              <option value="hard">Difficile</option>
-            </select>
-          )}
 
           <select value={cycleFilter} onChange={(e) => onCycleChange(e.target.value)} className="min-w-0 max-sm:!pl-3 max-sm:!pr-7 text-ellipsis sm:min-w-[160px]">
             <option value="all">Tous les niveaux</option>

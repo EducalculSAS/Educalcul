@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ShieldCheck, Plus, Trash2 } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -20,6 +21,7 @@ interface AllowlistEntry {
  * admin sont restreints aux IP listées ici, pages ET API. */
 export default function AdminSecurityClient({ initialEntries }: { initialEntries: AllowlistEntry[] }) {
   const confirm = useConfirm();
+  const router = useRouter();
   const [entries, setEntries] = useState<AllowlistEntry[]>(initialEntries);
   const [cidr, setCidr] = useState("");
   const [label, setLabel] = useState("");
@@ -44,6 +46,7 @@ export default function AdminSecurityClient({ initialEntries }: { initialEntries
       setEntries((prev) => [data.entry, ...prev]);
       setCidr("");
       setLabel("");
+      router.refresh();
     } finally {
       setAdding(false);
     }
@@ -58,8 +61,16 @@ export default function AdminSecurityClient({ initialEntries }: { initialEntries
       { danger: true, confirmLabel: "Supprimer" },
     );
     if (!ok) return;
-    await fetch(`/api/admin/ip-allowlist/${entry.id}`, { method: "DELETE", headers: await authHeaders() });
+    const previous = entries;
+    setError("");
     setEntries((prev) => prev.filter((e) => e.id !== entry.id));
+    const res = await fetch(`/api/admin/ip-allowlist/${entry.id}`, { method: "DELETE", headers: await authHeaders() });
+    if (!res.ok) {
+      setEntries(previous);
+      setError((await res.json().catch(() => ({}))).error || "Suppression impossible.");
+      return;
+    }
+    router.refresh();
   };
 
   return (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCHOOL_LEVELS, SCHOOL_LEVEL_GROUPS, getLevelCycle, getLevelLabel, normalizeLevelValue } from "@/lib/constants";
+import { SCHOOL_LEVELS, SCHOOL_LEVEL_GROUPS, normalizeLevelValue } from "@/lib/constants";
 import { getNextGrade, gradeChoiceTracks, keepsOwnChoice, needsGradeChoice, resolveGradeChoice } from "@/lib/gradePromotion";
 import { TERMINALE_TRACKS } from "@/lib/specialties";
 import { exerciseCategorySchema } from "@/lib/schemas";
@@ -23,11 +23,9 @@ describe("normalisation des niveaux", () => {
 });
 
 describe("terminale sans maths retirée", () => {
-  it("n'est plus proposée mais reste lisible", () => {
+  it("n'est plus proposée", () => {
     expect(SCHOOL_LEVELS.map((l) => l.value)).not.toContain("terminale-generale");
     expect(SCHOOL_LEVEL_GROUPS.flatMap((g) => g.levels)).not.toContain("terminale-generale");
-    expect(getLevelLabel("terminale-generale")).toBe("Terminale Générale (sans maths)");
-    expect(getLevelCycle("terminale-generale")).toBe("lycee");
   });
 
   it("n'a plus de passage automatique depuis la Première sans spécialité", () => {

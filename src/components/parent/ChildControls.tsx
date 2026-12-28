@@ -4,6 +4,7 @@ import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { copyText } from "@/lib/copyText";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Copy, FileText, Link2, Moon, Target, Unlink } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
 import GlassButton from "@/components/ui/GlassButton";
@@ -35,6 +36,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 
 /** Objectifs, repos et partage du suivi : tout ce qu'un parent règle pour un enfant, au même endroit. */
 export default function ChildControls({ childId, childName, initialPrefs, summary }: { childId: number; childName: string; initialPrefs: ControlPrefs; summary: ControlSummary }) {
+  const router = useRouter();
   const [prefs, setPrefs] = useState(initialPrefs);
   const [nowMs] = useState(() => Date.now());
   const [weekly, setWeekly] = useState(initialPrefs.weeklyTarget ? String(initialPrefs.weeklyTarget) : "");
@@ -45,6 +47,16 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
 
   const patch = async (body: Record<string, unknown>, label: string) => {
     setError("");
+    // Affiché tout de suite, remis en place si le serveur refuse.
+    const previous = prefs;
+    const { liftQuietMinutes, ...changes } = body;
+    setPrefs({
+      ...prefs,
+      ...(changes as Partial<ControlPrefs>),
+      ...(typeof liftQuietMinutes === "number"
+        ? { quietOverrideUntil: liftQuietMinutes ? new Date(Date.now() + liftQuietMinutes * 60_000).toISOString() : null }
+        : {}),
+    });
     try {
       const res = await fetch("/api/parent/child-settings", { method: "PATCH", headers: await authHeaders(), body: JSON.stringify({ childId, ...body }) });
       const data = await res.json();
@@ -52,7 +64,9 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
       setPrefs(data.prefs);
       setSaved(label);
       setTimeout(() => setSaved(""), 2000);
+      router.refresh();
     } catch (e) {
+      setPrefs(previous);
       setError(e instanceof Error ? e.message : "Enregistrement impossible.");
     }
   };

@@ -56,10 +56,12 @@ export default function AdminErrorsClient() {
 
   const setResolved = async (body: Record<string, unknown>, msg: string) => {
     setBusy(true);
+    // La ligne traitée quitte l'onglet tout de suite ; la relecture confirme (ou la fait revenir).
+    setRows((list) => (body.all ? [] : (list ?? []).filter((e) => e.id !== body.id)));
     const res = await fetch("/api/admin/errors", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     setBusy(false);
-    if (!res.ok) return toast.error("Action impossible");
-    toast.success(msg);
+    if (res.ok) toast.success(msg);
+    else toast.error("Action impossible");
     await load();
   };
 

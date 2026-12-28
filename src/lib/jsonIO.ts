@@ -1,6 +1,4 @@
-/** Export an item as a downloadable JSON file */
-
-/** Contenu importé depuis un fichier JSON (cours, exercice ou quiz exporté, ou rédigé à la main). Tous les champs sont facultatifs : le fichier n'est jamais de confiance. */
+/** Contenu importé depuis un fichier JSON (cours, exercice ou quiz). Tous les champs sont facultatifs : le fichier n'est jamais de confiance. */
 export interface ImportedContent {
   _type?: string;
   id?: string | number;
@@ -23,17 +21,6 @@ export interface ImportedContent {
   content_json?: unknown;
   [key: string]: unknown;
 }
-export function exportAsJSON(data: object, type: string, title: string) {
-  const payload = { _type: type, _version: "1", _exported_at: new Date().toISOString(), ...data };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${type}_${title.replace(/[^a-z0-9]/gi, "_").toLowerCase()}_${Date.now()}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 /** Numéro (à partir de 1) de la ligne qui contient le caractère n° `index`. */
 function lineAt(text: string, index: number): number {
   let line = 1;
@@ -85,7 +72,7 @@ export function parseImportedJson(raw: string): ImportedContent {
     throw new Error(`Fichier JSON invalide${where}. Cherche une virgule en trop ou manquante, un guillemet oublié, ou un « , » juste avant un « ] » ou un « } ».`);
   }
 
-  // Seulement pour un fichier écrit à la main (`_format: "source"`) : un export Educalcul peut contenir de vraies tabulations.
+  // Seulement pour un fichier écrit à la main (`_format: "source"`) : un ancien fichier exporté peut contenir de vraies tabulations.
   const handWritten = typeof data === "object" && data !== null && (data as { _format?: unknown })._format === "source";
   if (handWritten && silentEscapeAt !== -1) {
     throw new Error(

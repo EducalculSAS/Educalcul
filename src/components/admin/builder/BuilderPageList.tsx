@@ -3,7 +3,7 @@
 import GlassRadio from "@/components/ui/GlassRadio";
 import GlassChoice from "@/components/ui/GlassChoice";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
-import { GripVertical, ChevronDown, ChevronRight, Sparkles, ListPlus, ClipboardPaste, Copy, Trash2, Shuffle, Plus } from "lucide-react";
+import { GripVertical, ChevronDown, ChevronRight, ListPlus, ClipboardPaste, Copy, Trash2, Shuffle, Plus } from "lucide-react";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassButton from "@/components/ui/GlassButton";
 import ContentInsertToolbar from "@/components/admin/ContentInsertToolbar";
@@ -25,7 +25,6 @@ type BuilderPageListProps = {
   expandedPages: Set<string>;
   togglePage: (id: string) => void;
   updatePage: (id: string, updates: Partial<Page>) => void;
-  setAiEditTarget: React.Dispatch<React.SetStateAction<{ scope: 'page'; pageId: string; } | { scope: 'block'; pageId: string; blockId: string; } | null>>;
   setQuickEntryPageId: React.Dispatch<React.SetStateAction<string | null>>;
   setIsQuickEntryOpen: React.Dispatch<React.SetStateAction<boolean>>;
   clipboardBlock: Block | null;
@@ -52,7 +51,7 @@ type BuilderPageListProps = {
 };
 
 export default function BuilderPageList(props: BuilderPageListProps) {
-  const { pages, setDraggedPage, draggedPage, movePage, expandedPages, togglePage, updatePage, setAiEditTarget, setQuickEntryPageId, setIsQuickEntryOpen, clipboardBlock, pasteBlock, duplicatePageAt, removePage, setDraggedBlock, draggedBlock, moveBlock, updateBlock, addVariants, duplicateBlockAt, copyBlockToClipboard, removeBlock, uploadMedia, uploadingBlockId, uploadErrorBlockId, updateOption, removeOption, addOption, addBlockMenuFor, setAddBlockMenuFor, addBlock } = props;
+  const { pages, setDraggedPage, draggedPage, movePage, expandedPages, togglePage, updatePage, setQuickEntryPageId, setIsQuickEntryOpen, clipboardBlock, pasteBlock, duplicatePageAt, removePage, setDraggedBlock, draggedBlock, moveBlock, updateBlock, addVariants, duplicateBlockAt, copyBlockToClipboard, removeBlock, uploadMedia, uploadingBlockId, uploadErrorBlockId, updateOption, removeOption, addOption, addBlockMenuFor, setAddBlockMenuFor, addBlock } = props;
   return (
     pages.map((page, pageIndex) => (
     <div
@@ -91,15 +90,6 @@ export default function BuilderPageList(props: BuilderPageListProps) {
             placeholder="Titre de la page"
           />
         </div>
-        <GlassButton
-          size="sm"
-          variant="ghost"
-          onClick={() => setAiEditTarget({ scope: "page", pageId: page.id })}
-          className="!px-2.5"
-        >
-          <Sparkles size={14} />
-          <span className="hidden sm:inline">IA</span>
-        </GlassButton>
         <GlassIconButton
           icon={ListPlus}
           onClick={() => { setQuickEntryPageId(page.id); setIsQuickEntryOpen(true); }}
@@ -232,14 +222,6 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                     size="sm"
                     aria-label="Copier le bloc (à coller dans une autre page ou un autre exercice)"
                     className="ml-1"
-                  />
-                  <GlassIconButton
-                    icon={Sparkles}
-                    onClick={() => setAiEditTarget({ scope: "block", pageId: page.id, blockId: block.id })}
-                    color="navy"
-                    size="sm"
-                    aria-label="Modifier ce bloc avec l'IA"
-                    className="ml-2"
                   />
                   <GlassIconButton
                     icon={Trash2}

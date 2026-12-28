@@ -115,7 +115,9 @@ export default function GlassButton({
   // Les classes de position (fixed/absolute/top-*/left-*/z-*...) vont sur le
   // <span> englobant, vrai enfant de la mise en page — voir splitPositionClasses.ts.
   const { position: positionClasses, rest: restClassName } = splitPositionClasses(className);
-  const combinedClassName = `liquid-glass-btn relative isolate select-none inline-flex items-center justify-center ${disabledClass} ${radiusClass} ${sizeClass} font-[family-name:var(--font-body)] ${fullWidth ? "w-full" : ""} ${restClassName}`;
+  // La variante est dans la classe : c'est elle que le moteur de verre surveille. Sans ça, un bouton qui change de couleur gardait
+  // l'ancien verre (texte bleu sur verre bleu dans le fil d'Ariane).
+  const combinedClassName = `liquid-glass-btn is-${variant} relative isolate select-none inline-flex items-center justify-center ${disabledClass} ${radiusClass} ${sizeClass} font-[family-name:var(--font-body)] ${fullWidth ? "w-full" : ""} ${restClassName}`;
   const combinedStyle: CSSProperties = { ...preset, ...style };
 
   const glass = ownGlass ?? (variant === "light" ? <LiquidLayer tint={0.16} optics={LIGHT_OPTICS} /> : <LiquidLayer material="tinted" />);

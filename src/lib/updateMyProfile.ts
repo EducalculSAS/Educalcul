@@ -11,6 +11,7 @@ import { getBootstrap, invalidateBootstrap } from "@/lib/bootstrap";
 // présence, onboarding, Calia…) lisent le profil au montage : une seule
 // requête partagée, gardée quelques secondes, au lieu d'un appel chacun.
 const PROFILE_TTL_MS = 5_000;
+export const PROFILE_UPDATED = "profile-updated";
 let profileCache: { at: number; promise: Promise<unknown> } | null = null;
 
 export async function getMyProfile<T = Record<string, unknown>>(): Promise<T | null> {
@@ -24,6 +25,13 @@ export async function getMyProfile<T = Record<string, unknown>>(): Promise<T | n
   return (await profileCache.promise) as T | null;
 }
 
+/** À appeler après un profil modifié : la prochaine lecture repart du serveur, la barre de navigation relit le prénom. */
+export function profileChanged(): void {
+  profileCache = null;
+  invalidateBootstrap();
+  window.dispatchEvent(new Event(PROFILE_UPDATED));
+}
+
 export async function updateMyProfile(
   patch: Record<string, string | boolean>,
 ): Promise<{ ok: boolean; error?: string }> {
@@ -33,12 +41,11 @@ export async function updateMyProfile(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
     });
-    profileCache = null; // la prochaine lecture repart du serveur
-    invalidateBootstrap();
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       return { ok: false, error: data.error || "Échec de la mise à jour" };
     }
+    profileChanged();
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Erreur réseau" };

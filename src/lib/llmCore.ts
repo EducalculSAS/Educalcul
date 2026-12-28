@@ -1,7 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { JsonSchemaContract } from "@/lib/ai/schemas";
 import { AI } from "@/lib/ai/models";
-import { callRoutedProviders, providerRouteActive } from "@/lib/llmProviders";
 
 /**
  * Educalcul — Couche transport IA de conversation (Mistral, endpoint régional UE).
@@ -211,21 +210,6 @@ export async function callMistralModelOnce(
   }
 
   let resp: Response;
-  // Génération de contenu aiguillée vers les fournisseurs gratuits (gpt-oss-120b) ; Mistral en dernier recours.
-  if (providerRouteActive() && model === AI.chat.model) {
-    try {
-      const routed = await callRoutedProviders(msgs, { temperature: temp, maxTokens, reasoning, jsonMode: jsonMode || !!jsonSchema, signal: controller.signal });
-      if (routed) {
-        clearTimeout(timeout);
-        if (abortSignal && externalListener) abortSignal.removeEventListener("abort", externalListener);
-        return routed;
-      }
-    } catch (error) {
-      clearTimeout(timeout);
-      if (abortSignal && externalListener) abortSignal.removeEventListener("abort", externalListener);
-      throw error;
-    }
-  }
   try {
     resp = await fetch(AI.chat.url, {
       method: "POST",

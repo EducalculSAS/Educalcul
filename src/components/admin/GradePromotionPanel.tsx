@@ -14,7 +14,7 @@ interface LastRun {
   undone_at: string | null;
 }
 
-export default function GradePromotionPanel() {
+export default function GradePromotionPanel({ onChanged }: { onChanged: () => void }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [date, setDate] = useState("09-01");
@@ -74,6 +74,7 @@ export default function GradePromotionPanel() {
         text: `${data.advanced} enfant(s) avancé(s) de niveau, ${data.graduated} diplômé(s), ${data.needsManualChoice} élève(s) en Seconde ou en Première sans spécialité devront choisir leur voie à leur prochaine connexion.`,
       });
       load();
+      onChanged();
     } catch (err: unknown) {
       setMessage({ type: "error", text: errMessage(err) || "Erreur." });
     } finally {
@@ -91,6 +92,7 @@ export default function GradePromotionPanel() {
       if (!res.ok) throw new Error(data.error);
       setMessage({ type: "success", text: `${data.restored} compte(s) restauré(s) à leur niveau précédent.` });
       load();
+      onChanged();
     } catch (err: unknown) {
       setMessage({ type: "error", text: errMessage(err) || "Erreur." });
     } finally {

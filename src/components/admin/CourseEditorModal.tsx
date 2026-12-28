@@ -77,7 +77,7 @@ export default function CourseEditorModal(props: CourseEditorModalProps) {
                   placeholder="Ex: Les fractions (CM1)"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="flex items-center justify-between text-sm font-semibold text-gray-700 mb-1.5">
                     Domaine
@@ -263,7 +263,6 @@ export default function CourseEditorModal(props: CourseEditorModalProps) {
               onChange={(chapters) =>
                 setFormData({ ...formData, content_json: chapters })
               }
-              level={formData.level}
             />
           </div>
         </div>

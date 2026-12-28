@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import GlassChoice from "@/components/ui/GlassChoice";
 import Emblem3D from "@/components/Emblem3D";
 import { useState } from "react";
@@ -23,6 +24,7 @@ export default function ChildLevelsCard({
   specialtiesChosenAt: string | null;
   onDone: (type: "success" | "error", text: string) => void;
 }) {
+  const router = useRouter();
   const [extras, setExtras] = useState<string[]>(initialExtras);
   const [saved, setSaved] = useState<string[]>(initialExtras);
   const [saving, setSaving] = useState(false);
@@ -44,6 +46,7 @@ export default function ChildLevelsCard({
       setExtras(data.extra_levels ?? extras);
       setSaved(data.extra_levels ?? extras);
       onDone("success", "Niveaux visibles mis à jour.");
+      router.refresh();
     } catch (e) {
       onDone("error", (e as Error).message);
     } finally {

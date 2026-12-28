@@ -92,23 +92,23 @@ export default function NotificationBell() {
   const markAllRead = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return;
+    setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
     await fetch("/api/notifications", {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
       body: JSON.stringify({ ids: null }),
     });
-    setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
   };
 
   const markRead = async (id: number) => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return;
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
     await fetch("/api/notifications", {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
       body: JSON.stringify({ ids: [id] }),
     });
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
   };
 
   const timeAgo = (date: string) => {

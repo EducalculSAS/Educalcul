@@ -181,14 +181,12 @@ export default function EduFigEditor({
           {step === "type" && (
             <section className="space-y-3">
               <p className="text-sm text-gray-500">Choisis le type de figure. Tu régleras ses mesures à l&apos;étape suivante.</p>
-              <div className="-mx-1 overflow-x-auto px-1 pb-1">
-                <GlassSegmentedControl
-                  size="sm"
-                  value={family}
-                  onChange={(v) => setFamily(v as PresetFamily)}
-                  options={PRESET_FAMILIES.filter((f) => EDUFIG_PRESETS.some((p) => p.family === f.id)).map((f) => ({ id: f.id, label: f.label }))}
-                />
-              </div>
+              <GlassSegmentedControl
+                size="sm"
+                value={family}
+                onChange={(v) => setFamily(v as PresetFamily)}
+                options={PRESET_FAMILIES.filter((f) => EDUFIG_PRESETS.some((p) => p.family === f.id)).map((f) => ({ id: f.id, label: f.label }))}
+              />
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                 {EDUFIG_PRESETS.filter((p) => p.family === family).map((p) => {
                   const active = source.kind === "preset" && source.preset.id === p.id;

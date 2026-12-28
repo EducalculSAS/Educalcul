@@ -99,7 +99,7 @@ export default function AdminAttemptReviewClient(props: ReviewProps) {
       </div>
 
       {history.length > 0 && (
-        <div className="p-3 border-b border-gray-100 overflow-x-auto shrink-0">
+        <div className="p-3 border-b border-gray-100 overflow-x-auto overflow-y-hidden shrink-0">
           <div className="flex gap-2 w-fit">
             <GlassChoice
               onClick={() => setSelected("latest")} tone={selected === "latest" ? "on" : "idle"} className="px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap">

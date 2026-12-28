@@ -74,6 +74,7 @@ export default function ParentProfileSettings({
     setAvatarPickerOpen(false);
     const r = await updateMyProfile({ avatar });
     if (!r.ok) setFormData((f) => ({ ...f, avatar: previous }));
+    else router.refresh();
     setMessage(r.ok ? { type: "success", text: "Avatar mis à jour." } : { type: "error", text: r.error || "Échec de la mise à jour." });
   };
 
@@ -119,6 +120,7 @@ export default function ParentProfileSettings({
         last_name: formData.lastName,
       });
       if (!ok) throw new Error(dbError || "Aucune modification n'a été effectuée.");
+      router.refresh();
 
       if (formData.email !== user.email) {
         const { error: authError } = await supabase.auth.updateUser({
@@ -507,8 +509,12 @@ export default function ParentProfileSettings({
                     checked={notifications[key]}
                     label={label}
                     onChange={(next) => {
-                      setNotifications({ ...notifications, [key]: next });
-                      void updateMyProfile({ [key]: next });
+                      setNotifications((n) => ({ ...n, [key]: next }));
+                      void updateMyProfile({ [key]: next }).then((r) => {
+                        if (r.ok) return;
+                        setNotifications((n) => ({ ...n, [key]: !next }));
+                        setMessage({ type: "error", text: r.error || "Échec de la mise à jour." });
+                      });
                     }}
                   />
                 </div>

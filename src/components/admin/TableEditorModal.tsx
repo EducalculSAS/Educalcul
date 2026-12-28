@@ -2,11 +2,10 @@
 
 import GlassChoice from "@/components/ui/GlassChoice";
 import { useState } from "react";
-import { Plus, Minus, Sparkles, Loader2 } from "lucide-react";
+import { Plus, Minus } from "lucide-react";
 import { renderLatexInHTML } from "@/lib/katexLoader";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
-import { errMessage } from "@/lib/safeError";
 
 type TableType = "value" | "sign" | "variation" | "generic";
 
@@ -30,19 +29,14 @@ export default function TableEditorModal({
   isOpen,
   onClose,
   onInsert,
-  level,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onInsert: (html: string) => void;
-  level?: string;
 }) {
   const [tableType, setTableType] = useState<TableType>("value");
   const [headers, setHeaders] = useState<string[]>(DEFAULTS.value.headers);
   const [rows, setRows] = useState<string[][]>(DEFAULTS.value.rows);
-  const [aiDescription, setAiDescription] = useState("");
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState("");
 
   if (!isOpen) return null;
 
@@ -83,27 +77,6 @@ export default function TableEditorModal({
     updateCell(row, col, (rows[row][col] || "") + symbol);
   };
 
-  const handleAiGenerate = async () => {
-    if (!aiDescription.trim()) return;
-    setAiLoading(true);
-    setAiError("");
-    try {
-      const res = await fetch("/api/admin/generate-table", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description: aiDescription, type: tableType, level }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur de génération");
-      setHeaders(data.headers);
-      setRows(data.rows);
-    } catch (e: unknown) {
-      setAiError(errMessage(e) || "Erreur de génération");
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
   const handleInsert = () => {
     const html =
       `<table class="math-table math-table-${tableType}">\n` +
@@ -132,33 +105,6 @@ export default function TableEditorModal({
               {TYPE_LABELS[t]}
             </GlassChoice>
           ))}
-        </div>
-
-        {/* AI generation */}
-        <div className="bg-amber-50/50 border border-[rgba(197,161,72,0.25)] rounded-lg p-3 space-y-2">
-          <span className="text-xs font-bold text-gray-500 flex items-center gap-1">
-            <Sparkles size={14} /> Générer avec l&apos;IA
-          </span>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={aiDescription}
-              onChange={(e) => setAiDescription(e.target.value)}
-              placeholder="Ex: tableau de signes de (2x-4)(x+1)"
-              aria-label="Description pour la génération IA"
-              className="flex-1 border-[rgba(197,161,72,0.25)] rounded-lg text-sm px-3 py-1.5"
-            />
-            <GlassButton
-              size="sm"
-              variant="gold"
-              onClick={handleAiGenerate}
-              disabled={aiLoading || !aiDescription.trim()}
-            >
-              {aiLoading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-              Générer
-            </GlassButton>
-          </div>
-          {aiError && <p className="text-xs text-red-500">{aiError}</p>}
         </div>
 
         {/* Table grid editor */}

@@ -268,7 +268,7 @@ main,
   }
 
   .katex-fallback-display {
-    @apply block my-2 overflow-x-auto whitespace-pre-wrap;
+    @apply block my-2 overflow-x-auto overflow-y-hidden whitespace-pre-wrap;
   }
 
   /* ── Crème Académique ───────────────────────── */
@@ -527,30 +527,41 @@ main,
    conteneur dès qu'il n'est pas seul dans un parent position:relative dédié. */
 .liquid-glass-btn {
   position: relative;
+  isolation: isolate;
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
+/* Relief du verre léger. Sur une couche à part : le moteur WebGL refuse un bouton dont le fond est un dégradé. */
 .liquid-glass-btn::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   border-radius: inherit;
-  background: rgba(255, 255, 255, 0.14);
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  background: linear-gradient(rgba(0, 0, 36, 0.1), rgba(0, 0, 36, 0.085) 50%, rgba(0, 0, 36, 0.02) 85%, transparent);
+  transition: background-color 0.2s ease;
   pointer-events: none;
 }
 .liquid-glass-btn:hover::after {
-  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.14);
 }
 /* Verre WebGL en place : il répond lui-même au survol. */
 .liquid-glass-btn[data-glass-ready]::after { content: none; }
-/* « Verre léger » : le même style en CSS pur, avant l'arrivée du verre WebGL et sur les appareils sans carte graphique. */
+/* « Verre léger » : le même style en CSS pur, avant l'arrivée du verre WebGL et sur les appareils sans carte graphique. Les valeurs sont
+   relevées sur le verre WebGL (ombre en haut et sur les bords, bas clair, ombre portée fine) : rien ne doit changer à l'œil quand il arrive. */
 .liquid-glass-btn:not([data-glass-ready]) {
   box-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.6), inset 0 -1px 1.5px rgba(255, 255, 255, 0.3),
-    inset 0 0 9px rgba(15, 30, 58, 0.14), 0 4px 12px rgba(15, 30, 58, 0.1);
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.35), inset 1px 0 1px rgba(255, 255, 255, 0.22), inset -1px 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 3px 11px rgba(0, 0, 36, 0.15), 0 4px 6px -2px rgba(15, 30, 58, 0.13);
   transition: scale 0.38s cubic-bezier(0.32, 1.6, 0.6, 1), background-color 0.2s ease, color 0.2s ease;
 }
+/* Verre transparent sur fond bleu nuit : la lumière vient d'en haut. */
+.liquid-glass-btn:is([data-variant="light"], .is-white)::after { background-image: linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)); }
+.liquid-glass-btn:is([data-variant="light"], .is-white):not([data-glass-ready]) {
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.32), inset 0 0 4px rgba(255, 255, 255, 0.14), 0 4px 6px -2px rgba(15, 30, 58, 0.13);
+}
+/* Menus à fond plein (barre latérale, menu ☰) : verre teinté tout simple, comme le moteur (voir LiquidSleep). */
+[data-glass-solid] .liquid-glass-btn[data-variant="light"]:not([data-glass-ready]) { box-shadow: inset 0 3px 11px rgba(0, 0, 36, 0.15); }
+[data-glass-solid] .liquid-glass-btn[data-variant="light"]::after { background-image: linear-gradient(rgba(0, 0, 36, 0.1), transparent); }
 @media (hover: hover) { .liquid-glass-btn:not([data-glass-ready]):hover { scale: 1.035; } }
 .liquid-glass-btn:not([data-glass-ready]):active { scale: 1.06; }
 @media (prefers-reduced-motion: reduce) { .liquid-glass-btn:not([data-glass-ready]) { scale: none !important; transition: none; } }
@@ -1509,6 +1520,7 @@ html[data-theme="dark"] :is(div, section, article, aside, li, details, a).bg-whi
   display: block;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .math-table th,
 .math-table td {
@@ -2024,7 +2036,7 @@ html[data-theme="dark"] :is(div, section, article, aside, li, details, a).bg-whi
 .pattern-option-wrong { outline: 2px solid #dc2626; opacity: 0.6; }
 
 /* Règle virtuelle (cf. renderRulerMeasurer) */
-.ruler-scroll { overflow-x: auto; }
+.ruler-scroll { overflow-x: auto; overflow-y: hidden; }
 
 /* Réglettes de fractions (cf. renderFractionStrips) */
 .course-figure-fraction-strips svg { max-width: 320px; }
@@ -2247,6 +2259,7 @@ html[data-theme="dark"] .algo-sandbox-code {
   font-size: 0.8rem;
   white-space: pre-wrap;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .algo-sandbox-output-error {
   color: #fca5a5;
@@ -2838,21 +2851,21 @@ html[data-theme="dark"] [style*="color: rgb(146, 64, 14)"] { color: #f0c27a !imp
    son fond (pied de page, héros…). */
 html[data-theme="dark"] .liquid-glass-btn[data-variant="gold"] { color: #0f1e3a !important; }
 html[data-theme="dark"] .liquid-glass-btn[data-variant="navy"]:not([data-custom]) {
-  background: #254f93 !important;
+  background-color: #254f93 !important;
   border-color: rgba(255, 255, 255, 0.22) !important;
   color: #fff !important;
 }
 html[data-theme="dark"] .liquid-glass-btn[data-variant="outline"]:not([data-custom]) {
-  background: rgba(255, 255, 255, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
   border-color: rgba(255, 255, 255, 0.3) !important;
   color: var(--dm-ink) !important;
 }
 html[data-theme="dark"] .liquid-glass-btn[data-variant="ghost"]:not([data-custom]) {
-  background: rgba(255, 255, 255, 0.04) !important;
+  background-color: rgba(255, 255, 255, 0.04) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
 html[data-theme="dark"] .liquid-glass-btn[data-variant="danger"]:not([data-custom]) {
-  background: rgba(239, 68, 68, 0.16) !important;
+  background-color: rgba(239, 68, 68, 0.16) !important;
   border-color: rgba(239, 68, 68, 0.42) !important;
   color: #f87171 !important;
 }
@@ -3526,7 +3539,7 @@ html[data-theme="dark"] [data-code-editor] {
   [data-code-editor] textarea { padding-left: 5px !important; padding-right: 21px !important; }
 }
 /* Code cité dans un énoncé (voir renderLatexInHTML) : mêmes couleurs que l'éditeur, en clair comme en sombre. */
-.edu-code { margin: 0.6rem 0; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #0f1a30; color: #e8eefb; font-size: 0.9rem; line-height: 1.5; text-align: left; white-space: pre; overflow-x: auto; font-weight: 400; }
+.edu-code { margin: 0.6rem 0; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #0f1a30; color: #e8eefb; font-size: 0.9rem; line-height: 1.5; text-align: left; white-space: pre; overflow-x: auto; overflow-y: hidden; font-weight: 400; }
 .edu-code code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; color: inherit; background: none; padding: 0; }
 .edu-code-inline { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 0.9em; padding: 0.05em 0.35em; border-radius: 0.35rem; background: rgba(197, 161, 72, 0.16); white-space: pre-wrap; }
 .edu-code code::before, .edu-code code::after, .edu-code-inline::before, .edu-code-inline::after { content: none !important; }
@@ -3610,9 +3623,23 @@ html[data-theme="dark"] [data-glass-highlight] { background-color: #254f93; }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .menu-from-button { animation: none; } }
-/* Posés sur du texte, ces panneaux doivent rester lisibles : fond presque plein. */
-.menu-from-button.glass-panel { background: rgba(252, 250, 244, 0.97); }
-html[data-theme="dark"] .menu-from-button.glass-panel { background: rgba(17, 26, 46, 0.97); }
+/* Ligne d'un menu d'actions (GlassMenu). */
+.glass-menu-item {
+  display: flex; width: 100%; align-items: center; gap: 0.65rem;
+  padding: 0.6rem 0.75rem; border-radius: 1rem;
+  font-size: 0.875rem; font-weight: 500; text-align: left; white-space: nowrap;
+  color: var(--greek-blue); cursor: pointer;
+}
+.glass-menu-item:is(:hover, :focus-visible) { background: rgba(15, 30, 58, 0.07); outline: none; }
+.glass-menu-item.is-danger { color: #dc2626; }
+.glass-menu-item.is-danger:is(:hover, :focus-visible) { background: rgba(220, 38, 38, 0.1); }
+.glass-menu-item:disabled { opacity: 0.4; cursor: default; background: none; }
+html[data-theme="dark"] .glass-menu-item { color: var(--dm-ink); }
+html[data-theme="dark"] .glass-menu-item:is(:hover, :focus-visible) { background: rgba(255, 255, 255, 0.09); }
+html[data-theme="dark"] .glass-menu-item.is-danger { color: #f87171; }
+/* Posés sur du texte, ces panneaux doivent rester lisibles : fond plein. */
+.menu-from-button.glass-panel { background: #fcfaf4; }
+html[data-theme="dark"] .menu-from-button.glass-panel { background: #111a2e; }
 /* Panneau qui sort de son bouton (GlassPopover) : couleurs lues par le moteur de verre. */
 .glass-popover-root { --glass-card-tint: #fcfaf4; --glass-card-cover: 0.9; }
 .glass-popover-root.on-dark { --glass-control-tint: #ffffff; --glass-control-cover: 0.14; }

@@ -171,7 +171,7 @@ export default function CodeEditor({ value, onChange, disabled, starter = "", la
         <div aria-hidden="true" className="select-none shrink-0 w-9 text-right text-[var(--code-gutter)]" style={{ ...TEXT, padding: "12px 8px 12px 0" }}>
           {Array.from({ length: Math.max(lines, minLines) }, (_, i) => <div key={i} style={{ height: 24 }} className={failure?.line === i + 1 ? "font-bold text-[var(--code-error)]" : undefined}>{i + 1}</div>)}
         </div>
-        <div className="flex-1 min-w-0 overflow-x-auto">
+        <div className="flex-1 min-w-0 overflow-x-auto overflow-y-hidden">
           <div className="relative w-max min-w-full" style={{ minHeight: minLines * 24 + 24 }}>
             {failure?.line && <div aria-hidden="true" className="absolute inset-x-0 h-6 bg-[var(--code-error-bg)]" style={{ top: 12 + (failure.line - 1) * 24 }} />}
             <pre aria-hidden="true" className="relative text-[var(--code-text)] pointer-events-none" style={{ ...TEXT, background: "transparent" }} dangerouslySetInnerHTML={{ __html: highlightCode(code, lang.id) + "\n" }} />

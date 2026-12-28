@@ -8,7 +8,7 @@ import { inputCls, labelCls } from "./formStyles";
 import type { User } from "./types";
 
 /** Bannir un compte, ou le réactiver s'il est inactif. */
-export default function BanUserModal({ user, onClose, onDone }: { user: User; onClose: () => void; onDone: () => void }) {
+export default function BanUserModal({ user, onClose, onDone }: { user: User; onClose: () => void; onDone: (status: "active" | "inactive") => void }) {
   const [reason, setReason] = useState("");
   const [days, setDays] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -16,12 +16,12 @@ export default function BanUserModal({ user, onClose, onDone }: { user: User; on
 
   const confirm = async () => {
     setSubmitting(true);
-    await fetch(`/api/admin/user-detail?id=${user.id}`, {
+    const res = await fetch(`/api/admin/user-detail?id=${user.id}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: isBanned ? "unban" : "ban", payload: { reason, banDays: days } }),
     });
     onClose();
-    onDone();
+    if (res.ok) onDone(isBanned ? "active" : "inactive");
   };
 
   return (

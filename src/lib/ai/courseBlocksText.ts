@@ -254,10 +254,6 @@ export function blockImage(raw: Record<string, unknown>): StructuredCourseBlock 
   
   const query = stringValue(raw.query).slice(0, 200);
   const caption = stringValue(raw.caption).slice(0, 200);
-  // Un admin peut fournir directement une URL (lien colle ou upload) —
-  // dans ce cas le bloc s'affiche immediatement, sans passer par la
-  // resolution differee (catalogue-advance/route.ts) reservee aux
-  // requetes de recherche generees par l'IA sans URL connue.
   const url = stringValue(raw.url).slice(0, 500);
   const attribution = stringValue(raw.attribution).slice(0, 200);
   if (!query && !url) return null;

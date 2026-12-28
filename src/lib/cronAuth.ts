@@ -1,16 +1,11 @@
 /**
  * Autorisation des tâches planifiées : le secret CRON_SECRET est envoyé dans l'en-tête « Authorization: Bearer … »
- * (Vercel Cron le signe ainsi ; les appels internes de relance le recopient).
+ * (Vercel Cron le signe ainsi).
  */
 
 /** L'en-tête Authorization attendu pour une requête de tâche planifiée. */
 function expectedHeader(): string {
   return `Bearer ${process.env.CRON_SECRET}`;
-}
-
-/** Vrai si la requête porte le bon secret (toujours faux si CRON_SECRET n'est pas défini). */
-export function isCronRequest(req: Request): boolean {
-  return !!process.env.CRON_SECRET && req.headers.get("authorization") === expectedHeader();
 }
 
 /**
@@ -23,9 +18,4 @@ export function cronSecretGuard(req: Request): Response | null {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
   return null;
-}
-
-/** En-têtes d'un appel interne vers une route cron (auto-relance). */
-export function cronAuthHeader(): { Authorization: string } {
-  return { Authorization: expectedHeader() };
 }

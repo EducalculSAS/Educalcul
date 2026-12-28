@@ -144,11 +144,6 @@ export function createLlmStartGate(
 
 export const DEFAULT_LLM_MIN_START_INTERVAL_MS = 800;
 
-// content_generations = table unifiée (kind = course|exercise|quiz|minigame).
-// scan_runs partage le même pattern pending/running/stale mais reste séparée.
-export type GenerationsTable = "content_generations" | "scan_runs";
-export type GenerationKind = "course" | "exercise" | "quiz" | "minigame";
-
 /** Une génération "pending"/"running"/"cancel_requested" reste dans cet état
  * pour toujours si le processus serveur qui la faisait avancer meurt avant
  * d'écrire un statut terminal (redémarrage du serveur en dev, dépassement de
@@ -164,18 +159,13 @@ export type GenerationKind = "course" | "exercise" | "quiz" | "minigame";
 // longue mais vivante (plusieurs parties rédigées en parallèle sans mise à jour) serait marquée en erreur à tort.
 const STALE_GENERATION_MS = 6 * 60 * 1000;
 
-export async function reconcileStaleGenerations(
-  table: GenerationsTable,
-  kind?: GenerationKind,
-): Promise<void> {
+export async function reconcileStaleScans(): Promise<void> {
   const cutoff = new Date(Date.now() - STALE_GENERATION_MS).toISOString();
-  let q = supabaseAdmin
-    .from(table)
+  const { data: stale } = await supabaseAdmin
+    .from("scan_runs")
     .select("id, status")
     .in("status", ["pending", "running", "cancel_requested"])
     .lt("updated_at", cutoff);
-  if (kind) q = q.eq("kind", kind);
-  const { data: stale } = await q;
 
   if (!stale || stale.length === 0) return;
 
@@ -187,23 +177,20 @@ export async function reconcileStaleGenerations(
           ? { error: "Génération interrompue : le processus serveur s'est arrêté avant la fin (redémarrage, délai maximal dépassé, ou plantage)." }
           : {};
       return supabaseAdmin
-        .from(table)
+        .from("scan_runs")
         .update({ status: nextStatus, updated_at: new Date().toISOString(), ...extra })
         .eq("id", row.id);
     }),
   );
 }
 
-export function createGenerationTracker(
-  table: GenerationsTable,
-  generationId: string,
-) {
+export function createScanTracker(runId: string) {
   return {
     async updateProgress(patch: Record<string, unknown>): Promise<void> {
       const { data } = await supabaseAdmin
-        .from(table)
+        .from("scan_runs")
         .select("progress")
-        .eq("id", generationId)
+        .eq("id", runId)
         .maybeSingle();
       const current = (data?.progress as Record<string, unknown>) || {};
       const merged = {
@@ -219,9 +206,9 @@ export function createGenerationTracker(
           : {}),
       };
       await supabaseAdmin
-        .from(table)
+        .from("scan_runs")
         .update({ progress: merged, updated_at: new Date().toISOString() })
-        .eq("id", generationId);
+        .eq("id", runId);
     },
 
     async setStatus(
@@ -229,16 +216,16 @@ export function createGenerationTracker(
       extra?: Record<string, unknown>,
     ): Promise<void> {
       await supabaseAdmin
-        .from(table)
+        .from("scan_runs")
         .update({ status, updated_at: new Date().toISOString(), ...extra })
-        .eq("id", generationId);
+        .eq("id", runId);
     },
 
     async isCancelRequested(): Promise<boolean> {
       const { data } = await supabaseAdmin
-        .from(table)
+        .from("scan_runs")
         .select("status")
-        .eq("id", generationId)
+        .eq("id", runId)
         .maybeSingle();
       return data?.status === "cancel_requested";
     },

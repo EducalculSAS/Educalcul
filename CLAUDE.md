@@ -4,6 +4,7 @@
 - Ne jamais créer un nouveau contrôle quand le site en a déjà un. Réutiliser :
   - `src/components/ui/GlassSegmentedControl.tsx` pour tout sélecteur à onglets / curseur (« slider » liquid glass) ;
   - `GlassButton`, `GlassIconButton`, `GlassCloseButton`, `GlassSwitch`, `GlassCheckbox`, `GlassRange` (curseur), `GlassDialog` (fenêtres), `GlassPopover` (panneau qui sort de son bouton) ;
+  - `GlassMenu` (menu d'actions, « … » ou « Nouveau ») dès qu'il y aurait plus de deux boutons côte à côte : au plus l'action principale visible, le reste dans le menu (pas dans un tableau qui défile, il serait coupé) ;
   - champs de saisie : aucun style à écrire, la règle « Zones de texte verre » de `globals.css` s'applique dès qu'il y a une classe `rounded-*` (ou `.glass-field`) ;
   - `GlassChoice` pour tout ce qu'on choisit (réponse de quiz, étiquette à glisser, filtre, tuile, touche de clavier, pastille de couleur) : l'état passe par `tone`, jamais par des classes de couleur ; `GlassRadio` pour les boutons radio ;
   - jamais de `<button>` écrit à la main, sauf en-tête dépliable, ligne de liste et case de calendrier ;
@@ -22,6 +23,8 @@
 ## Fluidité
 - Animations d'ouverture à 60 images/s : seulement `transform` et `opacity`. Exception : la cloche (`GlassPopover`) garde l'animation d'origine de Liquid Glass (`opening: "grow"`), ne pas la réécrire. Le menu ☰ garde son ouverture simple.
 - Pas d'animation infinie hors écran : les contours et titres animés sont mis en pause hors de la fenêtre (voir `AnimationGovernor`).
+- Affichage instantané : après une action, modifier la liste tout de suite, puis revenir en arrière avec un message si le serveur refuse ; jamais de `reload` ni de liste vidée pour se rafraîchir. Bibliothèques admin : `components/admin/content/useContentList.ts` (relecture discrète toutes les 20 s).
+- Bande qui défile en largeur : toujours `overflow-x-auto overflow-y-hidden`, sinon elle bouge aussi en hauteur.
 - Éviter les `backdrop-blur` sur de grandes surfaces qui défilent.
 
 ## Vérifier avant de pousser
@@ -83,7 +86,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 **Mini-jeux** : `lib/minigames/*`, `api/child/minigames`, `components/minigames`. Fiches du jour créées par l'IA, sauf Mathador (calculé).
 **Forum** : `api/forum`, `components/forum`, filtre `lib/forumFilter.ts`.
 **Support** : `api/support` ; la priorité vient de la formule, jamais du navigateur.
-**IA** : modèles dans `lib/ai/models.ts`, appels `lib/llm.ts` et `llmCore.ts`. Calia : `api/child/ai-tutor`, `api/calia/*`, garde-fou « ne donne pas la réponse » `lib/calia/answerGuard.ts`. Génération admin : `lib/{course,exercise,quiz}Generation.ts`.
+**IA** : modèles dans `lib/ai/models.ts`, appels `lib/llm.ts` et `llmCore.ts`. Calia : `api/child/ai-tutor`, `api/calia/*`, garde-fou « ne donne pas la réponse » `lib/calia/answerGuard.ts`. L'admin n'a plus de génération par IA (retirée à la demande de Ruben) : ne pas la remettre.
 **Admin** : `app/admin/*`, `components/admin/*`, `api/admin/*` ; journal `lib/auditLog.ts`, corbeille `lib/trash.ts`.
 **Public** : `app/{page,offres,tarifs,faq,programmes,…}`, briques `components/public`. CGU, CGV, mentions : textes en base (`legal_pages`), modifiables dans admin > Juridique. Avis : table `manual_reviews`, recopiés de Trustpilot.
 **Style** : `components/ui/Glass*`, moteur `components/liquid-glass`, thème `lib/theme.ts` (le sombre ne concerne que les espaces connectés).

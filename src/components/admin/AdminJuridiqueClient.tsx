@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import CheckMark from "@/components/ui/CheckMark";
 import { useState } from "react";
 import {
@@ -44,6 +45,7 @@ const labelCls = "block text-xs font-semibold text-gray-600 mb-1.5";
  * client, comme avant. */
 export default function AdminJuridiqueClient({ initialPages }: { initialPages: Record<string, LegalPageData> }) {
   const confirm = useConfirm();
+  const router = useRouter();
   const [activeSlug, setActiveSlug] = useState("mentions-legales");
   const [pages, setPages] = useState<Record<string, LegalPageData>>(initialPages);
   const [saving, setSaving] = useState(false);
@@ -95,6 +97,7 @@ export default function AdminJuridiqueClient({ initialPages }: { initialPages: R
       if (!res.ok) throw new Error(result.error);
       setPages(prev => ({ ...prev, [activeSlug]: { ...prev[activeSlug], updated_at: result.updated_at } }));
       showToast("success", "Page sauvegardée avec succès");
+      router.refresh();
     } catch (e: unknown) {
       showToast("error", e instanceof Error ? e.message : "Erreur lors de la sauvegarde");
     } finally {

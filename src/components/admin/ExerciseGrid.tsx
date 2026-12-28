@@ -1,36 +1,19 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
-import FolderEmblem from "@/components/child/FolderEmblem";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
-import { FOLDER_COLORS } from "@/components/admin/folderStyle";
-import GlassIconButton from "@/components/ui/GlassIconButton";
-import { ArrowLeft, ArrowRight, Edit, Trash2, ArrowUp, ArrowDown, BookOpen, Eye, Copy, Download } from "lucide-react";
+import { BookOpen } from "lucide-react";
+import ContentCardMenu from "@/components/admin/content/ContentCardMenu";
 import { formatDateFr } from "@/lib/formatDate";
 import { openPreviewLoadingWindow } from "@/lib/openPreviewWindow";
-import { exportAsJSON } from "@/lib/jsonIO";
-import { type Exercise, type ExerciseFolder } from "@/components/admin/AdminExercisesClient";
+import { type Exercise } from "@/components/admin/AdminExercisesClient";
 
 type ExerciseGridProps = {
   loading: boolean;
-  filteredFolders: ExerciseFolder[];
-  handleFolderDragStart: (e: React.DragEvent, folderId: number) => void;
-  handleDragOver: (e: React.DragEvent, folderId: number) => void;
-  handleDragLeave: () => void;
-  handleDrop: (e: React.DragEvent, targetFolderId: number) => Promise<void>;
-  setCurrentFolderId: React.Dispatch<React.SetStateAction<number | null>>;
-  setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
-  dragOverFolderId: number | null;
-  canReorderFolders: boolean;
-  folders: ExerciseFolder[];
-  moveFolder: (folderId: number, direction: -1 | 1) => Promise<void>;
-  setEditingFolder: React.Dispatch<React.SetStateAction<ExerciseFolder | null>>;
-  setFolderFormData: React.Dispatch<React.SetStateAction<{ name: string; status: 'published' | 'draft' | 'archived'; color: string; grade_level: string; icon: string; }>>;
-  setIsFolderModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  handleDeleteFolder: (folder: ExerciseFolder) => Promise<void>;
-  currentFolderId: number | null;
-  subfolderCounts: Map<number, number>;
+  /** Cartes des sous-dossiers (FolderCards), affichées avant les contenus. */
+  folderCards: React.ReactNode;
+  hasFolders: boolean;
   filteredExercises: Exercise[];
   handleDragStart: (e: React.DragEvent, exerciseId: string) => void;
   setDraggedExerciseId: React.Dispatch<React.SetStateAction<string | null>>;
@@ -46,7 +29,14 @@ type ExerciseGridProps = {
 };
 
 export default function ExerciseGrid(props: ExerciseGridProps) {
-  const { loading, filteredFolders, handleFolderDragStart, handleDragOver, handleDragLeave, handleDrop, setCurrentFolderId, setSearchQuery, dragOverFolderId, canReorderFolders, folders, moveFolder, setEditingFolder, setFolderFormData, setIsFolderModalOpen, handleDeleteFolder, currentFolderId, subfolderCounts, filteredExercises, handleDragStart, setDraggedExerciseId, getStatusBadge, canReorder, moveItem, getDifficultyBadge, getFullExercise, handlePreview, openEditModal, duplicateExercise, handleDelete } = props;
+  const { loading, folderCards, hasFolders, filteredExercises, handleDragStart, setDraggedExerciseId, getStatusBadge, canReorder, moveItem, getDifficultyBadge, getFullExercise, handlePreview, openEditModal, duplicateExercise, handleDelete } = props;
+
+  const preview = (exercise: Exercise) => {
+    // Onglet ouvert AVANT d'attendre le contenu : voir openContentPreview.
+    const win = openPreviewLoadingWindow();
+    void getFullExercise(exercise).then((full) => handlePreview(full, win));
+  };
+  const edit = async (exercise: Exercise) => openEditModal(await getFullExercise(exercise));
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
     {/* Indicateur seulement si l'attente dure (appear-late : 400 ms) ; les
@@ -58,115 +48,18 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
     )}
     {(
       <>
-        {/* Folders */}
-        {filteredFolders.map((folder) => {
-          return (
-          <div
-            key={`folder-${folder.id}`}
-            draggable
-            onDragStart={(e) => handleFolderDragStart(e, folder.id)}
-            onDragOver={(e) => handleDragOver(e, folder.id)}
-            onDragLeave={handleDragLeave}
-            onDrop={(e) => handleDrop(e, folder.id)}
-            onClick={() => { setCurrentFolderId(folder.id); setSearchQuery(""); }}
-            className={`bg-white rounded-2xl p-6 shadow-sm border transition-all group cursor-pointer relative overflow-hidden flex flex-col items-center justify-center text-center max-sm:pt-14 sm:aspect-[4/3]
-              ${
-                dragOverFolderId === folder.id
-                  ? "border-[var(--greek-blue)] ring-2 ring-[var(--greek-blue)]/20 bg-blue-50"
-                  : "border-[rgba(197,161,72,0.25)] hover:shadow-lg hover:-translate-y-1"
-              }`}
-          >
-            <div
-              className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity flex gap-1 z-10"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {canReorderFolders && folders.length > 1 && (
-                <>
-                  <GlassIconButton
-                    icon={ArrowLeft}
-                    size="sm"
-                    color="navy"
-                    disabled={folders[0]?.id === folder.id}
-                    onClick={() => void moveFolder(folder.id, -1)}
-                    aria-label={`Avancer « ${folder.name} » dans l'ordre`}
-                  />
-                  <GlassIconButton
-                    icon={ArrowRight}
-                    size="sm"
-                    color="navy"
-                    disabled={folders[folders.length - 1]?.id === folder.id}
-                    onClick={() => void moveFolder(folder.id, 1)}
-                    aria-label={`Reculer « ${folder.name} » dans l'ordre`}
-                  />
-                </>
-              )}
-              <GlassIconButton
-                icon={Edit}
-                onClick={() => {
-                  setEditingFolder(folder);
-                  setFolderFormData({
-                    name: folder.name,
-                    status: folder.status,
-                    color: folder.color || FOLDER_COLORS[0],
-                    grade_level: folder.grade_level || "6eme",
-                    icon: folder.icon || "",
-                  });
-                  setIsFolderModalOpen(true);
-                }}
-                color="navy"
-                size="sm"
-                aria-label="Modifier"
-              />
-              {!folder.is_system && (
-                <GlassIconButton
-                  icon={Trash2}
-                  onClick={() => {
-                    handleDeleteFolder(folder);
-                  }}
-                  color="red"
-                  size="sm"
-                  aria-label="Supprimer"
-                />
-              )}
-            </div>
-  
-            <FolderEmblem icon={folder.icon} color={folder.color} size={56} />
-            <h3 className="font-bold text-gray-800 text-lg mb-1 line-clamp-2 w-full px-2">
-              {folder.name}
-            </h3>
-            {!folder.is_system && (
-              <p className="text-xs text-gray-400 font-medium">
-                {folder.status === "published"
-                  ? "Publié"
-                  : folder.status === "archived"
-                  ? "Archivé"
-                  : "Brouillon"}
-              </p>
-            )}
-            {(() => {
-              const subCount = currentFolderId === null ? 0 : (subfolderCounts.get(folder.id) ?? 0);
-              const itemCount = ((folder as { item_count?: number }).item_count ?? 0);
-              if (subCount === 0 && itemCount === 0) return null;
-              const parts = [];
-              if (subCount > 0) parts.push(`${subCount} dossier${subCount > 1 ? "s" : ""}`);
-              if (itemCount > 0) parts.push(`${itemCount} exercice${itemCount > 1 ? "s" : ""}`);
-              return (
-                <p className="text-xs text-gray-400 mt-1">{parts.join(" · ")}</p>
-              );
-            })()}
-          </div>
-          );
-        })}
-  
+        {folderCards}
+
         {filteredExercises.map((exercise) => (
           <div
             key={exercise.id}
             draggable
+            onClick={() => void edit(exercise)}
             onDragStart={(e) => handleDragStart(e, exercise.id)}
             onDragEnd={() => setDraggedExerciseId(null)}
-            className={`bg-white rounded-xl shadow-sm border-2 ${difficultyBorderClass(exercise.difficulty_level)} overflow-hidden hover:shadow-md transition-shadow group cursor-move`}
+            className={`bg-white rounded-xl shadow-sm border-2 ${difficultyBorderClass(exercise.difficulty_level)} relative hover:shadow-md transition-shadow has-[[role=menu]]:z-30 cursor-pointer`}
           >
-            <div className="relative h-40 bg-gray-100">
+            <div className="relative h-40 bg-gray-100 rounded-t-[10px] overflow-hidden">
               {exercise.thumbnail_url ? (
                 <img
                   src={exercise.thumbnail_url}
@@ -185,26 +78,6 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
               <div className="absolute top-2 right-2">
                 {getStatusBadge(exercise.status)}
               </div>
-              {canReorder && filteredExercises.length > 1 && (
-                <div className="absolute top-2 left-2 flex gap-1">
-                  <GlassIconButton
-                    icon={ArrowUp}
-                    size="sm"
-                    color="navy"
-                    disabled={filteredExercises[0]?.id === exercise.id}
-                    onClick={() => void moveItem(exercise.id, -1)}
-                    aria-label={`Avancer « ${exercise.title} » dans l'ordre du dossier`}
-                  />
-                  <GlassIconButton
-                    icon={ArrowDown}
-                    size="sm"
-                    color="navy"
-                    disabled={filteredExercises[filteredExercises.length - 1]?.id === exercise.id}
-                    onClick={() => void moveItem(exercise.id, 1)}
-                    aria-label={`Reculer « ${exercise.title} » dans l'ordre du dossier`}
-                  />
-                </div>
-              )}
             </div>
   
             <div className="p-4">
@@ -233,58 +106,24 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
                 <span className="text-xs text-gray-400">
                   {formatDateFr(exercise.created_at)}
                 </span>
-                <div className="flex gap-1">
-                  <GlassIconButton
-                    icon={Eye}
-                    onClick={() => {
-                      const win = openPreviewLoadingWindow();
-                      void (async () => {
-                        const full = await getFullExercise(exercise);
-                        await handlePreview(full, win);
-                      })();
-                    }}
-                    color="gray"
-                    size="sm"
-                    aria-label="Prévisualiser"
-                  />
-                  <GlassIconButton
-                    icon={Edit}
-                    onClick={async () => openEditModal(await getFullExercise(exercise))}
-                    color="navy"
-                    size="sm"
-                    aria-label="Modifier"
-                  />
-                  <GlassIconButton
-                    icon={Copy}
-                    onClick={() => void duplicateExercise(exercise)}
-                    color="navy"
-                    size="sm"
-                    aria-label="Dupliquer l'exercice"
-                  />
-                  <GlassIconButton
-                    icon={Download}
-                    onClick={async () => {
-                      const full = await getFullExercise(exercise);
-                      exportAsJSON(full, "exercise", full.title);
-                    }}
-                    color="gold"
-                    size="sm"
-                    aria-label="Exporter JSON"
-                  />
-                  <GlassIconButton
-                    icon={Trash2}
-                    onClick={() => handleDelete(exercise.id)}
-                    color="red"
-                    size="sm"
-                    aria-label="Supprimer"
-                  />
-                </div>
+                <ContentCardMenu
+                  title={exercise.title}
+                  onPreview={() => preview(exercise)}
+                  onEdit={() => void edit(exercise)}
+                  onDuplicate={() => void duplicateExercise(exercise)}
+                  onDelete={() => void handleDelete(exercise.id)}
+                  order={canReorder && filteredExercises.length > 1 ? {
+                    isFirst: filteredExercises[0]?.id === exercise.id,
+                    isLast: filteredExercises[filteredExercises.length - 1]?.id === exercise.id,
+                    move: (direction) => void moveItem(exercise.id, direction),
+                  } : undefined}
+                />
               </div>
             </div>
           </div>
         ))}
   
-        {!loading && filteredExercises.length === 0 && filteredFolders.length === 0 && (
+        {!loading && filteredExercises.length === 0 && !hasFolders && (
           <div className="col-span-full text-center py-12 text-gray-500">
             Aucun contenu dans ce dossier
           </div>

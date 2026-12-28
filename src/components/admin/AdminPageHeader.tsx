@@ -55,7 +55,7 @@ export default function AdminPageHeader({
           <p className="text-[var(--greek-bronze)] mt-0.5">{subtitle}</p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-3 flex-wrap">{actions}</div>}
+      {actions && <div className="flex items-center gap-3 flex-wrap max-md:justify-end">{actions}</div>}
     </div>
   );
 }

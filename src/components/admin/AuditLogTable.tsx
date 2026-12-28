@@ -111,7 +111,7 @@ export default function AuditLogTable({
           {exporting ? "Export en cours…" : "Exporter en CSV"}
         </GlassButton>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overflow-y-hidden">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-gray-500 text-xs">
             <tr>

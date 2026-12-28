@@ -671,7 +671,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
           <GlassIconButton icon={Menu} onClick={() => setSidebarOpen(!sidebarOpen)} color="navy" size="sm" aria-label="Menu" />
 
           {/* Titre leçon — scrollable horizontalement sur mobile */}
-          <div className="flex-1 overflow-x-auto scrollbar-none min-w-0">
+          <div className="flex-1 overflow-x-auto overflow-y-hidden scrollbar-none min-w-0">
             <h2
               className="text-base font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)] whitespace-nowrap"
               dangerouslySetInnerHTML={{ __html: renderLatexInHTML(currentLesson?.title || "") }}

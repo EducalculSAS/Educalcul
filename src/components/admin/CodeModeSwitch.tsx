@@ -19,21 +19,19 @@ export default function CodeModeSwitch({ exercise, onChange }: { exercise: Exerc
         <GlassSwitch checked={on} onChange={(code) => onChange({ code })} label="Mode code" />
       </div>
       {on && (
-        <div className="overflow-x-auto py-1">
-          <GlassSegmentedControl
-            size="sm"
-            options={CODE_LANGUAGES.map((l) => ({
-              id: l.id,
-              label: (
-                <span className="flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs">
-                  <Emblem3D kind={l.emblem} size={28} float={false} /> {l.label}
-                </span>
-              ),
-            }))}
-            value={exercise.language ?? guessLanguage(exercise.question, exercise.answer)}
-            onChange={(language) => onChange({ language: language as CodeLanguage })}
-          />
-        </div>
+        <GlassSegmentedControl
+          size="sm"
+          options={CODE_LANGUAGES.map((l) => ({
+            id: l.id,
+            label: (
+              <span className="flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs">
+                <Emblem3D kind={l.emblem} size={28} float={false} /> {l.label}
+              </span>
+            ),
+          }))}
+          value={exercise.language ?? guessLanguage(exercise.question, exercise.answer)}
+          onChange={(language) => onChange({ language: language as CodeLanguage })}
+        />
       )}
     </div>
   );

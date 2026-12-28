@@ -68,7 +68,7 @@ export default function ImportJsonModal({ onClose, onFileLoaded, label = "fichie
                 Importer un {label}
               </h3>
               <p className="text-blue-100 text-sm opacity-90">
-                Créez votre contenu en JSON ou importez un export Educalcul
+                Créez votre contenu en JSON ou importez un fichier JSON
               </p>
             </div>
           </div>
@@ -153,7 +153,7 @@ export default function ImportJsonModal({ onClose, onFileLoaded, label = "fichie
             {/* Ornament */}
             <div className="flex items-center justify-center gap-2 mt-4">
               <span className="text-[var(--greek-gold)] text-xs">✦</span>
-              <span className="text-xs text-gray-400">Format JSON exporté depuis Educalcul</span>
+              <span className="text-xs text-gray-400">Format JSON Educalcul (voir le modèle)</span>
               <span className="text-[var(--greek-gold)] text-xs">✦</span>
             </div>
           </div>

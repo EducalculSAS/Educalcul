@@ -140,28 +140,6 @@ export function parseNumericAnswer(answer: string): Frac | null {
   return frac(sign * value.n, value.d);
 }
 
-/**
- * Pour un énoncé du type « Calculer : $A = (-4{,}5) - (+2{,}3)$ », renvoie la valeur
- * exacte de l'expression, ou null si l'énoncé n'est pas un calcul simple à
- * une seule expression.
- */
-export function evaluateStatement(content: string): Frac | null {
-  const segments = [...content.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]);
-  const withEquals = segments.filter((s) => s.includes("="));
-  const candidates = withEquals.length > 0 ? withEquals : segments;
-  if (candidates.length !== 1) return null;
-  const raw = candidates[0];
-  const right = raw.includes("=") ? raw.slice(raw.indexOf("=") + 1) : raw;
-  if (!right.trim()) return null;
-  // Un nombre seul (« le double de $7$ ») n'est pas un calcul à vérifier : la réponse est une autre valeur.
-  if (!raw.includes("=") && !/[+\-*/()]|\\times|\\div|\\frac|\\cdot/.test(right.replace(/^\s*[+-]/, ""))) return null;
-  try {
-    return evaluateExpression(right);
-  } catch {
-    return null;
-  }
-}
-
 /** Valeur exacte écrite comme en classe : « -7 », « 4,5 » (décimale exacte), sinon « 7/3 ». */
 export function formatFrac(value: Frac): string {
   if (value.d === ONE) return value.n.toString();

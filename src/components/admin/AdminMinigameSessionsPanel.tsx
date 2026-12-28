@@ -117,7 +117,7 @@ export default function AdminMinigameSessionsPanel() {
         <span className="text-xs text-gray-400">{total} partie(s)</span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overflow-y-hidden">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[10px] font-bold text-gray-400 border-b border-gray-100">

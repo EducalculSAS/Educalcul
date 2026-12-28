@@ -26,10 +26,12 @@ interface Draft {
 /** Catégories du forum : créer, modifier (public, couleur, publication
  * réservée à l'équipe), réordonner, supprimer. */
 export default function CategoryManager({
-  categories, onClose, onChanged,
+  categories, onClose, onReorder, onChanged,
 }: {
   categories: ForumCategory[];
   onClose: () => void;
+  /** Liste affichée tout de suite, avant la réponse du serveur. */
+  onReorder: (next: ForumCategory[]) => void;
   onChanged: () => void;
 }) {
   const toast = useToast();
@@ -72,11 +74,13 @@ export default function CategoryManager({
       { title: `Supprimer « ${c.name} » ?`, confirmLabel: "Supprimer" },
     );
     if (!ok) return;
+    onReorder(categories.filter((x) => x.id !== c.id));
     try {
       await forumApi.deleteCategory(c.id);
       toast.success("Catégorie supprimée.");
       onChanged();
     } catch (e) {
+      onReorder(categories);
       toast.error((e as Error).message);
     }
   };
@@ -87,14 +91,19 @@ export default function CategoryManager({
     const b = categories[index + dir];
     if (!a || !b) return;
     setBusy(true);
+    const orderA = a.order_index === b.order_index ? a.order_index + dir : b.order_index;
+    const next = [...categories];
+    next[index] = { ...b, order_index: a.order_index };
+    next[index + dir] = { ...a, order_index: orderA };
+    onReorder(next);
     try {
-      const orderA = a.order_index === b.order_index ? a.order_index + dir : b.order_index;
       await Promise.all([
         forumApi.saveCategory(a.id, { order_index: orderA }),
         forumApi.saveCategory(b.id, { order_index: a.order_index }),
       ]);
       onChanged();
     } catch (e) {
+      onReorder(categories);
       toast.error((e as Error).message);
     } finally {
       setBusy(false);

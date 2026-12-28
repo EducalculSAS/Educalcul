@@ -50,7 +50,7 @@ export default function UsersTable({
 
   return (
     <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overflow-y-hidden">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b border-[rgba(197,161,72,0.25)]">
             <tr>

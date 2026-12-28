@@ -3,6 +3,7 @@
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
+import { useRouter } from "next/navigation";
 import { useToast } from "@/components/Toast";
 import PageHero from "@/components/PageHero";
 import LoaderDots from "@/components/LoaderDots";
@@ -34,6 +35,7 @@ export default function BadgesSettings({
   borders: CosmeticCard[];
   colors: CosmeticCard[];
 }) {
+  const router = useRouter();
   const [user, setUser] = useState(initialUser);
   const [equipping, setEquipping] = useState(false);
   const [featuredBadges, setFeaturedBadges] = useState<(number | null)[]>(() => {
@@ -50,13 +52,16 @@ export default function BadgesSettings({
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
-      await fetch("/api/child/check-badges", {
+      const res = await fetch("/api/child/check-badges", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ authId: session.user.id }),
       });
+      const data = await res.json().catch(() => ({}));
+      // Du nouveau vient d'être attribué : la page serveur est relue pour le montrer.
+      if (data.awarded || data.newCosmetics?.length) router.refresh();
     })();
-  }, []);
+  }, [router]);
 
   const toggleFeatured = (badgeId: number) => {
     setFeaturedBadges((prev) => {
@@ -87,14 +92,14 @@ export default function BadgesSettings({
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return;
     setEquipping(true);
-    const body: { authId: string; equipped_border?: string; name_color?: string } = { authId: session.user.id };
-    if (border !== undefined) body.equipped_border = border;
-    if (color !== undefined) body.name_color = color;
-    const res = await fetch("/api/child/equip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    const patch = { ...(border !== undefined ? { equipped_border: border } : {}), ...(color !== undefined ? { name_color: color } : {}) };
+    const previous = user;
+    setUser((u) => ({ ...u, ...patch }));
+    const res = await fetch("/api/child/equip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ authId: session.user.id, ...patch }) }).catch(() => null);
     setEquipping(false);
-    if (!res?.ok) { toast.error("Impossible d'équiper ce style. Réessaie."); return; }
-    setUser((u) => ({ ...u, ...(border !== undefined ? { equipped_border: border } : {}), ...(color !== undefined ? { name_color: color } : {}) }));
+    if (!res?.ok) { setUser(previous); toast.error("Impossible d'équiper ce style. Réessaie."); return; }
     toast.success(border !== undefined ? "Contour équipé." : "Couleur équipée.");
+    router.refresh();
   };
 
   const earned = badges.filter((b) => earnedSet.has(b.id));

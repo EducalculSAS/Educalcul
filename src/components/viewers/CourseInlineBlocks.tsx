@@ -431,7 +431,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                             {isRevealed && (
                               <div className="mt-2 text-xs font-semibold text-[var(--code-gutter)]">
                                 Une solution possible
-                                <pre className="m-0 mt-1 rounded-lg bg-[var(--code-out)] p-3 font-mono text-sm font-normal text-[var(--code-text)] whitespace-pre overflow-x-auto">{plainCode(ex.answer)}</pre>
+                                <pre className="m-0 mt-1 rounded-lg bg-[var(--code-out)] p-3 font-mono text-sm font-normal text-[var(--code-text)] whitespace-pre overflow-x-auto overflow-y-hidden">{plainCode(ex.answer)}</pre>
                               </div>
                             )}
                           </>

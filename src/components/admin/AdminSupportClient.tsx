@@ -60,8 +60,9 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
   const listed = viewMode === "active" ? sortActiveTickets(tickets) : tickets;
 
 
-  async function fetchTickets() {
-    setLoading(true);
+  // `silent` : la liste ou le ticket déjà à l'écran se met à jour sans roue de chargement.
+  async function fetchTickets(silent = false) {
+    if (!silent) setLoading(true);
     try {
       const res = await fetch(
         `/api/admin/support/tickets?view_mode=${viewMode}`
@@ -85,8 +86,8 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewMode]);
 
-  const fetchTicketDetails = async (id: number) => {
-    setLoading(true);
+  const fetchTicketDetails = async (id: number, silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await fetch(`/api/admin/support/tickets/${id}`);
       if (!res.ok) throw new Error("Erreur lors du chargement du ticket");
@@ -110,7 +111,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
   const handleBackToList = () => {
     setSelectedTicket(null);
     setReplies([]);
-    fetchTickets(); // Refresh list to update statuses
+    void fetchTickets(true);
   };
 
   function showNotification(type: "success" | "error", message: string) {
@@ -133,11 +134,12 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
       if (!res.ok) throw new Error("Erreur lors de la purge");
 
       const data = await res.json();
+      if (viewMode === "archived") setTickets([]);
       showNotification(
         "success",
         `Purge terminée : ${data.deletedCount} tickets supprimés.`
       );
-      fetchTickets();
+      void fetchTickets(true);
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "Une erreur est survenue";
@@ -173,7 +175,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
 
       showNotification("success", "Réponse envoyée avec succès");
       setReplyMessage("");
-      fetchTicketDetails(selectedTicket.id); // Refresh details
+      await fetchTicketDetails(selectedTicket.id, true);
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "Une erreur est survenue";
@@ -185,6 +187,9 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
 
   const handleStatusChange = async (newStatus: string) => {
     if (!selectedTicket) return;
+    const previous = selectedTicket;
+    setSelectedTicket({ ...selectedTicket, status: newStatus as Ticket["status"] });
+    setTickets((list) => list.map((t) => (t.id === previous.id ? { ...t, status: newStatus as Ticket["status"] } : t)));
     setActionLoading(true);
     try {
       const res = await fetch(
@@ -207,11 +212,12 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
           body: JSON.stringify({ action: "archive" }),
         });
         showNotification("success", "Ticket marqué comme répondu et archivé.");
+        setTickets((list) => list.filter((t) => t.id !== previous.id));
         handleBackToList();
-      } else {
-        fetchTicketDetails(selectedTicket.id);
       }
     } catch (error: unknown) {
+      setSelectedTicket(previous);
+      setTickets((list) => list.map((t) => (t.id === previous.id ? { ...t, status: previous.status } : t)));
       const errorMessage = error instanceof Error ? error.message : "Une erreur est survenue";
       showNotification("error", errorMessage);
     } finally {
@@ -238,11 +244,10 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
         );
 
       showNotification("success", `Ticket ${archive ? "archivé" : "restauré"}`);
-      if (archive) {
-        handleBackToList(); // Go back to list as it disappears from active view
-      } else {
-        fetchTicketDetails(selectedTicket.id);
-      }
+      // Le ticket quitte la vue d'où il vient (actifs ou archives).
+      setTickets((list) => list.filter((t) => t.id !== selectedTicket.id));
+      if (archive) handleBackToList();
+      else void fetchTicketDetails(selectedTicket.id, true);
     } catch (error: unknown) {
       showNotification("error", errMessage(error));
     } finally {
@@ -269,6 +274,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
       if (!res.ok) throw new Error("Erreur lors de la suppression");
 
       showNotification("success", "Ticket supprimé définitivement");
+      setTickets((list) => list.filter((t) => t.id !== selectedTicket.id));
       handleBackToList();
     } catch (error: unknown) {
       showNotification("error", errMessage(error));
@@ -522,7 +528,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
           </div>
         ) : (
           // LIST VIEW
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overflow-y-hidden">
             <table className="w-full text-left border-collapse">
               <thead className="bg-gray-50 border-b border-[rgba(197,161,72,0.25)]">
                 <tr>

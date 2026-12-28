@@ -50,14 +50,14 @@ export async function listFolders(type: ContentFolderType): Promise<ContentFolde
 export async function createFolder(
   type: ContentFolderType,
   fields: Partial<ContentFolder>,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ folder?: ContentFolder; error?: string }> {
   const res = await fetch(base(type), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(fields),
   });
-  if (res.ok) return { ok: true };
-  return { ok: false, error: (await res.json().catch(() => ({}))).error };
+  if (res.ok) return { folder: await res.json() };
+  return { error: (await res.json().catch(() => ({}))).error };
 }
 
 export async function updateFolder(

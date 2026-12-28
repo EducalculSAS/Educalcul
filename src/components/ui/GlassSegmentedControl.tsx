@@ -104,7 +104,7 @@ export default function GlassSegmentedControl({
 
   return (
     <div className={`relative inline-flex w-fit max-w-full ${className}`}>
-      <div ref={scrollerRef} className={`glass-segmented relative flex min-w-0 flex-1 -my-4 py-4 ${overflowing ? "overflow-x-auto overscroll-x-contain" : ""}`}>
+      <div ref={scrollerRef} className={`glass-segmented relative flex min-w-0 flex-1 -my-4 py-4 ${overflowing ? "overflow-x-auto overflow-y-hidden overscroll-x-contain" : ""}`}>
         <div
           role="tablist"
           data-glass-host=""

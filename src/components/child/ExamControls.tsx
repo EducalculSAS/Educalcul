@@ -22,10 +22,11 @@ export default function ExamControls({ examDate, suggestedDate, suggestedLabel, 
 
   const saveDate = async (value: string) => {
     setError("");
+    const previous = date;
     setDate(value);
     const res = await fetch("/api/child/goals", { method: "PATCH", headers: await headers(), body: JSON.stringify({ examDate: value || null }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) return setError(data.error || "Enregistrement impossible.");
+    if (!res.ok) { setDate(previous); return setError(data.error || "Enregistrement impossible."); }
     router.refresh();
   };
 
@@ -38,6 +39,7 @@ export default function ExamControls({ examDate, suggestedDate, suggestedLabel, 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Ajout impossible.");
       setMessage(`${data.added} rendez-vous ajoutés à ton calendrier.`);
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ajout impossible.");
     } finally {

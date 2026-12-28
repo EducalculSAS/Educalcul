@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   Award, Bell, BookOpen, Bot, Brain, Calculator, Calendar, CalendarClock, ClipboardCheck, Construction, CreditCard,
@@ -37,6 +38,7 @@ interface FeatureState {
  */
 export default function AdminFeatureFlagsClient({ initialStates }: { initialStates: FeatureState[] }) {
   const confirm = useConfirm();
+  const router = useRouter();
   const toast = useToast();
   const [states, setStates] = useState<Record<string, FeatureState>>(() =>
     Object.fromEntries(initialStates.map((s) => [s.key, s])),
@@ -64,6 +66,7 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Échec de l'enregistrement");
       setStates((s) => ({ ...s, [key]: data.state }));
+      router.refresh();
       return true;
     } catch (e) {
       setStates((s) => {
@@ -111,6 +114,7 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
       if (!res.ok) throw new Error((await res.json()).error || "Échec");
       setStates((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, { ...v, enabled: true }])));
       toast.success("Tout est réactivé.");
+      router.refresh();
     } catch (e) {
       toast.error((e as Error).message);
     } finally {

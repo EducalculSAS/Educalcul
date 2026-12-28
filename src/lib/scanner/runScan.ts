@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import {
-  createGenerationTracker,
+  createScanTracker,
   createLlmStartGate,
   GenerationCancelledError,
   sleep,
@@ -123,11 +123,10 @@ async function insertFindings(runId: string, findings: FindingRow[]): Promise<nu
 
 /**
  * Lance un scan pour une catégorie donnée. Conçu pour tourner dans un
- * after() — voir POST /api/admin/scanner/run, même patron que
- * runCourseGeneration (src/lib/courseGeneration.ts).
+ * after() — voir POST /api/admin/scanner/run.
  */
 export async function runScan(runId: string, categoryKey: string): Promise<void> {
-  const tracker = createGenerationTracker("scan_runs", runId);
+  const tracker = createScanTracker(runId);
   const category = getScanCategory(categoryKey);
 
   if (!category) {

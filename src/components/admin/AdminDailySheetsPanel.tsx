@@ -29,7 +29,7 @@ function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, 
   freeQuestionCount: number;
   sheet: Sheet | undefined;
   date: string;
-  onChanged: () => void;
+  onChanged: () => Promise<void>;
 }) {
   const [editing, setEditing] = useState<Question[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,8 +53,8 @@ function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, 
         body: JSON.stringify({ questions: editing }),
       });
       if (res.ok) {
+        await onChanged();
         setEditing(null);
-        onChanged();
       }
     } finally {
       setBusy(false);
@@ -71,8 +71,8 @@ function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, 
         body: JSON.stringify({ gameType, palierCode, date, tier: "free" }),
       });
       if (res.ok) {
+        await onChanged();
         setEditing(null);
-        onChanged();
       }
     } finally {
       setBusy(false);
@@ -134,8 +134,8 @@ export default function AdminDailySheetsPanel({ gameType }: { gameType: Minigame
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     const headers = await authHeaders();
     const res = await fetch(`/api/admin/minigames/daily-sheets?date=${date}&gameType=${gameType}`, { headers });
     if (res.ok) {
@@ -180,7 +180,7 @@ export default function AdminDailySheetsPanel({ gameType }: { gameType: Minigame
             return (
               <div key={rule.code} className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-4">
                 <h3 className="font-bold text-[var(--greek-blue)] mb-3">{rule.label}</h3>
-                <TierCard gameType={gameType} answerType={config.answerType} palierCode={rule.code} freeQuestionCount={config.freeQuestionCount} sheet={sheet} date={date} onChanged={load} />
+                <TierCard gameType={gameType} answerType={config.answerType} palierCode={rule.code} freeQuestionCount={config.freeQuestionCount} sheet={sheet} date={date} onChanged={() => load(true)} />
               </div>
             );
           })}

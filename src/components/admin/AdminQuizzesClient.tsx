@@ -1,24 +1,20 @@
 "use client";
 
-import TrashButton from "@/components/admin/TrashButton";
 import dynamic from "next/dynamic";
 import { compareDisplayOrder } from "@/lib/contentOrder";
 import { useState, useEffect } from "react";
 import { type ContentFolder } from "@/lib/contentFoldersClient";
 import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { QUIZ_JSON_TEMPLATE } from "@/lib/jsonTemplates";
-import type { QuizGenParams } from "@/components/admin/QuizGeneratorModal";
-import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
 import { Question } from "@/components/admin/QuizBuilder";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminBreadcrumbs from "@/components/admin/AdminBreadcrumbs";
-import GlassButton from "@/components/ui/GlassButton";
-import { Plus, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import { getLevelCycle } from "@/lib/constants";
 import { errMessage } from "@/lib/safeError";
-import ContentAiError from "@/components/admin/content/ContentAiError";
+import ContentHeaderActions from "@/components/admin/content/ContentHeaderActions";
+import FolderCards from "@/components/admin/content/FolderCards";
 import ContentFiltersBar from "@/components/admin/content/ContentFiltersBar";
-import { NewFolderButton, AiGenerateButton, ImportJsonButton } from "@/components/admin/content/ContentHeaderButtons";
 import { QUIZZES_KIND } from "@/components/admin/content/contentKinds";
 import { hasNameConflict, nameConflictMessage } from "@/components/admin/content/nameConflict";
 import { getStatusBadge } from "@/components/admin/content/statusBadge";
@@ -30,8 +26,7 @@ import { useItemOrder } from "@/components/admin/content/useItemOrder";
 
 import QuizGrid from "@/components/admin/QuizGrid";
 
-// Fenêtres d'édition et de génération chargées à l'ouverture : la liste s'affiche sans attendre leur code.
-const QuizGeneratorModal = dynamic(() => import("@/components/admin/QuizGeneratorModal"), { ssr: false });
+// Fenêtres d'édition chargées à l'ouverture : la liste s'affiche sans attendre leur code.
 const ImportJsonModal = dynamic(() => import("@/components/admin/ImportJsonModal"), { ssr: false });
 const QuizEditorModal = dynamic(() => import("@/components/admin/QuizEditorModal"), { ssr: false });
 const QuizFolderModal = dynamic(() => import("@/components/admin/QuizFolderModal"), { ssr: false });
@@ -89,31 +84,27 @@ export default function AdminQuizzesClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [courseFilter, setCourseFilter] = useState("all");
-  const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [cycleFilter, setCycleFilter] = useState("all");
 
   // Dossiers (navigation, fil d'Ariane, fenêtre de dossier), quiz du dossier affiché, actions sur les dossiers
   const folderState = useContentFolders(QUIZZES_KIND, { initialFolderId, initialAllFolders, folderStatusFilter: statusFilter });
   const {
-    currentFolderId, setCurrentFolderId, setAllFolders, folders, breadcrumbs, subfolderCounts, currentFolderLevel,
+    currentFolderId, setCurrentFolderId, setAllFolders, folders, breadcrumbs, currentFolderLevel,
     setIsFolderModalOpen, isFolderModalOpen, editingFolder, setEditingFolder, folderFormData, setFolderFormData,
     openNewFolderModal,
   } = folderState;
-  const { items: quizzes, setItems: setQuizzes, loading, reload, getFullItem: getFullQuiz, trashItem } = useContentList<Quiz>(QUIZZES_KIND, {
+  const list = useContentList<Quiz>(QUIZZES_KIND, {
     initialItems,
     currentFolderId,
     setAllFolders,
     apiFilters: { status: statusFilter, course_id: courseFilter },
-    cacheKeyParts: [statusFilter, courseFilter, difficultyFilter],
-    postFilter: (items) => (difficultyFilter !== "all" ? items.filter((q) => q.difficulty_level === difficultyFilter) : items),
-    skipFirstFetch: statusFilter === "all" && courseFilter === "all" && difficultyFilter === "all",
-    filterDeps: [statusFilter, courseFilter, difficultyFilter],
+    cacheKeyParts: [statusFilter, courseFilter],
+    skipFirstFetch: statusFilter === "all" && courseFilter === "all",
+    filterDeps: [statusFilter, courseFilter],
   });
-  const {
-    draggedItemId: draggedQuizId, setDraggedItemId: setDraggedQuizId, dragOverFolderId,
-    handleSaveFolder, handleDeleteFolder, moveFolder,
-    handleDragStart, handleFolderDragStart, handleDragOver, handleDragLeave, handleDrop, handleBreadcrumbDrop,
-  } = useContentFolderActions(QUIZZES_KIND, folderState, quizzes, () => reload());
+  const { items: quizzes, setItems: setQuizzes, loading, reload, showSaved, getFullItem: getFullQuiz, trashItem } = list;
+  const folderActions = useContentFolderActions(QUIZZES_KIND, folderState, list);
+  const { draggedItemId: draggedQuizId, setDraggedItemId: setDraggedQuizId, handleDragStart, handleSaveFolder, handleBreadcrumbDrop } = folderActions;
   const moveItem = useItemOrder(QUIZZES_KIND, { items: quizzes, setItems: setQuizzes, compare: compareDisplayOrder, orderField: "display_order" });
 
 
@@ -124,7 +115,7 @@ export default function AdminQuizzesClient({
       const data = await importFromJSONFile(file);
       if (data._type && data._type !== "quiz") { alert("Ce fichier n'est pas un quiz."); return; }
       let compiledContent = ((data.content_json as Question[] | undefined) || []) as Question[];
-      // Un import CRÉE toujours un nouveau quiz. L'identifiant d'un fichier (export d'un quiz existant) n'est jamais repris :
+      // Un import CRÉE toujours un nouveau quiz. L'identifiant d'un fichier (copie d'un quiz existant) n'est jamais repris :
       // avant, il faisait écraser le quiz d'origine à l'enregistrement.
       const notices = importIdNotice(data.id, "quiz");
       try {
@@ -186,11 +177,6 @@ export default function AdminQuizzesClient({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  // AI Generation state
-  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const { startGeneration } = useContentGenerations();
-
   useEffect(() => {
     fetchInitialData();
   }, []);
@@ -233,25 +219,6 @@ export default function AdminQuizzesClient({
     } finally {
       setUploading(false);
     }
-  };
-
-  // Génération en arrière-plan (même architecture que les cours/exercices) :
-  // ferme le formulaire immédiatement et laisse le widget global (haut à
-  // droite) suivre la progression — plus d'étape de validation manuelle, le
-  // quiz final s'enregistre directement en brouillon.
-  const handleAiGenerate = (params: QuizGenParams) => {
-    setIsAiModalOpen(false);
-    startGeneration("quiz", {
-      linkedCourseId: params.linkedCourseId || null,
-      subject: params.subject,
-      level: currentFolderLevel || params.level || "6eme",
-      difficulty: params.difficulty,
-      questionCount: params.questionCount,
-      instructions: params.instructions,
-      folder_id: currentFolderId || null,
-    }).then((id) => {
-      if (!id) setAiError("Impossible de démarrer la génération. Réessaie.");
-    });
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
@@ -298,7 +265,7 @@ export default function AdminQuizzesClient({
         throw new Error(result.error || "Une erreur est survenue");
 
       setIsModalOpen(false);
-      reload();
+      showSaved(result.quiz);
       setFormData({
         title: "",
         description: "",
@@ -412,7 +379,7 @@ export default function AdminQuizzesClient({
   ).sort(compareDisplayOrder);
 
   // Ordre des quiz et des dossiers réglé avec les flèches : seulement sans recherche ni filtre.
-  const canReorder = !searchQuery && cycleFilter === "all" && statusFilter === "all" && courseFilter === "all" && difficultyFilter === "all";
+  const canReorder = !searchQuery && cycleFilter === "all" && statusFilter === "all" && courseFilter === "all";
   const canReorderFolders = !searchQuery && cycleFilter === "all" && statusFilter === "all";
 
   const filteredFolders = folders.filter(
@@ -430,41 +397,14 @@ export default function AdminQuizzesClient({
         title="Gestion des quiz"
         subtitle="Gérez les quiz, les questions et leur organisation"
         actions={
-          <>
-            <NewFolderButton onClick={openNewFolderModal} />
-            <AiGenerateButton onClick={() => setIsAiModalOpen(true)} />
-            <ImportJsonButton onClick={() => setShowImportModal(true)} />
-            <TrashButton area="quizzes" onRestored={() => reload(true)} />
-
-            <GlassButton
-              size="sm"
-              variant="navy"
-              onClick={() => {
-                setEditingQuiz(null);
-                setFormData({
-                  title: "",
-                  description: "",
-                  course_id: "",
-                  folder_id: currentFolderId || "",
-                  time_limit_minutes: 0,
-                  min_score_percent: 0,
-                  difficulty_level: "medium",
-                  type: "standard",
-                  level: currentFolderLevel || "6eme",
-                  grading_type: "auto",
-                  max_attempts: 0,
-                  status: "draft",
-                  thumbnail_filename: "",
-                  content_json: [],
-                });
-                fetchInitialData();
-                setIsModalOpen(true);
-              }}
-            >
-              <Plus size={18} />
-              Nouveau quiz
-            </GlassButton>
-          </>
+          <ContentHeaderActions
+            area="quizzes"
+            itemLabel="Quiz"
+            onNewItem={() => handleOpenModal()}
+            onNewFolder={openNewFolderModal}
+            onImport={() => setShowImportModal(true)}
+            onRestored={reload}
+          />
         }
       />
 
@@ -486,29 +426,19 @@ export default function AdminQuizzesClient({
         onStatusChange={setStatusFilter}
         cycleFilter={cycleFilter}
         onCycleChange={setCycleFilter}
-        difficulty={{ value: difficultyFilter, onChange: setDifficultyFilter }}
         course={{ value: courseFilter, onChange: setCourseFilter, courses }}
       />
 
 
       {/* Quiz Grid */}
-      <QuizGrid loading={loading} filteredFolders={filteredFolders} handleFolderDragStart={handleFolderDragStart} handleDragOver={handleDragOver} handleDragLeave={handleDragLeave} handleDrop={handleDrop} setCurrentFolderId={setCurrentFolderId} setSearchQuery={setSearchQuery} dragOverFolderId={dragOverFolderId} canReorderFolders={canReorderFolders} folders={folders} moveFolder={moveFolder} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} setIsFolderModalOpen={setIsFolderModalOpen} handleDeleteFolder={handleDeleteFolder} currentFolderId={currentFolderId} subfolderCounts={subfolderCounts} filteredQuizzes={filteredQuizzes} handleDragStart={handleDragStart} setDraggedQuizId={setDraggedQuizId} draggedQuizId={draggedQuizId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveItem={moveItem} getFullQuiz={getFullQuiz} handlePreview={handlePreview} handleOpenModal={handleOpenModal} handleDelete={handleDelete} />
+      <QuizGrid
+        folderCards={<FolderCards kind={QUIZZES_KIND} state={folderState} list={list} actions={folderActions} visible={filteredFolders} canReorder={canReorderFolders} onOpened={() => setSearchQuery("")} />}
+        hasFolders={filteredFolders.length > 0}
+        loading={loading} filteredQuizzes={filteredQuizzes} handleDragStart={handleDragStart} setDraggedQuizId={setDraggedQuizId} draggedQuizId={draggedQuizId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveItem={moveItem} getFullQuiz={getFullQuiz} handlePreview={handlePreview} handleOpenModal={handleOpenModal} handleDelete={handleDelete}
+      />
 
       {/* Folder Creation/Edit Modal */}
       {isFolderModalOpen && <QuizFolderModal editingFolder={editingFolder} setIsFolderModalOpen={setIsFolderModalOpen} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleSaveFolder={handleSaveFolder} folderFormData={folderFormData} />}
-
-      {/* Inline AI error */}
-      {aiError && <ContentAiError message={aiError} onClose={() => setAiError(null)} />}
-
-
-      {/* Modal AI Generator */}
-      {isAiModalOpen && (
-        <QuizGeneratorModal
-          onGenerate={handleAiGenerate}
-          onClose={() => setIsAiModalOpen(false)}
-          defaultLevel={currentFolderLevel || undefined}
-        />
-      )}
 
       {/* Modal Création/Édition */}
       {isModalOpen && <QuizEditorModal editingQuiz={editingQuiz} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} courses={courses} folders={folders} uploading={uploading} handleFileUpload={handleFileUpload} currentFolderLevel={currentFolderLevel} quizEstimatedTime={quizEstimatedTime} setQuizEstimatedTime={setQuizEstimatedTime} handlePreview={handlePreview} isSubmitting={isSubmitting} onVersionRestored={handleVersionRestored} />}

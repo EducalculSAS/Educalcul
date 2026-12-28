@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { listFolders, type ContentFolder } from "@/lib/contentFoldersClient";
 import { getAdminCache, setAdminCache, invalidateAdminCache } from "@/lib/adminCache";
-import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { errMessage } from "@/lib/safeError";
 import type { ContentKind } from "@/components/admin/content/contentKinds";
+
+interface Listing<T> { items: T[]; allFolders: ContentFolder[] }
 
 /** Liste des contenus du dossier courant : chargement (avec cache admin),
  * rafraîchissement automatique, contenu complet à la demande et mise à la
@@ -14,10 +15,9 @@ import type { ContentKind } from "@/components/admin/content/contentKinds";
  *
  * - `apiFilters` : paramètres de requête (hors `folder`), ignorés quand ils valent « all » ;
  * - `cacheKeyParts` : valeurs de filtres ajoutées à la clé du cache ;
- * - `postFilter` : filtre appliqué côté client aux éléments reçus ;
  * - `skipFirstFetch` : vrai quand les filtres sont ceux par défaut ;
  * - `filterDeps` : valeurs de filtres qui relancent le chargement. */
-export function useContentList<T extends { id: string; content_json: unknown[] | null }>(
+export function useContentList<T extends { id: string; folder_id: number | null; content_json: unknown[] | null }>(
   kind: ContentKind,
   opts: {
     initialItems: T[];
@@ -25,72 +25,70 @@ export function useContentList<T extends { id: string; content_json: unknown[] |
     setAllFolders: React.Dispatch<React.SetStateAction<ContentFolder[]>>;
     apiFilters: Record<string, string>;
     cacheKeyParts: string[];
-    postFilter?: (items: T[]) => T[];
     skipFirstFetch: boolean;
     filterDeps: unknown[];
   },
 ) {
   const { currentFolderId, setAllFolders } = opts;
   const confirm = useConfirm();
-  const { onContentCreated } = useContentGenerations();
   const [items, setItems] = useState<T[]>(opts.initialItems);
   const [loading, setLoading] = useState(false);
   const isFirstContentsFetch = useRef(true);
 
-  // Fetch folders and items for the current directory
-  async function fetchContents(silent = false) {
-    const cacheKey = `${kind.cachePrefix}${currentFolderId}:${opts.cacheKeyParts.join(":")}`;
-    const cached = getAdminCache<{ items: T[]; allFolders: ContentFolder[] }>(cacheKey);
-    if (!silent) {
-      if (cached) {
-        // Affiche instantanément la dernière version connue — pas d'écran de
-        // chargement — pendant qu'une requête fraîche part en arrière-plan.
-        setItems(cached.items);
-        setAllFolders(cached.allFolders);
-        setLoading(false);
-      } else {
-        // Pas encore en cache : la liste de l'ancien dossier ne doit pas rester
-        // affichée ; les sous-dossiers, déjà connus, restent.
-        setItems([]);
-        setLoading(true);
-      }
-    }
-    try {
-      // Seul le contenu du dossier COURANT est demandé (paramètre `folder`,
-      // filtré côté base) ; la liste des dossiers porte déjà le nombre
-      // d'éléments de chacun. Les deux partent en parallèle.
-      let url = `${kind.apiPath}?folder=${currentFolderId ?? "root"}`;
-      for (const [key, value] of Object.entries(opts.apiFilters)) {
-        if (value !== "all") url += `&${key}=${value}`;
-      }
-      const [freshFolders, response] = await Promise.all([listFolders(kind.folderType), fetch(url)]);
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Failed to fetch contents");
+  const cacheKey = (folderId: number | null) => `${kind.cachePrefix}${folderId}:${opts.cacheKeyParts.join(":")}`;
+  /** Numéro de la dernière lecture : une réponse arrivée trop tard (dossier déjà quitté, contenu modifié depuis) est ignorée. */
+  const lastRead = useRef(0);
 
-      let fresh = data as T[];
-      if (opts.postFilter) fresh = opts.postFilter(fresh);
-      setAllFolders(freshFolders);
-      setItems(fresh);
-      setAdminCache(cacheKey, { items: fresh, allFolders: freshFolders });
+  // Seul le contenu du dossier demandé est lu ; la liste des dossiers porte déjà le nombre d'éléments de chacun.
+  async function read(folderId: number | null): Promise<Listing<T>> {
+    let url = `${kind.apiPath}?folder=${folderId ?? "root"}`;
+    for (const [key, value] of Object.entries(opts.apiFilters)) {
+      if (value !== "all") url += `&${key}=${value}`;
+    }
+    const [allFolders, response] = await Promise.all([listFolders(kind.folderType), fetch(url)]);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Failed to fetch contents");
+    return { items: data as T[], allFolders };
+  }
+
+  /** Relit le dossier affiché sans rien effacer à l'écran. */
+  async function refresh() {
+    const turn = ++lastRead.current;
+    try {
+      const fresh = await read(currentFolderId);
+      if (turn !== lastRead.current) return;
+      setAllFolders(fresh.allFolders);
+      setItems(fresh.items);
+      setAdminCache(cacheKey(currentFolderId), fresh);
     } catch (error: unknown) {
       console.error("Error fetching contents:", errMessage(error) || error);
     } finally {
-      if (!silent) setLoading(false);
+      if (turn === lastRead.current) setLoading(false);
     }
   }
 
-  /** Vide le cache de ce type de contenu puis recharge la liste. */
-  const reload = (silent = false) => {
+  /** Après une modification : oublie tout ce qui était en mémoire, puis relit en silence. */
+  const reload = () => {
     invalidateAdminCache(kind.cachePrefix);
-    fetchContents(silent);
+    void refresh();
   };
 
-  // Une génération lancée depuis cette page (ou une autre, ou avant un
-  // rechargement) rafraîchit la liste dès qu'elle aboutit à un contenu créé.
-  useEffect(() => {
-    return onContentCreated(kind.folderType, () => reload(true));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onContentCreated]);
+  /** Lit un dossier d'avance (souris dessus, doigt posé) : il s'ouvre alors sans attente. */
+  const prefetchFolder = (folderId: number) => {
+    const key = cacheKey(folderId);
+    if (getAdminCache(key)) return;
+    read(folderId).then((fresh) => setAdminCache(key, fresh)).catch(() => {});
+  };
+
+  /** Montre tout de suite l'élément que le serveur vient d'enregistrer (créé, modifié ou changé de dossier). */
+  const showSaved = (saved: T) => {
+    setItems((all) => {
+      const known = all.find((x) => x.id === saved.id);
+      if ((saved.folder_id ?? null) !== currentFolderId) return all.filter((x) => x.id !== saved.id);
+      return known ? all.map((x) => (x.id === saved.id ? { ...x, ...saved } : x)) : [...all, saved];
+    });
+    reload();
+  };
 
   useEffect(() => {
     // Le serveur a déjà prérécupéré le dossier affiché (lu dans le même
@@ -100,23 +98,23 @@ export function useContentList<T extends { id: string; content_json: unknown[] |
       isFirstContentsFetch.current = false;
       if (opts.skipFirstFetch) return;
     }
-    fetchContents();
+    // Dossier déjà vu : affiché aussitôt, puis vérifié en silence. Sinon l'ancienne liste ne doit pas rester à l'écran.
+    const cached = getAdminCache<Listing<T>>(cacheKey(currentFolderId));
+    setItems(cached?.items ?? []);
+    setLoading(!cached);
+    void refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentFolderId, ...opts.filterDeps]);
 
-  // Contenu créé/modifié ailleurs (autre onglet, autre appareil) : on
-  // rafraîchit silencieusement (sans spinner) quand l'onglet redevient actif,
-  // et périodiquement en arrière-plan tant qu'il l'est déjà.
+  // Contenu créé ou modifié ailleurs (autre onglet, autre appareil) : relu au retour sur l'onglet, puis toutes les 20 s.
   useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState === "visible") fetchContents(true);
+    const whenVisible = () => {
+      if (document.visibilityState === "visible") void refresh();
     };
-    document.addEventListener("visibilitychange", onVisible);
-    const interval = setInterval(() => {
-      if (document.visibilityState === "visible") fetchContents(true);
-    }, 60000); // 60 s : assez pour voir un contenu ajouté ailleurs, sans recharger sans arrêt
+    document.addEventListener("visibilitychange", whenVisible);
+    const interval = setInterval(whenVisible, 20_000);
     return () => {
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("visibilitychange", whenVisible);
       clearInterval(interval);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -124,7 +122,7 @@ export function useContentList<T extends { id: string; content_json: unknown[] |
 
   // La liste ne charge pas content_json (trop volumineux pour un aperçu de
   // carte) : on le récupère à la demande, seulement quand une action a besoin
-  // du contenu complet (édition, aperçu, export).
+  // du contenu complet (édition, aperçu, duplication).
   const getFullItem = async (item: T): Promise<T> => {
     if (item.content_json) return item;
     const res = await fetch(`${kind.apiPath}?id=${item.id}`);
@@ -134,6 +132,9 @@ export function useContentList<T extends { id: string; content_json: unknown[] |
     setItems((all) => all.map(merge));
     return { ...item, content_json: full.content_json ?? [] };
   };
+
+  /** Retire un élément de l'écran sans attendre le serveur (suppression, changement de dossier). */
+  const hideItem = (id: string) => setItems((all) => all.filter((x) => x.id !== id));
 
   /** Met un élément à la corbeille (après confirmation), puis le retire de la liste. */
   const trashItem = async (id: string, confirmMessage: string) => {
@@ -145,20 +146,18 @@ export function useContentList<T extends { id: string; content_json: unknown[] |
     )
       return;
 
-    try {
-      const response = await fetch(`${kind.apiPath}?id=${id}`, { method: "DELETE" });
-
-      if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.error || "Erreur lors de la suppression");
-      }
-
-      setItems(items.filter((x) => x.id !== id));
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Erreur lors de la suppression";
-      alert(errorMessage);
+    const before = items;
+    hideItem(id);
+    lastRead.current++;
+    const response = await fetch(`${kind.apiPath}?id=${id}`, { method: "DELETE" }).catch(() => null);
+    if (!response?.ok) {
+      setItems(before);
+      const result = await response?.json().catch(() => null);
+      alert(result?.error || "Erreur lors de la suppression");
+      return;
     }
+    reload();
   };
 
-  return { items, setItems, loading, fetchContents, reload, getFullItem, trashItem };
+  return { items, setItems, hideItem, loading, reload, showSaved, prefetchFolder, getFullItem, trashItem };
 }

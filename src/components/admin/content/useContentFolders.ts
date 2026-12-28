@@ -79,6 +79,18 @@ export function useContentFolders(
     setIsFolderModalOpen(true);
   };
 
+  const openEditFolderModal = (folder: ContentFolder) => {
+    setEditingFolder(folder);
+    setFolderFormData({
+      name: folder.name,
+      status: folder.status,
+      color: folder.color || kind.folderColors[0],
+      grade_level: folder.grade_level || "6eme",
+      icon: folder.icon || "",
+    });
+    setIsFolderModalOpen(true);
+  };
+
   return {
     currentFolderId, setCurrentFolderId,
     allFolders, setAllFolders,
@@ -86,7 +98,7 @@ export function useContentFolders(
     isFolderModalOpen, setIsFolderModalOpen,
     editingFolder, setEditingFolder,
     folderFormData, setFolderFormData,
-    openNewFolderModal,
+    openNewFolderModal, openEditFolderModal,
   };
 }
 

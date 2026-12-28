@@ -2,6 +2,8 @@
 
 import Link from "@/components/AppLink";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/components/Toast";
 import { Repeat, Target } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -22,6 +24,8 @@ const GOALS = [1, 2, 3, 5];
 
 /** Objectif du jour, série de jours et révisions à faire : de quoi revenir chaque jour. */
 export default function GoalCard({ today, dailyGoal, streak, last7, weekTotal, weeklyTarget, dueReviews }: Props) {
+  const router = useRouter();
+  const toast = useToast();
   const [goal, setGoal] = useState(dailyGoal);
   const [saving, setSaving] = useState(false);
   const reached = today >= goal;
@@ -30,15 +34,21 @@ export default function GoalCard({ today, dailyGoal, streak, last7, weekTotal, w
   const C = 2 * Math.PI * R;
 
   const changeGoal = async (next: number) => {
+    const previous = goal;
     setGoal(next);
     setSaving(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      await fetch("/api/child/goals", {
+      const res = await fetch("/api/child/goals", {
         method: "PATCH",
         headers: { "Content-Type": "application/json", ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}) },
         body: JSON.stringify({ dailyGoal: next }),
       });
+      if (!res.ok) throw new Error();
+      router.refresh();
+    } catch {
+      setGoal(previous);
+      toast.error("Impossible d'enregistrer l'objectif.");
     } finally {
       setSaving(false);
     }

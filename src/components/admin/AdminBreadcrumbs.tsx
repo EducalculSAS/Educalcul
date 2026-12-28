@@ -52,7 +52,7 @@ export default function AdminBreadcrumbs({
   return (
     <nav
       aria-label="Fil d'Ariane"
-      className="flex items-center gap-1.5 overflow-x-auto p-2 rounded-2xl border border-[rgba(197,161,72,0.25)] bg-white shadow-sm"
+      className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none px-2 py-3 rounded-2xl border border-[rgba(197,161,72,0.25)] bg-white shadow-sm"
     >
       <div {...dropZone(null)} className={`shrink-0 transition-shadow ${highlight("root")}`}>
         <GlassButton

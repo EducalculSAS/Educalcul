@@ -1,5 +1,7 @@
 "use client";
 
+import GlassMenu from "@/components/ui/GlassMenu";
+import { useRouter } from "next/navigation";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useState, useRef } from "react";
@@ -24,6 +26,7 @@ interface ProgrammePdf {
  * client, comme avant. */
 export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: ProgrammePdf[] }) {
   const confirm = useConfirm();
+  const router = useRouter();
   const [pdfs, setPdfs] = useState<ProgrammePdf[]>(initialPdfs);
   const [uploading, setUploading] = useState(false);
   const [selectedLevel, setSelectedLevel] = useState(SCHOOL_LEVELS[9].value); // 2nde by default
@@ -44,6 +47,7 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
     const res = await fetch("/api/admin/programmes");
     const json = await res.json();
     setPdfs(json.data || []);
+    router.refresh();
   };
 
   const handleUpload = async (e?: React.FormEvent) => {
@@ -93,7 +97,8 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
       if (!res.ok) throw new Error("Erreur serveur");
       showNotification("success", "Programme mis à jour !");
       setEditingId(null);
-      fetchPdfs();
+      setPdfs((list) => list.map((p) => (p.id === id ? { ...p, level_label: editLabel, file_name: editFileName } : p)));
+      void fetchPdfs();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Erreur lors de la mise à jour.";
       showNotification("error", msg);
@@ -104,12 +109,14 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
 
   const handleDelete = async (level: string) => {
     if (!(await confirm("Supprimer ce programme ?"))) return;
-    await fetch("/api/admin/programmes", {
+    setPdfs((list) => list.filter((p) => p.level !== level));
+    const res = await fetch("/api/admin/programmes", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ level }),
     });
-    fetchPdfs();
+    if (!res.ok) showNotification("error", "Suppression impossible.");
+    void fetchPdfs();
   };
 
   return (
@@ -253,31 +260,22 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
                       >
                         Voir le PDF
                       </GlassButton>
-                      <GlassIconButton
-                        icon={Download}
-                        color="gold"
-                        size="sm"
-                        aria-label="Télécharger le programme"
-                        onClick={() => {
-                          const a = document.createElement("a");
-                          a.href = pdf.file_url;
-                          a.download = pdf.file_name;
-                          a.click();
-                        }}
-                      />
-                      <GlassIconButton
-                        icon={Pencil}
-                        color="navy"
-                        size="sm"
-                        aria-label="Modifier le programme"
-                        onClick={() => startEdit(pdf)}
-                      />
-                      <GlassIconButton
-                        icon={Trash2}
-                        color="red"
-                        size="sm"
-                        aria-label="Supprimer le programme"
-                        onClick={() => handleDelete(pdf.level)}
+                      <GlassMenu
+                        label={`Actions du programme ${pdf.level_label || pdf.level}`}
+                        items={[
+                          {
+                            label: "Télécharger",
+                            icon: Download,
+                            onSelect: () => {
+                              const a = document.createElement("a");
+                              a.href = pdf.file_url;
+                              a.download = pdf.file_name;
+                              a.click();
+                            },
+                          },
+                          { label: "Modifier", icon: Pencil, onSelect: () => startEdit(pdf) },
+                          { label: "Supprimer", icon: Trash2, onSelect: () => handleDelete(pdf.level), danger: true },
+                        ]}
                       />
                     </div>
                   </div>

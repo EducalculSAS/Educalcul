@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import CheckMark from "@/components/ui/CheckMark";
 import DashboardHero from "@/components/DashboardHero";
@@ -58,6 +59,7 @@ export default function ChildProfileSettings({
   googleLinked: boolean;
   activityCounts: { courses: number; exercises: number; badges: number; minigames: number };
 }) {
+  const router = useRouter();
   const [avatar, setAvatar] = useState(user.avatar || "/avatars/avatar1.png");
   const [googleLinked, setGoogleLinked] = useState(initialGoogleLinked);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -139,6 +141,7 @@ export default function ChildProfileSettings({
                   setAvatarPickerOpen(false);
                   const r = await updateMyProfile({ avatar: a });
                   if (!r.ok) setAvatar(previous);
+                  else router.refresh();
                   setMessage(r.ok ? { type: "success", text: "Avatar mis à jour." } : { type: "error", text: r.error || "Échec." });
                 }}
               />
@@ -240,8 +243,12 @@ export default function ChildProfileSettings({
                     checked={notifications[key]}
                     label={label}
                     onChange={(next) => {
-                      setNotifications({ ...notifications, [key]: next });
-                      void updateMyProfile({ [key]: next });
+                      setNotifications((n) => ({ ...n, [key]: next }));
+                      void updateMyProfile({ [key]: next }).then((r) => {
+                        if (r.ok) return;
+                        setNotifications((n) => ({ ...n, [key]: !next }));
+                        setMessage({ type: "error", text: r.error || "Échec." });
+                      });
                     }}
                   />
                 </div>

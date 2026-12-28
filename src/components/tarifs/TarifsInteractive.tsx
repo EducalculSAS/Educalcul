@@ -469,7 +469,7 @@ function ComparisonTable({
   const [tip, setTip] = useState<string | null>(null);
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-gray-100 shadow-sm">
+    <div className="overflow-x-auto overflow-y-hidden rounded-2xl border border-gray-100 shadow-sm">
       <table className="w-full min-w-[560px] border-collapse">
         <thead>
           <tr>
@@ -551,7 +551,7 @@ function ComparisonTable({
                       <Info className="w-3.5 h-3.5 text-gray-300 hover:text-gray-400 transition-colors" />
                       {tip === row.tip && (
                         <div
-                          className="absolute left-5 top-0 z-30 w-52 px-3 py-2 text-xs rounded-xl shadow-xl pointer-events-none"
+                          className="absolute left-5 bottom-0 z-30 w-52 px-3 py-2 text-xs rounded-xl shadow-xl pointer-events-none"
                           style={{
                             background: "var(--greek-blue)",
                             color: "rgba(255,255,255,0.8)",

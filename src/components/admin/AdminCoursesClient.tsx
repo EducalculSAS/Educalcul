@@ -1,12 +1,10 @@
 "use client";
 
-import TrashButton from "@/components/admin/TrashButton";
 import dynamic from "next/dynamic";
-import Emblem3D from "@/components/Emblem3D";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useRef } from "react";
 import { type ContentFolder } from "@/lib/contentFoldersClient";
-import { BookOpen, Plus } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { COURSE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
 import { Chapter } from "@/components/admin/CourseBuilder";
@@ -14,15 +12,12 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import SubjectAreasEditor from "@/components/admin/SubjectAreasEditor";
 import { useSubjectAreas } from "@/lib/useSubjectAreas";
 import AdminBreadcrumbs from "@/components/admin/AdminBreadcrumbs";
-import GlassButton from "@/components/ui/GlassButton";
-import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { compareCourseOrder } from "@/lib/courseOrder";
-import type { AIGenerateParams } from "@/components/admin/AIGeneratorModal";
-import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
 import { getLevelCycle } from "@/lib/constants";
 import { errMessage } from "@/lib/safeError";
+import ContentHeaderActions from "@/components/admin/content/ContentHeaderActions";
+import FolderCards from "@/components/admin/content/FolderCards";
 import ContentFiltersBar from "@/components/admin/content/ContentFiltersBar";
-import { NewFolderButton, AiGenerateButton, ImportJsonButton } from "@/components/admin/content/ContentHeaderButtons";
 import { COURSES_KIND } from "@/components/admin/content/contentKinds";
 import { hasNameConflict, nameConflictMessage } from "@/components/admin/content/nameConflict";
 import { getStatusBadge } from "@/components/admin/content/statusBadge";
@@ -34,8 +29,7 @@ import { useItemOrder } from "@/components/admin/content/useItemOrder";
 
 import CourseGrid from "@/components/admin/CourseGrid";
 
-// Fenêtres d'édition et de génération chargées à l'ouverture : la liste s'affiche sans attendre leur code.
-const AIGeneratorModal = dynamic(() => import("@/components/admin/AIGeneratorModal"), { ssr: false });
+// Fenêtres d'édition chargées à l'ouverture : la liste s'affiche sans attendre leur code.
 const ImportJsonModal = dynamic(() => import("@/components/admin/ImportJsonModal"), { ssr: false });
 const CourseFolderModal = dynamic(() => import("@/components/admin/CourseFolderModal"), { ssr: false });
 const CourseEditorModal = dynamic(() => import("@/components/admin/CourseEditorModal"), { ssr: false });
@@ -81,11 +75,11 @@ export default function AdminCoursesClient({
   // Dossiers (navigation, fil d'Ariane, fenêtre de dossier), cours du dossier affiché, actions sur les dossiers
   const folderState = useContentFolders(COURSES_KIND, { initialFolderId, initialAllFolders, folderStatusFilter: statusFilter });
   const {
-    currentFolderId, setCurrentFolderId, setAllFolders, folders, breadcrumbs, subfolderCounts, currentFolderLevel,
+    currentFolderId, setCurrentFolderId, setAllFolders, folders, breadcrumbs, currentFolderLevel,
     setIsFolderModalOpen, isFolderModalOpen, editingFolder, setEditingFolder, folderFormData, setFolderFormData,
     openNewFolderModal,
   } = folderState;
-  const { items: courses, setItems: setCourses, loading, reload, getFullItem: getFullCourse, trashItem } = useContentList<Course>(COURSES_KIND, {
+  const list = useContentList<Course>(COURSES_KIND, {
     initialItems,
     currentFolderId,
     setAllFolders,
@@ -94,11 +88,9 @@ export default function AdminCoursesClient({
     skipFirstFetch: statusFilter === "all",
     filterDeps: [statusFilter],
   });
-  const {
-    draggedItemId: draggedCourseId, setDraggedItemId: setDraggedCourseId, dragOverFolderId,
-    handleSaveFolder, handleDeleteFolder, moveFolder,
-    handleDragStart, handleFolderDragStart, handleDragOver, handleDragLeave, handleDrop, handleBreadcrumbDrop,
-  } = useContentFolderActions(COURSES_KIND, folderState, courses, () => reload());
+  const { items: courses, setItems: setCourses, loading, reload, showSaved, getFullItem: getFullCourse, trashItem } = list;
+  const folderActions = useContentFolderActions(COURSES_KIND, folderState, list);
+  const { draggedItemId: draggedCourseId, setDraggedItemId: setDraggedCourseId, handleDragStart, handleSaveFolder, handleBreadcrumbDrop } = folderActions;
   const moveCourse = useItemOrder(COURSES_KIND, { items: courses, setItems: setCourses, compare: compareCourseOrder, orderField: "chapter_order" });
 
   // Modal States
@@ -130,10 +122,10 @@ export default function AdminCoursesClient({
       }
       // "_format":"source" (modèle téléchargé, rempli à la main) : les blocs
       // déclaratifs + texte $...$ sont compilés vers le format affiché par le
-      // site. Sans ce marqueur (ex: export ré-importé), contenu déjà compilé
+      // site. Sans ce marqueur, le contenu est déjà compilé :
       // → inchangé.
       let compiledContent = ((data.content_json as Chapter[] | undefined) || []) as Chapter[];
-      // Un import CRÉE toujours un nouveau cours. L'identifiant d'un fichier (export d'un cours existant) n'est jamais repris :
+      // Un import CRÉE toujours un nouveau cours. L'identifiant d'un fichier (copie d'un cours existant) n'est jamais repris :
       // avant, il faisait écraser le cours d'origine à l'enregistrement.
       const notices = importIdNotice(data.id, "cours");
       try {
@@ -170,19 +162,9 @@ export default function AdminCoursesClient({
     }
   };
 
-  // AI States
-  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
-  const { startGeneration } = useContentGenerations();
   const { areas: subjectAreas, setAreas: setSubjectAreas } = useSubjectAreas();
   const [isAreasEditorOpen, setIsAreasEditorOpen] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
-
-  // Notification Modal State (replaces alert())
-  const [notification, setNotification] = useState<{
-    variant: "success" | "error";
-    title: string;
-    subtitle: string;
-  } | null>(null);
 
   // Formules des titres/descriptions : rendues en place, sans masquer la
   // grille (avant, elle passait en opacité 0 à chaque mise à jour : clignotement).
@@ -217,42 +199,6 @@ export default function AdminCoursesClient({
     } finally {
       setUploading(false);
     }
-  };
-
-  // Génération en arrière-plan : le vrai travail tourne côté serveur (survit
-  // au reload/à la fermeture de la page) via ContentGenerationsContext. Cette
-  // fonction se contente de démarrer la génération et de fermer le
-  // formulaire — plus d'étape de validation manuelle, le cours final
-  // s'enregistre directement en brouillon.
-  const handleAiGenerate = (params: AIGenerateParams) => {
-    // Fermé IMMÉDIATEMENT (avant même d'attendre la réponse du serveur) :
-    // sinon AIGeneratorModal reste monté le temps de l'appel réseau et
-    // affiche sa propre vue de chargement (ancienne modale, avec sa croix)
-    // pendant cette fraction de seconde avant que ContentGenerationFullModal
-    // ne prenne le relais.
-    setIsAiModalOpen(false);
-    startGeneration("course", {
-      grade_level: currentFolderLevel || params.level || "6eme",
-      subject: params.topic,
-      page_count: params.count?.toString() || "2",
-      difficulty: params.difficulty || "medium",
-      additional_info: params.instructions || "",
-      lessons_per_chapter: params.lessonsPerChapter,
-      content_style: params.contentStyle,
-      include_exercises: params.includeExercises,
-      language_level: params.languageLevel,
-      subject_area: params.subjectArea,
-      duration_per_lesson: params.durationPerLesson,
-      folder_id: currentFolderId,
-    }).then((id) => {
-      if (!id) {
-        setNotification({
-          variant: "error",
-          title: "Erreur de génération",
-          subtitle: "Impossible de démarrer la génération. Réessaie.",
-        });
-      }
-    });
   };
 
   const handlePreview = async (course: Course, win?: Window | null) => {
@@ -359,8 +305,7 @@ export default function AdminCoursesClient({
         throw new Error(result.error || "Une erreur est survenue");
       }
 
-      // Refresh list
-      reload();
+      showSaved(result.course);
       setIsModalOpen(false);
     } catch (error: unknown) {
       const errorMessage =
@@ -414,16 +359,14 @@ export default function AdminCoursesClient({
         title="Gestion des cours"
         subtitle="Organisez vos cours dans des dossiers et sous-dossiers"
         actions={
-          <>
-            <NewFolderButton onClick={openNewFolderModal} />
-            <AiGenerateButton onClick={() => setIsAiModalOpen(true)} />
-            <ImportJsonButton onClick={() => setShowImportModal(true)} />
-            <TrashButton area="courses" onRestored={() => reload(true)} />
-            <GlassButton size="sm" variant="navy" onClick={() => handleOpenModal("create")}>
-              <Plus size={18} />
-              Nouveau cours
-            </GlassButton>
-          </>
+          <ContentHeaderActions
+            area="courses"
+            itemLabel="Cours"
+            onNewItem={() => handleOpenModal("create")}
+            onNewFolder={openNewFolderModal}
+            onImport={() => setShowImportModal(true)}
+            onRestored={reload}
+          />
         }
       />
 
@@ -449,7 +392,11 @@ export default function AdminCoursesClient({
 
 
       {/* Content Grid */}
-      <CourseGrid gridRef={gridRef} loading={loading} filteredFolders={filteredFolders} filteredCourses={filteredCourses} setIsFolderModalOpen={setIsFolderModalOpen} handleFolderDragStart={handleFolderDragStart} handleDragOver={handleDragOver} handleDragLeave={handleDragLeave} handleDrop={handleDrop} setCurrentFolderId={setCurrentFolderId} setSearchTerm={setSearchTerm} dragOverFolderId={dragOverFolderId} canReorderFolders={canReorderFolders} folders={folders} moveFolder={moveFolder} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleDeleteFolder={handleDeleteFolder} currentFolderId={currentFolderId} subfolderCounts={subfolderCounts} handleDragStart={handleDragStart} setDraggedCourseId={setDraggedCourseId} draggedCourseId={draggedCourseId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveCourse={moveCourse} getFullCourse={getFullCourse} handlePreview={handlePreview} handleOpenModal={handleOpenModal} handleDelete={handleDelete} />
+      <CourseGrid
+        folderCards={<FolderCards kind={COURSES_KIND} state={folderState} list={list} actions={folderActions} visible={filteredFolders} canReorder={canReorderFolders} onOpened={() => setSearchTerm("")} />}
+        hasFolders={filteredFolders.length > 0}
+        gridRef={gridRef} loading={loading} filteredCourses={filteredCourses} handleDragStart={handleDragStart} setDraggedCourseId={setDraggedCourseId} draggedCourseId={draggedCourseId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveCourse={moveCourse} getFullCourse={getFullCourse} handlePreview={handlePreview} handleOpenModal={handleOpenModal} handleDelete={handleDelete} openNewFolderModal={openNewFolderModal}
+      />
 
       {/* Create Course Modal */}
       {isAreasEditorOpen && <SubjectAreasEditor areas={subjectAreas} onSaved={setSubjectAreas} onClose={() => setIsAreasEditorOpen(false)} />}
@@ -458,16 +405,6 @@ export default function AdminCoursesClient({
 
       {/* Create Folder Modal */}
       {isFolderModalOpen && <CourseFolderModal editingFolder={editingFolder} setIsFolderModalOpen={setIsFolderModalOpen} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleSaveFolder={handleSaveFolder} folderFormData={folderFormData} />}
-
-      {/* AI Modal */}
-      {isAiModalOpen && (
-        <AIGeneratorModal
-          type="course"
-          onGenerate={handleAiGenerate}
-          onClose={() => setIsAiModalOpen(false)}
-          defaultLevel={currentFolderLevel || undefined}
-        />
-      )}
 
       {showImportModal && (
         <ImportJsonModal
@@ -481,69 +418,6 @@ export default function AdminCoursesClient({
           templateFilename="modele_cours.json"
         />
       )}
-
-      {/* Notification Modal — replaces alert() */}
-      {notification && (
-        <NotificationModal
-          variant={notification.variant}
-          title={notification.title}
-          subtitle={notification.subtitle}
-          onAction={() => {
-            setNotification(null);
-            setIsAiModalOpen(true);
-          }}
-          onClose={() => setNotification(null)}
-        />
-      )}
-    </div>
-  );
-}
-
-// ─── Notification Modal — styled replacement for alert() ───────────────────────
-interface NotificationModalProps {
-  variant: "success" | "error";
-  title: string;
-  subtitle: string;
-  onAction: () => void;
-  onClose: () => void;
-}
-
-function NotificationModal({
-  variant,
-  title,
-  subtitle,
-  onAction,
-  onClose,
-}: NotificationModalProps) {
-  const isSuccess = variant === "success";
-  const ctaLabel = isSuccess ? "Fermer" : "Réessayer";
-
-  return (
-    <div className="fixed inset-0 z-[1060] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 modal-overlay">
-      <div className="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md overflow-hidden animate-fade-bounce relative">
-        <div className="absolute top-3 right-3 z-10">
-          <GlassCloseButton onClick={onClose} />
-        </div>
-        <div className="px-8 pt-8 pb-4 flex flex-col items-center text-center">
-          <Emblem3D kind={isSuccess ? "check" : "alert"} size={80} className="mb-4" />
-          <h3
-            className="text-2xl font-bold mb-2 font-[family-name:var(--font-display)]"
-            style={{ color: "var(--greek-blue)" }}
-          >
-            {title}
-          </h3>
-          <p className="text-gray-600 text-sm leading-relaxed">{subtitle}</p>
-        </div>
-        <div className="px-8 pb-8 pt-2 flex flex-col gap-2">
-          <GlassButton
-            onClick={onAction}
-            variant="navy"
-            fullWidth
-          >
-            {ctaLabel}
-          </GlassButton>
-        </div>
-      </div>
     </div>
   );
 }

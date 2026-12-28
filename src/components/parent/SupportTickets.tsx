@@ -46,15 +46,6 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const fetchTickets = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    const res = await fetch("/api/parent/support/tickets", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-    });
-    if (res.ok) setTickets(await res.json());
-  };
-
   const submitNewTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -77,7 +68,7 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
       setToast("Ticket envoyé. Un admin vous répondra bientôt.");
       setShowForm(false);
       setNewForm({ subject: "", message: "" });
-      fetchTickets();
+      setTickets((list) => [{ ...data, replies: [] }, ...list]);
     } else {
       setToast(`Erreur : ${data.error || "Envoi impossible"}`);
     }
@@ -105,7 +96,16 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
       body: JSON.stringify({ ticketId, message: msg }),
     });
-    if (res.ok) { setReplyText((prev) => ({ ...prev, [ticketId]: "" })); fetchTickets(); }
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setReplyText((prev) => ({ ...prev, [ticketId]: "" }));
+      setTickets((list) => list.map((t) => t.id === ticketId
+        ? { ...t, status: "En attente", updated_at: data.reply.replied_at, replies: [...(t.replies || []), data.reply] }
+        : t));
+    } else {
+      setToast(`Erreur : ${data.error || "Envoi impossible"}`);
+      setTimeout(() => setToast(null), 4000);
+    }
     setSending(null);
   };
 

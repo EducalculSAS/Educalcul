@@ -1,32 +1,4 @@
-import { mathRepairSchema, JsonSchemaContract } from "@/lib/ai/schemas";
 import katex from "katex";
-
-
-export type StructuredGenerator = (
-  userPrompt: string,
-  systemPrompt: string,
-  contract: JsonSchemaContract,
-  temperature?: number,
-  maxTokens?: number,
-  reasoning?: boolean,
-) => Promise<unknown>;
-
-
-export type StructuredMathIssue = {
-  id: string;
-  path: string;
-  latex: string;
-  error: string;
-};
-
-
-export type StructuredMathRepairReport = {
-  invalidBefore: number;
-  repairedByModel: number;
-  fallbackCount: number;
-  remainingInvalid: StructuredMathIssue[];
-};
-
 
 export const ENTITY_MAP: Record<string, string> = {
   "&lt;": "<",
@@ -36,7 +8,6 @@ export const ENTITY_MAP: Record<string, string> = {
   "&#39;": "'",
   "&nbsp;": " ",
 };
-
 
 export const UNICODE_MATH_REPLACEMENTS: Array<[RegExp, string]> = [
   [/≤/g, "\\leq "],
@@ -61,13 +32,11 @@ export const UNICODE_MATH_REPLACEMENTS: Array<[RegExp, string]> = [
   [/√\s*([A-Za-z0-9]+)/g, "\\sqrt{$1}"],
 ];
 
-
 export function asRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
 }
-
 
 export function stringValue(value: unknown, fallback = ""): string {
   if (typeof value === "string") return value;
@@ -77,7 +46,6 @@ export function stringValue(value: unknown, fallback = ""): string {
   return fallback;
 }
 
-
 export function decodeEntities(value: string): string {
   let result = value;
   for (const [entity, decoded] of Object.entries(ENTITY_MAP)) {
@@ -85,7 +53,6 @@ export function decodeEntities(value: string): string {
   }
   return result;
 }
-
 
 /** Texte strictement textuel : aucun HTML, aucun délimiteur mathématique et
  * aucune commande LaTeX ne peut rester visible à l'élève. */
@@ -125,7 +92,6 @@ export function sanitizeStructuredText(
   return text;
 }
 
-
 export function stripOuterMathDelimiters(value: string): string {
   let result = value.trim();
   let changed = true;
@@ -148,7 +114,6 @@ export function stripOuterMathDelimiters(value: string): string {
   return result;
 }
 
-
 export function balanceLatexBraces(value: string): string {
   let depth = 0;
   for (let index = 0; index < value.length; index += 1) {
@@ -162,7 +127,6 @@ export function balanceLatexBraces(value: string): string {
   }
   return depth > 0 ? `${value}${"}".repeat(depth)}` : value;
 }
-
 
 export function transformOutsideTextLikeCommands(
   latex: string,
@@ -184,7 +148,6 @@ export function transformOutsideTextLikeCommands(
   });
   return result;
 }
-
 
 export function deterministicLatexError(latex: string): string {
   if (!latex.trim()) return "Formule vide";
@@ -244,7 +207,6 @@ export function deterministicLatexError(latex: string): string {
 
   return "";
 }
-
 
 /** Normalisation volontairement limitée et déterministe. Elle ne tente pas de
  * reconstruire une phrase corrompue : le nouveau format empêche cette phrase
@@ -319,7 +281,6 @@ export function normalizeStructuredLatex(value: unknown): string {
   return balanceLatexBraces(latex);
 }
 
-
 export function isStructuredLatexValid(latex: string): boolean {
   if (deterministicLatexError(latex)) return false;
   try {
@@ -332,8 +293,6 @@ export function isStructuredLatexValid(latex: string): boolean {
     return false;
   }
 }
-
-
 
 /**
  * Repli purement textuel pour une formule qui reste invalide après la
@@ -386,223 +345,4 @@ export function mathToReadableText(value: unknown): string {
     .trim();
 
   return sanitizeStructuredText(source);
-}
-
-
-export function getKatexError(latex: string): string {
-  const deterministic = deterministicLatexError(latex);
-  if (deterministic) return deterministic;
-  try {
-    katex.renderToString(latex, {
-      throwOnError: true,
-      strict: false,
-    });
-    return "";
-  } catch (error) {
-    return error instanceof Error ? error.message : "Formule KaTeX invalide";
-  }
-}
-
-
-export type MathReference = {
-  id: string;
-  path: string;
-  getLatex: () => string;
-  setLatex: (latex: string) => void;
-  fallback: (readable: string) => void;
-};
-
-
-export function collectMathReferences(root: unknown): MathReference[] {
-  const references: MathReference[] = [];
-  let counter = 1;
-
-  const visit = (
-    value: unknown,
-    path: string,
-    parent?: Record<string, unknown> | unknown[],
-    key?: string | number,
-  ) => {
-    if (Array.isArray(value)) {
-      value.forEach((entry, index) => visit(entry, `${path}[${index}]`, value, index));
-      return;
-    }
-    const record = asRecord(value);
-    if (!record) return;
-
-    if (record.type === "math" && typeof record.latex === "string") {
-      const id = `formula-${counter++}`;
-      references.push({
-        id,
-        path,
-        getLatex: () => stringValue(record.latex),
-        setLatex: (latex) => {
-          record.latex = latex;
-        },
-        fallback: (readable) => {
-          if (Array.isArray(parent) && typeof key === "number") {
-            parent[key] = { type: "text", value: readable };
-          } else {
-            record.type = "text";
-            delete record.latex;
-            record.value = readable;
-          }
-        },
-      });
-      return;
-    }
-
-    if (record.type === "display_math" && typeof record.latex === "string") {
-      const id = `formula-${counter++}`;
-      references.push({
-        id,
-        path,
-        getLatex: () => stringValue(record.latex),
-        setLatex: (latex) => {
-          record.latex = latex;
-          delete record.fallbackText;
-        },
-        fallback: (readable) => {
-          record.type = "paragraph";
-          delete record.latex;
-          delete record.fallbackText;
-          record.content = {
-            parts: [{ type: "text", value: readable }],
-          };
-        },
-      });
-    }
-
-    for (const [childKey, childValue] of Object.entries(record)) {
-      if (childKey === "latex") continue;
-      visit(childValue, `${path}.${childKey}`, record, childKey);
-    }
-  };
-
-  visit(root, "root");
-  return references;
-}
-
-
-export function cloneJson<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
-}
-
-
-export function issueForReference(reference: MathReference): StructuredMathIssue | null {
-  const latex = normalizeStructuredLatex(reference.getLatex());
-  reference.setLatex(latex);
-  if (isStructuredLatexValid(latex)) return null;
-  return {
-    id: reference.id,
-    path: reference.path,
-    latex,
-    error: getKatexError(latex),
-  };
-}
-
-
-/**
- * Valide toutes les formules du JSON structuré. Une seule petite requête de
- * correction est faite pour les formules invalides, jamais pour le chapitre
- * entier. Une formule encore invalide est transformée en texte lisible : elle
- * ne peut donc jamais atteindre le rendu entourée de délimiteurs mathématiques.
- */
-export async function repairInvalidStructuredMath<T>(
-  input: T,
-  options: {
-    generate?: StructuredGenerator;
-    label: string;
-    enableModelRepair?: boolean;
-  },
-): Promise<{ value: T; report: StructuredMathRepairReport }> {
-  const value = cloneJson(input);
-  const references = collectMathReferences(value);
-  let issues = references
-    .map(issueForReference)
-    .filter((issue): issue is StructuredMathIssue => issue !== null);
-  const invalidBefore = issues.length;
-  let repairedByModel = 0;
-
-  if (
-    issues.length > 0 &&
-    options.generate &&
-    options.enableModelRepair !== false
-  ) {
-    const systemPrompt = `Tu es un correcteur de syntaxe LaTeX compatible KaTeX.
-Tu reçois une liste de formules isolées. Corrige uniquement leur syntaxe sans changer leur sens mathématique.
-RÈGLES :
-• Retourne uniquement {"repairs":[{"id":"formula-1","latex":"..."}]}.
-• Le champ latex ne contient aucun $, aucun HTML, aucune phrase autour.
-• Utilise l'échappement JSON normal pour les antislashs.
-• Ne supprime aucune formule et ne change aucun identifiant.
-• Si une formule contient de la prose nécessaire, place cette prose dans \\text{...}.
-• Chaque formule doit compiler avec KaTeX.`;
-    const userPrompt = `Contexte : ${sanitizeStructuredText(options.label)}
-
-FORMULES À CORRIGER :
-${JSON.stringify({ formulas: issues.map(({ id, latex, error }) => ({ id, latex, error })) })}`;
-
-    try {
-      const raw = await options.generate(
-        userPrompt,
-        systemPrompt,
-        mathRepairSchema(issues.length),
-        0,
-        Math.min(5_000, 700 + issues.length * 350),
-        false,
-      );
-      const result = asRecord(raw);
-      const repairs = Array.isArray(result?.repairs) ? result.repairs : [];
-      const byId = new Map(references.map((reference) => [reference.id, reference]));
-      for (const repair of repairs) {
-        const repairRecord = asRecord(repair);
-        if (!repairRecord) continue;
-        const id = stringValue(repairRecord.id);
-        const reference = byId.get(id);
-        if (!reference) continue;
-        const latex = normalizeStructuredLatex(repairRecord.latex);
-        if (!isStructuredLatexValid(latex)) continue;
-        reference.setLatex(latex);
-        repairedByModel += 1;
-      }
-    } catch (error) {
-      console.warn(
-        `[structured-math] Correction ciblée indisponible pour ${options.label}. Repli déterministe utilisé.`,
-        error,
-      );
-    }
-  }
-
-  issues = references
-    .map(issueForReference)
-    .filter((issue): issue is StructuredMathIssue => issue !== null);
-
-  const remainingById = new Map(issues.map((issue) => [issue.id, issue]));
-  let fallbackCount = 0;
-  for (const reference of references) {
-    const issue = remainingById.get(reference.id);
-    if (!issue) continue;
-    // Jamais de texte d'erreur montré à l'élève : à défaut de lecture propre, la formule brute débarrassée des commandes.
-    const readable =
-      sanitizeStructuredText(mathToReadableText(issue.latex)) ||
-      sanitizeStructuredText(issue.latex.replace(/\\[a-zA-Z]+/g, " ").replace(/[{}]/g, "").replace(/\s+/g, " ").trim()) ||
-      "…";
-    reference.fallback(readable);
-    fallbackCount += 1;
-  }
-
-  const remainingInvalid = collectMathReferences(value)
-    .map(issueForReference)
-    .filter((issue): issue is StructuredMathIssue => issue !== null);
-
-  return {
-    value,
-    report: {
-      invalidBefore,
-      repairedByModel,
-      fallbackCount,
-      remainingInvalid,
-    },
-  };
 }

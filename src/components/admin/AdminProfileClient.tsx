@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import Emblem3D from "@/components/Emblem3D";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import { getMyProfile } from "@/lib/updateMyProfile";
+import { profileChanged } from "@/lib/updateMyProfile";
 import { Save, Eye, Crown, X } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminTotpCard from "@/components/admin/AdminTotpCard";
@@ -32,29 +33,13 @@ export default function AdminProfileClient({ initialFormData }: {
     name_color: string;
   };
 }) {
+  const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState(initialFormData);
   const [message, setMessage] = useState<{
     text: string;
     type: "success" | "error";
   } | null>(null);
-
-  const refetchProfile = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    const data = await getMyProfile<{ first_name?: string; last_name?: string; child_username?: string; email?: string; equipped_border?: string; name_color?: string }>();
-    if (data) {
-      setFormData((prev) => ({
-        ...prev,
-        first_name: data.first_name || "",
-        last_name: data.last_name || "",
-        child_username: data.child_username || "",
-        email: data.email || session.user.email || "",
-        equipped_border: data.equipped_border || "none",
-        name_color: data.name_color || "default",
-      }));
-    }
-  };
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +70,8 @@ export default function AdminProfileClient({ initialFormData }: {
         throw new Error(result.error || "Failed to update profile");
 
       setMessage({ text: "Profil public mis à jour avec succès !", type: "success" });
-      refetchProfile();
+      profileChanged();
+      router.refresh();
     } catch (error: unknown) {
       console.error("Error updating profile:", error);
       setMessage({

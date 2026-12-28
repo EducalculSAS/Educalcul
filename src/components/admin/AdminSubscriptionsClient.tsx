@@ -1,5 +1,7 @@
 "use client";
 
+import GlassMenu from "@/components/ui/GlassMenu";
+import { useRouter } from "next/navigation";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
@@ -102,6 +104,7 @@ export default function AdminSubscriptionsClient({
   initialPricingConfig: PricingConfig;
 }) {
   const confirm = useConfirm();
+  const router = useRouter();
   const [tab, setTab] = useState<"plans" | "promos" | "parrainage">("plans");
   // Config d'affichage des tarifs (libellés + forfait sur-mesure) — éditée via l'aperçu.
   const [pricingConfig, setPricingConfig] = useState<PricingConfig>(initialPricingConfig);
@@ -133,11 +136,13 @@ export default function AdminSubscriptionsClient({
   const fetchPlans = async () => {
     const res = await fetch("/api/admin/subscriptions");
     if (res.ok) setPlans(await res.json());
+    router.refresh();
   };
 
   const fetchCodes = async () => {
     const res = await fetch("/api/admin/referral-codes");
     if (res.ok) setCodes(await res.json());
+    router.refresh();
   };
 
   const showToast = (type: "success" | "error", text: string) => {
@@ -228,7 +233,9 @@ export default function AdminSubscriptionsClient({
       showToast("success", editingPlan ? "Plan modifié, Stripe mis à jour" : "Plan créé, Stripe mis à jour");
     }
     setShowPlanModal(false);
-    fetchPlans();
+    // La fiche renvoyée s'affiche tout de suite ; la relecture complète (abonnés, ordre) suit.
+    setPlans((list) => (editingPlan ? list.map((p) => (p.id === result.id ? { ...p, ...result } : p)) : [...list, result]));
+    void fetchPlans();
   };
 
   const deletePlan = async (id: string) => {
@@ -237,7 +244,8 @@ export default function AdminSubscriptionsClient({
     const result = await res.json();
     if (!res.ok) { showToast("error", result.error); return; }
     showToast("success", "Plan supprimé");
-    fetchPlans();
+    setPlans((list) => list.filter((p) => p.id !== id));
+    void fetchPlans();
   };
 
   // ── Drag-and-drop reorder ──────────────────────────────────────────────────
@@ -252,7 +260,7 @@ export default function AdminSubscriptionsClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ order: changes.map(p => ({ id: p.id, sort_order: p.sort_order })) }),
     });
-    if (res.ok) showToast("success", "Ordre enregistré");
+    if (res.ok) { showToast("success", "Ordre enregistré"); void fetchPlans(); }
     else { showToast("error", "L'ordre n'a pas pu être enregistré."); fetchPlans(); }
   };
 
@@ -268,15 +276,6 @@ export default function AdminSubscriptionsClient({
     const [moved] = next.splice(from, 1);
     next.splice(to, 0, moved);
     await persistOrder(next);
-  };
-
-  const togglePlan = async (plan: Plan) => {
-    const res = await fetch("/api/admin/subscriptions", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: plan.id, is_active: !plan.is_active }),
-    });
-    if (res.ok) fetchPlans();
   };
 
   // ── Aperçu interactif : config sur-mesure + glisser les fiches ─────────────
@@ -296,7 +295,7 @@ export default function AdminSubscriptionsClient({
     if (!plan || plan.billing_interval === interval) return;
     setPlans(plans.map(p => p.id === plan.id ? { ...p, billing_interval: interval } : p));
     const res = await fetch("/api/admin/subscriptions", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: plan.id, billing_interval: interval }) });
-    if (res.ok) showToast("success", "Période mise à jour");
+    if (res.ok) { showToast("success", "Période mise à jour"); void fetchPlans(); }
     else { showToast("error", "La période n'a pas pu être changée."); fetchPlans(); }
   };
 
@@ -313,7 +312,7 @@ export default function AdminSubscriptionsClient({
     const results = await Promise.all(touched.map(p =>
       fetch("/api/admin/subscriptions", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id, features: { ...featuresOf(p), popular: p.id === plan.id ? turnOn : false } }) }),
     ));
-    if (results.every(r => r.ok)) showToast("success", turnOn ? "Fiche mise en avant" : "Étiquette retirée");
+    if (results.every(r => r.ok)) { showToast("success", turnOn ? "Fiche mise en avant" : "Étiquette retirée"); void fetchPlans(); }
     else { showToast("error", "L'étiquette n'a pas pu être modifiée."); fetchPlans(); }
   };
 
@@ -324,7 +323,7 @@ export default function AdminSubscriptionsClient({
     const next = !plan.is_active;
     setPlans(plans.map(p => p.id === plan.id ? { ...p, is_active: next } : p));
     const res = await fetch("/api/admin/subscriptions", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: plan.id, is_active: next }) });
-    if (res.ok) showToast("success", next ? "Formule affichée aux clients" : "Formule masquée aux clients");
+    if (res.ok) { showToast("success", next ? "Formule affichée aux clients" : "Formule masquée aux clients"); void fetchPlans(); }
     else { showToast("error", "La visibilité n'a pas pu être modifiée."); fetchPlans(); }
   };
 
@@ -367,7 +366,7 @@ export default function AdminSubscriptionsClient({
     try {
       const res = await fetch("/api/admin/pricing-config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pricingConfig) });
       const data = await res.json();
-      if (res.ok) { setPricingConfig(data); setPricingDirty(false); showToast("success", "Tarifs enregistrés"); }
+      if (res.ok) { setPricingConfig(data); setPricingDirty(false); showToast("success", "Tarifs enregistrés"); router.refresh(); }
       else showToast("error", data.error || "Échec de l'enregistrement");
     } catch { showToast("error", "Une erreur est survenue"); }
     finally { setPricingSaving(false); }
@@ -409,13 +408,25 @@ export default function AdminSubscriptionsClient({
     if (!res.ok) { showToast("error", result.error || "Erreur"); return; }
     showToast("success", editingCode ? "Code modifié" : "Code créé");
     setShowRefModal(false);
-    fetchCodes();
+    setCodes((list) => (editingCode ? list.map((c) => (c.id === result.id ? { ...c, ...result } : c)) : [result, ...list]));
+    void fetchCodes();
+  };
+
+  const toggleCode = async (code: ReferralCode) => {
+    const flip = (is_active: boolean) => setCodes((list) => list.map((c) => (c.id === code.id ? { ...c, is_active } : c)));
+    flip(!code.is_active);
+    const res = await fetch("/api/admin/referral-codes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: code.id, is_active: !code.is_active }) });
+    if (res.ok) void fetchCodes();
+    else { flip(code.is_active); showToast("error", "Le code n'a pas pu être modifié."); }
   };
 
   const deleteCode = async (id: string) => {
     if (!(await confirm("Supprimer ce code de parrainage ?"))) return;
     const res = await fetch(`/api/admin/referral-codes?id=${id}`, { method: "DELETE" });
-    if (res.ok) { showToast("success", "Code supprimé"); fetchCodes(); }
+    if (!res.ok) { showToast("error", "Le code n'a pas pu être supprimé."); return; }
+    showToast("success", "Code supprimé");
+    setCodes((list) => list.filter((c) => c.id !== id));
+    void fetchCodes();
   };
 
   const copyCode = async (code: string) => {
@@ -640,15 +651,14 @@ export default function AdminSubscriptionsClient({
                         )}
                       </GlassChoice>
                       <div className="flex items-center gap-1">
-                        <GlassIconButton
-                          icon={Power}
-                          color={plan.is_active ? "orange" : "green"}
-                          size="sm"
-                          onClick={() => togglePlan(plan)}
-                          aria-label={plan.is_active ? "Désactiver" : "Activer"}
+                        <GlassMenu
+                          label={`Actions de la formule ${plan.name}`}
+                          items={[
+                            { label: "Modifier", icon: Edit, onSelect: () => openPlanModal(plan) },
+                            { label: plan.is_active ? "Désactiver" : "Activer", icon: Power, onSelect: () => previewToggleVisible(plan.id) },
+                            { label: "Supprimer", icon: Trash2, onSelect: () => deletePlan(plan.id), danger: true },
+                          ]}
                         />
-                        <GlassIconButton icon={Edit} color="navy" size="sm" onClick={() => openPlanModal(plan)} aria-label="Modifier le plan" />
-                        <GlassIconButton icon={Trash2} color="red" size="sm" onClick={() => deletePlan(plan.id)} aria-label="Supprimer le plan" />
                       </div>
                     </div>
                   </div>
@@ -837,10 +847,7 @@ export default function AdminSubscriptionsClient({
                             icon={Power}
                             color={c.is_active ? "orange" : "green"}
                             size="sm"
-                            onClick={async () => {
-                              await fetch("/api/admin/referral-codes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: c.id, is_active: !c.is_active }) });
-                              fetchCodes();
-                            }}
+                            onClick={() => toggleCode(c)}
                             aria-label={c.is_active ? "Suspendre" : "Réactiver"}
                           />
                         </div>

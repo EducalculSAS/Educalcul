@@ -2,26 +2,21 @@
 
 import { compareDisplayOrder } from "@/lib/contentOrder";
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { type ContentFolder } from "@/lib/contentFoldersClient";
 import DifficultyBadge from "@/components/DifficultyBadge";
-import type { ExerciseGenParams } from "@/components/admin/ExerciseGeneratorModal";
-import TrashButton from "@/components/admin/TrashButton";
-import type { ExerciseFromPhotoParams } from "@/components/admin/ExerciseFromPhotoModal";
-import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
 import { Page } from "@/components/admin/ExerciseBuilder";
 import { ExamSubjectContext } from "@/components/admin/builder/examSubjectContext";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminBreadcrumbs from "@/components/admin/AdminBreadcrumbs";
-import GlassButton from "@/components/ui/GlassButton";
-import { Plus, GraduationCap, Camera, Layers } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { getLevelCycle } from "@/lib/constants";
 import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { EXERCISE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
 import { errMessage } from "@/lib/safeError";
-import ContentAiError from "@/components/admin/content/ContentAiError";
+import ContentHeaderActions from "@/components/admin/content/ContentHeaderActions";
+import FolderCards from "@/components/admin/content/FolderCards";
 import ContentFiltersBar from "@/components/admin/content/ContentFiltersBar";
-import { NewFolderButton, AiGenerateButton, ImportJsonButton } from "@/components/admin/content/ContentHeaderButtons";
 import { EXERCISES_KIND } from "@/components/admin/content/contentKinds";
 import { hasNameConflict, nameConflictMessage } from "@/components/admin/content/nameConflict";
 import { getStatusBadge } from "@/components/admin/content/statusBadge";
@@ -33,10 +28,7 @@ import { useItemOrder } from "@/components/admin/content/useItemOrder";
 
 import ExerciseGrid from "@/components/admin/ExerciseGrid";
 
-// Fenêtres d'édition et de génération chargées à l'ouverture : la liste s'affiche sans attendre leur code.
-const ExerciseGeneratorModal = dynamic(() => import("@/components/admin/ExerciseGeneratorModal"), { ssr: false });
-const ExerciseBatchModal = dynamic(() => import("@/components/admin/ExerciseBatchModal"), { ssr: false });
-const ExerciseFromPhotoModal = dynamic(() => import("@/components/admin/ExerciseFromPhotoModal"), { ssr: false });
+// Fenêtres d'édition chargées à l'ouverture : la liste s'affiche sans attendre leur code.
 const ImportJsonModal = dynamic(() => import("@/components/admin/ImportJsonModal"), { ssr: false });
 const ExerciseEditorModal = dynamic(() => import("@/components/admin/ExerciseEditorModal"), { ssr: false });
 const ExerciseFolderModal = dynamic(() => import("@/components/admin/ExerciseFolderModal"), { ssr: false });
@@ -118,31 +110,27 @@ export default function AdminExercisesClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [courseFilter, setCourseFilter] = useState<string>("all");
-  const [difficultyFilter, setDifficultyFilter] = useState<string>("all");
   const [cycleFilter, setCycleFilter] = useState<string>("all");
 
   // Dossiers (navigation, fil d'Ariane, fenêtre de dossier), exercices du dossier affiché, actions sur les dossiers
   const folderState = useContentFolders(EXERCISES_KIND, { initialFolderId, initialAllFolders });
   const {
-    currentFolderId, setCurrentFolderId, setAllFolders, folders, breadcrumbs, subfolderCounts, currentFolderLevel,
+    currentFolderId, setCurrentFolderId, setAllFolders, folders, breadcrumbs, currentFolderLevel,
     setIsFolderModalOpen, isFolderModalOpen, editingFolder, setEditingFolder, folderFormData, setFolderFormData,
     openNewFolderModal,
   } = folderState;
-  const { items: exercises, setItems: setExercises, loading, reload, getFullItem: getFullExercise, trashItem } = useContentList<Exercise>(EXERCISES_KIND, {
+  const list = useContentList<Exercise>(EXERCISES_KIND, {
     initialItems,
     currentFolderId,
     setAllFolders,
     apiFilters: { status: statusFilter, course_id: courseFilter },
-    cacheKeyParts: [statusFilter, courseFilter, difficultyFilter],
-    postFilter: (items) => (difficultyFilter !== "all" ? items.filter((ex) => ex.difficulty_level === difficultyFilter) : items),
-    skipFirstFetch: statusFilter === "all" && courseFilter === "all" && difficultyFilter === "all",
-    filterDeps: [statusFilter, courseFilter, difficultyFilter],
+    cacheKeyParts: [statusFilter, courseFilter],
+    skipFirstFetch: statusFilter === "all" && courseFilter === "all",
+    filterDeps: [statusFilter, courseFilter],
   });
-  const {
-    setDraggedItemId: setDraggedExerciseId, dragOverFolderId,
-    handleSaveFolder, handleDeleteFolder, moveFolder,
-    handleDragStart, handleFolderDragStart, handleDragOver, handleDragLeave, handleDrop, handleBreadcrumbDrop,
-  } = useContentFolderActions(EXERCISES_KIND, folderState, exercises, () => reload());
+  const { items: exercises, setItems: setExercises, loading, reload, showSaved, getFullItem: getFullExercise, trashItem } = list;
+  const folderActions = useContentFolderActions(EXERCISES_KIND, folderState, list);
+  const { setDraggedItemId: setDraggedExerciseId, handleDragStart, handleSaveFolder, handleBreadcrumbDrop } = folderActions;
   const moveItem = useItemOrder(EXERCISES_KIND, { items: exercises, setItems: setExercises, compare: compareDisplayOrder, orderField: "display_order" });
 
 
@@ -194,7 +182,7 @@ export default function AdminExercisesClient({
       const data = await importFromJSONFile(file);
       if (data._type && data._type !== "exercise") { alert("Ce fichier n'est pas un exercice."); return; }
       let compiledContent = ((data.content_json as Page[] | undefined) || []) as Page[];
-      // Un import CRÉE toujours un nouvel exercice. L'identifiant d'un fichier (export d'un exercice existant) n'est jamais repris :
+      // Un import CRÉE toujours un nouvel exercice. L'identifiant d'un fichier (copie d'un exercice existant) n'est jamais repris :
       // avant, il faisait écraser l'exercice d'origine à l'enregistrement.
       const notices = importIdNotice(data.id, "exercice");
       try {
@@ -236,47 +224,6 @@ export default function AdminExercisesClient({
     } catch (err: unknown) { alert(errMessage(err)); }
   };
 
-  // AI Generation state
-  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
-  const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
-  const [isBatchOpen, setIsBatchOpen] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const { startGeneration, generations, minimize } = useContentGenerations();
-  const generationsRef = useRef(generations);
-  generationsRef.current = generations;
-
-  // Lot de photos : lance la génération puis attend qu'elle se termine (une seule à la fois : le plan gratuit
-  // de Mistral refuse les appels en rafale). Renvoie un message d'erreur, ou null si l'exercice est créé.
-  const generateAndWait = async (params: ExerciseFromPhotoParams): Promise<string | null> => {
-    const id = await startGeneration("exercise", {
-      exerciseType: params.exerciseType,
-      blockType: params.blockType,
-      linkedCourseId: null,
-      subject: params.subject,
-      level: currentFolderLevel || params.level || "6eme",
-      difficulty: params.difficulty,
-      questionCount: params.questionCount,
-      subjectArea: params.subjectArea,
-      instructions: params.instructions,
-      folder_id: currentFolderId || null,
-      sourceExercise: params.sourceExercise,
-      sourceQuestionCount: params.sourceQuestionCount,
-      sourceFigureDescription: params.sourceFigureDescription,
-      copyMode: params.copyMode,
-      sourceFigures: params.sourceFigures,
-    });
-    if (!id) return "Impossible de démarrer la génération.";
-    minimize();
-    for (let waited = 0; waited < 20 * 60_000; waited += 1_500) {
-      await new Promise((resolve) => setTimeout(resolve, 1_500));
-      const g = generationsRef.current.find((x) => x.id === id);
-      if (!g) return "Génération retirée de la liste.";
-      if (g.status === "done") return null;
-      if (g.status === "error") return g.error || "Erreur de génération.";
-      if (g.status === "cancelled") return "Génération annulée.";
-    }
-    return "Délai dépassé.";
-  };
   useEffect(() => {
     fetchInitialData();
   }, []);
@@ -352,7 +299,7 @@ export default function AdminExercisesClient({
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || "Duplication impossible.");
-      reload(true);
+      showSaved(result.exercise);
     } catch (err: unknown) {
       alert(errMessage(err));
     }
@@ -384,51 +331,6 @@ export default function AdminExercisesClient({
     });
   };
 
-
-  // Génération en arrière-plan (même architecture que les cours) : ferme le
-  // formulaire immédiatement et laisse le widget global (haut à droite)
-  // suivre la progression — plus d'étape de validation manuelle, l'exercice
-  // final s'enregistre directement en brouillon.
-  const handleAiGenerate = (params: ExerciseGenParams) => {
-    setIsAiModalOpen(false);
-    startGeneration("exercise", {
-      exerciseType: params.exerciseType,
-      blockType: params.blockType,
-      linkedCourseId: params.linkedCourseId || null,
-      subject: params.subject,
-      level: currentFolderLevel || params.level || "6eme",
-      difficulty: params.difficulty,
-      questionCount: params.questionCount,
-      subjectArea: params.subjectArea,
-      instructions: params.instructions,
-      folder_id: currentFolderId || null,
-    }).then((id) => {
-      if (!id) setAiError("Impossible de démarrer la génération. Réessaie.");
-    });
-  };
-
-  const handlePhotoGenerate = (params: ExerciseFromPhotoParams) => {
-    setIsPhotoModalOpen(false);
-    startGeneration("exercise", {
-      exerciseType: params.exerciseType,
-      blockType: params.blockType,
-      linkedCourseId: null,
-      subject: params.subject,
-      level: currentFolderLevel || params.level || "6eme",
-      difficulty: params.difficulty,
-      questionCount: params.questionCount,
-      subjectArea: params.subjectArea,
-      instructions: params.instructions,
-      folder_id: currentFolderId || null,
-      sourceExercise: params.sourceExercise,
-      sourceQuestionCount: params.sourceQuestionCount,
-      sourceFigureDescription: params.sourceFigureDescription,
-      copyMode: params.copyMode,
-      sourceFigures: params.sourceFigures,
-    }).then((id) => {
-      if (!id) setAiError("Impossible de démarrer la génération. Réessaie.");
-    });
-  };
 
   // Une ancienne version a été remise depuis l'historique : ce que l'éditeur affichait n'est plus le contenu enregistré.
   const handleVersionRestored = () => {
@@ -485,7 +387,7 @@ export default function AdminExercisesClient({
         throw new Error(result.error || "Une erreur est survenue");
 
       setIsModalOpen(false);
-      reload();
+      showSaved(result.exercise);
       resetForm();
     } catch (error: unknown) {
       const errorMessage =
@@ -564,7 +466,7 @@ export default function AdminExercisesClient({
   ).sort(compareDisplayOrder);
 
   // Ordre des exercices et des dossiers réglé avec les flèches : seulement sans recherche ni filtre.
-  const canReorder = !searchQuery && cycleFilter === "all" && statusFilter === "all" && courseFilter === "all" && difficultyFilter === "all";
+  const canReorder = !searchQuery && cycleFilter === "all" && statusFilter === "all" && courseFilter === "all";
   const canReorderFolders = !searchQuery && cycleFilter === "all";
 
   // Les dossiers racine portent le niveau scolaire (`grade_level`) : c'est là
@@ -585,24 +487,14 @@ export default function AdminExercisesClient({
         title="Gestion des exercices"
         subtitle="Gérez les exercices et leur contenu"
         actions={
-          <>
-            <NewFolderButton onClick={openNewFolderModal} />
-            <AiGenerateButton onClick={() => setIsAiModalOpen(true)} />
-            <GlassButton size="sm" variant="navy" onClick={() => setIsBatchOpen(true)}>
-              <Layers size={18} />
-              Générer par lots
-            </GlassButton>
-            <GlassButton size="sm" variant="navy" onClick={() => setIsPhotoModalOpen(true)}>
-              <Camera size={18} />
-              Depuis une photo
-            </GlassButton>
-            <ImportJsonButton onClick={() => setShowImportModal(true)} />
-            <TrashButton area="exercises" onRestored={() => reload(true)} />
-            <GlassButton size="sm" variant="navy" onClick={() => { fetchInitialData(); resetForm(); setIsModalOpen(true); }}>
-              <Plus size={18} />
-              Nouvel exercice
-            </GlassButton>
-          </>
+          <ContentHeaderActions
+            area="exercises"
+            itemLabel="Exercice"
+            onNewItem={() => { fetchInitialData(); resetForm(); setIsModalOpen(true); }}
+            onNewFolder={openNewFolderModal}
+            onImport={() => setShowImportModal(true)}
+            onRestored={reload}
+          />
         }
       />
 
@@ -625,44 +517,19 @@ export default function AdminExercisesClient({
         onStatusChange={setStatusFilter}
         cycleFilter={cycleFilter}
         onCycleChange={setCycleFilter}
-        difficulty={{ value: difficultyFilter, onChange: setDifficultyFilter }}
         course={{ value: courseFilter, onChange: setCourseFilter, courses }}
       />
 
 
       {/* Exercises Grid */}
-      <ExerciseGrid loading={loading} filteredFolders={filteredFolders} handleFolderDragStart={handleFolderDragStart} handleDragOver={handleDragOver} handleDragLeave={handleDragLeave} handleDrop={handleDrop} setCurrentFolderId={setCurrentFolderId} setSearchQuery={setSearchQuery} dragOverFolderId={dragOverFolderId} canReorderFolders={canReorderFolders} folders={folders} moveFolder={moveFolder} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} setIsFolderModalOpen={setIsFolderModalOpen} handleDeleteFolder={handleDeleteFolder} currentFolderId={currentFolderId} subfolderCounts={subfolderCounts} filteredExercises={filteredExercises} handleDragStart={handleDragStart} setDraggedExerciseId={setDraggedExerciseId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveItem={moveItem} getDifficultyBadge={getDifficultyBadge} getFullExercise={getFullExercise} handlePreview={handlePreview} openEditModal={openEditModal} duplicateExercise={duplicateExercise} handleDelete={handleDelete} />
+      <ExerciseGrid
+        folderCards={<FolderCards kind={EXERCISES_KIND} state={folderState} list={list} actions={folderActions} visible={filteredFolders} canReorder={canReorderFolders} onOpened={() => setSearchQuery("")} />}
+        hasFolders={filteredFolders.length > 0}
+        loading={loading} filteredExercises={filteredExercises} handleDragStart={handleDragStart} setDraggedExerciseId={setDraggedExerciseId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveItem={moveItem} getDifficultyBadge={getDifficultyBadge} getFullExercise={getFullExercise} handlePreview={handlePreview} openEditModal={openEditModal} duplicateExercise={duplicateExercise} handleDelete={handleDelete}
+      />
 
       {/* Folder Creation/Edit Modal */}
       {isFolderModalOpen && <ExerciseFolderModal editingFolder={editingFolder} setIsFolderModalOpen={setIsFolderModalOpen} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleSaveFolder={handleSaveFolder} folderFormData={folderFormData} />}
-
-      {/* Inline AI error */}
-      {aiError && <ContentAiError message={aiError} onClose={() => setAiError(null)} />}
-
-
-      {/* Modal AI Generator */}
-      {isBatchOpen && (
-        <ExerciseBatchModal
-          onClose={() => { setIsBatchOpen(false); reload(true); }}
-          defaultLevel={currentFolderLevel || "3eme"}
-        />
-      )}
-      {isAiModalOpen && (
-        <ExerciseGeneratorModal
-          onGenerate={handleAiGenerate}
-          onClose={() => setIsAiModalOpen(false)}
-          defaultLevel={currentFolderLevel || undefined}
-        />
-      )}
-
-      {isPhotoModalOpen && (
-        <ExerciseFromPhotoModal
-          onGenerate={handlePhotoGenerate}
-          onGenerateBatch={generateAndWait}
-          onClose={() => setIsPhotoModalOpen(false)}
-          defaultLevel={currentFolderLevel || undefined}
-        />
-      )}
 
       {/* Modal Création/Édition - Full Screen */}
       {isModalOpen && <ExamSubjectContext.Provider value={examSubject}><ExerciseEditorModal editingExercise={editingExercise} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} courses={courses} folders={folders} uploading={uploading} handleFileUpload={handleFileUpload} currentFolderLevel={currentFolderLevel} isSubmitting={isSubmitting} onVersionRestored={handleVersionRestored} /></ExamSubjectContext.Provider>}

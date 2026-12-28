@@ -63,16 +63,11 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
       if (!user) return;
       const u = await getMyProfile<{ first_name?: string; last_name?: string; email?: string }>();
       setUserInfo({ ...u, authId: user.id, email: u?.email || user.email });
-      fetchTickets(user.id);
+      const res = await fetch(`/api/support?userId=${user.id}`);
+      if (res.ok) setTickets(await res.json());
+      setLoading(false);
     })();
   }, []);
-
-  async function fetchTickets(userId: string) {
-    setLoading(true);
-    const res = await fetch(`/api/support?userId=${userId}`);
-    if (res.ok) setTickets(await res.json());
-    setLoading(false);
-  }
 
   const submitTicket = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,7 +90,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
       setTimeout(() => setToast(null), 4000);
       setShowForm(false);
       setForm({ subject: "", message: "" });
-      fetchTickets(userInfo.authId);
+      setTickets((list) => [{ ...data, replies: [] }, ...list]);
     } else {
       setToast(`Erreur : ${data.error || "Envoi impossible"}`);
       setTimeout(() => setToast(null), 5000);
@@ -114,7 +109,16 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
       body: JSON.stringify({ ticketId, message: msg }),
     });
-    if (res.ok) { setReplyText(prev => ({ ...prev, [ticketId]: "" })); fetchTickets(userInfo.authId); }
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setReplyText(prev => ({ ...prev, [ticketId]: "" }));
+      setTickets((list) => list.map((t) => t.id === ticketId
+        ? { ...t, status: "En attente", replies: [...(t.replies || []), data.reply] }
+        : t));
+    } else {
+      setToast(`Erreur : ${data.error || "Envoi impossible"}`);
+      setTimeout(() => setToast(null), 5000);
+    }
     setSending(null);
   };
 

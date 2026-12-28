@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, Plus, RotateCcw, Trash2, Save, Keyboard as KeyboardIcon, Loader2, X } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -44,6 +45,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
   const [notice, setNotice] = useState<string | null>(null);
   const [previewVisible, setPreviewVisible] = useState(true);
   const confirm = useConfirm();
+  const router = useRouter();
   const [copySourceId, setCopySourceId] = useState<number | null>(null);
   const [copyTabId, setCopyTabId] = useState<string>("");
 
@@ -203,6 +205,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Échec");
       setNotice("Clavier enregistré.");
+      router.refresh();
     } catch (e: unknown) {
       setNotice(`Erreur : ${errMessage(e) || e}`);
     } finally {

@@ -3,36 +3,19 @@
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { quizThumbnailSrc } from "@/lib/quizThumbnail";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
-import FolderEmblem from "@/components/child/FolderEmblem";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
-import { FOLDER_COLORS } from "@/components/admin/folderStyle";
-import GlassIconButton from "@/components/ui/GlassIconButton";
-import { ArrowLeft, ArrowRight, Edit, Trash2, ArrowUp, ArrowDown, BookOpen, Clock, Eye, Download } from "lucide-react";
+import { BookOpen, Clock } from "lucide-react";
+import ContentCardMenu from "@/components/admin/content/ContentCardMenu";
 import { formatDateFr } from "@/lib/formatDate";
 import { openPreviewLoadingWindow } from "@/lib/openPreviewWindow";
-import { exportAsJSON } from "@/lib/jsonIO";
-import { type Quiz, type QuizFolder } from "@/components/admin/AdminQuizzesClient";
+import { type Quiz } from "@/components/admin/AdminQuizzesClient";
 
 type QuizGridProps = {
   loading: boolean;
-  filteredFolders: QuizFolder[];
-  handleFolderDragStart: (e: React.DragEvent, folderId: number) => void;
-  handleDragOver: (e: React.DragEvent, folderId: number) => void;
-  handleDragLeave: () => void;
-  handleDrop: (e: React.DragEvent, targetFolderId: number) => Promise<void>;
-  setCurrentFolderId: React.Dispatch<React.SetStateAction<number | null>>;
-  setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
-  dragOverFolderId: number | null;
-  canReorderFolders: boolean;
-  folders: QuizFolder[];
-  moveFolder: (folderId: number, direction: -1 | 1) => Promise<void>;
-  setEditingFolder: React.Dispatch<React.SetStateAction<QuizFolder | null>>;
-  setFolderFormData: React.Dispatch<React.SetStateAction<{ name: string; status: 'published' | 'draft' | 'archived'; color: string; grade_level: string; icon: string; }>>;
-  setIsFolderModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  handleDeleteFolder: (folder: QuizFolder) => Promise<void>;
-  currentFolderId: number | null;
-  subfolderCounts: Map<number, number>;
+  /** Cartes des sous-dossiers (FolderCards), affichées avant les contenus. */
+  folderCards: React.ReactNode;
+  hasFolders: boolean;
   filteredQuizzes: Quiz[];
   handleDragStart: (e: React.DragEvent, quizId: string) => void;
   setDraggedQuizId: React.Dispatch<React.SetStateAction<string | null>>;
@@ -47,7 +30,14 @@ type QuizGridProps = {
 };
 
 export default function QuizGrid(props: QuizGridProps) {
-  const { loading, filteredFolders, handleFolderDragStart, handleDragOver, handleDragLeave, handleDrop, setCurrentFolderId, setSearchQuery, dragOverFolderId, canReorderFolders, folders, moveFolder, setEditingFolder, setFolderFormData, setIsFolderModalOpen, handleDeleteFolder, currentFolderId, subfolderCounts, filteredQuizzes, handleDragStart, setDraggedQuizId, draggedQuizId, getStatusBadge, canReorder, moveItem, getFullQuiz, handlePreview, handleOpenModal, handleDelete } = props;
+  const { loading, folderCards, hasFolders, filteredQuizzes, handleDragStart, setDraggedQuizId, draggedQuizId, getStatusBadge, canReorder, moveItem, getFullQuiz, handlePreview, handleOpenModal, handleDelete } = props;
+
+  const preview = (quiz: Quiz) => {
+    // Onglet ouvert AVANT d'attendre le contenu : voir openContentPreview.
+    const win = openPreviewLoadingWindow();
+    void getFullQuiz(quiz).then((full) => handlePreview(full, win));
+  };
+  const edit = async (quiz: Quiz) => handleOpenModal(await getFullQuiz(quiz));
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
     {/* Indicateur seulement si l'attente dure (appear-late : 400 ms) ; les
@@ -59,128 +49,22 @@ export default function QuizGrid(props: QuizGridProps) {
     )}
     {(
       <>
-        {/* Folders */}
-        {filteredFolders.map((folder) => {
-          return (
-          <div
-            key={`folder-${folder.id}`}
-            draggable
-            onDragStart={(e) => handleFolderDragStart(e, folder.id)}
-            onDragOver={(e) => handleDragOver(e, folder.id)}
-            onDragLeave={handleDragLeave}
-            onDrop={(e) => handleDrop(e, folder.id)}
-            onClick={() => { setCurrentFolderId(folder.id); setSearchQuery(""); }}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setCurrentFolderId(folder.id);
-                setSearchQuery("");
-              }
-            }}
-            className={`bg-white rounded-2xl p-6 shadow-sm border transition-all group cursor-pointer relative overflow-hidden flex flex-col items-center justify-center text-center max-sm:pt-14 sm:aspect-[4/3]
-              ${
-                dragOverFolderId === folder.id
-                  ? "border-[var(--greek-blue)] ring-2 ring-[var(--greek-blue)]/20 bg-blue-50"
-                  : "border-[rgba(197,161,72,0.25)] hover:shadow-lg hover:-translate-y-1"
-              }`}
-          >
-            <div
-              className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity flex gap-1 z-10"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {canReorderFolders && folders.length > 1 && (
-                <>
-                  <GlassIconButton
-                    icon={ArrowLeft}
-                    size="sm"
-                    color="navy"
-                    disabled={folders[0]?.id === folder.id}
-                    onClick={() => void moveFolder(folder.id, -1)}
-                    aria-label={`Avancer « ${folder.name} » dans l'ordre`}
-                  />
-                  <GlassIconButton
-                    icon={ArrowRight}
-                    size="sm"
-                    color="navy"
-                    disabled={folders[folders.length - 1]?.id === folder.id}
-                    onClick={() => void moveFolder(folder.id, 1)}
-                    aria-label={`Reculer « ${folder.name} » dans l'ordre`}
-                  />
-                </>
-              )}
-              <GlassIconButton
-                icon={Edit}
-                size="sm"
-                color="navy"
-                onClick={() => {
-                  setEditingFolder(folder);
-                  setFolderFormData({
-                    name: folder.name,
-                    status: folder.status,
-                    color: folder.color || FOLDER_COLORS[0],
-                    grade_level: folder.grade_level || "6eme",
-                    icon: folder.icon || "",
-                  });
-                  setIsFolderModalOpen(true);
-                }}
-                aria-label="Modifier le dossier"
-              />
-              {!folder.is_system && (
-                <GlassIconButton
-                  icon={Trash2}
-                  size="sm"
-                  color="red"
-                  onClick={() => {
-                    handleDeleteFolder(folder);
-                  }}
-                  aria-label="Supprimer le dossier"
-                />
-              )}
-            </div>
-  
-            <FolderEmblem icon={folder.icon} color={folder.color} size={56} />
-            <h3 className="font-bold text-gray-800 text-lg mb-1 line-clamp-2 w-full px-2">
-              {folder.name}
-            </h3>
-            {!folder.is_system && (
-              <p className="text-xs text-gray-400 font-medium">
-                {folder.status === "published"
-                  ? "Publié"
-                  : folder.status === "archived"
-                  ? "Archivé"
-                  : "Brouillon"}
-              </p>
-            )}
-            {(() => {
-              const subCount = currentFolderId === null ? 0 : (subfolderCounts.get(folder.id) ?? 0);
-              const itemCount = ((folder as { item_count?: number }).item_count ?? 0);
-              if (subCount === 0 && itemCount === 0) return null;
-              const parts = [];
-              if (subCount > 0) parts.push(`${subCount} dossier${subCount > 1 ? "s" : ""}`);
-              if (itemCount > 0) parts.push(`${itemCount} quiz`);
-              return (
-                <p className="text-xs text-gray-400 mt-1">{parts.join(" · ")}</p>
-              );
-            })()}
-          </div>
-          );
-        })}
-  
+        {folderCards}
+
         {filteredQuizzes.map((quiz) => (
           <div
             key={quiz.id}
             draggable
+            onClick={() => void edit(quiz)}
             onDragStart={(e) => handleDragStart(e, quiz.id)}
             onDragEnd={() => setDraggedQuizId(null)}
-            className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden transition-shadow group cursor-move ${
+            className={`bg-white rounded-xl shadow-sm border-2 relative transition-shadow has-[[role=menu]]:z-30 cursor-pointer ${
               draggedQuizId === quiz.id
                 ? "border-[var(--greek-blue)] opacity-50 border-dashed"
                 : `${difficultyBorderClass(quiz.difficulty_level)} hover:shadow-md`
             }`}
           >
-            <div className="relative h-40 bg-gray-100">
+            <div className="relative h-40 bg-gray-100 rounded-t-[10px] overflow-hidden">
               {quiz.thumbnail_filename ? (
                 <img
                   src={quizThumbnailSrc(quiz.thumbnail_filename)}
@@ -201,26 +85,6 @@ export default function QuizGrid(props: QuizGridProps) {
               <div className="absolute top-2 right-2">
                 {getStatusBadge(quiz.status)}
               </div>
-              {canReorder && filteredQuizzes.length > 1 && (
-                <div className="absolute top-2 left-2 flex gap-1">
-                  <GlassIconButton
-                    icon={ArrowUp}
-                    size="sm"
-                    color="navy"
-                    disabled={filteredQuizzes[0]?.id === quiz.id}
-                    onClick={() => void moveItem(quiz.id, -1)}
-                    aria-label={`Avancer « ${quiz.title} » dans l'ordre du dossier`}
-                  />
-                  <GlassIconButton
-                    icon={ArrowDown}
-                    size="sm"
-                    color="navy"
-                    disabled={filteredQuizzes[filteredQuizzes.length - 1]?.id === quiz.id}
-                    onClick={() => void moveItem(quiz.id, 1)}
-                    aria-label={`Reculer « ${quiz.title} » dans l'ordre du dossier`}
-                  />
-                </div>
-              )}
             </div>
   
             <div className="p-4">
@@ -252,51 +116,23 @@ export default function QuizGrid(props: QuizGridProps) {
                 <span className="text-xs text-gray-400">
                   {formatDateFr(quiz.created_at)}
                 </span>
-                <div className="flex gap-1">
-                  <GlassIconButton
-                    icon={Eye}
-                    size="sm"
-                    color="navy"
-                    onClick={() => {
-                      const win = openPreviewLoadingWindow();
-                      void (async () => {
-                        const full = await getFullQuiz(quiz);
-                        await handlePreview(full, win);
-                      })();
-                    }}
-                    aria-label="Prévisualiser le quiz"
-                  />
-                  <GlassIconButton
-                    icon={Edit}
-                    size="sm"
-                    color="navy"
-                    onClick={async () => handleOpenModal(await getFullQuiz(quiz))}
-                    aria-label="Modifier le quiz"
-                  />
-                  <GlassIconButton
-                    icon={Download}
-                    size="sm"
-                    color="gold"
-                    onClick={async () => {
-                      const full = await getFullQuiz(quiz);
-                      exportAsJSON(full, "quiz", full.title);
-                    }}
-                    aria-label="Exporter le quiz en JSON"
-                  />
-                  <GlassIconButton
-                    icon={Trash2}
-                    size="sm"
-                    color="red"
-                    onClick={() => handleDelete(quiz.id)}
-                    aria-label="Supprimer le quiz"
-                  />
-                </div>
+                <ContentCardMenu
+                  title={quiz.title}
+                  onPreview={() => preview(quiz)}
+                  onEdit={() => void edit(quiz)}
+                  onDelete={() => void handleDelete(quiz.id)}
+                  order={canReorder && filteredQuizzes.length > 1 ? {
+                    isFirst: filteredQuizzes[0]?.id === quiz.id,
+                    isLast: filteredQuizzes[filteredQuizzes.length - 1]?.id === quiz.id,
+                    move: (direction) => void moveItem(quiz.id, direction),
+                  } : undefined}
+                />
               </div>
             </div>
           </div>
         ))}
   
-        {!loading && filteredQuizzes.length === 0 && filteredFolders.length === 0 && (
+        {!loading && filteredQuizzes.length === 0 && !hasFolders && (
           <div className="col-span-full text-center py-12 text-gray-500">
             Aucun contenu dans ce dossier
           </div>

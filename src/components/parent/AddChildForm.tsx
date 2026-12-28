@@ -87,6 +87,7 @@ export default function AddChildForm() {
       setSuccess(`L'enfant ${formData.firstName} a été ajouté avec succès !`);
       setFormData({ firstName: "", lastName: "", email: "", username: "", password: "", passwordConfirm: "", gradeLevel: "cp", avatar: "avatar1.png" });
 
+      router.refresh();
       setTimeout(() => {
         router.push("/parent/children");
       }, 1500);

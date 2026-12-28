@@ -4,10 +4,8 @@
 import { useState, useEffect, useRef, useContext } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
-import { Plus, Sparkles, ListPlus, ShieldCheck } from "lucide-react";
+import { Plus, ListPlus, ShieldCheck } from "lucide-react";
 
-import AISectionEditModal from "./AISectionEditModal";
-import AIAddExerciseModal from "./AIAddExerciseModal";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSwitch from "@/components/ui/GlassSwitch";
 import Emblem3D from "@/components/Emblem3D";
@@ -166,13 +164,11 @@ interface ExerciseBuilderProps {
   onChange: (content: Page[]) => void;
   onMetadataChange?: (metadata: ContentMetadata) => void;
   /** Niveau scolaire de l'exercice, déjà choisi plus haut dans le formulaire. */
-  level?: string;
 }
 
 export default function ExerciseBuilder({
   initialContent,
   onChange,
-  level,
 }: ExerciseBuilderProps) {
   const confirm = useConfirm();
   const examSubject = useContext(ExamSubjectContext);
@@ -300,43 +296,12 @@ export default function ExerciseBuilder({
     setTimeout(() => document.getElementById(`block-${blockId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
   };
 
-  // AI Edit State
-  const [isAiAddModalOpen, setIsAiAddModalOpen] = useState(false);
-  const [aiEditTarget, setAiEditTarget] = useState<
-    | { scope: "page"; pageId: string }
-    | { scope: "block"; pageId: string; blockId: string }
-    | null
-  >(null);
-  const effectiveLevel = level || "6eme";
   const contentRef = useRef<HTMLDivElement>(null);
-
-  // Insertion d'un élément à une position ("start" | "end" | id existant).
-  const insertAt = <T extends { id: string }>(arr: T[], item: T, position: string): T[] => {
-    const copy = [...arr];
-    if (position === "start") copy.unshift(item);
-    else if (position === "end") copy.push(item);
-    else {
-      const i = copy.findIndex((x) => x.id === position);
-      if (i >= 0) copy.splice(i + 1, 0, item);
-      else copy.push(item);
-    }
-    return copy;
-  };
-
-  const addPageFromAI = (page: Page, position: string) => {
-    setPages((prev) => insertAt(prev, page, position));
-    setExpandedPages((prev) => new Set(prev).add(page.id));
-  };
-
-  const addBlockFromAI = (block: Block, pageId: string, position: string) => {
-    setPages((prev) => prev.map((p) => (p.id === pageId ? { ...p, blocks: insertAt(p.blocks, block, position) } : p)));
-    setExpandedPages((prev) => new Set(prev).add(pageId));
-  };
 
   // Formules $…$ rendues en place (voir useKatexIn : plus d'appel différé sur un élément déjà démonté).
   useKatexIn(contentRef, [pages]);
 
-  // Sync state with props when initialContent changes (e.g. from parent AI generation)
+  // Sync state with props when initialContent changes 
   useEffect(() => {
     if (
       initialContent &&
@@ -553,10 +518,6 @@ export default function ExerciseBuilder({
             <ShieldCheck size={16} />
             Vérifier
           </GlassButton>
-          <GlassButton size="sm" variant="navy" onClick={() => setIsAiAddModalOpen(true)}>
-            <Sparkles size={16} />
-            Ajouter avec l&apos;IA
-          </GlassButton>
           <GlassButton size="sm" variant="navy" onClick={addPage}>
             <Plus size={16} />
             Ajouter une page
@@ -575,45 +536,6 @@ export default function ExerciseBuilder({
 
       {isCheckOpen && <CheckPanel pages={pages} onJump={jumpToBlock} onClose={() => setIsCheckOpen(false)} />}
 
-      {isAiAddModalOpen && (
-        <AIAddExerciseModal
-          level={effectiveLevel}
-          pages={pages}
-          onAddPage={addPageFromAI}
-          onAddBlock={addBlockFromAI}
-          onClose={() => setIsAiAddModalOpen(false)}
-        />
-      )}
-
-      {aiEditTarget?.scope === "page" && (() => {
-        const page = pages.find((p) => p.id === aiEditTarget.pageId);
-        if (!page) return null;
-        return (
-          <AISectionEditModal
-            scope="page"
-            level={effectiveLevel}
-            section={page}
-            onApply={(updated) => updatePage(page.id, updated)}
-            onClose={() => setAiEditTarget(null)}
-          />
-        );
-      })()}
-
-      {aiEditTarget?.scope === "block" && (() => {
-        const page = pages.find((p) => p.id === aiEditTarget.pageId);
-        const block = page?.blocks.find((b) => b.id === aiEditTarget.blockId);
-        if (!page || !block) return null;
-        return (
-          <AISectionEditModal
-            scope="block"
-            level={effectiveLevel}
-            section={block}
-            onApply={(updated) => updateBlock(page.id, block.id, updated)}
-            onClose={() => setAiEditTarget(null)}
-          />
-        );
-      })()}
-
       {pages.length === 0 ? (
         <div className="text-center py-8 border-2 border-dashed border-[rgba(197,161,72,0.25)] rounded-xl bg-gray-50">
           <p className="text-gray-500 mb-3">Aucune question pour l&apos;instant</p>
@@ -625,7 +547,7 @@ export default function ExerciseBuilder({
         </div>
       ) : (
         <div className="space-y-4">
-          {<BuilderPageList pages={pages} setDraggedPage={setDraggedPage} draggedPage={draggedPage} movePage={movePage} expandedPages={expandedPages} togglePage={togglePage} updatePage={updatePage} setAiEditTarget={setAiEditTarget} setQuickEntryPageId={setQuickEntryPageId} setIsQuickEntryOpen={setIsQuickEntryOpen} clipboardBlock={clipboardBlock} pasteBlock={pasteBlock} duplicatePageAt={duplicatePageAt} removePage={removePage} setDraggedBlock={setDraggedBlock} draggedBlock={draggedBlock} moveBlock={moveBlock} updateBlock={updateBlock} addVariants={addVariants} duplicateBlockAt={duplicateBlockAt} copyBlockToClipboard={copyBlockToClipboard} removeBlock={removeBlock} uploadMedia={uploadMedia} uploadingBlockId={uploadingBlockId} uploadErrorBlockId={uploadErrorBlockId} updateOption={updateOption} removeOption={removeOption} addOption={addOption} addBlockMenuFor={addBlockMenuFor} setAddBlockMenuFor={setAddBlockMenuFor} addBlock={addBlock} />}
+          {<BuilderPageList pages={pages} setDraggedPage={setDraggedPage} draggedPage={draggedPage} movePage={movePage} expandedPages={expandedPages} togglePage={togglePage} updatePage={updatePage} setQuickEntryPageId={setQuickEntryPageId} setIsQuickEntryOpen={setIsQuickEntryOpen} clipboardBlock={clipboardBlock} pasteBlock={pasteBlock} duplicatePageAt={duplicatePageAt} removePage={removePage} setDraggedBlock={setDraggedBlock} draggedBlock={draggedBlock} moveBlock={moveBlock} updateBlock={updateBlock} addVariants={addVariants} duplicateBlockAt={duplicateBlockAt} copyBlockToClipboard={copyBlockToClipboard} removeBlock={removeBlock} uploadMedia={uploadMedia} uploadingBlockId={uploadingBlockId} uploadErrorBlockId={uploadErrorBlockId} updateOption={updateOption} removeOption={removeOption} addOption={addOption} addBlockMenuFor={addBlockMenuFor} setAddBlockMenuFor={setAddBlockMenuFor} addBlock={addBlock} />}
         </div>
       )}
     </div>

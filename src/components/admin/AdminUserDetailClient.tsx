@@ -1,5 +1,6 @@
 "use client";
 
+import GlassMenu from "@/components/ui/GlassMenu";
 import GlassRadio from "@/components/ui/GlassRadio";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
@@ -7,6 +8,7 @@ import type { AdminUserDetail } from "@/lib/adminUserDetail";
 import type { Row } from "@/types/db";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useEffect } from "react";
+import { invalidateAdminCache } from "@/lib/adminCache";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Shield, Baby, Ban, MessageCircle, KeyRound, Trash2, AlertTriangle, Send, X, Loader2, Edit, User as UserIcon, ChevronDown, ChevronUp, Save, Eye, EyeOff, ShieldCheck, UserCog } from "lucide-react";
@@ -172,7 +174,10 @@ export default function AdminUserDetailClient({
   const [freeWeeksOffset, setFreeWeeksOffset] = useState<number>(0);
   const [freeTimeLoading, setFreeTimeLoading] = useState(false);
 
+  /** Après une modification : relit la fiche, sans écran de chargement, et périme les autres pages admin. */
   const fetchUser = async () => {
+    invalidateAdminCache("users:");
+    router.refresh();
     const res = await fetch(`/api/admin/user-detail?id=${id}`);
     if (res.ok) {
       const d = await res.json();
@@ -214,7 +219,10 @@ export default function AdminUserDetailClient({
     }
   };
 
-  const doAction = async (actionName: string, payload?: Record<string, unknown>) => {
+  /** `preview` affiche le résultat attendu tout de suite ; la fiche revient en l'état si le serveur refuse. */
+  const doAction = async (actionName: string, payload?: Record<string, unknown>, preview?: (d: AdminUserDetail) => AdminUserDetail) => {
+    const previous = data;
+    if (preview) setData(preview);
     setActionLoading(true);
     try {
       const res = await fetch(`/api/admin/user-detail?id=${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: actionName, payload }) });
@@ -222,7 +230,7 @@ export default function AdminUserDetailClient({
       if (!res.ok) throw new Error(result.error);
       showToast("success", "Action effectuée");
       fetchUser();
-    } catch (err: unknown) { showToast("error", errMessage(err)); }
+    } catch (err: unknown) { setData(previous); showToast("error", errMessage(err)); }
     finally { setActionLoading(false); }
   };
 
@@ -233,12 +241,18 @@ export default function AdminUserDetailClient({
       if (!res.ok) throw new Error((await res.json()).error);
       showToast("success", "Profil mis à jour");
       setShowEditModal(false);
+      const { first_name, last_name, email, status, grade_level } = editForm;
+      setData((d) => ({ ...d, user: { ...d.user, first_name, last_name, email, status, grade_level: grade_level || d.user.grade_level } }));
       fetchUser();
     } catch (err: unknown) { showToast("error", errMessage(err)); }
     finally { setActionLoading(false); }
   };
 
-  const handleBan = async () => { await doAction("ban", { reason: banReason, banDays }); setShowBanModal(false); setBanReason(""); setBanDays(null); };
+  const setStatus = (status: "active" | "inactive") => (d: AdminUserDetail) => ({ ...d, user: { ...d.user, status } });
+  const handleBan = () => {
+    void doAction("ban", { reason: banReason, banDays }, setStatus("inactive"));
+    setShowBanModal(false); setBanReason(""); setBanDays(null);
+  };
 
   const submitReportAction = async () => {
     if (!reportModal) return;
@@ -385,34 +399,23 @@ export default function AdminUserDetailClient({
             >
               <Edit size={14} /> Modifier
             </GlassButton>
-            <GlassButton size="sm" variant="outline" onClick={() => { setNewPassword(""); setShowResetModal(true); }}>
-              <KeyRound size={14} /> Réinitialiser le mot de passe
-            </GlassButton>
-            {user.role !== "admin" && (
-              <GlassButton size="sm" variant="outline" disabled={impersonating} onClick={impersonate}>
-                <UserCog size={14} /> Se connecter en tant que
-              </GlassButton>
-            )}
-            {user.role !== "admin" && (
-              <GlassButton size="sm" variant="ghost" disabled={actionLoading} onClick={() => doAction("toggle_2fa")}>
-                <ShieldCheck size={14} /> {user.two_factor_enabled ? "Désactiver la 2FA" : "Activer la 2FA"}
-              </GlassButton>
-            )}
             <GlassButton size="sm" variant="navy" onClick={() => setShowMessageModal(true)}>
               <MessageCircle size={14} /> Message
             </GlassButton>
-            {isBanned ? (
-              <GlassButton size="sm" variant="outline" disabled={actionLoading} onClick={() => doAction("unban")}>
-                <CheckMark size={14} /> Réactiver
-              </GlassButton>
-            ) : (
-              <GlassButton size="sm" variant="danger" onClick={() => setShowBanModal(true)}>
-                <Ban size={14} /> Bannir
-              </GlassButton>
-            )}
-            <GlassButton size="sm" variant="danger" onClick={() => setShowDeleteModal(true)}>
-              <Trash2 size={14} /> Supprimer
-            </GlassButton>
+            <GlassMenu
+              label="Autres actions sur le compte"
+              items={[
+                ...(user.role !== "admin" ? [
+                  { label: "Se connecter en tant que", icon: UserCog, onSelect: impersonate, disabled: impersonating },
+                  { label: user.two_factor_enabled ? "Désactiver la 2FA" : "Activer la 2FA", icon: ShieldCheck, onSelect: () => doAction("toggle_2fa"), disabled: actionLoading },
+                ] : []),
+                { label: "Réinitialiser le mot de passe", icon: KeyRound, onSelect: () => { setNewPassword(""); setShowResetModal(true); } },
+                isBanned
+                  ? { label: "Réactiver", icon: CheckMarkIcon, onSelect: () => doAction("unban", undefined, setStatus("active")), disabled: actionLoading }
+                  : { label: "Bannir", icon: Ban, onSelect: () => setShowBanModal(true), danger: true },
+                { label: "Supprimer", icon: Trash2, onSelect: () => setShowDeleteModal(true), danger: true },
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -834,7 +837,7 @@ export default function AdminUserDetailClient({
                       icon={Trash2}
                       color="red"
                       size="sm"
-                      onClick={() => doAction("delete_post", { post_id: p.id })}
+                      onClick={() => doAction("delete_post", { post_id: p.id }, (d) => ({ ...d, forum_posts: d.forum_posts.filter((x) => x.id !== p.id) }))}
                       aria-label="Supprimer"
                       className="shrink-0"
                     />
@@ -865,7 +868,7 @@ export default function AdminUserDetailClient({
                       icon={Trash2}
                       color="red"
                       size="sm"
-                      onClick={() => doAction("delete_comment", { comment_id: c.id })}
+                      onClick={() => doAction("delete_comment", { comment_id: c.id }, (d) => ({ ...d, forum_comments: d.forum_comments.filter((x) => x.id !== c.id) }))}
                       aria-label="Supprimer"
                       className="shrink-0"
                     />

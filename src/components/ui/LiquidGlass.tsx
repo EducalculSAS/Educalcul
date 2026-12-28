@@ -133,7 +133,7 @@ export function LiquidSleep({ asleep, children }: { asleep: boolean; children: R
     return () => clearTimeout(t);
   }, [asleep]);
   const value = useMemo(() => ({ closed, solid: true }), [closed]);
-  return <Asleep.Provider value={value}>{children}</Asleep.Provider>;
+  return <Asleep.Provider value={value}><div className="contents" data-glass-solid="">{children}</div></Asleep.Provider>;
 }
 
 /** À placer en PREMIER enfant d'un élément `data-glass-host` (positionné, `isolate`). */

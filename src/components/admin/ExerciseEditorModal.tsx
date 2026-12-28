@@ -86,7 +86,7 @@ export default function ExerciseEditorModal(props: ExerciseEditorModalProps) {
                 />
               </div>
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1.5">Cours associé</label>
                     <CourseSelect value={formData.course_id} onChange={(id) => setFormData({ ...formData, course_id: id })} courses={courses} />
@@ -260,7 +260,6 @@ export default function ExerciseEditorModal(props: ExerciseEditorModalProps) {
             </h3>
             <ExerciseBuilder
               initialContent={formData.content_json || []}
-              level={formData.level}
               onChange={(content) => setFormData({ ...formData, content_json: content })}
               onMetadataChange={(metadata) => {
                 setFormData((prev) => ({

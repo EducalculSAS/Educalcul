@@ -28,13 +28,10 @@ export default function GlassSwitch({
   const [pressed, setPressed] = useState(false);
   const [ready, setReady] = useState(false);
   const liquid = useLiquidAllowed();
-  const onTrack =
-    tone === "danger"
-      ? "linear-gradient(180deg, rgba(239,68,68,0.95), rgba(220,38,38,0.95))"
-      : "linear-gradient(180deg, rgba(34,197,94,0.95), rgba(22,163,74,0.95))";
-  // Pastille : 30 px, 36 px pendant l'appui ; ancrée du côté où elle repart.
-  const w = pressed ? 36 : 30;
-  const x = checked ? 60 - 4 - w : 4;
+  const color = tone === "danger" ? "#dc2626" : "#22a55a";
+  // Mêmes mesures que le dessin WebGL ; pastille un peu plus large pendant l'appui, ancrée du côté où elle repart.
+  const w = pressed ? 40 : 36;
+  const x = checked ? 60 - 2 - w : 2;
 
   return (
     <button
@@ -53,25 +50,24 @@ export default function GlassSwitch({
       onPointerCancel={() => setPressed(false)}
       className="relative inline-flex h-[26px] w-[60px] shrink-0 items-center rounded-full border transition-[background,border-color] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--greek-blue)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       style={ready ? { background: "transparent", borderColor: "transparent", touchAction: "manipulation" } : {
-        background: checked ? onTrack : "rgba(127,140,165,0.32)",
-        borderColor: checked ? "rgba(255,255,255,0.35)" : "rgba(127,140,165,0.3)",
-        boxShadow: "inset 0 1px 2px rgba(15,30,58,0.18)",
+        background: checked ? color : "rgba(127,140,165,0.32)",
+        borderColor: "transparent",
         touchAction: "manipulation",
       }}
     >
       {/* Le bouton a un bord de 1 px : le dessin part de son bord extérieur. */}
       <span className="absolute -left-px -top-px" aria-hidden="true">
-        {liquid && <LiquidSwitchCanvas checked={checked} pressed={pressed} color={tone === "danger" ? "#dc2626" : "#22a55a"} height={26} onReady={() => setReady(true)} />}
+        {liquid && <LiquidSwitchCanvas checked={checked} pressed={pressed} color={color} height={26} onReady={() => setReady(true)} />}
       </span>
       {!ready && <span
         aria-hidden="true"
-        className="absolute top-1/2 h-5 rounded-full"
+        className="absolute top-1/2 h-[22px] rounded-full"
         style={{
-          left: 0,
+          left: -1,
           width: w,
           transform: `translate(${x}px, -50%)`,
-          background: "linear-gradient(180deg, #fff 0%, rgba(245,247,250,0.96) 100%)",
-          boxShadow: "0 2px 6px rgba(15,30,58,0.28), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 1px rgba(15,30,58,0.06)",
+          background: "#fff",
+          boxShadow: "0 1px 3px rgba(15,30,58,0.12)",
           transition: "transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.22s ease",
         }}
       />}

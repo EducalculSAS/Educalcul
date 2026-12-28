@@ -28,12 +28,10 @@ function findFigures(content: string) {
 
 export default function ContentInsertToolbar({
   onInsert,
-  level,
   content,
   onReplace,
 }: {
   onInsert: (html: string) => void;
-  level?: string;
   /** Contenu actuel : permet de retrouver les figures déjà insérées pour les modifier ou les retirer. */
   content?: string;
   onReplace?: (next: string) => void;
@@ -69,7 +67,6 @@ export default function ContentInsertToolbar({
         isOpen={showTable}
         onClose={() => setShowTable(false)}
         onInsert={(html) => onInsert(html)}
-        level={level}
       />
       {showEduFig && <EduFigEditor statement={content} onClose={() => setShowEduFig(false)} onInsert={(html) => onInsert(html)} />}
       {editingEdu !== null && eduFigs[editingEdu] && (

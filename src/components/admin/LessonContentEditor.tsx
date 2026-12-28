@@ -179,7 +179,7 @@ export default function LessonContentEditor({
                   <div>
                     <span className="text-xs font-bold text-gray-400 block mb-1">Aperçu</span>
                     <div
-                      className="latex-content border border-[rgba(197,161,72,0.15)] rounded-lg p-3 bg-gray-50 overflow-x-auto"
+                      className="latex-content border border-[rgba(197,161,72,0.15)] rounded-lg p-3 bg-gray-50 overflow-x-auto overflow-y-hidden"
                       dangerouslySetInnerHTML={{
                         __html: renderLatexInHTML(renderMathGraphPlaceholders(block.content || "")),
                       }}
@@ -192,7 +192,7 @@ export default function LessonContentEditor({
             {(block.type === "table" || block.type === "graph") && (
               <div className="space-y-2">
                 <div
-                  className="latex-content border border-[rgba(197,161,72,0.15)] rounded-lg p-3 bg-gray-50 overflow-x-auto"
+                  className="latex-content border border-[rgba(197,161,72,0.15)] rounded-lg p-3 bg-gray-50 overflow-x-auto overflow-y-hidden"
                   dangerouslySetInnerHTML={{
                     __html: renderLatexInHTML(renderMathGraphPlaceholders(block.content || "")),
                   }}
@@ -273,7 +273,7 @@ export default function LessonContentEditor({
             {block.type === "special" && (
               <div className="space-y-2">
                 <div
-                  className="latex-content border border-[rgba(197,161,72,0.15)] rounded-lg p-3 bg-gray-50 overflow-x-auto"
+                  className="latex-content border border-[rgba(197,161,72,0.15)] rounded-lg p-3 bg-gray-50 overflow-x-auto overflow-y-hidden"
                   dangerouslySetInnerHTML={{
                     __html: renderLatexInHTML(renderMathGraphPlaceholders(block.content || "")),
                   }}

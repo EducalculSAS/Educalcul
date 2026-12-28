@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { invalidateBootstrap } from "@/lib/bootstrap";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
@@ -27,6 +29,7 @@ export default function ChildGradeChoiceModal() {
   const [terminale, setTerminale] = useState(false);
   const [track, setTrack] = useState<string | null>(null);
   const [expertes, setExpertes] = useState(false);
+  const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,8 +70,10 @@ export default function ChildGradeChoiceModal() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Une erreur est survenue.");
-      // Le catalogue dépend de ce choix : on recharge pour l'afficher à jour.
-      window.location.reload();
+      // Le catalogue dépend de ce choix : les pages serveur sont relues.
+      invalidateBootstrap();
+      setMode(null);
+      router.refresh();
     } catch (err) {
       setError((err as Error).message);
       setSubmitting(false);

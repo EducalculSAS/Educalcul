@@ -6,10 +6,8 @@ import type { ContentMetadata } from "@/components/admin/ExerciseBuilder";
 import { useState, useEffect, useRef } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
-import { Plus, Trash2, GripVertical, Lightbulb, Sparkles, Copy, ListPlus, ShieldCheck } from "lucide-react";
+import { Plus, Trash2, GripVertical, Lightbulb, Copy, ListPlus, ShieldCheck } from "lucide-react";
 
-import AISectionEditModal from "./AISectionEditModal";
-import AIAddQuizModal from "./AIAddQuizModal";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import ContentInsertToolbar from "./ContentInsertToolbar";
@@ -39,13 +37,11 @@ interface QuizBuilderProps {
   onChange: (questions: Question[]) => void;
   onMetadataChange?: (metadata: ContentMetadata) => void;
   /** Niveau scolaire du quiz, déjà choisi plus haut dans le formulaire. */
-  level?: string;
 }
 
 export default function QuizBuilder({
   initialQuestions,
   onChange,
-  level,
 }: QuizBuilderProps) {
   const confirm = useConfirm();
   const [questions, setQuestions] = useState<Question[]>(
@@ -86,25 +82,7 @@ export default function QuizBuilder({
     setTimeout(() => document.getElementById(`question-${questionId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
   };
 
-  // AI Edit State
-  const [isAiAddModalOpen, setIsAiAddModalOpen] = useState(false);
-  const [aiEditQuestionId, setAiEditQuestionId] = useState<string | null>(null);
-  const effectiveLevel = level || "6eme";
   const contentRef = useRef<HTMLDivElement>(null);
-
-  const addQuestionFromAI = (question: Question, position: string) => {
-    setQuestions((prev) => {
-      const copy = [...prev];
-      if (position === "start") copy.unshift(question);
-      else if (position === "end") copy.push(question);
-      else {
-        const i = copy.findIndex((q) => q.id === position);
-        if (i >= 0) copy.splice(i + 1, 0, question);
-        else copy.push(question);
-      }
-      return copy;
-    });
-  };
 
   // Formules $…$ rendues en place (voir useKatexIn : plus d'appel différé sur un élément déjà démonté).
   useKatexIn(contentRef, [questions]);
@@ -237,10 +215,6 @@ export default function QuizBuilder({
             <ShieldCheck size={16} />
             Vérifier
           </GlassButton>
-          <GlassButton size="sm" variant="navy" onClick={() => setIsAiAddModalOpen(true)}>
-            <Sparkles size={16} />
-            Ajouter avec l&apos;IA
-          </GlassButton>
           <GlassButton size="sm" variant="navy" onClick={addQuestion}>
             <Plus size={16} />
             Ajouter une Question
@@ -259,29 +233,6 @@ export default function QuizBuilder({
           onClose={() => setIsCheckOpen(false)}
         />
       )}
-
-      {isAiAddModalOpen && (
-        <AIAddQuizModal
-          level={effectiveLevel}
-          questions={questions}
-          onAddQuestion={addQuestionFromAI}
-          onClose={() => setIsAiAddModalOpen(false)}
-        />
-      )}
-
-      {aiEditQuestionId && (() => {
-        const question = questions.find((q) => q.id === aiEditQuestionId);
-        if (!question) return null;
-        return (
-          <AISectionEditModal
-            scope="question"
-            level={effectiveLevel}
-            section={question}
-            onApply={(updated) => updateQuestion(question.id, updated)}
-            onClose={() => setAiEditQuestionId(null)}
-          />
-        );
-      })()}
 
       {questions.length === 0 ? (
         <div className="text-center py-12 border-2 border-dashed border-[rgba(197,161,72,0.25)] rounded-xl bg-gray-50">
@@ -516,15 +467,6 @@ export default function QuizBuilder({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <GlassButton
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setAiEditQuestionId(question.id)}
-                    className="!px-2.5"
-                  >
-                    <Sparkles size={14} />
-                    <span className="hidden sm:inline">IA</span>
-                  </GlassButton>
                   <GlassIconButton
                     icon={Copy}
                     onClick={() => duplicateQuestionAt(question.id)}

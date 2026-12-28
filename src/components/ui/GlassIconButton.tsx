@@ -61,7 +61,7 @@ export default function GlassIconButton({
   const disabledClass = isDisabled ? "opacity-40 pointer-events-none" : "cursor-pointer";
   // Les classes de position vont sur le <span> englobant : voir splitPositionClasses.ts.
   const { position: positionClasses, rest: restClassName } = splitPositionClasses(className);
-  const combinedClassName = `glass-icon-btn liquid-glass-btn relative isolate select-none rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${sizeClasses} ${COLOR_VARIANTS[color]} ${disabledClass} ${restClassName}`;
+  const combinedClassName = `glass-icon-btn liquid-glass-btn is-${color} relative isolate select-none rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${sizeClasses} ${COLOR_VARIANTS[color]} ${disabledClass} ${restClassName}`;
 
   const glass = ownGlass ?? (color === "white" ? <LiquidLayer tint={0.14} optics={WHITE_OPTICS} /> : <LiquidLayer material="tinted" />);
 

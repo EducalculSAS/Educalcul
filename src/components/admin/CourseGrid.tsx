@@ -3,38 +3,21 @@
 import GlassButton from "@/components/ui/GlassButton";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
-import FolderEmblem from "@/components/child/FolderEmblem";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
-import { ArrowLeft, ArrowRight, Edit, Trash2, ArrowUp, ArrowDown, Eye, Download } from "lucide-react";
-import { COURSE_FOLDER_COLORS as FOLDER_COLORS } from "@/components/admin/folderStyle";
-import GlassIconButton from "@/components/ui/GlassIconButton";
+import ContentCardMenu from "@/components/admin/content/ContentCardMenu";
 import { formatDateFr } from "@/lib/formatDate";
 import { openPreviewLoadingWindow } from "@/lib/openPreviewWindow";
-import { exportAsJSON } from "@/lib/jsonIO";
-import { type Course, type Folder } from "@/components/admin/AdminCoursesClient";
+import { type Course } from "@/components/admin/AdminCoursesClient";
 
 type CourseGridProps = {
   gridRef: React.RefObject<HTMLDivElement | null>;
   loading: boolean;
-  filteredFolders: Folder[];
+  /** Cartes des sous-dossiers (FolderCards), affichées avant les contenus. */
+  folderCards: React.ReactNode;
+  hasFolders: boolean;
+  openNewFolderModal: () => void;
   filteredCourses: Course[];
-  setIsFolderModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  handleFolderDragStart: (e: React.DragEvent, folderId: number) => void;
-  handleDragOver: (e: React.DragEvent, folderId: number) => void;
-  handleDragLeave: () => void;
-  handleDrop: (e: React.DragEvent, targetFolderId: number) => Promise<void>;
-  setCurrentFolderId: React.Dispatch<React.SetStateAction<number | null>>;
-  setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
-  dragOverFolderId: number | null;
-  canReorderFolders: boolean;
-  folders: Folder[];
-  moveFolder: (folderId: number, direction: -1 | 1) => Promise<void>;
-  setEditingFolder: React.Dispatch<React.SetStateAction<Folder | null>>;
-  setFolderFormData: React.Dispatch<React.SetStateAction<{ name: string; status: 'published' | 'draft' | 'archived'; color: string; grade_level: string; icon: string; }>>;
-  handleDeleteFolder: (folder: Folder) => Promise<void>;
-  currentFolderId: number | null;
-  subfolderCounts: Map<number, number>;
   handleDragStart: (e: React.DragEvent, courseId: string) => void;
   setDraggedCourseId: React.Dispatch<React.SetStateAction<string | null>>;
   draggedCourseId: string | null;
@@ -48,7 +31,14 @@ type CourseGridProps = {
 };
 
 export default function CourseGrid(props: CourseGridProps) {
-  const { gridRef, loading, filteredFolders, filteredCourses, setIsFolderModalOpen, handleFolderDragStart, handleDragOver, handleDragLeave, handleDrop, setCurrentFolderId, setSearchTerm, dragOverFolderId, canReorderFolders, folders, moveFolder, setEditingFolder, setFolderFormData, handleDeleteFolder, currentFolderId, subfolderCounts, handleDragStart, setDraggedCourseId, draggedCourseId, getStatusBadge, canReorder, moveCourse, getFullCourse, handlePreview, handleOpenModal, handleDelete } = props;
+  const { gridRef, loading, folderCards, hasFolders, openNewFolderModal, filteredCourses, handleDragStart, setDraggedCourseId, draggedCourseId, getStatusBadge, canReorder, moveCourse, getFullCourse, handlePreview, handleOpenModal, handleDelete } = props;
+
+  const preview = (course: Course) => {
+    // Onglet ouvert AVANT d'attendre le contenu : voir openContentPreview.
+    const win = openPreviewLoadingWindow();
+    void getFullCourse(course).then((full) => handlePreview(full, win));
+  };
+  const edit = async (course: Course) => handleOpenModal("edit", await getFullCourse(course));
   return (
     <div
     ref={gridRef}
@@ -65,139 +55,35 @@ export default function CourseGrid(props: CourseGridProps) {
   
     {/* Empty State */}
     {!loading &&
-      filteredFolders.length === 0 &&
+      !hasFolders &&
       filteredCourses.length === 0 && (
         <div className="col-span-full py-12 text-center text-gray-500 bg-white rounded-xl border border-[rgba(197,161,72,0.25)] border-dashed">
           <div className="flex flex-col items-center justify-center">
             <Emblem3D kind="folder" size={72} className="mb-3" />
             <p>Ce dossier est vide</p>
-            <GlassButton size="sm" variant="outline" onClick={() => setIsFolderModalOpen(true)}>Créer un dossier</GlassButton>
+            <GlassButton size="sm" variant="outline" onClick={openNewFolderModal}>Créer un dossier</GlassButton>
           </div>
         </div>
       )}
   
-    {/* Folders List — déjà connus, affichés même pendant le chargement */}
-    {filteredFolders.map((folder) => {
-        return (
-          <div
-            key={`folder-${folder.id}`}
-            draggable
-            onDragStart={(e) => handleFolderDragStart(e, folder.id)}
-            onDragOver={(e) => handleDragOver(e, folder.id)}
-            onDragLeave={handleDragLeave}
-            onDrop={(e) => handleDrop(e, folder.id)}
-            onClick={() => {
-              setCurrentFolderId(folder.id);
-              setSearchTerm("");
-            }}
-            className={`bg-white rounded-2xl p-6 shadow-sm border transition-all group cursor-pointer relative overflow-hidden flex flex-col items-center justify-center text-center max-sm:pt-14 sm:aspect-[4/3]
-          ${
-            dragOverFolderId === folder.id
-              ? "border-[var(--greek-blue)] ring-2 ring-[var(--greek-blue)]/20 bg-blue-50"
-              : "border-[rgba(197,161,72,0.25)] hover:shadow-lg hover:-translate-y-1"
-          }`}
-          >
-            <div
-              className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity flex gap-1 z-10"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {canReorderFolders && folders.length > 1 && (
-                <>
-                  <GlassIconButton
-                    icon={ArrowLeft}
-                    size="sm"
-                    color="navy"
-                    disabled={folders[0]?.id === folder.id}
-                    onClick={() => void moveFolder(folder.id, -1)}
-                    aria-label={`Avancer « ${folder.name} » dans l'ordre`}
-                  />
-                  <GlassIconButton
-                    icon={ArrowRight}
-                    size="sm"
-                    color="navy"
-                    disabled={folders[folders.length - 1]?.id === folder.id}
-                    onClick={() => void moveFolder(folder.id, 1)}
-                    aria-label={`Reculer « ${folder.name} » dans l'ordre`}
-                  />
-                </>
-              )}
-              <GlassIconButton
-                icon={Edit}
-                color="navy"
-                size="sm"
-                aria-label="Modifier"
-                onClick={() => {
-                  setEditingFolder(folder);
-                  setFolderFormData({
-                    name: folder.name,
-                    status: folder.status,
-                    color: folder.color || FOLDER_COLORS[0],
-                    grade_level: folder.grade_level || "6eme",
-                    icon: folder.icon || "",
-                  });
-                  setIsFolderModalOpen(true);
-                }}
-              />
-              {!folder.is_system && (
-                <GlassIconButton
-                  icon={Trash2}
-                  color="red"
-                  size="sm"
-                  aria-label="Supprimer"
-                  onClick={() => handleDeleteFolder(folder)}
-                />
-              )}
-            </div>
-  
-            <FolderEmblem icon={folder.icon} color={folder.color} size={56} />
-            <h3 className="font-bold text-gray-800 text-lg mb-1 line-clamp-2 w-full px-2">
-              {folder.name}
-            </h3>
-            {!folder.is_system && (
-              <p className="text-xs text-gray-400 font-medium">
-                {folder.status === "published"
-                  ? "Publié"
-                  : folder.status === "archived"
-                    ? "Archivé"
-                    : "Brouillon"}
-              </p>
-            )}
-            {(() => {
-              const subCount =
-                currentFolderId === null
-                  ? 0
-                  : (subfolderCounts.get(folder.id) ?? 0);
-              const itemCount = ((folder as { item_count?: number }).item_count ?? 0);
-              if (subCount === 0 && itemCount === 0) return null;
-              const parts = [];
-              if (subCount > 0)
-                parts.push(`${subCount} dossier${subCount > 1 ? "s" : ""}`);
-              if (itemCount > 0) parts.push(`${itemCount} cours`);
-              return (
-                <p className="text-xs text-gray-400 mt-1">
-                  {parts.join(" · ")}
-                </p>
-              );
-            })()}
-          </div>
-        );
-      })}
-  
+    {folderCards}
+
     {/* Courses List */}
     {!loading &&
       filteredCourses.map((course) => (
         <div
           key={`course-${course.id}`}
           draggable
+          onClick={() => void edit(course)}
           onDragStart={(e) => handleDragStart(e, course.id)}
           onDragEnd={() => setDraggedCourseId(null)}
-          className={`bg-white rounded-xl shadow-sm border-2 overflow-hidden transition-shadow group flex flex-col h-full cursor-move ${
+          className={`bg-white rounded-xl shadow-sm border-2 relative transition-shadow has-[[role=menu]]:z-30 flex flex-col h-full cursor-pointer ${
             draggedCourseId === course.id
               ? "border-[var(--greek-blue)] opacity-50 border-dashed"
               : `${difficultyBorderClass(course.difficulty_level)} hover:shadow-md`
           }`}
         >
-          <div className="relative h-40 bg-gray-100 flex-shrink-0">
+          <div className="relative h-40 bg-gray-100 rounded-t-[10px] overflow-hidden flex-shrink-0">
             {course.thumbnail_url ? (
               <img
                 src={course.thumbnail_url}
@@ -216,26 +102,6 @@ export default function CourseGrid(props: CourseGridProps) {
             <div className="absolute top-2 right-2">
               {getStatusBadge(course.status)}
             </div>
-            {canReorder && filteredCourses.length > 1 && (
-              <div className="absolute top-2 left-2 flex gap-1">
-                <GlassIconButton
-                  icon={ArrowUp}
-                  size="sm"
-                  color="navy"
-                  disabled={filteredCourses[0]?.id === course.id}
-                  onClick={() => void moveCourse(course.id, -1)}
-                  aria-label={`Avancer « ${course.title} » dans l'ordre du dossier`}
-                />
-                <GlassIconButton
-                  icon={ArrowDown}
-                  size="sm"
-                  color="navy"
-                  disabled={filteredCourses[filteredCourses.length - 1]?.id === course.id}
-                  onClick={() => void moveCourse(course.id, 1)}
-                  aria-label={`Reculer « ${course.title} » dans l'ordre du dossier`}
-                />
-              </div>
-            )}
           </div>
   
           <div className="p-4 flex-1 flex flex-col">
@@ -259,46 +125,17 @@ export default function CourseGrid(props: CourseGridProps) {
               <span className="text-xs text-gray-400">
                 {formatDateFr(course.created_at)}
               </span>
-              <div className="flex items-center gap-1">
-                <GlassIconButton
-                  icon={Eye}
-                  onClick={() => {
-                    // Ouverture synchrone AVANT tout await : voir handlePreview.
-                    const win = openPreviewLoadingWindow();
-                    void (async () => {
-                      const full = await getFullCourse(course);
-                      await handlePreview(full, win);
-                    })();
-                  }}
-                  color="navy"
-                  size="sm"
-                  aria-label="Prévisualiser"
-                />
-                <GlassIconButton
-                  icon={Edit}
-                  onClick={async () => handleOpenModal("edit", await getFullCourse(course))}
-                  color="navy"
-                  size="sm"
-                  aria-label="Modifier"
-                />
-                <GlassIconButton
-                  icon={Download}
-                  onClick={async () => {
-                    const full = await getFullCourse(course);
-                    exportAsJSON(full, "course", full.title);
-                  }}
-                  color="gold"
-                  size="sm"
-                  aria-label="Exporter JSON"
-                />
-                <GlassIconButton
-                  icon={Trash2}
-                  onClick={() => handleDelete(course)}
-                  color="red"
-                  size="sm"
-                  aria-label="Supprimer"
-                />
-              </div>
+              <ContentCardMenu
+                title={course.title}
+                onPreview={() => preview(course)}
+                onEdit={() => void edit(course)}
+                onDelete={() => void handleDelete(course)}
+                order={canReorder && filteredCourses.length > 1 ? {
+                  isFirst: filteredCourses[0]?.id === course.id,
+                  isLast: filteredCourses[filteredCourses.length - 1]?.id === course.id,
+                  move: (direction) => void moveCourse(course.id, direction),
+                } : undefined}
+              />
             </div>
           </div>
         </div>

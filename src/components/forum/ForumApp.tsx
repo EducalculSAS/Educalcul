@@ -81,6 +81,7 @@ export default function ForumApp({ role }: { role: ForumRole }) {
   const [composerOpen, setComposerOpen] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false);
   const requestRef = useRef(0);
+  const shownListRef = useRef("");
 
   const loadCategories = useCallback(() => {
     forumApi.categories().then(setCategories).catch(() => {});
@@ -91,12 +92,15 @@ export default function ForumApp({ role }: { role: ForumRole }) {
   // tri. Un compteur de requête ignore les réponses arrivées dans le désordre.
   const loadList = useCallback(() => {
     const req = ++requestRef.current;
-    setLoading(true);
+    // Même vue qu'à l'écran (retour d'un sujet, catégorie modifiée) : mise à jour sans squelette.
+    const key = JSON.stringify([categoryId, q, filter, sort]);
+    setLoading(shownListRef.current !== key);
     setError(null);
     forumApi
       .list({ category: categoryId, q, filter, sort })
       .then((r) => {
         if (req !== requestRef.current) return;
+        shownListRef.current = key;
         setItems(r.items);
         setHasMore(r.hasMore);
       })
@@ -140,6 +144,7 @@ export default function ForumApp({ role }: { role: ForumRole }) {
         returnTo={returnTo}
         onBack={() => (window.history.length > 1 ? router.back() : setParams({ t: null }))}
         onDeleted={() => {
+          setItems((list) => list.filter((p) => p.id !== threadId));
           setParams({ t: null }, { replace: true });
           loadCategories();
         }}
@@ -160,7 +165,7 @@ export default function ForumApp({ role }: { role: ForumRole }) {
               </GlassButton>
             )}
           </div>
-          <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0 -mx-1 px-1" aria-label="Catégories du forum">
+          <nav className="flex lg:flex-col gap-1 overflow-x-auto overflow-y-hidden lg:overflow-visible -mx-1 -my-1 px-1 py-1 lg:my-0 lg:py-0" aria-label="Catégories du forum">
             <CategoryButton active={!categoryId} onClick={() => setParams({ c: null })} label="Tous les sujets" count={totalPosts} color={null} />
             {categories.map((c) => (
               <CategoryButton
@@ -287,7 +292,11 @@ export default function ForumApp({ role }: { role: ForumRole }) {
         <CategoryManager
           categories={categories}
           onClose={() => setManagerOpen(false)}
-          onChanged={loadCategories}
+          onReorder={setCategories}
+          onChanged={() => {
+            loadCategories();
+            loadList();
+          }}
         />
       )}
     </div>

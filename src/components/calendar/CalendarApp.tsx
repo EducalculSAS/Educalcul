@@ -173,18 +173,23 @@ export default function CalendarApp({
     }
     toast.success(editing ? "Événement modifié." : draft.repeatWeeks > 1 ? `${draft.repeatWeeks} événements ajoutés.` : "Événement ajouté.");
     setEditor(null);
-    await reload();
+    // Les événements renvoyés par le serveur s'affichent sans attendre la relecture du calendrier.
+    const saved: CalendarEventItem[] = (data.events ?? [data.event]).filter(Boolean)
+      .map((e: CalendarEventItem) => (ownerId === FAMILY ? { ...e, ownerName: editing?.ownerName ?? ownerName(draft.ownerId) } : e));
+    setEvents((list) => [...list.filter((e) => !saved.some((s) => s.id === e.id)), ...saved]);
+    void reload();
     return true;
   };
 
   const deleteEvent = async (ev: CalendarEventItem) => {
     if (!(await confirm(`« ${ev.title} » sera supprimé.`, { title: "Supprimer l'événement ?", confirmLabel: "Supprimer" }))) return;
+    setEvents((list) => list.filter((e) => e.id !== ev.id));
     const res = await fetch(`/api/calendar/events/${ev.id}`, { method: "DELETE" });
     if (!res.ok) {
+      setEvents((list) => [...list, ev]);
       toast.error((await res.json().catch(() => ({}))).error || "Suppression impossible");
       return;
     }
-    setEvents((list) => list.filter((e) => e.id !== ev.id));
     toast.success("Événement supprimé.");
   };
 
@@ -215,18 +220,23 @@ export default function CalendarApp({
     }
     toast.success(`${sessions.length} séance${sessions.length > 1 ? "s" : ""} de révision ajoutée${sessions.length > 1 ? "s" : ""}.`);
     setAiOpen(false);
-    await reload();
+    void reload();
     return true;
   };
 
   const changeZone = async (z: string) => {
+    const previous = zone;
     setZone(z);
     const res = await fetch("/api/calendar/zone", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ownerId, zone: z }),
     });
-    if (res.ok) reload();
+    if (res.ok) void reload();
+    else {
+      setZone(previous);
+      toast.error("Impossible de changer de zone.");
+    }
   };
 
   const exportIcs = async () => {

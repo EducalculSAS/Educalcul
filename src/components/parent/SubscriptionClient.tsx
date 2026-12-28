@@ -649,7 +649,7 @@ function SubscriptionPageContent({
             {subLoading ? (
               <div className="flex justify-center py-4"><LoaderDots /></div>
             ) : billingHistory.length > 0 ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto overflow-y-hidden">
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-[rgba(197,161,72,0.25)]">

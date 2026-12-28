@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import LoaderDots from "@/components/LoaderDots";
 import { Mail } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -9,6 +10,7 @@ import { supabase } from "@/lib/supabaseClient";
 
 /** Espace parent fermé tant que l'adresse e-mail n'est pas confirmée (voir src/lib/emailVerification.ts). */
 export default function VerifyEmailGate({ email }: { email: string }) {
+  const router = useRouter();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
 
@@ -17,7 +19,7 @@ export default function VerifyEmailGate({ email }: { email: string }) {
     setMessage(null);
     const res = await fetch("/api/auth/resend-verification", { method: "POST" }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
-    if (res?.ok && data?.alreadyVerified) { window.location.reload(); return; }
+    if (res?.ok && data?.alreadyVerified) { router.refresh(); return; }
     if (res?.ok) { setState("sent"); return; }
     setState("error");
     setMessage(data?.error || "L'e-mail n'a pas pu être envoyé.");

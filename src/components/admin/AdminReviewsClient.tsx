@@ -1,9 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useToast } from "@/components/Toast";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import GlassSwitch from "@/components/ui/GlassSwitch";
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { Star, Plus, Trash2, Edit, GripVertical } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
@@ -29,6 +31,8 @@ export default function AdminReviewsClient({
   initialRatingOverride: ReviewRatingOverride;
 }) {
   const confirm = useConfirm();
+  const toast = useToast();
+  const router = useRouter();
   const [reviews, setReviews] = useState<ManualReview[]>(initialReviews);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<ManualReview | null>(null);
@@ -48,11 +52,13 @@ export default function AdminReviewsClient({
     setRatingSaving(true);
     setRatingSaved(false);
     try {
-      await fetch(`/api/admin/review-rating`, {
+      const res = await fetch(`/api/admin/review-rating`, {
         method: "PUT",
         headers: await authHeaders(),
         body: JSON.stringify({ enabled: ratingEnabled, rating: ratingValue, count: ratingCount }),
       });
+      if (!res.ok) return toast.error("Enregistrement impossible.");
+      router.refresh();
       setRatingSaved(true);
       setTimeout(() => setRatingSaved(false), 2000);
     } finally {
@@ -69,12 +75,6 @@ export default function AdminReviewsClient({
   const [publishedAt, setPublishedAt] = useState("");
   const [totalReviews, setTotalReviews] = useState(1);
   const [displayOrder, setDisplayOrder] = useState(0);
-
-  const loadReviews = useCallback(async () => {
-    const res = await fetch(`/api/admin/reviews`, { headers: await authHeaders() });
-    const data = await res.json();
-    setReviews(Array.isArray(data) ? data : []);
-  }, []);
 
   const openCreate = () => {
     setEditing(null);
@@ -119,13 +119,17 @@ export default function AdminReviewsClient({
         total_reviews: totalReviews,
         display_order: displayOrder,
       };
-      if (editing) {
-        await fetch(`/api/admin/reviews`, { method: "PATCH", headers: await authHeaders(), body: JSON.stringify({ id: editing.id, ...body }) });
-      } else {
-        await fetch(`/api/admin/reviews`, { method: "POST", headers: await authHeaders(), body: JSON.stringify(body) });
-      }
-      await loadReviews();
+      const res = await fetch(`/api/admin/reviews`, {
+        method: editing ? "PATCH" : "POST",
+        headers: await authHeaders(),
+        body: JSON.stringify(editing ? { id: editing.id, ...body } : body),
+      });
+      const row = await res.json().catch(() => ({}));
+      if (!res.ok) return toast.error(row.error || "Enregistrement impossible.");
+      // La ligne renvoyée par le serveur s'affiche directement, à sa place.
+      setReviews((list) => [...list.filter((r) => r.id !== row.id), row].sort((a, b) => a.display_order - b.display_order));
       setModalOpen(false);
+      router.refresh();
     } finally {
       setSaving(false);
     }
@@ -138,8 +142,14 @@ export default function AdminReviewsClient({
       danger: true,
     });
     if (!ok) return;
-    await fetch(`/api/admin/reviews`, { method: "DELETE", headers: await authHeaders(), body: JSON.stringify({ id: r.id }) });
-    await loadReviews();
+    const previous = reviews;
+    setReviews((list) => list.filter((x) => x.id !== r.id));
+    const res = await fetch(`/api/admin/reviews`, { method: "DELETE", headers: await authHeaders(), body: JSON.stringify({ id: r.id }) });
+    if (!res.ok) {
+      setReviews(previous);
+      return toast.error("Suppression impossible.");
+    }
+    router.refresh();
   };
 
   return (

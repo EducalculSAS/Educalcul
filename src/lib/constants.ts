@@ -62,15 +62,8 @@ const CYCLE_BY_LEVEL: Record<string, SchoolCycle> = (() => {
     if (!cycle) continue;
     for (const level of group.levels) map[level] = cycle;
   }
-  // Ancien niveau retiré de l'offre : une vieille valeur en base reste classée et lisible.
-  map["terminale-generale"] = "lycee";
   return map;
 })();
-
-/** Libellés des niveaux retirés de l'offre : plus proposés, mais lisibles s'ils traînent en base. */
-const RETIRED_LEVEL_LABELS: Record<string, string> = {
-  "terminale-generale": "Terminale Générale (sans maths)",
-};
 
 /** Clé de comparaison d'un niveau : sans accents, en minuscules, espaces remplacés par des tirets. */
 function levelKey(value: string): string {
@@ -106,7 +99,7 @@ export function getLevelCycle(level: string | null | undefined): SchoolCycle | n
 }
 
 export function getLevelLabel(value: string): string {
-  return SCHOOL_LEVELS.find((l) => l.value === value)?.label ?? RETIRED_LEVEL_LABELS[value] ?? value;
+  return SCHOOL_LEVELS.find((l) => l.value === value)?.label ?? value;
 }
 
 /** Libellé simplifié pour l'espace enfant : pas de détail "spé maths" / "maths expertes" etc. */
@@ -124,7 +117,6 @@ export function getCatalogLevelLabel(value: string): string {
   if (value === "2nde") return "Seconde";
   if (value === "1ere-generale") return "Première";
   if (value === "1ere-generale-maths") return "Première · spé maths";
-  if (value === "terminale-generale") return "Terminale";
   if (value === "terminale-generale-maths") return "Terminale · spé maths";
   if (value === "terminale-generale-expertes") return "Terminale · maths expertes";
   if (value === "terminale-generale-complementaires") return "Terminale · maths complémentaires";

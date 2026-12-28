@@ -87,15 +87,20 @@ export default function MiniCalendarWidget({
     }
     toast.success(editing ? "Événement modifié." : "Événement ajouté.");
     setEditor(null);
-    await load();
+    const saved: CalendarEventItem[] = (data.events ?? [data.event]).filter(Boolean);
+    setEvents((l) => [...l.filter((e) => !saved.some((x) => x.id === e.id)), ...saved]);
+    void load();
     return true;
   };
 
   const remove = async (ev: CalendarEventItem) => {
     if (!(await confirm(`« ${ev.title} » sera supprimé.`, { title: "Supprimer l'événement ?", confirmLabel: "Supprimer" }))) return;
-    const res = await fetch(`/api/calendar/events/${ev.id}`, { method: "DELETE" });
-    if (!res.ok) return toast.error((await res.json().catch(() => ({}))).error || "Suppression impossible");
     setEvents((l) => l.filter((e) => e.id !== ev.id));
+    const res = await fetch(`/api/calendar/events/${ev.id}`, { method: "DELETE" });
+    if (!res.ok) {
+      setEvents((l) => [...l, ev]);
+      toast.error((await res.json().catch(() => ({}))).error || "Suppression impossible");
+    }
   };
 
   const toggleDone = async (ev: CalendarEventItem) => {

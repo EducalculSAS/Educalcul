@@ -4,14 +4,12 @@
 import { useState, useEffect } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
-import AISectionEditModal from "./AISectionEditModal";
-import AIAddContentModal from "./AIAddContentModal";
 import LessonContentEditor from "./LessonContentEditor";
 import type { CodeLanguage } from "@/lib/codeLanguages";
 import CodeModeSwitch from "./CodeModeSwitch";
 import SingleBlockEditor from "./SingleBlockEditor";
 import { deriveLegacyFields } from "@/lib/lessonBlocks";
-import { Plus, Trash2, GripVertical, ChevronUp, ChevronDown, ChevronRight, FileText, Video, Sparkles, Upload, XCircle } from "lucide-react";
+import { Plus, Trash2, GripVertical, ChevronUp, ChevronDown, ChevronRight, FileText, Video, Upload, XCircle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { errMessage } from "@/lib/safeError";
@@ -49,23 +47,15 @@ export interface Chapter {
 interface CourseBuilderProps {
   initialContent: Chapter[];
   onChange: (content: Chapter[]) => void;
-  level?: string;
 }
 
-export default function CourseBuilder({ initialContent, onChange, level }: CourseBuilderProps) {
+export default function CourseBuilder({ initialContent, onChange }: CourseBuilderProps) {
   const confirm = useConfirm();
   // Normalise : un chapitre a toujours un tableau "lessons" (un chapitre vide
-  // ou généré sans leçons pouvait avoir lessons === undefined → crash).
+  // ou importé sans leçons pouvait avoir lessons === undefined → crash).
   const [chapters, setChapters] = useState<Chapter[]>(
     (initialContent || []).map((c) => ({ ...c, lessons: c.lessons || [] }))
   );
-  const [isAiAddModalOpen, setIsAiAddModalOpen] = useState(false);
-  // Cible d'une édition IA ciblée (une leçon ou un chapitre précis)
-  const [aiEditTarget, setAiEditTarget] = useState<
-    | { scope: "chapter"; chapterId: string }
-    | { scope: "lesson"; chapterId: string; lessonId: string }
-    | null
-  >(null);
   const [expandedChapters, setExpandedChapters] = useState<Set<string>>(new Set());
   const [uploadingLesson, setUploadingLesson] = useState<string | null>(null);
   const [draggedChapter, setDraggedChapter] = useState<number | null>(null);
@@ -105,31 +95,6 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
     });
     // On déplie le chapitre cible pour que la leçon déplacée reste visible.
     setExpandedChapters(prev => new Set(prev).add(toChapterId));
-  };
-
-  // Insère un élément dans un tableau selon une position ("start" | "end" | id existant).
-  const insertAt = <T extends { id: string }>(arr: T[], item: T, position: string): T[] => {
-    const copy = [...arr];
-    if (position === "start") copy.unshift(item);
-    else if (position === "end") copy.push(item);
-    else {
-      const i = copy.findIndex(x => x.id === position);
-      if (i >= 0) copy.splice(i + 1, 0, item);
-      else copy.push(item);
-    }
-    return copy;
-  };
-
-  const addChapterFromAI = (chapter: Chapter, position: string) => {
-    setChapters(prev => insertAt(prev, chapter, position));
-    setExpandedChapters(prev => new Set(prev).add(chapter.id));
-  };
-
-  const addLessonFromAI = (lesson: Lesson, chapterId: string, position: string) => {
-    setChapters(prev => prev.map(c =>
-      c.id === chapterId ? { ...c, lessons: insertAt(c.lessons, lesson, position) } : c
-    ));
-    setExpandedChapters(prev => new Set(prev).add(chapterId));
   };
 
   const handleLessonFileUpload = async (
@@ -313,55 +278,12 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-bold text-gray-800">Contenu du Cours</h3>
         <div className="flex items-center gap-2">
-          <GlassButton size="sm" variant="navy" onClick={() => setIsAiAddModalOpen(true)}>
-            <Sparkles size={16} />
-            Ajouter avec l&apos;IA
-          </GlassButton>
           <GlassButton size="sm" variant="navy" onClick={addChapter}>
             <Plus size={16} />
             Ajouter un chapitre
           </GlassButton>
         </div>
       </div>
-
-      {isAiAddModalOpen && (
-        <AIAddContentModal
-          level={level}
-          chapters={chapters}
-          onAddChapter={addChapterFromAI}
-          onAddLesson={addLessonFromAI}
-          onClose={() => setIsAiAddModalOpen(false)}
-        />
-      )}
-
-      {aiEditTarget?.scope === "chapter" && (() => {
-        const chapter = chapters.find((c) => c.id === aiEditTarget.chapterId);
-        if (!chapter) return null;
-        return (
-          <AISectionEditModal
-            scope="chapter"
-            level={level}
-            section={chapter}
-            onApply={(updated) => updateChapter(chapter.id, updated)}
-            onClose={() => setAiEditTarget(null)}
-          />
-        );
-      })()}
-
-      {aiEditTarget?.scope === "lesson" && (() => {
-        const chapter = chapters.find((c) => c.id === aiEditTarget.chapterId);
-        const lesson = chapter?.lessons.find((l) => l.id === aiEditTarget.lessonId);
-        if (!chapter || !lesson) return null;
-        return (
-          <AISectionEditModal
-            scope="lesson"
-            level={level}
-            section={lesson}
-            onApply={(updated) => updateLesson(chapter.id, lesson.id, updated)}
-            onClose={() => setAiEditTarget(null)}
-          />
-        );
-      })()}
 
       {chapters.length === 0 ? (
         <div className="text-center py-12 border-2 border-dashed border-[rgba(197,161,72,0.25)] rounded-xl bg-gray-50">
@@ -412,15 +334,6 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
                     placeholder="Titre du chapitre"
                   />
                 </div>
-                <GlassButton
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setAiEditTarget({ scope: "chapter", chapterId: chapter.id })}
-                  className="!px-2.5"
-                >
-                  <Sparkles size={14} />
-                  <span className="hidden sm:inline">IA</span>
-                </GlassButton>
                 <GlassIconButton
                   icon={Trash2}
                   onClick={() => removeChapter(chapter.id)}
@@ -517,15 +430,6 @@ export default function CourseBuilder({ initialContent, onChange, level }: Cours
                           </div>
 
                           <div className="flex items-center gap-2 flex-shrink-0">
-                            <GlassButton
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setAiEditTarget({ scope: "lesson", chapterId: chapter.id, lessonId: lesson.id })}
-                              className="!px-2.5"
-                            >
-                              <Sparkles size={14} />
-                              <span className="hidden sm:inline">IA</span>
-                            </GlassButton>
                             <GlassIconButton
                               icon={Trash2}
                               onClick={() => removeLesson(chapter.id, lesson.id)}

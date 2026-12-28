@@ -70,7 +70,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
                   placeholder="Ex: Les équations du second degré"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1.5">Cours associé</label>
                   <CourseSelect value={formData.course_id} onChange={(id) => setFormData({ ...formData, course_id: id })} courses={courses} />
@@ -254,7 +254,6 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
             </h3>
             <QuizBuilder
               initialQuestions={formData.content_json || []}
-              level={formData.level}
               onChange={(questions) => setFormData({ ...formData, content_json: questions })}
               onMetadataChange={(metadata) => {
                 setFormData((prev) => ({

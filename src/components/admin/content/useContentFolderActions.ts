@@ -16,15 +16,14 @@ import { hasNameConflict, nameConflictMessage } from "@/components/admin/content
 
 /** Actions sur les dossiers : enregistrer, supprimer, réordonner (flèches) et
  * glisser-déposer d'un élément ou d'un dossier vers un dossier / le fil d'Ariane.
- * `items` : éléments du dossier affiché (pour détecter un nom déjà pris) ;
- * `reload` : recharge la liste après une modification. */
+ * L'écran change tout de suite ; `reload` relit ensuite la liste en silence (et remet l'état du serveur en cas d'échec). */
 export function useContentFolderActions(
   kind: ContentKind,
   state: ContentFoldersState,
-  items: { id: string; title: string }[],
-  reload: () => void,
+  list: { items: { id: string; title: string }[]; hideItem: (id: string) => void; reload: () => void },
 ) {
   const confirm = useConfirm();
+  const { items, hideItem, reload } = list;
   const {
     currentFolderId, allFolders, setAllFolders, folders,
     editingFolder, setEditingFolder, folderFormData, setFolderFormData, setIsFolderModalOpen,
@@ -52,10 +51,15 @@ export function useContentFolderActions(
         grade_level: folderFormData.grade_level || null,
         icon: folderFormData.icon || null,
       };
-      const { ok, error } = editingFolder
-        ? await updateFolder(kind.folderType, editingFolder.id, payload)
-        : await createFolder(kind.folderType, { ...payload, parent_id: currentFolderId });
-      if (!ok) throw new Error(error || "Échec");
+      if (editingFolder) {
+        const { ok, error } = await updateFolder(kind.folderType, editingFolder.id, payload);
+        if (!ok) throw new Error(error || "Échec");
+        setAllFolders((all) => all.map((f) => (f.id === editingFolder.id ? { ...f, ...payload } : f)));
+      } else {
+        const { folder, error } = await createFolder(kind.folderType, { ...payload, parent_id: currentFolderId });
+        if (!folder) throw new Error(error || "Échec");
+        setAllFolders((all) => [...all, folder]);
+      }
 
       setFolderFormData({
         name: "",
@@ -79,12 +83,10 @@ export function useContentFolderActions(
   const handleDeleteFolder = async (folder: ContentFolder) => {
     if (!(await confirm(kind.deleteFolderPrompt(folder.name)))) return;
 
+    setAllFolders((all) => all.filter((f) => f.id !== folder.id));
     const { ok } = await deleteFolder(kind.folderType, folder.id);
-    if (!ok) {
-      alert("Erreur lors de la suppression du dossier");
-      return;
-    }
     reload();
+    if (!ok) alert("Erreur lors de la suppression du dossier");
   };
 
   // Ordre des dossiers du niveau courant, réglé avec les flèches : c'est celui
@@ -130,6 +132,8 @@ export function useContentFolderActions(
 
     try {
       if (itemId) {
+        if (targetFolderId === currentFolderId) return;
+        hideItem(itemId);
         const response = await fetch(kind.apiPath, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -140,7 +144,6 @@ export function useContentFolderActions(
         });
 
         if (!response.ok) throw new Error(kind.moveItemError);
-        reload();
       } else if (folderId) {
         if (targetFolderId !== null && Number(folderId) === targetFolderId) return;
         // Prevent cycles: target must not be the folder itself or a descendant
@@ -148,15 +151,16 @@ export function useContentFolderActions(
           alert("Impossible de déplacer un dossier dans lui-même ou un de ses sous-dossiers");
           return;
         }
+        setAllFolders((all) => all.map((f) => (f.id === Number(folderId) ? { ...f, parent_id: targetFolderId } : f)));
         const { ok } = await updateFolder(kind.folderType, Number(folderId), { parent_id: targetFolderId });
         if (!ok) throw new Error("Failed to move folder");
-        reload();
       }
     } catch (error) {
       console.error("Error moving item:", error);
       alert("Erreur lors du déplacement");
     } finally {
       setDraggedItemId(null);
+      reload();
     }
   };
 
