@@ -20,6 +20,8 @@ import GoalCard from "@/components/child/GoalCard";
 import { daysBetween, getChildPrefs, parisDay, studentSummary } from "@/lib/studentStats";
 import { dueItems, getSrs } from "@/lib/srs";
 import { learningPath } from "@/lib/learningPath";
+import { freeCourseIds } from "@/lib/freeAccess";
+import { openItems } from "@/lib/reviewSession";
 
 // Purement un affichage de données propres à l'élève connecté (cours/exercices
 // suivants, badges, stats) : aucune interactivité au-delà de la navigation
@@ -37,11 +39,15 @@ export default async function ChildDashboard() {
   // USER_SELECT_COLUMNS est une chaîne dynamique (pas un littéral) : comme
   // dans le code client d'origine, supabase-js ne peut pas en inférer les
   // colonnes et retombe sur un type d'erreur générique sans ce `: any`.
-  const { data: userData } = await supabaseAdmin
-    .from("users")
-    .select(`${USER_SELECT_COLUMNS}, onboarding_quiz_score` as const)
-    .eq("id", authUser.id)
-    .maybeSingle();
+  const [{ data: userData }, open] = await Promise.all([
+    supabaseAdmin
+      .from("users")
+      .select(`${USER_SELECT_COLUMNS}, onboarding_quiz_score` as const)
+      .eq("id", authUser.id)
+      .maybeSingle(),
+    // Formule gratuite : cours ouverts (null sinon). Rien de verrouillé ne doit être proposé sur cette page.
+    freeCourseIds(authUser),
+  ]);
   if (!userData) redirect("/dashboard");
 
   const level = userData.grade_level;
@@ -50,20 +56,18 @@ export default async function ChildDashboard() {
   // LECTURE, et des exercices du niveau de l'élève (avant : n'importe quel
   // niveau). La progression n'est ensuite lue QUE pour ces candidats — avant,
   // toute la progression de l'élève était téléchargée (plafonnée à 1000 lignes).
+  let courseQuery = supabaseAdmin.from("courses").select("id, title, subject, level").eq("status", "published").eq("level", level);
+  let exerciseQuery = supabaseAdmin.from("exercises").select("id, title, difficulty_level").eq("status", "published").eq("level", level);
+  if (open) {
+    courseQuery = courseQuery.in("id", [...open]);
+    exerciseQuery = exerciseQuery.in("course_id", [...open]);
+  }
   const [{ data: courses }, { data: exercises }, { data: allBadges }, { data: ubadges }, counts] = await Promise.all([
-    supabaseAdmin
-      .from("courses")
-      .select("id, title, subject, level")
-      .eq("status", "published")
-      .eq("level", level)
+    courseQuery
       .order("chapter_order", { ascending: true, nullsFirst: false })
       .order("title")
       .limit(10),
-    supabaseAdmin
-      .from("exercises")
-      .select("id, title, difficulty_level")
-      .eq("status", "published")
-      .eq("level", level)
+    exerciseQuery
       .order("id")
       .limit(10),
     supabaseAdmin.from("badges").select("id, name, icon, description, requirement_type, requirement_value").eq("is_active", true).order("display_order"),
@@ -92,9 +96,9 @@ export default async function ChildDashboard() {
   const [summary, srsState, path] = await Promise.all([
     studentSummary(userData.id),
     getSrs(userData.id),
-    learningPath({ id: userData.id, gradeLevel: userData.grade_level || null, placementScore: userData.onboarding_quiz_score ?? null }),
+    learningPath({ id: userData.id, gradeLevel: userData.grade_level || null, placementScore: userData.onboarding_quiz_score ?? null }, 4, open),
   ]);
-  const dueReviews = dueItems(srsState, 1000).length;
+  const dueReviews = (await openItems(dueItems(srsState, 1000), open)).length;
   const prefs = await getChildPrefs(userData.id);
   const examDays = prefs.examDate ? daysBetween(parisDay(), prefs.examDate) : null;
 
@@ -222,7 +226,7 @@ export default async function ChildDashboard() {
             ) : (
               <div className="bg-gray-50 rounded-2xl p-5 border border-[rgba(197,161,72,0.25)] flex items-center gap-3 text-gray-500">
                 <Emblem3D kind="trophy" size={40} float={false} />
-                <span className="text-sm">Tous les exercices ont été faits.</span>
+                <span className="text-sm">{open ? "Aucun exercice dans ta formule pour le moment." : "Tous les exercices ont été faits."}</span>
               </div>
             )}
           </div>

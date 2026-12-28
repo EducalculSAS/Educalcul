@@ -6,10 +6,11 @@ import { useState } from "react";
 import { XCircle } from "lucide-react";
 import { renderUserText } from "@/lib/katexLoader";
 import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
 import type { LevelExercise } from "@/lib/seo/levels";
 
 /** Petit exercice public (une question, correction immédiate) : un avant-goût, sans compte. */
-export default function MiniExercise({ exercise }: { exercise: LevelExercise }) {
+export default function MiniExercise({ exercise, signupsOpen = true }: { exercise: LevelExercise; signupsOpen?: boolean }) {
   const [picked, setPicked] = useState<string | null>(null);
   const correct = picked === exercise.answer;
   return (
@@ -38,7 +39,7 @@ export default function MiniExercise({ exercise }: { exercise: LevelExercise }) 
             <p className="text-sm text-gray-700 mt-1" dangerouslySetInnerHTML={{ __html: renderUserText(exercise.explanation) }} />
             <div className="mt-3 flex flex-wrap gap-2">
               <GlassButton onClick={() => setPicked(null)} variant="outline" size="sm">Réessayer</GlassButton>
-              <GlassButton href="/auth/inscription" variant="navy" size="sm">Continuer avec 7 jours gratuits</GlassButton>
+              <SignupButton open={signupsOpen} variant="navy" size="sm">Continuer avec 7 jours gratuits</SignupButton>
             </div>
           </div>
         )}

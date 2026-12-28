@@ -30,12 +30,6 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: Lucide
   resolved:    { label: "Résolu",    color: "bg-green-100 text-green-700",   icon: CheckMarkIcon },
 };
 
-const PRIORITY_CONFIG: Record<string, { label: string; color: string }> = {
-  low:    { label: "Faible",  color: "bg-gray-100 text-gray-600" },
-  normal: { label: "Normal",  color: "bg-blue-100 text-blue-700" },
-  high:   { label: "Urgent",  color: "bg-red-100 text-red-700" },
-};
-
 const inputCls = "w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
 const labelCls = "block text-xs font-semibold text-gray-600 mb-1.5";
 
@@ -48,7 +42,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [form, setForm] = useState({ subject: "", message: "", priority: "normal" });
+  const [form, setForm] = useState({ subject: "", message: "" });
   const [userInfo, setUserInfo] = useState<{ authId: string; email?: string; first_name?: string; last_name?: string } | null>(null);
   const [replyText, setReplyText] = useState<Record<number, string>>({});
   const [sending, setSending] = useState<number | null>(null);
@@ -93,7 +87,6 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
         userName: `${userInfo.first_name || ""} ${userInfo.last_name || ""}`.trim(),
         subject: form.subject,
         message: form.message,
-        priority: form.priority,
       }),
     });
     const data = await res.json();
@@ -101,7 +94,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
       setToast("Message envoyé. Un admin vous répondra bientôt.");
       setTimeout(() => setToast(null), 4000);
       setShowForm(false);
-      setForm({ subject: "", message: "", priority: "normal" });
+      setForm({ subject: "", message: "" });
       fetchTickets(userInfo.authId);
     } else {
       setToast(`Erreur : ${data.error || "Envoi impossible"}`);
@@ -165,14 +158,6 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
                 <label className={labelCls}>Message *</label>
                 <textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className={inputCls + " h-32 resize-none"} placeholder="Décrivez votre problème en détail..." required />
               </div>
-              <div>
-                <label className={labelCls}>Priorité</label>
-                <select value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })} className={inputCls}>
-                  <option value="low">Faible, pas urgent</option>
-                  <option value="normal">Normal</option>
-                  <option value="high">Urgent</option>
-                </select>
-              </div>
               <div className="flex justify-end gap-3 pt-2">
                 <GlassButton onClick={() => setShowForm(false)} variant="ghost" size="sm">Annuler</GlassButton>
                 <GlassButton
@@ -205,7 +190,6 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
             <div className="space-y-3">
               {tickets.map(ticket => {
                 const st = STATUS_CONFIG[ticket.status] || STATUS_CONFIG.open;
-                const pr = PRIORITY_CONFIG[ticket.priority ?? "normal"] || PRIORITY_CONFIG.normal;
                 const StatusIcon = st.icon;
                 const isExpanded = expanded.has(ticket.id);
                 const replies = ticket.replies || [];
@@ -218,7 +202,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
                           <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${st.color}`}>
                             <StatusIcon size={11} />{st.label}
                           </span>
-                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${pr.color}`}>{pr.label}</span>
+                          {ticket.priority === "high" && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Prioritaire</span>}
                           {replies.length > 0 && <span className="text-xs font-bold text-[var(--greek-blue)] bg-blue-50 px-2 py-0.5 rounded-full">{replies.length} réponse{replies.length > 1 ? "s" : ""}</span>}
                         </div>
                         <p className="font-bold text-gray-800 truncate">{ticket.subject}</p>

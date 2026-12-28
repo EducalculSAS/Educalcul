@@ -16,7 +16,6 @@ export const SCHOOL_LEVELS = [
   { value: "2nde", label: "Seconde (Générale & Techno)" },
   { value: "1ere-generale", label: "Première Générale (sans spé maths)" },
   { value: "1ere-generale-maths", label: "Première Générale (spé maths)" },
-  { value: "terminale-generale", label: "Terminale Générale (sans maths)" },
   { value: "terminale-generale-maths", label: "Terminale Générale (spé maths)" },
   { value: "terminale-generale-expertes", label: "Terminale Générale (maths expertes)" },
   { value: "terminale-generale-complementaires", label: "Terminale Générale (maths complémentaires)" },
@@ -37,7 +36,7 @@ export const SCHOOL_LEVEL_GROUPS = [
     levels: [
       "2nde",
       "1ere-generale", "1ere-generale-maths",
-      "terminale-generale", "terminale-generale-maths", "terminale-generale-expertes", "terminale-generale-complementaires",
+      "terminale-generale-maths", "terminale-generale-expertes", "terminale-generale-complementaires",
     ],
   },
 ];
@@ -63,8 +62,38 @@ const CYCLE_BY_LEVEL: Record<string, SchoolCycle> = (() => {
     if (!cycle) continue;
     for (const level of group.levels) map[level] = cycle;
   }
+  // Ancien niveau retiré de l'offre : une vieille valeur en base reste classée et lisible.
+  map["terminale-generale"] = "lycee";
   return map;
 })();
+
+/** Libellés des niveaux retirés de l'offre : plus proposés, mais lisibles s'ils traînent en base. */
+const RETIRED_LEVEL_LABELS: Record<string, string> = {
+  "terminale-generale": "Terminale Générale (sans maths)",
+};
+
+/** Clé de comparaison d'un niveau : sans accents, en minuscules, espaces remplacés par des tirets. */
+function levelKey(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+}
+
+const LEVEL_BY_KEY = new Map<string, string>(
+  SCHOOL_LEVELS.flatMap((l) => [[levelKey(l.value), l.value], [levelKey(l.label), l.value]] as [string, string][]),
+);
+
+/**
+ * Écriture de référence d'un niveau, à appliquer avant tout enregistrement
+ * ("3ème" ou "3EME" → "3eme"). Une valeur inconnue (ou pas un texte) est rendue telle quelle.
+ */
+export function normalizeLevelValue<T>(value: T): T | string {
+  if (typeof value !== "string") return value;
+  return LEVEL_BY_KEY.get(levelKey(value)) ?? value;
+}
 
 /**
  * Cycle d'un niveau scolaire ("ce2" → "primaire"). Tolère les variantes
@@ -73,18 +102,11 @@ const CYCLE_BY_LEVEL: Record<string, SchoolCycle> = (() => {
  */
 export function getLevelCycle(level: string | null | undefined): SchoolCycle | null {
   if (!level) return null;
-  const normalized = level
-    .toString()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "-");
-  return CYCLE_BY_LEVEL[normalized] ?? null;
+  return CYCLE_BY_LEVEL[levelKey(level.toString())] ?? null;
 }
 
 export function getLevelLabel(value: string): string {
-  return SCHOOL_LEVELS.find((l) => l.value === value)?.label ?? value;
+  return SCHOOL_LEVELS.find((l) => l.value === value)?.label ?? RETIRED_LEVEL_LABELS[value] ?? value;
 }
 
 /** Libellé simplifié pour l'espace enfant : pas de détail "spé maths" / "maths expertes" etc. */

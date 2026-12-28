@@ -31,3 +31,51 @@
 - Ne jamais supprimer de contenu (cours, exercices, quiz, dossiers, comptes, données) sans avoir d'abord LISTÉ ce qui va partir (nombre, titres, statut brouillon/publié, retouché à la main ou non, via `audit_logs`) et obtenu un accord explicite pour CETTE liste. « Supprime tout » ne suffit pas : montrer, puis demander, surtout pour les contenus publiés ou retouchés à la main.
 - Toute suppression de cours, exercice, quiz ou dossier passe par la corbeille (table `trash_items`, 30 jours, remplie par le déclencheur `trash_capture` de la base) : ne jamais la contourner (pas de `TRUNCATE`, pas de désactivation du déclencheur). L'interface est `TrashButton` dans chaque page admin (cours, exercices, quiz).
 - En cas de doute, vérifier en lecture seule et poser la question avant d'agir.
+
+## Façon de travailler (demandée par Ruben)
+- Répondre à Ruben en français simple. Tout va dans `main`, sans PR. Rien ne se publie sans son accord.
+- Le modèle principal (Opus) découpe, lance des sous-agents Sonnet ou Haiku selon la difficulté (fichiers séparés, consignes précises, rapport court), puis relit leur code et lance les contrôles. Objectif : économiser les tokens.
+- Mémoire : ce qui reste à faire est dans `docs/TACHES.md` (importé ci-dessous). Tâche finie = on RETIRE sa ligne. Nouveau problème = on ajoute une ligne. Si l'architecture change, corriger la carte ci-dessous dans le même commit.
+- L'auto mode peut bloquer une écriture : ne pas contourner, demander à Ruben.
+
+@docs/TACHES.md
+
+## Architecture (où vit quoi)
+Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), Stripe (paiement), Vercel (site + 2 crons). Schéma : `supabase/schema/*.sql`, changements : `supabase/migrations`, types : `src/types/database.ts`.
+
+**Socle**
+- `src/proxy.ts` : garde de toutes les pages et routes (connexion, rôle, IP et 2FA admin, fonctions coupées). `lib/apiAuth.ts` : même contrôle dans les routes.
+- `lib/featureFlags.ts` + `featureCatalog.ts` : fonctions coupables par l'admin. `maintenance` à `true` = site OUVERT. `signups` coupé = boutons « Inscriptions bientôt ouvertes » (`components/public/SignupButton.tsx`).
+- `lib/supabaseClient.ts` (`supabaseAdmin`, clé `SUPABASE_SERVICE_ROLE`). Des tables sans règle RLS, c'est voulu : tout passe par le serveur.
+- Pages publiques en ISR (6 h) : `lib/revalidatePublic.ts` les rafraîchit.
+
+**Comptes** : `app/auth/*`, `app/api/auth/*` (inscription, Google, clés d'accès, 2FA), `lib/emailVerification.ts`, `lib/signupSession.ts`.
+
+**Abonnements**
+- Paiement : `api/create-checkout-session`, `api/webhooks/stripe` ; prix : `lib/stripeCatalog.ts` (retrouvés par clé, `stripe_price_id` vide en base = normal) ; durées : `lib/billingPeriods.ts`.
+- Droits : `lib/subscriptionLive.ts` (abonnement valable ?), `checkSubscription.ts` (droits de la formule), `freeAccess.ts` (gratuit = premier chapitre ; contenu sans cours = verrouillé). Un enfant lié lit TOUJOURS l'abonnement de son parent.
+- `lib/trialEligibility.ts` : essai de 7 jours une seule fois. Changement de formule : l'ancienne s'arrête sans remboursement ; vers la gratuite, à la fin de la période payée.
+- `lib/withdrawal.ts` (rétractation 14 jours), `referral.ts`, `adminGrantSubscription.ts` (formule offerte), `planFeatures.ts` et `pricingConfig.ts` (textes et réglages des tarifs).
+- TVA non applicable : ne pas créer de taux de TVA dans Stripe.
+
+**E-mails** : `lib/mailer.ts` (Gmail, environ 500 par jour), `emailTemplates.ts`, `docs/EMAILS.md`. Crons : `api/cron/daily-morning` (ménage, passage de classe, e-mails) et `daily-evening` (alertes, fiches des mini-jeux).
+
+**Contenus** (cours, exercices, quiz)
+- Catalogue élève : `lib/childCatalog*.ts`, `levelAccess.ts`. Niveaux : valeurs de `lib/constants.ts` (`3eme`, jamais « 3ème ») ; toute écriture passe par `normalizeLevelValue`. Seul `status` compte (`is_published` n'est pas lu).
+- Ordre : `display_order` du dossier, puis `chapter_order` (repart à 10 dans chaque dossier).
+- Lecteurs : `components/viewers/{CourseViewer,CourseInlineBlocks,ExerciseViewer,QuizViewer,CodeEditor}.tsx`. Code : `lib/runCode.ts`, `pyodideInteractive.ts`, `judgeCode.ts`.
+- Correction par le serveur : `api/child/{exercises,quizzes}/[id]/grade`, `lib/structuredGrading.ts`, `mathAnswerCheck.ts` (exact, sans IA), `gradeFreeAnswer.ts` (IA en dernier recours).
+- Examens : `app/child/examens`, `lib/examPlan.ts` ; un sujet = exercice publié avec l'interrupteur « Sujet d'examen » (`category = "examen"`).
+- Référence de cours : 1704 « Équations » (4ème). Pas de Markdown ni de LaTeX nu, vraies listes HTML, étapes `.course-steps`, check-list, récapitulatif. Exercices : méthode ChingMath, sous-titre = lien source. Ne pas recréer les cours 1657, 1686, 1687, ni le niveau `terminale-generale`.
+
+**Élève** : `app/child/*` ; parcours `lib/learningPath.ts`, révisions `srs.ts` et `reviewSession.ts`, statistiques `studentStats.ts`.
+**Parent** : `app/parent/*`, bulletin `lib/bulletin.ts`, lien de suivi `app/suivi/[token]`, alertes `parentAlerts.ts`.
+**Mini-jeux** : `lib/minigames/*`, `api/child/minigames`, `components/minigames`. Fiches du jour créées par l'IA, sauf Mathador (calculé).
+**Forum** : `api/forum`, `components/forum`, filtre `lib/forumFilter.ts`.
+**Support** : `api/support` ; la priorité vient de la formule, jamais du navigateur.
+**IA** : modèles dans `lib/ai/models.ts`, appels `lib/llm.ts` et `llmCore.ts`. Calia : `api/child/ai-tutor`, `api/calia/*`, garde-fou « ne donne pas la réponse » `lib/calia/answerGuard.ts`. Génération admin : `lib/{course,exercise,quiz}Generation.ts`.
+**Admin** : `app/admin/*`, `components/admin/*`, `api/admin/*` ; journal `lib/auditLog.ts`, corbeille `lib/trash.ts`.
+**Public** : `app/{page,offres,tarifs,faq,programmes,…}`, briques `components/public`. CGU, CGV, mentions : textes en base (`legal_pages`), modifiables dans admin > Juridique. Avis : table `manual_reviews`, recopiés de Trustpilot.
+**Style** : `components/ui/Glass*`, moteur `components/liquid-glass`, thème `lib/theme.ts` (le sombre ne concerne que les espaces connectés).
+
+Tester en local sans secrets : `next build` demande `SUPABASE_SERVICE_ROLE` (pas `…_KEY`) et une base joignable, même fausse.

@@ -3,6 +3,9 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { getSrs } from "@/lib/srs";
 import { loadSources } from "@/lib/reviewSession";
+import { compareFolderPaths, folderOrderPath, isContentOpen } from "@/lib/freeAccess";
+import { loadPublishedFolders } from "@/lib/childCatalogLoaders";
+import { rowGuard } from "@/lib/validate";
 
 /**
  * Parcours recommandé d'un élève : à partir du test de départ, de ses erreurs récentes (carnet), de ce que Calia a repéré
@@ -21,11 +24,14 @@ export interface PathStep {
 interface CourseRow {
   id: string;
   title: string;
+  folder_id: number | null;
   chapter_name: string | null;
   theme_order: number | null;
   chapter_order: number | null;
   lesson_order: number | null;
 }
+
+type OpenIds = Set<string> | null;
 
 const normalize = (s: string) =>
   s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -47,22 +53,43 @@ function previousLevel(level: string | null | undefined): string | null {
   return i > 0 ? SCHOOL_LEVELS[i - 1].value : null;
 }
 
-const byOrder = (a: CourseRow, b: CourseRow) =>
-  (a.theme_order ?? 999) - (b.theme_order ?? 999) || (a.chapter_order ?? 999) - (b.chapter_order ?? 999) || (a.lesson_order ?? 999) - (b.lesson_order ?? 999) || a.title.localeCompare(b.title);
+type Folder = { id: number; parent_id: number | null; name: string; display_order?: number | null };
+const isFolder = rowGuard<Folder>({ id: "number", name: "string" });
 
-async function publishedCourses(level: string): Promise<CourseRow[]> {
-  const { data } = await supabaseAdmin
-    .from("courses")
-    .select("id, title, chapter_name, theme_order, chapter_order, lesson_order")
-    .eq("status", "published")
-    .eq("level", level)
-    .limit(800);
-  return ((data ?? []) as CourseRow[]).sort(byOrder);
+/**
+ * Ordre du programme : `theme_order` quand il existe ; sinon (3ème, 4ème) le rang des dossiers de thème, car
+ * `chapter_order` recommence dans chaque dossier et les thèmes se mélangeraient.
+ */
+export function sortProgramme<T extends CourseRow>(courses: T[], folders: Folder[]): T[] {
+  const byId = new Map(folders.map((f) => [f.id, f]));
+  return [...courses].sort(
+    (a, b) =>
+      (a.theme_order ?? 999) - (b.theme_order ?? 999) ||
+      (a.theme_order == null && b.theme_order == null ? compareFolderPaths(folderOrderPath(byId, a.folder_id), folderOrderPath(byId, b.folder_id)) : 0) ||
+      (a.chapter_order ?? 999) - (b.chapter_order ?? 999) ||
+      (a.lesson_order ?? 999) - (b.lesson_order ?? 999) ||
+      a.title.localeCompare(b.title),
+  );
 }
 
-export async function learningPath(child: { id: number; authId?: string; gradeLevel: string | null; placementScore: number | null }, size = 4): Promise<PathStep[]> {
+async function publishedCourses(level: string): Promise<CourseRow[]> {
+  const [{ data }, folders] = await Promise.all([
+    supabaseAdmin
+      .from("courses")
+      .select("id, title, folder_id, chapter_name, theme_order, chapter_order, lesson_order")
+      .eq("status", "published")
+      .eq("level", level)
+      .limit(800),
+    loadPublishedFolders("course_folders", "id, parent_id, name, display_order", isFolder),
+  ]);
+  return sortProgramme((data ?? []) as CourseRow[], folders);
+}
+
+export async function learningPath(child: { id: number; authId?: string; gradeLevel: string | null; placementScore: number | null }, size = 4, openIds: OpenIds | Promise<OpenIds> = null): Promise<PathStep[]> {
   if (!child.gradeLevel) return [];
-  const courses = await publishedCourses(child.gradeLevel);
+  const [all, open] = await Promise.all([publishedCourses(child.gradeLevel), openIds]);
+  // Formule gratuite : on ne propose que des cours que l'élève peut ouvrir.
+  const courses = all.filter((c) => isContentOpen(open, c.id));
   if (!courses.length) return [];
 
   const [{ data: progress }, { data: profile }, srs] = await Promise.all([
@@ -105,7 +132,7 @@ export async function learningPath(child: { id: number; authId?: string; gradeLe
   if (child.placementScore !== null && child.placementScore < 40) {
     const prev = previousLevel(child.gradeLevel);
     if (prev) {
-      const prevCourses = await publishedCourses(prev);
+      const prevCourses = (await publishedCourses(prev)).filter((c) => isContentOpen(open, c.id));
       const { data: prevProgress } = prevCourses.length
         ? await supabaseAdmin.from("user_course_progress").select("course_id, status").eq("user_id", child.id).in("course_id", prevCourses.map((c) => c.id))
         : { data: [] as { course_id: string; status: string }[] };

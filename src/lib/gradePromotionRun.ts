@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { getNextGrade } from "@/lib/gradePromotion";
+import { getNextGrade, keepsOwnChoice, needsGradeChoice } from "@/lib/gradePromotion";
 import { selectAllPages } from "@/lib/selectAllPages";
 
 const TERMINALE_LEVELS = new Set([
@@ -18,8 +18,8 @@ export interface GradePromotionResult {
 
 /**
  * Fait avancer tous les comptes enfant d'un niveau (voir NEXT_GRADE). Les
- * élèves en Seconde ne peuvent pas être avancés automatiquement (choix de
- * spécialité maths) : on les marque needs_grade_choice=true, ce qui déclenche
+ * élèves en Seconde et en Première sans spécialité ne peuvent pas être avancés
+ * automatiquement (choix de voie) : on les marque needs_grade_choice=true, ce qui déclenche
  * un choix obligatoire à leur prochaine connexion (voir ChildGradeChoiceModal).
  * Les élèves déjà en Terminale sont marqués "diplômés" (graduated_at).
  *
@@ -72,7 +72,7 @@ export async function runGradePromotion(runBy?: number): Promise<GradePromotionR
   );
 
   const toAdvance = children.filter((c) => getNextGrade(c.grade_level));
-  const toChoose = children.filter((c) => !getNextGrade(c.grade_level) && c.grade_level === "2nde" && !c.needs_grade_choice);
+  const toChoose = children.filter((c) => needsGradeChoice(c.grade_level) && !c.needs_grade_choice);
   const toGraduate = children.filter((c) => TERMINALE_LEVELS.has(c.grade_level ?? "") && !c.graduated_at);
 
   // Instantanés d'abord : l'annulation doit pouvoir tout restaurer.
@@ -138,15 +138,14 @@ export async function undoLastGradePromotion(): Promise<UndoResult> {
       .range(from, to),
   );
 
-  // Un élève de Seconde que le passage a obligé à choisir sa spécialité et qui
-  // l'a DÉJÀ fait (needs_grade_choice revenu à false) garde son choix :
-  // l'annuler le renverrait en Seconde. (L'ancienne condition ne repérait
-  // jamais ce cas : l'instantané d'un élève de Seconde vaut toujours false.)
-  const secondIds = snapshots.filter((s) => s.previous_grade_level === "2nde").map((s) => s.user_id);
+  // Un élève que le passage a obligé à choisir sa voie et qui l'a DÉJÀ fait
+  // garde son choix : l'annuler le renverrait dans son ancienne classe.
+  const previous = new Map(snapshots.filter((s) => needsGradeChoice(s.previous_grade_level)).map((s) => [s.user_id, s.previous_grade_level]));
   const alreadyChose = new Set<number>();
-  for (const batch of chunks(secondIds)) {
-    const { data } = await supabaseAdmin.from("users").select("id").in("id", batch).eq("needs_grade_choice", false);
-    (data ?? []).forEach((u) => alreadyChose.add(u.id));
+  for (const batch of chunks([...previous.keys()])) {
+    const { data, error } = await supabaseAdmin.from("users").select("id, needs_grade_choice, specialties_chosen_at").in("id", batch);
+    if (error) throw new Error(error.message);
+    (data ?? []).filter((u) => keepsOwnChoice(previous.get(u.id) ?? null, u)).forEach((u) => alreadyChose.add(u.id));
   }
   const toRestore = snapshots.filter((s) => !alreadyChose.has(s.user_id));
 

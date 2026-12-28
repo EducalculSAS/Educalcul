@@ -1,5 +1,6 @@
 import Emblem3D from "@/components/Emblem3D";
 import { redirect } from "next/navigation";
+import { mayOpenCourse } from "@/lib/freeAccess";
 import { ArrowLeft } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -30,7 +31,10 @@ export default async function QuizReviewPage({
       .maybeSingle(),
   ]);
 
-  const quiz = error || !quizData ? null : stripAnswers(quizData);
+  // Une « tentative » peut être créée sans avoir ouvert le contenu (route progress) : la relecture montre tout l'énoncé,
+  // elle suit donc les mêmes verrous (brouillon, formule gratuite) que la page de départ.
+  const hidden = !!quizData && authUser.role === "child" && (quizData.status !== "published" || !(await mayOpenCourse(authUser, quizData.course_id)));
+  const quiz = error || !quizData || hidden ? null : stripAnswers(quizData);
   const progress = attemptRow?.progress_json || null;
 
   if (!quiz || !progress) {

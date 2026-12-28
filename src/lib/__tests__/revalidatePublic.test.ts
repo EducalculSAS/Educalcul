@@ -20,7 +20,8 @@ describe("pages publiques : temps de calcul Vercel", () => {
   });
 
   it("chaque page publique garde une durée ISR longue (≥ 1 h) : une régénération coûte 1 à 3 s de CPU", () => {
-    const files = ["src/app/page.tsx", "src/app/tarifs/page.tsx", "src/app/offres/page.tsx", "src/app/a-propos/page.tsx", "src/app/faq/page.tsx", "src/app/programmes/page.tsx"];
+    const files = ["src/app/page.tsx", "src/app/tarifs/page.tsx", "src/app/offres/page.tsx", "src/app/a-propos/page.tsx", "src/app/faq/page.tsx", "src/app/programmes/page.tsx",
+      "src/app/methode-pedagogique/page.tsx", "src/app/calia-tuteur-ia-maths/page.tsx", "src/app/programmes/[niveau]/page.tsx"];
     for (const f of files) {
       const m = readFileSync(f, "utf8").match(/export const revalidate = (\d+)/);
       expect(m, f).not.toBeNull();
@@ -29,7 +30,7 @@ describe("pages publiques : temps de calcul Vercel", () => {
   });
 
   it("chaque route admin qui change ce qu'affichent ces pages les rafraîchit", () => {
-    for (const f of ["reviews", "review-rating", "programmes", "pricing-config", "subscriptions"]) {
+    for (const f of ["reviews", "review-rating", "programmes", "pricing-config", "subscriptions", "feature-flags"]) {
       expect(readFileSync(`src/app/api/admin/${f}/route.ts`, "utf8"), f).toContain("revalidatePublicPages()");
     }
   });

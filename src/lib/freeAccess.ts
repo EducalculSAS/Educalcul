@@ -12,16 +12,77 @@ import { visibleLevels } from "@/lib/specialties";
  * au navigateur. Aucune manipulation de la page (outils de développement, adresse tapée à la main, appel direct) ne
  * peut donc l'afficher : il n'y a rien à dévoiler côté client.
  *
- * « Premier chapitre » = le dossier du cours publié de plus petit `chapter_order` dans le niveau de l'élève (les
- * cours sont rangés par dossiers de chapitre sous le dossier du niveau). Un cours sans dossier compte pour lui seul.
- * Les parents et les admins ne sont pas concernés, ni les comptes dont la formule est payante.
+ * « Premier cours » d'un niveau : l'ordre des chapitres recommence dans chaque dossier de thème, on compare donc
+ * d'abord le `display_order` des dossiers (du niveau vers le cours), puis `chapter_order`, puis l'identifiant.
+ * « Premier chapitre » = les cours du même dossier ET du même `chapter_order` que ce premier cours (un dossier est un
+ * thème de plusieurs chapitres ; les leçons d'un même chapitre partagent leur `chapter_order`). Sans `chapter_order`
+ * ou sans dossier, seul ce premier cours est ouvert.
+ * Un exercice ou un quiz sans cours est verrouillé. Les parents, les admins et les formules payantes ne sont pas concernés.
  */
 
 interface FreeUser { id: number; authId: string; role: string; parentId?: number | null }
 type CourseRef = { id: string | number; folder_id: number | null; chapter_order?: number | null };
 
-const isFolder = rowGuard<CatalogFolder>({ id: "number", name: "string" });
+type FolderRef = { id: number; parent_id: number | null; display_order?: number | null };
+
+const isFolder = rowGuard<CatalogFolder & FolderRef>({ id: "number", name: "string" });
 const isCourseRef = rowGuard<CourseRef>({ id: "id" });
+
+/** Rangs (`display_order`) des dossiers traversés, du haut vers le cours ; les dossiers `roots` (niveaux) sont exclus. */
+export function folderOrderPath(folders: Map<number, FolderRef>, folderId: number | null, roots?: Set<number>): number[] {
+  const path: number[] = [];
+  let cur = folderId;
+  for (let i = 0; cur != null && i < 20 && !roots?.has(cur); i++) {
+    const f = folders.get(cur);
+    path.unshift(f?.display_order ?? Number.MAX_SAFE_INTEGER);
+    cur = f?.parent_id ?? null;
+  }
+  return path;
+}
+
+export function compareFolderPaths(a: number[], b: number[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return a.length - b.length;
+}
+
+/** Identifiants des cours du premier chapitre de chaque niveau (`rootIds` : dossiers racine des niveaux). */
+export function firstChapterCourseIds(courses: CourseRef[], folders: FolderRef[], rootIds: number[]): Set<string> {
+  const byId = new Map(folders.map((f) => [f.id, f]));
+  const roots = new Set(rootIds);
+  const rootOf = (folderId: number | null): number | null => {
+    let cur = folderId;
+    for (let i = 0; cur != null && i < 20; i++) {
+      if (roots.has(cur)) return cur;
+      cur = byId.get(cur)?.parent_id ?? null;
+    }
+    return null;
+  };
+  const order = (c: CourseRef) => (typeof c.chapter_order === "number" ? c.chapter_order : Number.MAX_SAFE_INTEGER);
+  const compare = (a: CourseRef, b: CourseRef) =>
+    compareFolderPaths(folderOrderPath(byId, a.folder_id, roots), folderOrderPath(byId, b.folder_id, roots)) ||
+    order(a) - order(b) ||
+    String(a.id).localeCompare(String(b.id), "fr", { numeric: true });
+
+  const firstByRoot = new Map<number | null, CourseRef>();
+  for (const c of courses) {
+    const root = rootOf(c.folder_id);
+    const best = firstByRoot.get(root);
+    if (!best || compare(c, best) < 0) firstByRoot.set(root, c);
+  }
+  const open = new Set<string>();
+  for (const first of firstByRoot.values()) {
+    open.add(String(first.id));
+    if (first.folder_id == null || typeof first.chapter_order !== "number") continue;
+    for (const c of courses) if (c.folder_id === first.folder_id && c.chapter_order === first.chapter_order) open.add(String(c.id));
+  }
+  return open;
+}
+
+/** Un contenu rattaché à `courseId` est-il ouvert ? `open` vaut `null` hors formule gratuite ; sans cours : verrouillé. */
+export function isContentOpen(open: Set<string> | null, courseId: string | number | null | undefined): boolean {
+  if (!open) return true;
+  return courseId != null && open.has(String(courseId));
+}
 
 /** Le compte (ou son parent, pour un élève) a-t-il une formule payante en cours ? */
 export async function hasPaidPlan(user: FreeUser): Promise<boolean> {
@@ -53,42 +114,15 @@ export async function freeCourseIds(user: FreeUser): Promise<Set<string> | null>
 
   const [{ data: u }, folders] = await Promise.all([
     supabaseAdmin.from("users").select("grade_level, extra_levels").eq("id", user.id).maybeSingle(),
-    loadPublishedFolders("course_folders", "id, parent_id, name, grade_level", isFolder),
+    loadPublishedFolders("course_folders", "id, parent_id, name, grade_level, display_order", isFolder),
   ]);
   const scope = resolveLevelScope(folders, visibleLevels(u?.grade_level, u?.extra_levels));
   const courses = await loadPublishedCatalog("courses", "id, folder_id, chapter_order", { folderIds: scope.folderIds }, isCourseRef);
 
-  // À quel niveau (dossier racine) appartient chaque dossier.
-  const parentOf = new Map(folders.map((f) => [f.id, f.parent_id ?? null]));
-  const roots = new Set(scope.rootFolderIds ?? (scope.levelFolderId != null ? [scope.levelFolderId] : []));
-  const rootOf = (folderId: number | null): number | null => {
-    let cur = folderId;
-    for (let i = 0; cur != null && i < 20; i++) {
-      if (roots.has(cur)) return cur;
-      cur = parentOf.get(cur) ?? null;
-    }
-    return null;
-  };
-
-  // Par niveau : le cours de plus petit ordre désigne le premier chapitre.
-  const order = (c: CourseRef) => (typeof c.chapter_order === "number" ? c.chapter_order : Number.MAX_SAFE_INTEGER);
-  const firstByRoot = new Map<number | null, CourseRef>();
-  for (const c of courses) {
-    const root = rootOf(c.folder_id);
-    const best = firstByRoot.get(root);
-    if (!best || order(c) < order(best) || (order(c) === order(best) && String(c.id) < String(best.id))) firstByRoot.set(root, c);
-  }
-  const open = new Set<string>();
-  for (const first of firstByRoot.values()) {
-    if (first.folder_id == null) { open.add(String(first.id)); continue; }
-    for (const c of courses) if (c.folder_id === first.folder_id) open.add(String(c.id));
-  }
-  return open;
+  return firstChapterCourseIds(courses, folders, scope.rootFolderIds ?? (scope.levelFolderId != null ? [scope.levelFolderId] : []));
 }
 
 /** Ce cours est-il ouvert à cet élève ? (toujours vrai hors formule gratuite) */
 export async function mayOpenCourse(user: FreeUser, courseId: string | number | null | undefined): Promise<boolean> {
-  const open = await freeCourseIds(user);
-  if (!open) return true;
-  return courseId != null && open.has(String(courseId));
+  return isContentOpen(await freeCourseIds(user), courseId);
 }

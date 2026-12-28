@@ -5,6 +5,7 @@ import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { FEATURE_BY_KEY } from "@/lib/featureCatalog";
 import { invalidateFeatureCache } from "@/lib/featureFlags";
+import { revalidatePublicPages } from "@/lib/revalidatePublic";
 
 
 /** État de chaque fonctionnalité du catalogue (absente en base = active). */
@@ -35,6 +36,7 @@ export async function PUT(req: Request) {
         .eq("enabled", false);
       if (error) throw error;
       invalidateFeatureCache();
+      revalidatePublicPages(); // peut rouvrir les inscriptions
       await auditLog({ action: AuditAction.CONTENT_UPDATED, adminId: admin.id, targetType: "feature_flag", details: { action: "enable_all" } }, req).catch(() => {});
       return NextResponse.json({ success: true });
     }
@@ -55,6 +57,8 @@ export async function PUT(req: Request) {
     if (error) throw error;
 
     invalidateFeatureCache();
+    // Les boutons d'inscription des pages publiques suivent ce drapeau.
+    if (key === "signups") revalidatePublicPages();
     await auditLog(
       { action: AuditAction.CONTENT_UPDATED, adminId: admin.id, targetType: "feature_flag", details: { key, enabled: body.enabled } },
       req,

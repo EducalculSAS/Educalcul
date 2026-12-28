@@ -3,10 +3,12 @@ import { applyFolderFilter, parseFolderParam } from "@/lib/adminFolderFilter";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser, requireRole } from "@/lib/apiAuth";
+import { normalizeLevelValue } from "@/lib/constants";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { invalidateCatalog } from "@/lib/catalogCache";
 import { stripAnswers, fillEmptyContentJson, dedupeBlockIds } from "@/lib/exerciseContent";
 import { exerciseBlockingProblems, publishRefusal } from "@/lib/contentIntegrity";
+import { exerciseCategorySchema } from "@/lib/schemas";
 
 const GRADING_TYPES = ["auto", "ai", "manual"];
 import { parseMinScorePercent } from "@/lib/scorePercent";
@@ -29,7 +31,7 @@ export async function GET(request: Request) {
         .from("exercises")
         .select(`
           id, title, description, question,
-          difficulty_level, type, level, status,
+          difficulty_level, type, level, status, category,
           folder_id, course_id, content_json,
           points_reward, max_attempts, time_limit, time_limit_minutes, min_score_percent,
           estimated_time, grading_type,
@@ -73,7 +75,7 @@ export async function GET(request: Request) {
         .select(
           `
           id, title, description, question,
-          difficulty_level, type, level, status,
+          difficulty_level, type, level, status, category,
           folder_id, course_id, display_order,
           points_reward, max_attempts, time_limit, time_limit_minutes, min_score_percent,
           estimated_time, grading_type,
@@ -139,6 +141,9 @@ export async function POST(request: Request) {
       estimated_time,
       grading_type,
     } = body;
+
+    const category = exerciseCategorySchema.optional().safeParse(body.category);
+    if (!category.success) return NextResponse.json({ error: "Catégorie d'exercice invalide." }, { status: 400 });
 
     // If content_json is empty or not provided, create a sensible default based on exercise type
     let finalContentJson = content_json || [];
@@ -212,7 +217,8 @@ export async function POST(request: Request) {
         course_id,
         difficulty_level,
         type,
-        level: level || "6eme",
+        ...(category.data === undefined ? {} : { category: category.data }),
+        level: normalizeLevelValue(level) || "6eme",
         status: status || "draft",
         is_published: status === "published" || status === "active",
         folder_id: folder_id || null,
@@ -344,13 +350,19 @@ export async function PUT(request: Request) {
     if (has("course_id")) updatePayload.course_id = course_id || null;
     if (has("difficulty_level")) updatePayload.difficulty_level = difficulty_level;
     if (has("type")) updatePayload.type = type;
-    if (has("level")) updatePayload.level = level;
+    if (has("level")) updatePayload.level = normalizeLevelValue(level);
     if (has("status")) {
       updatePayload.status = status;
       updatePayload.is_published = status === "published" || status === "active";
     }
     if (has("folder_id")) updatePayload.folder_id = folder_id || null;
     if (has("thumbnail_url")) updatePayload.thumbnail_url = thumbnail_url;
+    // « Sujet d'examen » : écrit seulement si le réglage est envoyé, sinon la catégorie existante reste.
+    if (has("category")) {
+      const category = exerciseCategorySchema.safeParse(body.category);
+      if (!category.success) return NextResponse.json({ error: "Catégorie d'exercice invalide." }, { status: 400 });
+      updatePayload.category = category.data;
+    }
     // Correction : automatique, IA ou manuelle. Avant, ce réglage n'était ni lu ni écrit ici : il revenait toujours à « automatique ».
     if (has("grading_type") && GRADING_TYPES.includes(body.grading_type)) updatePayload.grading_type = body.grading_type;
     // Chaque question doit avoir un identifiant unique dans TOUT l'exercice (la correction retrouve la question par cet identifiant).

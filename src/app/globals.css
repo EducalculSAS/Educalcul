@@ -2821,9 +2821,6 @@ html[data-theme="dark"] [style*="background-color: rgb(255, 255, 255)"]:not([dat
 /* Textes bleu nuit translucides (rgba(15,30,58,x)) : gris clair lisible. */
 html[data-theme="dark"] [style*="color:rgba(15,30,58"],
 html[data-theme="dark"] [style*="color: rgba(15, 30, 58"] { color: var(--text-muted) !important; }
-/* Logos sombres sur fond transparent (Éducation nationale) : pastille claire. */
-html[data-theme="dark"] img:is([src*="logo-men"], [src*="eduscol"]) { background: #fff; border-radius: 12px; padding: 6px 10px; }
-html[data-theme="dark"] img[src*="eduscol"] { height: auto !important; width: 118px !important; padding: 10px 14px; }
 /* Emblèmes : le bleu nuit des objets s'éclaircit pour ne pas se fondre dans les cartes sombres. */
 /* Étiquettes de cycle (Primaire, Collège, Lycée) lisibles sur fond sombre. */
 html[data-theme="dark"] { --cycle-green: #4ade80; --cycle-blue: #7db4ff; --cycle-pink: #f9a8d4; }

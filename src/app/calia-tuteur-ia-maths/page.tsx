@@ -7,6 +7,8 @@ import { ArrowRight, ShieldCheck, XCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
+import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SeoFaq from "@/components/seo/SeoFaq";
 import CaliaChatDemo from "@/components/offres/CaliaChatDemo";
@@ -48,11 +50,15 @@ const FAQ = [
   { q: "Calia donne-t-elle les réponses ?", a: "Non. Calia suit une méthode socratique : elle pose des questions et donne des indices pour que l'élève trouve la solution lui-même. C'est ce qui permet de savoir refaire seul ensuite." },
   { q: "Pour quels niveaux Calia fonctionne-t-elle ?", a: "Pour tous les niveaux d'Educalcul, du CP à la Terminale. Elle tient compte du niveau de l'élève dans ses explications." },
   { q: "Calia remplace-t-elle un professeur ?", a: "Non. Calia est une aide pour s'entraîner et débloquer une difficulté entre deux cours ; elle complète le travail de la classe." },
-  { q: "Toutes les fonctions de Calia sont-elles incluses ?", a: "Les fonctions disponibles dépendent de la formule choisie : le détail est sur la page Tarifs. L'essai gratuit de 7 jours permet de tester." },
+  { q: "Toutes les fonctions de Calia sont-elles incluses ?", a: "Les fonctions disponibles dépendent de la formule choisie : le détail est sur la page Tarifs. L'essai gratuit de 7 jours, réservé au premier abonnement, permet de tester." },
   { q: "Les parents peuvent-ils suivre ce que fait leur enfant ?", a: "Oui, l'espace parent montre l'activité et les résultats, et peut proposer une analyse de la progression." },
 ];
 
-export default function CaliaPage() {
+// ISR : régénérée au plus toutes les 6 h, et tout de suite quand l'admin ouvre ou coupe les inscriptions.
+export const revalidate = 21600;
+
+export default async function CaliaPage() {
+  const signupsOpen = await fetchSignupsOpen();
   return (
     <PublicPage>
       <Navbar />
@@ -64,9 +70,9 @@ export default function CaliaPage() {
           intro="Calia accompagne l'élève du CP à la Terminale. Plutôt que de donner la réponse, elle pose les bonnes questions pour qu'il comprenne et sache refaire seul."
           actions={
             <>
-              <GlassButton href="/auth/inscription" variant="gold" className="font-[family-name:var(--font-display)] font-bold text-sm">
+              <SignupButton open={signupsOpen} variant="gold" className="font-[family-name:var(--font-display)] font-bold text-sm">
                 <span className="inline-flex items-center gap-2">Essayer gratuitement <ArrowRight className="w-4 h-4" /></span>
-              </GlassButton>
+              </SignupButton>
               <GlassButton href="#essayer-calia" variant="light" className="font-[family-name:var(--font-display)] font-semibold text-sm">Parler à Calia</GlassButton>
             </>
           }
@@ -138,7 +144,7 @@ export default function CaliaPage() {
         </PublicSection>
 
         <PublicSection id="essayer-calia" eyebrow="Essayez sans compte" title="Pose une question" highlight="à Calia." intro="Elle te répond comme dans l'espace élève (nombre de messages limité).">
-          <div className="flex justify-center"><CaliaChatDemo /></div>
+          <div className="flex justify-center"><CaliaChatDemo signupsOpen={signupsOpen} /></div>
         </PublicSection>
 
         <PublicSection eyebrow="Questions fréquentes" title="Tout savoir sur Calia">

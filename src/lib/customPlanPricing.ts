@@ -68,7 +68,7 @@ export const DEFAULT_CUSTOM_PRICING: PricingCustomConfig = {
     { id: "reports", label: "Rapports hebdomadaires", sub: "Résumé email chaque semaine",        price: 0.99, feature: "detailed_reports" },
     { id: "quiz",    label: "Quiz",                    sub: "Accès à tous les quiz et évaluations", price: 0.99, feature: "quiz_access" },
     { id: "avatars", label: "Avatars & cosmétiques",  sub: "Contours et couleurs de nom exclusifs", price: 0.99, feature: "custom_avatars" },
-    { id: "support", label: "Support prioritaire",    sub: "Réponse garantie sous 4h en semaine",  price: 1.49, feature: "priority_support" },
+    { id: "support", label: "Support prioritaire",    sub: "Vos demandes passent avant les autres",  price: 1.49, feature: "priority_support" },
   ],
 };
 

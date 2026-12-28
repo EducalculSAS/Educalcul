@@ -159,12 +159,14 @@ function EditableNumber({ value, onChange, className, suffix = "€" }: {
 }
 
 /* ─── Plan card (style /tarifs) ─── */
-function PlanCard({ plan, popular, cta, onChoose, processing, isCurrent, drag, tools, displayName, chips }: {
+function PlanCard({ plan, popular, cta, onChoose, processing, isCurrent, drag, tools, displayName, chips, trialEligible = true }: {
   plan: ChooserPlan;
   /** Nom affiché si différent de celui de la ligne en base (« Solo » au lieu de « Solo - 1 mois »). */
   displayName?: string;
   /** Choix de la durée affiché sous le nom (présentation « une fiche par formule »). */
   chips?: ReactNode;
+  /** false : le compte a déjà eu son essai gratuit, on ne l'annonce plus. */
+  trialEligible?: boolean;
   popular: boolean;
   cta: string;
   onChoose: () => void;
@@ -247,7 +249,7 @@ function PlanCard({ plan, popular, cta, onChoose, processing, isCurrent, drag, t
             </div>
           )}
           {/* Pas de promesse d'essai sur la formule que le parent a déjà. */}
-          {plan.trial_days > 0 && !isCurrent && (
+          {trialEligible && plan.trial_days > 0 && !isCurrent && (
             <div className="inline-block px-3 py-1 bg-green-50 text-green-700 text-xs font-semibold rounded-full border border-green-200 mb-3">
               {plan.trial_days} jours d&apos;essai gratuit
             </div>
@@ -522,7 +524,8 @@ function Configurator({ onChoose, processing, ctaLabel, pricing, edit }: {
 }
 
 /* ─── Fiche d'une formule avec le choix de la durée dedans (« 1 mois · 3 mois · 1 an ») ─── */
-function PlanGroupCard({ group, autoPopular, allowPopular = true, cta, onChoose, processingKey, currentPlanId, tools }: {
+function PlanGroupCard({ group, autoPopular, allowPopular = true, cta, onChoose, processingKey, currentPlanId, tools, trialEligible }: {
+  trialEligible?: boolean;
   group: PlanGroup<ChooserPlan>;
   autoPopular: boolean;
   /** Une seule formule porte le badge « Populaire » (en édition admin, toutes les mises en avant restent visibles). */
@@ -546,6 +549,7 @@ function PlanGroupCard({ group, autoPopular, allowPopular = true, cta, onChoose,
     <PlanCard
       plan={plan}
       displayName={group.name}
+      trialEligible={trialEligible}
       popular={paid && ((allowPopular && featuresOf(plan).popular === true) || autoPopular)}
       cta={cta(plan)}
       onChoose={() => onChoose(plan)}
@@ -713,6 +717,7 @@ export default function PlanChooser({
   labels = DEFAULT_PRICING_CONFIG,
   customPricing = DEFAULT_CUSTOM_PRICING,
   admin,
+  trialEligible = true,
 }: {
   plans: ChooserPlan[];
   onChoosePlan: (plan: ChooserPlan) => void;
@@ -725,6 +730,8 @@ export default function PlanChooser({
   labels?: PricingLabels;
   customPricing?: PricingCustomConfig;
   admin?: PlanChooserAdmin;
+  /** false seulement pour un parent connecté qui a déjà eu son essai (les pages publiques et l'admin ne changent pas). */
+  trialEligible?: boolean;
 }) {
   const [tab, setTab] = useState<"familles" | "custom">("familles");
   // Demarre sur la periode de FACTURATION REELLE de l'abonnement en cours
@@ -854,6 +861,7 @@ export default function PlanChooser({
                 {groups.map((g, idx) => (
                   <PlanGroupCard
                     key={g.key}
+                    trialEligible={trialEligible}
                     group={g}
                     autoPopular={popularAuto && !anyGroupFlagged && paidGroups.length > 1 && idx === 1 && Number(g.plans[0].price) > 0}
                     allowPopular={!!admin || g.key === [...paidGroups].reverse().find((x) => x.plans.some((p) => featuresOf(p).popular === true))?.key}
@@ -878,6 +886,7 @@ export default function PlanChooser({
               {list.map((plan, idx) => (
                 <PlanCard
                   key={plan.id}
+                  trialEligible={trialEligible}
                   plan={plan}
                   popular={isPopular(plan, idx)}
                   cta={planCta(plan)}

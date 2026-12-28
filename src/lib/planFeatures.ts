@@ -11,7 +11,7 @@ export const FEATURE_ROWS: { key: string; label: string; tip?: string }[] = [
   { key: "quiz_access", label: "Quiz & évaluations", tip: "Accès à tous les quiz" },
   { key: "detailed_reports", label: "Rapports hebdomadaires", tip: "Email récapitulatif chaque semaine" },
   { key: "custom_avatars", label: "Avatars & cosmétiques", tip: "Contours et couleurs de nom exclusifs" },
-  { key: "priority_support", label: "Support prioritaire", tip: "Réponse garantie sous 4h en semaine" },
+  { key: "priority_support", label: "Support prioritaire", tip: "Vos demandes passent avant les autres" },
   { key: "calia_classe", label: "Calia en classe", tip: "L'IA enseigne à l'oral, comme un vrai prof, directement dans le cours" },
 ];
 

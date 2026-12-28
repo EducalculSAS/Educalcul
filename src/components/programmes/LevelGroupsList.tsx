@@ -49,7 +49,7 @@ const LEVEL_GROUPS = [
     text: "var(--cycle-pink, #be185d)",
     bg: "rgba(244,114,182,0.08)",
     border: "rgba(244,114,182,0.2)",
-    levels: ["terminale-generale", "terminale-generale-maths", "terminale-generale-expertes", "terminale-generale-complementaires"],
+    levels: ["terminale-generale-maths", "terminale-generale-expertes", "terminale-generale-complementaires"],
   },
 ];
 

@@ -10,7 +10,8 @@ import FadeInSection from "@/components/home/FadeInSection";
 import TarifsInteractive from "@/components/tarifs/TarifsInteractive";
 import TarifsFaqItem from "@/components/tarifs/TarifsFaqItem";
 import { fetchActivePlans } from "@/lib/plans";
-import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
+import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { normalizePricingConfig } from "@/lib/pricingConfig";
 
@@ -40,16 +41,17 @@ const SYM = [
 ];
 
 const MINI_FAQ = [
-  { q: "Puis-je changer de plan à tout moment ?", a: "Oui, vous pouvez passer à un plan supérieur ou inférieur à n'importe quel moment depuis votre espace parent. Le changement est effectif immédiatement et le montant est ajusté au prorata." },
+  { q: "Puis-je changer de plan à tout moment ?", a: "Oui, vous pouvez passer à un plan supérieur ou inférieur à n'importe quel moment depuis votre espace parent. La nouvelle formule démarre tout de suite et remplace l'ancienne ; la période déjà payée n'est pas remboursée, le plus avantageux est donc de changer à la fin de la période." },
   { q: "Y a-t-il un engagement de durée ?", a: "Non. Les abonnements sont sans engagement. Vous pouvez annuler à tout moment depuis votre compte, sans frais ni justification." },
-  { q: "La période d'essai est-elle vraiment gratuite ?", a: "Oui. Pendant 7 jours vous avez accès à toute la formule choisie et rien n'est prélevé. Le moyen de paiement est enregistré à l'inscription ; si vous résiliez avant la fin de l'essai, vous ne payez rien." },
+  { q: "La période d'essai est-elle vraiment gratuite ?", a: "Oui. L'essai vaut pour un premier abonnement : pendant 7 jours vous avez accès à toute la formule choisie et rien n'est prélevé. Le moyen de paiement est enregistré à l'inscription ; si vous résiliez avant la fin de l'essai, vous ne payez rien." },
   { q: "Que se passe-t-il si je dépasse le nombre d'enfants autorisé ?", a: "Vous serez invité à passer à un plan supérieur. Aucun enfant ne perd l'accès brutalement, vous avez un délai pour régulariser votre abonnement." },
 ];
 
 export default async function Tarifs() {
-  const [plans, { data: pricingRow }] = await Promise.all([
+  const [plans, { data: pricingRow }, signupsOpen] = await Promise.all([
     fetchActivePlans(),
     supabaseAdmin.from("app_settings").select("value").eq("key", "pricing_config").maybeSingle(),
+    fetchSignupsOpen(),
   ]);
   // Réglages de la page Tarifs (admin > Abonnements) : périodes, sur-mesure, onglets et blocs affichés ou masqués.
   const cfg = normalizePricingConfig(pricingRow?.value);
@@ -77,18 +79,18 @@ export default async function Tarifs() {
                 <p className="text-white/55 text-lg leading-relaxed mb-8">
                   Sans engagement, sans frais cachés. Annulez à tout moment depuis votre espace.
                 </p>
-                <GlassButton href="/auth/inscription" variant="gold">
+                <SignupButton open={signupsOpen} variant="gold">
                   Essai gratuit 7 jours <ArrowRight className="w-4 h-4" />
-                </GlassButton>
+                </SignupButton>
               </div>
               <div className="hidden md:flex flex-col gap-4">
                 <div className="rounded-2xl p-6" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
                   <p className="text-sm font-semibold mb-1" style={{ color: "rgba(197,161,72,0.85)" }}>Pour commencer</p>
                   <p className="font-[family-name:var(--font-display)] font-bold mt-2" style={{ color: "var(--greek-gold)", fontSize: "2.8rem", lineHeight: 1 }}>0 €</p>
-                  <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.55)" }}>Accès immédiat à toutes les fonctionnalités : 7 jours sans frais</p>
+                  <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.55)" }}>{signupsOpen ? "Accès immédiat à toutes les fonctionnalités : 7 jours sans frais" : "7 jours sans frais à l'ouverture des inscriptions"}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  {["Sans engagement", "7 jours d'essai gratuit", "Annulable à tout moment", "Accès immédiat"].map((item, i) => (
+                  {["Sans engagement", "7 jours d'essai gratuit", "Annulable à tout moment", ...(signupsOpen ? ["Accès immédiat"] : [])].map((item, i) => (
                     <div key={i} className="flex items-center gap-2 px-4 py-3 rounded-xl"
                       style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
                       <CheckMark className="w-3.5 h-3.5 flex-shrink-0" />
@@ -102,7 +104,7 @@ export default async function Tarifs() {
         </section>
 
         {/* TABS + CONTENT + COMPARATEUR (client island) */}
-        <TarifsInteractive initialPlans={plans} periods={cfg.periods} customPricing={cfg.custom} tabLabels={cfg.tabs} visibility={cfg.visibility} layout={cfg.layout} popularAuto={cfg.popularAuto} />
+        <TarifsInteractive initialPlans={plans} periods={cfg.periods} customPricing={cfg.custom} tabLabels={cfg.tabs} visibility={cfg.visibility} layout={cfg.layout} popularAuto={cfg.popularAuto} signupsOpen={signupsOpen} />
 
         {/* TOUS LES TARIFS : texte simple (HTML initial), pour que chaque prix soit lisible sans cliquer sur une période */}
         {(() => {
@@ -112,7 +114,7 @@ export default async function Tarifs() {
             <section aria-labelledby="tous-les-tarifs" className="pb-14 px-6 bg-[var(--greek-cream)]">
               <div className="max-w-3xl mx-auto border-t-2 border-[var(--greek-gold)] pt-6">
                 <h2 id="tous-les-tarifs" className="text-xl font-bold text-[var(--greek-blue)]">Tous les tarifs en un coup d&apos;œil</h2>
-                <p className="text-sm text-gray-500 mt-1 mb-4">Prix en euros par période de facturation (TVA non applicable), sans engagement. 7 jours d&apos;essai gratuits.</p>
+                <p className="text-sm text-gray-500 mt-1 mb-4">Prix en euros par période de facturation (TVA non applicable), sans engagement. 7 jours d&apos;essai gratuits au premier abonnement.</p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs sm:text-sm text-left">
                     <caption className="sr-only">Prix des formules Solo et Family selon la période de facturation</caption>

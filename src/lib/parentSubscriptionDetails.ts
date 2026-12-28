@@ -1,10 +1,30 @@
 import type Stripe from "stripe";
-import { stripe, subscriptionPeriodEnd } from "@/lib/stripe";
+import { stripe, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 
 /** Stripe répond « No such … » quand l'objet n'existe plus (compte de test, abonnement supprimé côté Stripe) : ce n'est pas une panne. */
 function isStripeMissing(err: unknown): boolean {
   return (err as { code?: string } | null)?.code === "resource_missing";
+}
+
+/**
+ * Formule (`subscription_plans.id`, en texte) d'un abonnement Stripe : d'après le Prix du catalogue (métadonnée
+ * `plan_id` ou `lookup_key`, voir stripeCatalog.ts), sinon d'après la métadonnée `planId` posée au paiement
+ * (prix remisés et sur mesure). null si introuvable ou si la formule n'existe pas en base : jamais de valeur inventée.
+ */
+async function planIdOfStripeSubscription(sub: Stripe.Subscription): Promise<string | null> {
+  const price = sub.items?.data?.[0]?.price;
+  const candidates = [
+    price?.metadata?.plan_id,
+    /^educalcul_plan_(\d+)_/.exec(price?.lookup_key ?? "")?.[1],
+    sub.metadata?.planId,
+  ];
+  for (const id of candidates) {
+    if (!id || !/^\d+$/.test(id)) continue;
+    const { data } = await supabaseAdmin.from("subscription_plans").select("id").eq("id", Number(id)).maybeSingle();
+    if (data) return String(data.id);
+  }
+  return null;
 }
 
 /** Facture payée, telle qu'affichée dans l'historique de facturation du parent. */
@@ -55,43 +75,43 @@ export async function fetchParentSubscriptionDetails(userId: string) {
 
           if (subscriptions.data.length > 0) {
             const activeSub = subscriptions.data[0];
-            let planId = "premium";
-            if (activeSub.items.data[0].price.unit_amount === 1999) {
-              planId = "family";
-            }
+            const planId = await planIdOfStripeSubscription(activeSub);
+            if (!planId) {
+              console.warn("[subscription-details] formule introuvable pour l'abonnement Stripe, rien n'est écrit :", activeSub.id);
+            } else {
+              const { data: newSub, error: insertError } = await supabaseAdmin
+                .from("subscriptions")
+                .upsert({
+                  user_id: userId,
+                  plan_id: planId,
+                  status: "active",
+                  current_period_start: subscriptionPeriodStart(activeSub) ?? new Date().toISOString(),
+                  current_period_end: subscriptionPeriodEnd(activeSub),
+                  stripe_customer_id: customer.id,
+                  stripe_subscription_id: activeSub.id,
+                }, { onConflict: "user_id" })
+                .select()
+                .single();
 
-            const { data: newSub, error: insertError } = await supabaseAdmin
-              .from("subscriptions")
-              .upsert({
-                user_id: userId,
-                plan_id: planId,
-                status: "active",
-                current_period_start: new Date((activeSub as Stripe.Subscription & { current_period_start: number }).current_period_start * 1000).toISOString(),
-                current_period_end: subscriptionPeriodEnd(activeSub),
-                stripe_customer_id: customer.id,
-                stripe_subscription_id: activeSub.id,
-              }, { onConflict: "user_id" })
-              .select()
-              .single();
-
-            if (newSub) {
-              subscription = newSub;
-            } else if (insertError) {
-              console.error("Auto-healing failed:", insertError);
-              subscription = {
-                user_id: userId,
-                plan_id: planId,
-                status: "active",
-                stripe_customer_id: customer.id,
-                stripe_subscription_id: activeSub.id,
-                current_period_end: subscriptionPeriodEnd(activeSub),
-                cancel_at_period_end: activeSub.cancel_at_period_end,
-              } as unknown;
+              if (newSub) {
+                subscription = newSub;
+              } else if (insertError) {
+                console.error("Auto-healing failed:", insertError);
+                subscription = {
+                  user_id: userId,
+                  plan_id: planId,
+                  status: "active",
+                  stripe_customer_id: customer.id,
+                  stripe_subscription_id: activeSub.id,
+                  current_period_end: subscriptionPeriodEnd(activeSub),
+                  cancel_at_period_end: activeSub.cancel_at_period_end,
+                } as unknown;
+              }
             }
           }
         }
       }
-  
+
     } catch (err) {
       console.error("[subscription-details] auto-healing indisponible :", err instanceof Error ? err.message : "erreur");
     }

@@ -11,6 +11,7 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import { errMessage } from "@/lib/safeError";
+import { sortActiveTickets } from "@/components/admin/sortSupportTickets";
 
 type Ticket = {
   id: number;
@@ -55,6 +56,8 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
     message: string;
   } | null>(null);
   const isFirstRender = useRef(true);
+  // Demandes prioritaires encore ouvertes en premier ; les archives gardent l'ordre du serveur.
+  const listed = viewMode === "active" ? sortActiveTickets(tickets) : tickets;
 
 
   async function fetchTickets() {
@@ -555,7 +558,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
                     </td>
                   </tr>
                 ) : (
-                  tickets.map((ticket) => (
+                  listed.map((ticket) => (
                     <tr
                       key={ticket.id}
                       className="hover:bg-blue-50/30 transition-colors cursor-pointer"

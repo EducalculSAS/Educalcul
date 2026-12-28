@@ -38,6 +38,8 @@ import { type PricingConfig } from "@/lib/pricingConfig";
 import GlassButton from "@/components/ui/GlassButton";
 import { getSignupSession, patchSignupSession, clearSignupSession, type SignupData } from "@/lib/signupSession";
 import { periodSuffix } from "@/lib/billingPeriods";
+import { useConfirm } from "@/components/ConfirmDialog";
+import { getBootstrap } from "@/lib/bootstrap";
 
 interface SubscriptionPlan {
   id: number;
@@ -106,6 +108,38 @@ function SubscriptionPageContent({
   const [withdrawal, setWithdrawal] = useState<{ deadline: string; refundCents: number; planName: string } | null>(null);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
+  const confirm = useConfirm();
+  // Essai gratuit déjà consommé ? Le serveur décide (lecture groupée déjà faite à l'ouverture de la page) ; en
+  // attendant sa réponse, un abonné Stripe connu n'y a de toute façon plus droit.
+  const [trialEligible, setTrialEligible] = useState(!initialCurrentPlan?.stripe_subscription_id && !initialCurrentPlan?.has_paid);
+
+  useEffect(() => {
+    if (isNewSignup || !authId) return;
+    let alive = true;
+    getBootstrap().then((b) => {
+      const eligible = (b?.subscription as { trialEligible?: boolean } | null | undefined)?.trialEligible;
+      if (alive && typeof eligible === "boolean") setTrialEligible(eligible);
+    });
+    return () => { alive = false; };
+  }, [isNewSignup, authId]);
+
+  /** Parent déjà abonné chez Stripe : on le prévient que la nouvelle formule remplace tout de suite l'ancienne. */
+  const confirmPlanChange = async (toFree = false) => {
+    const running = !!currentPlan?.stripe_subscription_id && ["active", "past_due"].includes(currentPlan.status);
+    if (!running) return true;
+    if (toFree) {
+      return confirm("Votre formule actuelle reste active jusqu'à la fin de la période déjà payée, puis vous passez à la formule gratuite. Aucun nouveau prélèvement n'aura lieu.", {
+        title: "Passer à la formule gratuite",
+        confirmLabel: "Continuer",
+        danger: false,
+      });
+    }
+    return confirm("La nouvelle formule démarre tout de suite et remplace l'ancienne. La période déjà payée n'est pas remboursée.", {
+      title: "Changer de formule",
+      confirmLabel: "Continuer",
+      danger: false,
+    });
+  };
 
   useEffect(() => {
     if (isNewSignup || !initialCurrentPlan?.stripe_subscription_id || initialCurrentPlan?.status === "cancelled") return;
@@ -289,6 +323,7 @@ function SubscriptionPageContent({
   };
 
   const handleSubscribe = async (planId: number) => {
+    if (!isNewSignup && !(await confirmPlanChange(Number(plans.find((p) => p.id === planId)?.price) === 0))) return;
     setProcessingPlanId(planId);
     try {
       if (isNewSignup && signupData) {
@@ -354,6 +389,7 @@ function SubscriptionPageContent({
       router.push("/auth/connexion?redirect=/parent/subscription");
       return;
     }
+    if (!(await confirmPlanChange())) return;
     setCustomProcessing(true);
     try {
       const response = await fetch("/api/create-checkout-session", {
@@ -595,7 +631,8 @@ function SubscriptionPageContent({
               plans={toChooserPlans(plans)}
               onChoosePlan={(plan) => handleSubscribe(Number(plan.id))}
               onChooseCustom={handleSubscribeCustom}
-              planCta={(plan) => Number(plan.price) === 0 ? "Choisir" : plan.trial_days > 0 ? "Essai gratuit" : "S'abonner"}
+              planCta={(plan) => Number(plan.price) === 0 ? "Choisir" : trialEligible && plan.trial_days > 0 ? "Essai gratuit" : "S'abonner"}
+              trialEligible={trialEligible}
               customCtaLabel="S'abonner"
               processingKey={customProcessing ? "custom" : processingPlanId}
               currentPlanId={currentPlan?.plan_id ?? null}

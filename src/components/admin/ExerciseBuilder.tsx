@@ -1,7 +1,7 @@
 "use client";
  
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
 import { Plus, Sparkles, ListPlus, ShieldCheck } from "lucide-react";
@@ -9,6 +9,9 @@ import { Plus, Sparkles, ListPlus, ShieldCheck } from "lucide-react";
 import AISectionEditModal from "./AISectionEditModal";
 import AIAddExerciseModal from "./AIAddExerciseModal";
 import GlassButton from "@/components/ui/GlassButton";
+import GlassSwitch from "@/components/ui/GlassSwitch";
+import Emblem3D from "@/components/Emblem3D";
+import { ExamSubjectContext } from "@/components/admin/builder/examSubjectContext";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { QuickEntryModal, CheckPanel } from "./ExerciseAuthoringTools";
 import { duplicateBlock, duplicatePage, makeVariants, newId, type AuthoringBlock } from "@/lib/contentAuthoring";
@@ -172,6 +175,7 @@ export default function ExerciseBuilder({
   level,
 }: ExerciseBuilderProps) {
   const confirm = useConfirm();
+  const examSubject = useContext(ExamSubjectContext);
   const [pages, setPages] = useState<Page[]>(initialContent || []);
   const [expandedPages, setExpandedPages] = useState<Set<string>>(new Set());
   const [draggedPage, setDraggedPage] = useState<number | null>(null);
@@ -525,6 +529,19 @@ export default function ExerciseBuilder({
 
   return (
     <div className="space-y-4" ref={contentRef}>
+      {examSubject && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(197,161,72,0.25)] bg-white p-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <Emblem3D kind="cap" size={28} float={false} />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-gray-900">Sujet d&apos;examen</p>
+              <p className="text-sm text-gray-500">Affiché dans la page Examens des élèves de ce niveau.</p>
+            </div>
+          </div>
+          <GlassSwitch checked={examSubject.checked} onChange={examSubject.onChange} label="Sujet d'examen" />
+        </div>
+      )}
+
       <div className="flex justify-between items-center mb-4">
         <h3 className="font-semibold text-gray-900">Contenu de l&apos;exercice</h3>
         <div className="flex flex-wrap gap-2 justify-end">

@@ -1,5 +1,6 @@
 import { getProgrammePromptBlock } from "@/lib/programmes-nationaux";
 import { withProviderRoute } from "@/lib/llmProviders";
+import { normalizeLevelValue } from "@/lib/constants";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import {
@@ -1123,7 +1124,7 @@ Ne rédige aucun contenu de cours, aucune formule, aucun Markdown et aucun HTML.
         title: blueprint.title,
         description: blueprint.description,
         subject,
-        level: String(grade_level) || "6eme",
+        level: normalizeLevelValue(String(grade_level)) || "6eme",
         status: "draft",
         thumbnail_url: "",
         folder_id: folder_id || null,

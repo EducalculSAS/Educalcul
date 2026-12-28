@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { freeCourseIds } from "@/lib/freeAccess";
+import { freeCourseIds, isContentOpen } from "@/lib/freeAccess";
 import type { ComponentProps } from "react";
 import { selectAllPages } from "@/lib/selectAllPages";
 import PageHero from "@/components/PageHero";
@@ -59,8 +59,8 @@ export default async function ChildQuizPage({
     },
     isQuiz,
   );
-  // Formule gratuite : les quiz des cours verrouillés ne sont pas listés.
-  const allQuizzes = openCourseIds ? allQuizzesRaw.filter((q) => !q.course_id || openCourseIds.has(String(q.course_id))) : allQuizzesRaw;
+  // Formule gratuite : les quiz des cours verrouillés, et ceux sans cours, ne sont pas listés.
+  const allQuizzes = openCourseIds ? allQuizzesRaw.filter((q) => isContentOpen(openCourseIds, q.course_id)) : allQuizzesRaw;
 
   const initialProgress: Record<string, { status: string; score: number; attempts: number }> = {};
   for (const a of attempts || []) {

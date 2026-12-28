@@ -23,6 +23,13 @@ export function subscriptionPeriodEnd(sub: Stripe.Subscription | null | undefine
   return typeof raw === "number" && Number.isFinite(raw) ? new Date(raw * 1000).toISOString() : null;
 }
 
+/** Début de période d'un abonnement Stripe, même logique que subscriptionPeriodEnd (sur les lignes depuis « basil »). */
+export function subscriptionPeriodStart(sub: Stripe.Subscription | null | undefined): string | null {
+  if (!sub) return null;
+  const raw = legacyPeriodField(sub, "current_period_start") ?? sub.items?.data?.[0]?.current_period_start;
+  return typeof raw === "number" && Number.isFinite(raw) ? new Date(raw * 1000).toISOString() : null;
+}
+
 /** Un abonnement en essai gratuit donne accès comme un abonnement payé. */
 export function subscriptionIsEntitled(sub: Stripe.Subscription | null | undefined): boolean {
   return !!sub && (sub.status === "active" || sub.status === "trialing");

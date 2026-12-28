@@ -2,7 +2,7 @@ import { reconcileCosmeticsForFamily } from "@/lib/cosmeticEntitlements";
 import type Stripe from "stripe";
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
-import { stripe, subscriptionIsEntitled, subscriptionPeriodEnd, legacyPeriodField } from "@/lib/stripe";
+import { stripe, subscriptionIsEntitled, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 
@@ -87,7 +87,6 @@ export async function POST(req: Request) {
     if (!sub || !subscriptionIsEntitled(sub)) {
       return NextResponse.json({ success: true, plan_id: planId, unchanged: true });
     }
-    const startRaw = legacyPeriodField(sub, "current_period_start") ?? sub.items?.data?.[0]?.current_period_start;
 
     await supabaseAdmin.from("subscriptions").upsert({
       user_id: authId,
@@ -95,7 +94,7 @@ export async function POST(req: Request) {
       status: "active",
       stripe_customer_id: session.customer as string,
       stripe_subscription_id: sub.id,
-      current_period_start: typeof startRaw === "number" ? new Date(startRaw * 1000).toISOString() : new Date().toISOString(),
+      current_period_start: subscriptionPeriodStart(sub) ?? new Date().toISOString(),
       current_period_end: subscriptionPeriodEnd(sub),
       cancel_at_period_end: sub.cancel_at_period_end ?? false,
       updated_at: new Date().toISOString(),

@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { BookOpen, BrainCircuit } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
 import { dueItems, getSrs, SRS_INTERVALS, srsKey } from "@/lib/srs";
-import { loadSources } from "@/lib/reviewSession";
+import { loadSources, openItems } from "@/lib/reviewSession";
+import { freeCourseIds } from "@/lib/freeAccess";
 import { daysBetween, parisDay } from "@/lib/studentStats";
 import ReviewRunner from "@/components/child/ReviewRunner";
 import GlassButton from "@/components/ui/GlassButton";
@@ -29,10 +30,10 @@ export default async function RevisionsPage() {
   if (!user) redirect("/auth/connexion");
   if (user.role !== "child") redirect("/dashboard");
 
-  const state = await getSrs(user.id);
+  const [state, open] = await Promise.all([getSrs(user.id), freeCourseIds(user)]);
   const today = parisDay();
-  const items = Object.values(state.items).sort((a, b) => a.due.localeCompare(b.due) || a.box - b.box);
-  const due = dueItems(state, 1000, today).length;
+  const items = (await openItems(Object.values(state.items), open)).sort((a, b) => a.due.localeCompare(b.due) || a.box - b.box);
+  const due = dueItems({ ...state, items: Object.fromEntries(items.map((i) => [srsKey(i.kind, i.ref, i.block), i])) }, 1000, today).length;
   const sources = await loadSources(items.slice(0, 60));
   const rows = items
     .slice(0, 60)

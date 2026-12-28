@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { freeCourseIds } from "@/lib/freeAccess";
+import { freeCourseIds, isContentOpen } from "@/lib/freeAccess";
 import type { ComponentProps } from "react";
 import { selectAllPages } from "@/lib/selectAllPages";
 import PageHero from "@/components/PageHero";
@@ -61,8 +61,8 @@ export default async function ChildExercisesPage({
     },
     isExercise,
   );
-  // Formule gratuite : les exercices des cours verrouillés ne sont pas listés.
-  const allExercises = openCourseIds ? allExercisesRaw.filter((e) => !e.course_id || openCourseIds.has(String(e.course_id))) : allExercisesRaw;
+  // Formule gratuite : les exercices des cours verrouillés, et ceux sans cours, ne sont pas listés.
+  const allExercises = openCourseIds ? allExercisesRaw.filter((e) => isContentOpen(openCourseIds, e.course_id)) : allExercisesRaw;
 
   const initialProgress: Record<string, { status: string; score: number; attempts: number }> = {};
   for (const a of attempts || []) {

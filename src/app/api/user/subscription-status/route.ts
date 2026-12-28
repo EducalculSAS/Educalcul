@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getLiveSubscription } from "@/lib/subscriptionLive";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
+import { isTrialEligible } from "@/lib/trialEligibility";
 
 /**
  * État d'abonnement de l'utilisateur connecté (plan, features, conso IA du
@@ -104,7 +105,11 @@ export async function GET(req: Request) {
       .eq("feature_type", "ai_tutor")
       .gte("created_at", todayStart.toISOString());
 
+    // Pour l'écran Abonnement du parent : ne plus annoncer d'essai à un compte qui en a déjà profité.
+    const trialEligible = me.role === "parent" ? await isTrialEligible(me.authId) : undefined;
+
     return NextResponse.json({
+      trialEligible,
       plan_id,
       plan_name,
       status,

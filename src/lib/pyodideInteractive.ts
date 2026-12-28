@@ -20,6 +20,8 @@ const MAX_SECONDS = 8;
 
 /**
  * `input()` ouvre la petite fenêtre de saisie du navigateur avec la question, puis recopie la réponse dans la sortie.
+ * Annuler lève une RuntimeError, surtout pas KeyboardInterrupt : Python relance celle-ci hors de la promesse et elle
+ * finissait dans le journal d'erreurs du site.
  * Pour corriger, on rejoue des réponses déjà données (`replay`) et la question n'est pas recopiée : seuls les `print` comptent.
  */
 function prelude(replay: string[] | null): string {
@@ -32,7 +34,7 @@ def _input(message=""):
     if _replay is None:
         value = js.window.prompt(str(message))
         if value is None:
-            raise KeyboardInterrupt("Saisie annulée")
+            raise RuntimeError("Saisie annulée")
         print(str(message) + value)
     else:
         if not _replay:
@@ -111,8 +113,23 @@ export interface PythonRun {
   unavailable?: boolean;
 }
 
-/** Exécute du Python (variables neuves à chaque fois) et renvoie ce qu'il affiche, ou le message d'erreur. */
-export async function runPython(code: string, replay: string[] | null = null): Promise<PythonRun> {
+/**
+ * Une seule exécution à la fois : Pyodide et `sys.settrace` sont partagés, et une relance qui chevauche
+ * une saisie en cours mélangerait les variables et les réponses. Chaque exécution attend la précédente.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+
+/** Exécute du Python (variables neuves à chaque fois) et renvoie ce qu'il affiche, ou le message d'erreur.
+ * Ne rejette jamais : une annulation de saisie ou une erreur de l'élève est rendue dans le
+ * résultat ; une promesse qui remonterait jusqu'au journal d'erreurs du site ne doit pas arriver. */
+export function runPython(code: string, replay: string[] | null = null): Promise<PythonRun> {
+  // `queue` ne rejette jamais (catch ci-dessous) : l'exécution suivante part toujours.
+  const next = queue.then(() => runPythonNow(code, replay));
+  queue = next.catch(() => {});
+  return next;
+}
+
+async function runPythonNow(code: string, replay: string[] | null): Promise<PythonRun> {
   let pyodide: PyodideInterface;
   try {
     pyodide = await getPyodide();
@@ -124,16 +141,28 @@ export async function runPython(code: string, replay: string[] | null = null): P
   pyodide.setStderr({ batched: (msg) => lines.push(msg) });
   let failed = false;
   let output: string | undefined;
-  await pyodide.runPythonAsync(prelude(replay));
   try {
-    const result = await pyodide.runPythonAsync(code, { globals: pyodide.toPy({}) });
-    if (result !== undefined && result !== null && lines.length === 0 && replay === null) lines.push(String(result));
+    await pyodide.runPythonAsync(prelude(replay));
+    try {
+      const result = await pyodide.runPythonAsync(code, { globals: pyodide.toPy({}) });
+      if (result !== undefined && result !== null && lines.length === 0 && replay === null) lines.push(String(result));
+    } catch (err) {
+      // Saisie annulée ou erreur de l'élève : affichée telle quelle, jamais relancée.
+      failed = true;
+      output = lines.join("\n");
+      lines.push(String(err));
+    }
   } catch (err) {
     failed = true;
     output = lines.join("\n");
     lines.push(String(err));
   }
-  const inputs = JSON.parse(String(await pyodide.runPythonAsync("sys.settrace(None); json.dumps(_used)"))) as string[];
+  let inputs: string[] = [];
+  try {
+    inputs = JSON.parse(String(await pyodide.runPythonAsync("sys.settrace(None); json.dumps(_used)"))) as string[];
+  } catch {
+    // Nettoyage interne qui a échoué : rien à montrer à l'élève, le résultat reste valable.
+  }
   return { text: lines.join("\n"), failed, inputs, output };
 }
 

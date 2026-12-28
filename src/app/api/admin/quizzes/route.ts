@@ -3,6 +3,7 @@ import { applyFolderFilter, parseFolderParam } from "@/lib/adminFolderFilter";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser, requireRole } from "@/lib/apiAuth";
+import { normalizeLevelValue } from "@/lib/constants";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { invalidateCatalog } from "@/lib/catalogCache";
 import { quizBlockingProblems, publishRefusal } from "@/lib/contentIntegrity";
@@ -133,7 +134,7 @@ export async function POST(request: Request) {
         thumbnail_filename,
         content_json,
         type: type || "standard",
-        level: level || "6eme",
+        level: normalizeLevelValue(level) || "6eme",
         difficulty_level: difficulty_level || "medium",
         max_attempts: max_attempts || 0,
         grading_type: grading_type || "auto",
@@ -209,7 +210,7 @@ export async function PUT(request: Request) {
     if (has("content_json")) updatePayload.content_json = content_json;
     if (has("type")) updatePayload.type = type;
     if (has("difficulty_level")) updatePayload.difficulty_level = difficulty_level;
-    if (has("level")) updatePayload.level = level;
+    if (has("level")) updatePayload.level = normalizeLevelValue(level);
     if (has("estimated_time")) updatePayload.estimated_time = body.estimated_time ?? 15;
     if (has("max_attempts")) updatePayload.max_attempts = max_attempts;
     if (has("grading_type")) updatePayload.grading_type = grading_type;

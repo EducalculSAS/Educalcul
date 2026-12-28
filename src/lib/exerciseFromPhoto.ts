@@ -1,6 +1,6 @@
 import { escapeHtmlText } from "@/lib/htmlEscape";
 import { getProgrammePromptBlock } from "@/lib/programmes-nationaux";
-import { getLevelLabel } from "@/lib/constants";
+import { getLevelLabel, normalizeLevelValue } from "@/lib/constants";
 import { copyFigureBlock, copyGenericBlocks, copyListBlocks, copySystemPrompt, reviewCopyAnswers } from "@/lib/exerciseCopy";
 import type { SourceFigure } from "@/lib/llm";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -1066,7 +1066,7 @@ export async function runPhotoExerciseGeneration(
         course_id: params.linkedCourseId || null,
         difficulty_level: difficulty,
         type: "standard",
-        level,
+        level: normalizeLevelValue(level),
         status: "draft",
         is_published: false,
         folder_id: params.folder_id || null,

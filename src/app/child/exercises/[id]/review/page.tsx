@@ -1,6 +1,7 @@
 import Emblem3D from "@/components/Emblem3D";
 import { one } from "@/lib/relations";
 import { redirect } from "next/navigation";
+import { mayOpenCourse } from "@/lib/freeAccess";
 import { ArrowLeft } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -39,7 +40,10 @@ export default async function ExerciseReviewPage({
       .maybeSingle(),
   ]);
 
-  const prepared = error || !exerciseData ? null : stripAnswers(fillEmptyContentJson(exerciseData));
+  // Une « tentative » peut être créée sans avoir ouvert le contenu (route progress) : la relecture montre tout l'énoncé,
+  // elle suit donc les mêmes verrous (brouillon, formule gratuite) que la page de départ.
+  const hidden = !!exerciseData && authUser.role === "child" && (exerciseData.status !== "published" || !(await mayOpenCourse(authUser, exerciseData.course_id)));
+  const prepared = error || !exerciseData || hidden ? null : stripAnswers(fillEmptyContentJson(exerciseData));
   // Relations « vers un » : objet à l'exécution, annoncées en tableau par le typage de la requête.
   const exercise = prepared && { ...prepared, courses: one(prepared.courses), exercise_folders: one(prepared.exercise_folders) };
   const progress = attemptRow?.progress_json || null;

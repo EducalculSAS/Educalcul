@@ -11,7 +11,7 @@ export const CGU_SECTIONS = [
   },
   {
     title: "3. Abonnements et paiement",
-    content: `La formule Découverte est gratuite et limitée. Les formules Solo et Family sont payantes : après l'essai gratuit, elles se renouvellent automatiquement à la fréquence choisie, le paiement étant géré par Stripe. Vous pouvez résilier à tout moment depuis l'espace Abonnement ; l'accès reste ouvert jusqu'à la fin de la période payée. Vous disposez d'un droit de rétractation de 14 jours, avec remboursement au prorata de la période non utilisée (voir les Conditions générales de vente). Un code de parrainage offre une semaine gratuite, aux conditions affichées.`,
+    content: `La formule Découverte est gratuite et limitée. Les formules Solo et Family sont payantes : après l'essai gratuit (réservé au premier abonnement), elles se renouvellent automatiquement à la fréquence choisie, le paiement étant géré par Stripe. Vous pouvez résilier à tout moment depuis l'espace Abonnement ; l'accès reste ouvert jusqu'à la fin de la période payée. Vous disposez d'un droit de rétractation de 14 jours, avec remboursement au prorata de la période non utilisée (voir les Conditions générales de vente). Un code de parrainage offre une semaine gratuite, aux conditions affichées.`,
   },
   {
     title: "4. Intelligence artificielle",

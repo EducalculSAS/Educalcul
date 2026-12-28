@@ -18,6 +18,8 @@ import { validateEmail, validateName } from '@/lib/validation';
 import { rateLimitWithBackoff, RATE_LIMITS } from '@/lib/rateLimitAdvanced';
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { REFERRAL_BONUS_DAYS } from '@/lib/referral';
+import { isTrialEligible } from '@/lib/trialEligibility';
+import { hasRunningStripeSubscription } from '@/lib/adminGrantSubscription';
 
 // Crée (ou réutilise) le compte Supabase Auth d'un nouvel inscrit, AVANT tout
 // paiement — mais aucune ligne public.users n'est créée ici : c'est le webhook
@@ -216,6 +218,22 @@ export async function POST(req: Request) {
     if (plan.price === 0) {
       // Free plan — no Stripe needed
       if (!isNewSignup && userId) {
+        // Abonnement Stripe en cours : l'écraser en base sans prévenir Stripe laisserait les prélèvements continuer. On le
+        // résilie à la fin de la période déjà payée ; le webhook passe alors le compte à la formule gratuite.
+        const { data: running, error: runningError } = await supabaseAdmin.from('subscriptions')
+          .select('stripe_subscription_id, status').eq('user_id', userId).maybeSingle();
+        if (runningError) throw new Error(runningError.message);
+        if (hasRunningStripeSubscription(running)) {
+          const stopped = await stripe.subscriptions.update(running!.stripe_subscription_id!, { cancel_at_period_end: true })
+            .catch((e) => {
+              if ((e as { code?: string })?.code === 'resource_missing') return null; // n'existe plus chez Stripe : rien à arrêter
+              throw e;
+            });
+          if (stopped) {
+            await supabaseAdmin.from('subscriptions').update({ cancel_at_period_end: true, updated_at: new Date().toISOString() }).eq('user_id', userId);
+            return NextResponse.json({ url: `${baseUrl}/parent/subscription?success=1` });
+          }
+        }
         // For existing users, record directly
         await supabaseAdmin.from('subscriptions').upsert({
           user_id: userId,
@@ -378,7 +396,10 @@ export async function POST(req: Request) {
       },
     };
 
-    const trialDays = (plan.trial_days || 0) + referralBonusDays + referralCreditDays;
+    // L'essai de la formule n'est offert qu'une fois par compte (voir trialEligibility.ts) ; les jours de parrainage
+    // s'ajoutent dans tous les cas.
+    const planTrialDays = plan.trial_days && (await isTrialEligible(userId, stripeCustomerId)) ? plan.trial_days : 0;
+    const trialDays = planTrialDays + referralBonusDays + referralCreditDays;
     // Métadonnées sur l'abonnement Stripe lui-même (compte et formule) : lisibles
     // dans le tableau de bord Stripe et présentes sur tous ses événements.
     sessionData.subscription_data = {

@@ -1,5 +1,5 @@
 import type { Block } from "@/components/admin/ExerciseBuilder";
-import { mayOpenCourse } from "@/lib/freeAccess";
+import { freeCourseIds, isContentOpen, mayOpenCourse } from "@/lib/freeAccess";
 import { NextResponse, after } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -109,10 +109,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     } else if (id === "review") {
       // Séance « à revoir » : chaque question est retrouvée par sa clé du carnet d'erreurs, dans sa source d'origine.
       const keys = items.map((i) => parseReviewKey(String(i.block_id ?? ""))).filter((k): k is NonNullable<typeof k> => !!k);
-      const sources = await loadSources(keys);
+      const [sources, open] = await Promise.all([loadSources(keys), freeCourseIds({ ...me, parentId: me.parent_id })]);
       const diffOk = new Map<string, boolean>();
       const blocks = new Map<string, Block>();
       for (const [key, src] of sources) {
+        // Une clé envoyée à la main ne doit pas révéler la solution d'un cours verrouillé.
+        if (!isContentOpen(open, src.courseId)) continue;
         const d = src.difficulty ?? "";
         if (!diffOk.has(d)) diffOk.set(d, (await checkDifficultyAccess(me.authId, src.difficulty)).allowed);
         if (diffOk.get(d)) blocks.set(key, src.block);
@@ -130,8 +132,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
       const { allowed } = await checkDifficultyAccess(me.authId, exercise.difficulty_level);
       if (!allowed) return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
-      // Formule gratuite : pas de correction (donc pas de solution) pour un exercice d'un cours verrouillé.
-      if (exercise.course_id && !(await mayOpenCourse({ ...me, parentId: me.parent_id }, exercise.course_id))) {
+      // Formule gratuite : pas de correction (donc pas de solution) pour un exercice d'un cours verrouillé, ou sans cours.
+      if (!(await mayOpenCourse({ ...me, parentId: me.parent_id }, exercise.course_id))) {
         return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
       }
 

@@ -42,7 +42,7 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const [showForm, setShowForm] = useState(false);
-  const [newForm, setNewForm] = useState({ subject: "", message: "", priority: "normal" });
+  const [newForm, setNewForm] = useState({ subject: "", message: "" });
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -70,14 +70,13 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
         userName: `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim(),
         subject: newForm.subject,
         message: newForm.message,
-        priority: newForm.priority,
       }),
     });
     const data = await res.json();
     if (res.ok) {
       setToast("Ticket envoyé. Un admin vous répondra bientôt.");
       setShowForm(false);
-      setNewForm({ subject: "", message: "", priority: "normal" });
+      setNewForm({ subject: "", message: "" });
       fetchTickets();
     } else {
       setToast(`Erreur : ${data.error || "Envoi impossible"}`);
@@ -144,14 +143,6 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
             <div>
               <label className={labelCls}>Message *</label>
               <textarea value={newForm.message} onChange={(e) => setNewForm({ ...newForm, message: e.target.value })} className={inputCls + " h-32 resize-none"} placeholder="Décrivez votre problème en détail..." required />
-            </div>
-            <div>
-              <label className={labelCls}>Priorité</label>
-              <select value={newForm.priority} onChange={(e) => setNewForm({ ...newForm, priority: e.target.value })} className={inputCls}>
-                <option value="low">Faible, pas urgent</option>
-                <option value="normal">Normal</option>
-                <option value="high">Urgent</option>
-              </select>
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <GlassButton onClick={() => setShowForm(false)} variant="ghost" size="sm">Annuler</GlassButton>

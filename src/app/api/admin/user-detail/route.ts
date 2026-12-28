@@ -6,7 +6,7 @@ import { isValidNumericId, validateString } from "@/lib/validation";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { requireRole, requireSuperAdmin } from "@/lib/apiAuth";
 import { fetchAdminUserDetail } from "@/lib/adminUserDetail";
-import { grantOfferedSubscription } from "@/lib/adminGrantSubscription";
+import { grantOfferedSubscription, parentName, resolveSubscriptionOwner } from "@/lib/adminGrantSubscription";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { hasSpecialtyChoice, sanitizeExtraLevels } from "@/lib/specialties";
 import { periodDays as periodDaysOf, recurringFor } from "@/lib/billingPeriods";
@@ -146,7 +146,7 @@ export async function POST(req: Request) {
 
     const { action, payload } = await req.json();
     const { data: user } = await supabaseAdmin.from("users")
-      .select("id, auth_id, email, status, role, two_factor_enabled")
+      .select("id, auth_id, email, status, role, parent_id, two_factor_enabled")
       .eq("id", id)
       .single();
 
@@ -252,28 +252,14 @@ export async function POST(req: Request) {
 
       return NextResponse.json({ success: true });
     }
-    if (action === "reset_password") {
-      if (user.email) {
-        await supabaseAdmin.auth.admin.generateLink({ type: "recovery", email: user.email });
-      }
-
-      // ✓ SECURITY: Log admin action
-      await auditLog({
-        action: AuditAction.PASSWORD_RESET,
-        adminId: admin.id,
-        targetUserId: user.id,
-        targetType: "user",
-        targetId: String(id),
-        details: { email: user.email },
-      }, req);
-
-      return NextResponse.json({ success: true });
-    }
     if (action === "set_plan") {
       const planId = payload?.plan_id?.toString();
       if (!planId || !isValidNumericId(planId)) {
         return NextResponse.json({ error: "Invalid plan_id" }, { status: 400 });
       }
+
+      // Un élève rattaché dépend de l'abonnement de son parent (voir resolveSubscriptionOwner).
+      const owner = await resolveSubscriptionOwner(user);
 
       // Mode "offert" : l'admin attribue volontairement le plan sans aucune
       // facturation (compte de test, partenariat, élève sans parent payeur).
@@ -281,7 +267,7 @@ export async function POST(req: Request) {
       // facturation et refuse plutôt que de simuler un abonnement actif.
       if (payload?.billing_mode === "offert") {
         const granted = await grantOfferedSubscription({
-          authId: user.auth_id,
+          authId: owner.authId,
           planId,
           days: Number(payload?.days) > 0 ? Number(payload.days) : null,
         });
@@ -295,10 +281,24 @@ export async function POST(req: Request) {
           targetUserId: user.id,
           targetType: "subscription",
           targetId: planId,
-          details: { planId, planName: granted.planName, billingMode: "offert", stripeLinked: false },
+          details: {
+            planId, planName: granted.planName, billingMode: "offert", stripeLinked: false,
+            ...(owner.parent ? { childId: user.id, parentId: owner.parent.id, appliedTo: "parent" } : {}),
+          },
         }, req);
 
-        return NextResponse.json({ success: true, stripeLinked: false, offered: true });
+        return NextResponse.json({
+          success: true, stripeLinked: false, offered: true,
+          appliedTo: owner.parent ? "parent" : "self",
+          parentName: owner.parent ? parentName(owner.parent) : null,
+        });
+      }
+
+      if (owner.parent) {
+        return NextResponse.json(
+          { error: `Cet élève dépend du compte de son parent : ouvrez la fiche de ${parentName(owner.parent)} pour créer un abonnement facturé.` },
+          { status: 400 },
+        );
       }
 
       const { data: plan } = await supabaseAdmin
@@ -412,10 +412,11 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Invalid days value" }, { status: 400 });
       }
 
+      const owner = await resolveSubscriptionOwner(user);
       const { data: existingSub } = await supabaseAdmin
         .from("subscriptions")
         .select("current_period_end")
-        .eq("user_id", user.auth_id)
+        .eq("user_id", owner.authId)
         .maybeSingle();
 
       if (!existingSub) {
@@ -431,7 +432,7 @@ export async function POST(req: Request) {
       await supabaseAdmin.from("subscriptions").update({
         current_period_end: newEnd.toISOString(),
         updated_at: new Date().toISOString(),
-      }).eq("user_id", user.auth_id);
+      }).eq("user_id", owner.authId);
 
       // ✓ SECURITY: Log admin action
       await auditLog({
@@ -440,10 +441,10 @@ export async function POST(req: Request) {
         targetUserId: user.id,
         targetType: "subscription",
         targetId: String(id),
-        details: { daysAdded: days, newEndDate: newEnd.toISOString() },
+        details: { daysAdded: days, newEndDate: newEnd.toISOString(), ...(owner.parent ? { childId: user.id, parentId: owner.parent.id, appliedTo: "parent" } : {}) },
       }, req);
 
-      return NextResponse.json({ success: true, current_period_end: newEnd.toISOString() });
+      return NextResponse.json({ success: true, current_period_end: newEnd.toISOString(), appliedTo: owner.parent ? "parent" : "self" });
     }
 
     if (action === "delete_post") {

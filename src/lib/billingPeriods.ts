@@ -82,6 +82,21 @@ export function periodUnit(id: string | null | undefined): string {
   return periodSuffix(id).replace(/^\//, "");
 }
 
+/**
+ * Montant d'un prix récurrent Stripe (en centimes) : « 29,90 € / trimestre ». La durée vient de `interval` ET
+ * `interval_count` (3 mois = un trimestre, 1 an = 12 mois). Sans récurrence : mensuel. Unité inconnue : montant seul.
+ */
+export function formatRecurringAmount(
+  unitAmount: number,
+  recurring: { interval: string; interval_count?: number | null } | null | undefined,
+): string {
+  const amount = `${(unitAmount / 100).toFixed(2).replace(".", ",")} €`;
+  const interval = recurring?.interval ?? "month";
+  if (interval !== "month" && interval !== "year") return amount;
+  const months = (recurring?.interval_count || 1) * (interval === "year" ? 12 : 1);
+  return `${amount} / ${periodUnit(periodIdForMonths(months))}`;
+}
+
 /** Récurrence Stripe : un multiple de 12 mois est facturé « par année », le reste « par mois ». */
 export function recurringFor(id: string | null | undefined): { interval: "month" | "year"; interval_count: number } {
   const months = monthsOfPeriod(id) ?? 1;

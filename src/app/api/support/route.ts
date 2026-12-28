@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { validateEmail, validateString, isValidUUID } from "@/lib/validation";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
+import { getUserFeatures } from "@/lib/checkSubscription";
 
 // GET — tickets de l'utilisateur
 export async function GET(req: Request) {
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const userId = me.authId;
 
-    const { userEmail, userName, subject, message, priority } = await req.json();
+    const { userEmail, userName, subject, message } = await req.json();
 
     // ✓ HIGH PRIORITY FIX: Add rate limiting
     const rateLimitKey = userId;
@@ -77,6 +78,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Message must be at least 20 characters" }, { status: 400 });
     }
 
+    // La priorité vient de la formule (« Support prioritaire »), jamais du navigateur.
+    // Formule illisible : la demande part quand même, en priorité normale.
+    const priority = await getUserFeatures(userId)
+      .then((features) => (features.priority_support === true ? "high" : "normal"))
+      .catch(() => "normal");
+
     const { data, error } = await supabaseAdmin
       .from("support_tickets")
       .insert({
@@ -85,7 +92,7 @@ export async function POST(req: Request) {
         user_name: validatedUserName,
         subject: validatedSubject,
         message: validatedMessage,
-        priority: priority === "high" ? "high" : "normal",
+        priority,
         status: "Ouvert",
       })
       .select()

@@ -1,9 +1,10 @@
 import CheckMark from "@/components/ui/CheckMark";
+import Emblem3D from "@/components/Emblem3D";
 import type { Metadata } from "next";
 import { LEVEL_PAGES } from "@/lib/seo/levels";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { ArrowRight, LogIn, BookOpen, Sparkles, GraduationCap, ShieldCheck } from "lucide-react";
+import { ArrowRight, LogIn, BookOpen, Sparkles, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import ScrollArrow from "@/components/home/ScrollArrow";
@@ -13,6 +14,8 @@ import HomePricingGrid from "@/components/home/HomePricingGrid";
 import CaliaHover from "@/components/home/CaliaHover";
 import CaliaChatPreview from "@/components/home/CaliaChatPreview";
 import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
+import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 import ParentDashboardPreview from "@/components/home/ParentDashboardPreview";
 import StepsSection from "@/components/home/StepsSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
@@ -56,17 +59,18 @@ const SYM = [
 ];
 
 const MINI_FAQ = [
-  { q: "Combien coûte l'essai ?", a: "Rien pendant 7 jours : l'accès est complet et aucun prélèvement n'a lieu si vous résiliez avant la fin de l'essai. La formule Découverte, elle, reste gratuite." },
+  { q: "Combien coûte l'essai ?", a: "Rien pendant 7 jours : l'accès est complet et aucun prélèvement n'a lieu si vous résiliez avant la fin de l'essai. L'essai est réservé au premier abonnement. La formule Découverte, elle, reste gratuite." },
   { q: "Puis-je résilier à tout moment ?", a: "Oui, sans engagement ni justification, directement depuis l'espace parent." },
   { q: "Le contenu suit-il le programme officiel ?", a: "Oui : chaque cours et exercice est rattaché à un niveau et à une notion des programmes de l'Éducation nationale, du CP à la Terminale (voie générale)." },
 ];
 
 export default async function Home() {
-  const [tpReviews, ratingOverride, allPlans, { data: pricingRow }] = await Promise.all([
+  const [tpReviews, ratingOverride, allPlans, { data: pricingRow }, signupsOpen] = await Promise.all([
     fetchReviewsForHomepage(),
     fetchReviewRatingOverride(),
     fetchActivePlans(),
     supabaseAdmin.from("app_settings").select("value").eq("key", "pricing_config").maybeSingle(),
+    fetchSignupsOpen(),
   ]);
   // Mêmes réglages que la page Tarifs (admin > Abonnements) : périodes, présentation par formule, fiche « Populaire ».
   const pricingCfg = normalizePricingConfig(pricingRow?.value);
@@ -126,9 +130,9 @@ export default async function Home() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 hero-rise hero-rise-4 max-sm:w-full max-sm:max-w-xs max-sm:[&_.liquid-glass-wrap]:!w-full max-sm:[&_.liquid-glass-btn]:w-full">
-            <GlassButton href="/auth/inscription" variant="gold" className="font-bold">
+            <SignupButton open={signupsOpen} variant="gold" className="font-bold">
               Commencer gratuitement <ArrowRight className="w-4 h-4" />
-            </GlassButton>
+            </SignupButton>
             <GlassButton href="/auth/connexion" variant="light" className="font-semibold">
               <LogIn className="w-4 h-4" /> Se connecter
             </GlassButton>
@@ -151,13 +155,10 @@ export default async function Home() {
           <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--greek-blue)" }}>
             <Sparkles className="w-4 h-4" style={{ color: "var(--greek-gold)" }} /> Tuteur IA qui guide sans répondre
           </div>
-          <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--greek-blue)" }}>
-            <ShieldCheck className="w-4 h-4" style={{ color: "var(--greek-gold)" }} /> Programme officiel
-          </div>
           <div className="w-px h-5 hidden sm:block" style={{ background: "var(--greek-border)" }} />
-          <div className="flex items-center gap-3">
-            <Image src="/logo-men.svg" alt="Ministère de l'Éducation Nationale" width={200} height={200} className="w-auto object-contain" style={{ height: 88 }} unoptimized />
-            <Image src="/eduscol.svg" alt="Eduscol" width={110} height={38} className="h-8 w-auto object-contain" unoptimized />
+          <div className="flex items-center gap-3 text-sm font-semibold max-sm:justify-center max-sm:text-center" style={{ color: "var(--greek-blue)" }}>
+            <span className="shrink-0"><Emblem3D kind="book" size={40} float={false} /></span>
+            Cours construits à partir des programmes officiels
           </div>
         </Reveal>
       </section>
@@ -341,21 +342,23 @@ export default async function Home() {
       <section className="relative py-36 px-6 overflow-hidden" style={{ background: "var(--greek-blue)" }}>
         <Reveal className="relative z-10 text-center max-w-2xl mx-auto" y={36} scale={0.95}>
           <h2
-            className="font-[family-name:var(--font-display)] font-bold leading-[1.1] mb-6"
+            className={`font-[family-name:var(--font-display)] font-bold leading-[1.1] ${signupsOpen ? "mb-6" : "mb-10"}`}
             style={{ color: "#f0ede8", fontSize: "clamp(2.1rem, 4.2vw, 3.2rem)" }}
           >
-            Essayez Educalcul<br />
+            {signupsOpen ? "Essayez Educalcul" : "Educalcul, bientôt"}<br />
             <span className="text-gradient-gold">avec votre enfant.</span>
           </h2>
-          <div className="flex flex-wrap justify-center gap-4 mb-10 text-sm" style={{ color: "rgba(240,237,232,0.42)" }}>
-            <span className="flex items-center gap-1.5"><CheckMark className="w-4 h-4" aria-hidden="true" /> 7 jours d&apos;essai gratuit</span>
-            <span className="flex items-center gap-1.5"><CheckMark className="w-4 h-4" aria-hidden="true" /> Sans engagement</span>
-            <span className="flex items-center gap-1.5"><CheckMark className="w-4 h-4" aria-hidden="true" /> Annulable à tout moment</span>
-          </div>
+          {signupsOpen && (
+            <div className="flex flex-wrap justify-center gap-4 mb-10 text-sm" style={{ color: "rgba(240,237,232,0.42)" }}>
+              <span className="flex items-center gap-1.5"><CheckMark className="w-4 h-4" aria-hidden="true" /> 7 jours d&apos;essai gratuit</span>
+              <span className="flex items-center gap-1.5"><CheckMark className="w-4 h-4" aria-hidden="true" /> Sans engagement</span>
+              <span className="flex items-center gap-1.5"><CheckMark className="w-4 h-4" aria-hidden="true" /> Annulable à tout moment</span>
+            </div>
+          )}
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <GlassButton href="/auth/inscription" variant="gold" className="font-bold">
+            <SignupButton open={signupsOpen} variant="gold" className="font-bold">
               Commencer gratuitement <ArrowRight className="w-4 h-4" />
-            </GlassButton>
+            </SignupButton>
             <GlassButton href="/offres" variant="light" className="font-semibold">
               Voir les offres
             </GlassButton>

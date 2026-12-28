@@ -12,6 +12,8 @@ import GlassIconButton from "@/components/ui/GlassIconButton";
 /** Mêmes raccourcis que dans l'espace élève (AITutor). */
 const QUICK_SUGGESTIONS = ["Je ne comprends pas", "Donne-moi un indice"];
 
+import SignupButton from "@/components/public/SignupButton";
+
 type Msg = { from: "user" | "ai" | "cta"; text: string };
 type ApiMsg = { role: "user" | "assistant"; content: string };
 const INITIAL_MSG: Msg = {
@@ -25,9 +27,11 @@ const INITIAL_MSG: Msg = {
 function CaliaChat({
   onClose,
   inline = false,
+  signupsOpen,
 }: {
   onClose: () => void;
   inline?: boolean;
+  signupsOpen: boolean;
 }) {
   const [messages, setMessages] = useState<Msg[]>([INITIAL_MSG]);
   const [input, setInput] = useState("");
@@ -239,11 +243,11 @@ function CaliaChat({
           >
             Votre enfant veut continuer avec Calia ?<br />
             <span style={{ color: "rgba(240,237,232,0.8)" }}>
-              Créez un compte gratuit en 2 minutes.
+              {signupsOpen ? "Créez un compte gratuit en 2 minutes." : "Les inscriptions ouvrent bientôt."}
             </span>
           </p>
-          <GlassButton
-            href="/auth/inscription"
+          <SignupButton
+            open={signupsOpen}
             variant="gold"
             size="sm"
             className="font-[family-name:var(--font-display)] text-xs font-bold"
@@ -251,7 +255,7 @@ function CaliaChat({
             <span className="inline-flex items-center gap-1.5">
               Commencer gratuitement <ArrowRight className="w-3 h-3" />
             </span>
-          </GlassButton>
+          </SignupButton>
         </div>
       ) : (
         <div
@@ -278,7 +282,7 @@ function CaliaChat({
 
 /** Démo interactive d'Calia (page /offres) : seule partie de la section
  * "Calia en vedette" qui a besoin d'être un client component. */
-export default function CaliaChatDemo() {
+export default function CaliaChatDemo({ signupsOpen = true }: { signupsOpen?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div
@@ -286,7 +290,7 @@ export default function CaliaChatDemo() {
       style={{ minHeight: 340 }}
     >
       {open ? (
-        <CaliaChat onClose={() => setOpen(false)} inline />
+        <CaliaChat onClose={() => setOpen(false)} inline signupsOpen={signupsOpen} />
       ) : (
         <div className="flex flex-col items-center gap-5">
           <div

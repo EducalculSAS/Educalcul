@@ -1,5 +1,6 @@
 import { EDUFIG_PROMPT_GUIDE } from "@/lib/figures/promptGuide";
 import { getProgrammeGuardrails, getProgrammePromptBlock } from "@/lib/programmes-nationaux";
+import { normalizeLevelValue } from "@/lib/constants";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { createGenerationTracker } from "@/lib/backgroundGeneration";
@@ -567,7 +568,7 @@ ${courseContext}`;
         course_id: linkedCourseId || null,
         difficulty_level: difficulty,
         type: blockType || "standard",
-        level,
+        level: normalizeLevelValue(level),
         status: "draft",
         is_published: false,
         folder_id: folder_id || null,

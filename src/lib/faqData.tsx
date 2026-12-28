@@ -21,7 +21,7 @@ export const FAQ_DATA: FAQSection[] = [
   {
     title: "Comptes et accès",
     items: [
-      { question: "Comment créer un compte ?", answer: "Cliquez sur Inscription, choisissez votre type de compte, puis remplissez le formulaire. C'est rapide et vous pouvez commencer immédiatement." },
+      { question: "Comment créer un compte ?", answer: "Cliquez sur Inscription, choisissez votre type de compte, puis remplissez le formulaire. Si les inscriptions ne sont pas encore ouvertes, la page vous l'indique." },
       { question: "Quelle est la différence entre compte Parent et Enfant ?", answer: "Le compte Parent permet de gérer les enfants, les abonnements et de suivre les progrès. Le compte Enfant est dédié aux leçons, exercices et quiz." },
       { question: "J'ai oublié mon mot de passe, que faire ?", answer: "Sur la page de connexion, cliquez sur « Mot de passe oublié ». Vous recevrez un lien par email pour le réinitialiser." },
       { question: "Peut-on changer de niveau en cours d'année ?", answer: "Oui. Le niveau peut être ajusté à tout moment depuis l'espace parent si l'enfant progresse vite ou s'il faut revoir les bases." },
@@ -42,7 +42,7 @@ export const FAQ_DATA: FAQSection[] = [
           </span>
         ),
       },
-      { question: "L'abonnement se renouvelle-t-il automatiquement ?", answer: "Oui : les formules Solo et Family se renouvellent automatiquement à la fréquence choisie (mensuelle, trimestrielle, semestrielle ou annuelle) jusqu'à résiliation. Vous pouvez annuler à tout moment depuis votre espace parent, sans engagement." },
+      { question: "L'abonnement se renouvelle-t-il automatiquement ?", answer: "Oui : les formules Solo et Family se renouvellent automatiquement à la fréquence choisie (mensuelle, trimestrielle ou annuelle) jusqu'à résiliation. Vous pouvez annuler à tout moment depuis votre espace parent, sans engagement." },
     ],
   },
 ];

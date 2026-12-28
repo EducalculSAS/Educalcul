@@ -344,16 +344,6 @@ export const PROGRAMMES_NATIONAUX: ProgrammeEntry[] = [
       },
     ],
   },
-  {
-    level: "terminale-generale",
-    label: "Terminale Générale (sans maths)",
-    themes: [
-      {
-        titre: "Culture mathématique générale",
-        notions: ["Lecture de données statistiques", "Raisonnement logique", "Algorithmique basique"],
-      },
-    ],
-  },
 ];
 
 const STRICT_PROGRAMME_GUARDRAILS: Record<string, string[]> = {
@@ -410,9 +400,6 @@ const STRICT_PROGRAMME_GUARDRAILS: Record<string, string[]> = {
   ],
   "terminale-generale-complementaires": [
     "Pas de nombres complexes, d'arithmétique ni de matrices ; rester sur les thèmes listés ci-dessus, sans formalisme de la spécialité.",
-  ],
-  "terminale-generale": [
-    "Rester sur les thèmes listés ci-dessus : aucune notion de la spécialité mathématiques qui n'y figure pas.",
   ],
   "1ere-generale-maths": [
     "Pour la fonction exponentielle, rester sur exp(x), ses propriétés algébriques, son signe, ses variations, sa courbe, la dérivée de t ↦ e^{at}, les suites géométriques et les modélisations simples.",

@@ -10,6 +10,7 @@ import TrashButton from "@/components/admin/TrashButton";
 import type { ExerciseFromPhotoParams } from "@/components/admin/ExerciseFromPhotoModal";
 import { useContentGenerations } from "@/contexts/ContentGenerationsContext";
 import { Page } from "@/components/admin/ExerciseBuilder";
+import { ExamSubjectContext } from "@/components/admin/builder/examSubjectContext";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminBreadcrumbs from "@/components/admin/AdminBreadcrumbs";
 import GlassButton from "@/components/ui/GlassButton";
@@ -49,6 +50,8 @@ export interface Exercise {
   folder_id: number | null;
   difficulty_level: "easy" | "medium" | "hard" | null;
   type: string | null;
+  /** « examen » = sujet d'examen ; absent tant que la ligne n'a pas été relue. */
+  category?: string | null;
   level: string | null;
   grading_type: "auto" | "ai" | "manual" | null;
   status: "published" | "draft" | "archived";
@@ -80,6 +83,7 @@ export interface ExerciseFormData {
   folder_id: string | number;
   difficulty_level: "easy" | "medium" | "hard";
   type: string;
+  category?: string | null;
   level: string;
   grading_type: "auto" | "ai" | "manual";
   status: "published" | "draft" | "archived";
@@ -163,6 +167,24 @@ export default function AdminExercisesClient({
     max_attempts: 0,
     content_json: [] as Page[],
   });
+  // Catégorie à l'ouverture de l'éditeur : rendue quand on désactive « Sujet d'examen », et non renvoyée si rien ne change.
+  const [originalCategory, setOriginalCategory] = useState<string | null>(null);
+  const examSubject = {
+    checked: formData.category === "examen",
+    onChange: (on: boolean) =>
+      setFormData((prev) => ({ ...prev, category: on ? "examen" : originalCategory === "examen" ? null : originalCategory })),
+  };
+  // La liste préchargée peut ne pas porter la catégorie : on la relit alors.
+  const readCategory = async (exercise: Exercise): Promise<string | null> => {
+    if (exercise.category !== undefined) return exercise.category;
+    try {
+      const res = await fetch(`/api/admin/exercises?id=${exercise.id}`);
+      if (res.ok) return (await res.json()).category ?? null;
+    } catch {
+      // Sans réponse : réglage affiché désactivé, et la catégorie en base n'est pas touchée.
+    }
+    return null;
+  };
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
@@ -190,7 +212,9 @@ export default function AdminExercisesClient({
         return;
       }
       if (notices.length > 0) alert(`Importé, mais à vérifier avant d'enregistrer :\n\n- ${notices.join("\n- ")}`);
+      setOriginalCategory(null);
       setFormData({
+        category: typeof data.category === "string" ? data.category : null,
         title: data.title || "",
         description: data.description || "",
         course_id: String(data.course_id ?? ""),
@@ -315,6 +339,7 @@ export default function AdminExercisesClient({
           course_id: full.course_id || null,
           difficulty_level: full.difficulty_level,
           type: full.type,
+          category: await readCategory(full),
           level: full.level,
           status: "draft",
           folder_id: full.folder_id || null,
@@ -426,8 +451,10 @@ export default function AdminExercisesClient({
     try {
       const url = "/api/admin/exercises";
       const method = editingExercise ? "PUT" : "POST";
+      const { category = null, ...fields } = formData;
       const body = {
-        ...formData,
+        ...fields,
+        ...(editingExercise && category === originalCategory ? {} : { category }),
         id: editingExercise?.id,
         // Handle numeric conversions
         time_limit: formData.time_limit
@@ -460,7 +487,6 @@ export default function AdminExercisesClient({
       setIsModalOpen(false);
       reload();
       resetForm();
-      resetForm();
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "Erreur inconnue";
@@ -471,7 +497,9 @@ export default function AdminExercisesClient({
   };
 
   const resetForm = () => {
+    setOriginalCategory(null);
     setFormData({
+      category: null,
       title: "",
       description: "",
       course_id: "",
@@ -495,10 +523,13 @@ export default function AdminExercisesClient({
     trashItem(id, "Cet exercice ira dans la corbeille : tu pourras le restaurer pendant 30 jours.");
 
 
-  const openEditModal = (exercise: Exercise) => {
+  const openEditModal = async (exercise: Exercise) => {
     fetchInitialData();
+    const category = await readCategory(exercise);
+    setOriginalCategory(category);
     setEditingExercise(exercise);
     setFormData({
+      category,
       title: exercise.title,
       description: exercise.question || "",
       course_id: exercise.course_id || "",
@@ -634,7 +665,7 @@ export default function AdminExercisesClient({
       )}
 
       {/* Modal Création/Édition - Full Screen */}
-      {isModalOpen && <ExerciseEditorModal editingExercise={editingExercise} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} courses={courses} folders={folders} uploading={uploading} handleFileUpload={handleFileUpload} currentFolderLevel={currentFolderLevel} isSubmitting={isSubmitting} onVersionRestored={handleVersionRestored} />}
+      {isModalOpen && <ExamSubjectContext.Provider value={examSubject}><ExerciseEditorModal editingExercise={editingExercise} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} courses={courses} folders={folders} uploading={uploading} handleFileUpload={handleFileUpload} currentFolderLevel={currentFolderLevel} isSubmitting={isSubmitting} onVersionRestored={handleVersionRestored} /></ExamSubjectContext.Provider>}
 
       {/* Preview Modal removed in favor of tab-based preview */}
 

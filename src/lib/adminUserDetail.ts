@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { one } from "@/lib/relations";
+import { resolveSubscriptionOwner } from "@/lib/adminGrantSubscription";
 import type { Row } from "@/types/db";
 
 type Named<T> = T | null;
@@ -7,7 +8,9 @@ type Named<T> = T | null;
 export interface AdminUserDetail {
   user: Row<"users">;
   stats: { exercise_attempts: number; quiz_attempts: number; course_progress: number; minigame_sessions: number };
+  /** Abonnement qui fait foi : celui du parent pour un élève rattaché (voir `subscriptionFromParent`). */
   subscription: Row<"subscriptions"> | null;
+  subscriptionFromParent: boolean;
   children: Pick<Row<"users">, "id" | "first_name" | "last_name" | "grade_level" | "avatar" | "equipped_border">[];
   /** Parent d'un élève (fiche cliquable), null pour un élève sans parent. */
   parent: Pick<Row<"users">, "id" | "first_name" | "last_name" | "email"> | null;
@@ -33,6 +36,8 @@ export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail 
 
   if (error || !user) return null;
 
+  const owner = await resolveSubscriptionOwner(user);
+
   const [
     { count: ea }, { count: qa }, { count: cp }, { count: mg },
     { data: sub }, { data: children }, { data: notifs }, { data: bdg },
@@ -44,7 +49,7 @@ export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail 
     supabaseAdmin.from("user_quiz_attempts").select("*", { count: "exact", head: true }).eq("user_id", id),
     supabaseAdmin.from("user_course_progress").select("*", { count: "exact", head: true }).eq("user_id", id),
     supabaseAdmin.from("minigame_sessions").select("*", { count: "exact", head: true }).eq("user_id", id).eq("status", "completed"),
-    supabaseAdmin.from("subscriptions").select("*").eq("user_id", user.auth_id).maybeSingle(),
+    supabaseAdmin.from("subscriptions").select("*").eq("user_id", owner.authId).maybeSingle(),
     supabaseAdmin.from("users").select("id, first_name, last_name, grade_level, avatar, equipped_border").eq("parent_id", id).eq("role", "child"),
     supabaseAdmin.from("admin_notifications").select("*").eq("user_id", id).order("created_at", { ascending: false }).limit(20),
     supabaseAdmin.from("user_badges").select("badge:badges(name, icon)").eq("user_id", id),
@@ -71,7 +76,9 @@ export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail 
 
   // Les relations « vers un » (category, post, exercises…) arrivent en objet : le type déduit de la chaîne `select` les annonce à tort en
   // tableau. C'est le seul endroit où l'on tranche ; tout le reste de la page est typé par AdminUserDetail.
-  const { data: parent } = user.parent_id
+  const { data: parent } = owner.parent
+    ? { data: owner.parent }
+    : user.parent_id
     ? await supabaseAdmin.from("users").select("id, first_name, last_name, email").eq("id", user.parent_id).maybeSingle()
     : { data: null };
 
@@ -79,7 +86,7 @@ export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail 
     user,
     parent: parent ?? null,
     stats: { exercise_attempts: ea ?? 0, quiz_attempts: qa ?? 0, course_progress: cp ?? 0, minigame_sessions: mg ?? 0 },
-    subscription: sub ?? null, children: children ?? [],
+    subscription: sub ?? null, subscriptionFromParent: !!owner.parent, children: children ?? [],
     notifications: notifs ?? [], badges: (bdg ?? []).map((b) => ({ ...b, badge: one(b.badge) ?? null })),
     forum_posts: (posts ?? []).map((p) => ({ ...p, category: one(p.category) ?? null })),
     forum_comments: (comments ?? []).map((c) => ({ ...c, post: one(c.post) ?? null })),

@@ -27,7 +27,7 @@ const WRITING_RULES = [
 ];
 
 const LEVELS =
-  "cp | ce1 | ce2 | cm1 | cm2 | 6eme | 5eme | 4eme | 3eme | 2nde | 1ere-generale | 1ere-generale-maths | terminale-generale | terminale-generale-maths | terminale-generale-complementaires | terminale-generale-expertes";
+  "cp | ce1 | ce2 | cm1 | cm2 | 6eme | 5eme | 4eme | 3eme | 2nde | 1ere-generale | 1ere-generale-maths | terminale-generale-maths | terminale-generale-complementaires | terminale-generale-expertes";
 
 export const COURSE_JSON_TEMPLATE = {
   _type: "course",

@@ -26,7 +26,6 @@ export const PREMIERE_TRACKS: TrackOption[] = [
 export const TERMINALE_TRACKS: TrackOption[] = [
   { level: "terminale-generale-maths", label: "Spécialité mathématiques", detail: "Tu as gardé la spécialité maths en Terminale." },
   { level: "terminale-generale-complementaires", label: "Maths complémentaires", detail: "Tu as arrêté la spécialité et pris l'option complémentaires." },
-  { level: "terminale-generale", label: "Sans maths", detail: "Uniquement le tronc commun." },
 ];
 
 const KNOWN_LEVELS = new Set(SCHOOL_LEVELS.map((l) => l.value));

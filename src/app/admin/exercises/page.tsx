@@ -10,7 +10,7 @@ import { selectAllPages } from "@/lib/selectAllPages";
 // (volumineux), rechargé à la demande via getFullExercise côté client.
 const LIST_COLUMNS = `
   id, title, description, question,
-  difficulty_level, type, level, status,
+  difficulty_level, type, level, status, category,
   folder_id, course_id, display_order,
   points_reward, max_attempts, time_limit, time_limit_minutes, min_score_percent,
   estimated_time, grading_type,

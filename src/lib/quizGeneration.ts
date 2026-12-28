@@ -1,6 +1,7 @@
 import { EDUFIG_PROMPT_GUIDE } from "@/lib/figures/promptGuide";
 import { withProviderRoute } from "@/lib/llmProviders";
 import { getProgrammePromptBlock } from "@/lib/programmes-nationaux";
+import { normalizeLevelValue } from "@/lib/constants";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { createGenerationTracker } from "@/lib/backgroundGeneration";
@@ -331,7 +332,7 @@ ${courseContext}`;
         thumbnail_filename: "",
         content_json: compiled.questions,
         type: "standard",
-        level,
+        level: normalizeLevelValue(level),
         difficulty_level: difficulty,
         max_attempts: compiled.maxAttempts,
         grading_type: "auto",

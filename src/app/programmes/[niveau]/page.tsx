@@ -9,6 +9,8 @@ import { HeroRows, PublicCta, PublicHero, PublicPage, PublicSection } from "@/co
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
+import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SeoFaq from "@/components/seo/SeoFaq";
 import MiniExercise from "@/components/seo/MiniExercise";
@@ -23,6 +25,8 @@ import { socialMeta } from "@/lib/seo/meta";
 const BASE = "https://educalcul.com";
 
 export const dynamicParams = false;
+// ISR : régénérées au plus toutes les 6 h, et tout de suite quand l'admin ouvre ou coupe les inscriptions.
+export const revalidate = 21600;
 
 export function generateStaticParams() {
   return LEVEL_PAGES.map((l) => ({ niveau: l.slug }));
@@ -45,6 +49,7 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
   const { niveau } = await params;
   const level = LEVEL_BY_SLUG[niveau];
   if (!level) notFound();
+  const signupsOpen = await fetchSignupsOpen();
   const { prev, next } = neighbours(level.slug);
   const pdfs = PDF_LINKS[level.appLevel] ?? [];
   const url = `${BASE}/programmes/${level.slug}`;
@@ -87,9 +92,9 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
           intro={level.intro}
           actions={
             <>
-              <GlassButton href="/auth/inscription" variant="gold" className="font-[family-name:var(--font-display)] font-bold text-sm">
+              <SignupButton open={signupsOpen} variant="gold" className="font-[family-name:var(--font-display)] font-bold text-sm">
                 <span className="inline-flex items-center gap-2">Essayer gratuitement <ArrowRight className="w-4 h-4" /></span>
-              </GlassButton>
+              </SignupButton>
               <GlassButton href="#exercice" variant="light" className="font-[family-name:var(--font-display)] font-semibold text-sm">
                 Faire un exercice de {level.short}
               </GlassButton>
@@ -176,7 +181,7 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
                 <PenLine className="w-5 h-5" style={{ color: "var(--greek-gold)" }} aria-hidden="true" /> Un exercice de {level.short} à essayer
               </h3>
               <p className="text-sm mb-5" style={{ color: "var(--text-muted)" }}>Sans compte : choisis ta réponse, la correction s&apos;affiche tout de suite.</p>
-              <MiniExercise exercise={level.exercise} />
+              <MiniExercise exercise={level.exercise} signupsOpen={signupsOpen} />
             </FadeInSection>
           </div>
         </PublicSection>

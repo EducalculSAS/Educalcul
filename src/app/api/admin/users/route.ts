@@ -6,7 +6,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole, requireSuperAdmin } from "@/lib/apiAuth";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { validateEmail, validateName, isValidRole, isValidUUID, validatePassword, validateUsername, isValidNumericId } from "@/lib/validation";
-import { grantOfferedSubscription, isBillingMode } from "@/lib/adminGrantSubscription";
+import { grantOfferedSubscription, isBillingMode, parentName, resolveSubscriptionOwner } from "@/lib/adminGrantSubscription";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 
@@ -260,13 +260,26 @@ export async function POST(request: Request) {
 
     // Abonnement attribué directement à la création, si l'admin en a choisi
     // un. "offert" = accès immédiat sans facturation ; "stripe" = on ne
-    // donne rien ici, la personne paiera par le tunnel normal. Fonctionne
-    // aussi pour un élève sans parent : getUserFeatures() lit l'abonnement du
-    // compte lui-même dès qu'il n'a pas de parent_id.
+    // donne rien ici, la personne paiera par le tunnel normal. Un élève sans
+    // parent porte son propre abonnement ; rattaché, c'est celui du parent.
     let grantedPlan: string | null = null;
+    let owner: Awaited<ReturnType<typeof resolveSubscriptionOwner>> | null = null;
+    let childId: number | null = null;
     if (subscriptionPlanId && billingMode === "offert") {
+      let ownerAuthId = authId;
+      if (role === "child") {
+        const { data: created, error: createdError } = await supabaseAdmin
+          .from("users")
+          .select("id, parent_id")
+          .eq("auth_id", authId)
+          .maybeSingle();
+        if (createdError) throw createdError;
+        childId = created?.id ?? null;
+        owner = await resolveSubscriptionOwner({ auth_id: authId, role, parent_id: created?.parent_id });
+        ownerAuthId = owner.authId;
+      }
       const granted = await grantOfferedSubscription({
-        authId,
+        authId: ownerAuthId,
         planId: subscriptionPlanId,
       });
       if (!granted.ok) {
@@ -293,12 +306,19 @@ export async function POST(request: Request) {
           subscriptionPlanId: subscriptionPlanId || null,
           billingMode: subscriptionPlanId ? billingMode : null,
           grantedPlan,
+          ...(owner?.parent ? { childId, parentId: owner.parent.id, appliedTo: "parent" } : {}),
         },
       },
       request,
     );
 
-    return NextResponse.json({ success: true, user: authData.user, grantedPlan });
+    return NextResponse.json({
+      success: true,
+      user: authData.user,
+      grantedPlan,
+      appliedTo: owner?.parent ? "parent" : "self",
+      parentName: owner?.parent ? parentName(owner.parent) : null,
+    });
   } catch (error: unknown) {
     console.error("[admin-users-post] Error:", error);
     return NextResponse.json(

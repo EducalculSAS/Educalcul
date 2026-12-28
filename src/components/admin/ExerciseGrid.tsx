@@ -214,6 +214,9 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
                   {exercise.courses?.title || "Sans cours"}
                 </span>
                 {getDifficultyBadge(exercise.difficulty_level)}
+                {exercise.category === "examen" && (
+                  <span className="rounded-full bg-[var(--greek-gold)]/15 px-2 py-0.5 font-semibold text-[var(--greek-blue)]">Examen</span>
+                )}
               </div>
   
               <h3

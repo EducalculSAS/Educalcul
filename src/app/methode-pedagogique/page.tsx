@@ -5,6 +5,8 @@ import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
+import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
 import FadeInSection from "@/components/home/FadeInSection";
@@ -68,7 +70,11 @@ const articleSchema = {
   publisher: ORG_REF,
 };
 
-export default function MethodePage() {
+// ISR : régénérée au plus toutes les 6 h, et tout de suite quand l'admin ouvre ou coupe les inscriptions.
+export const revalidate = 21600;
+
+export default async function MethodePage() {
+  const signupsOpen = await fetchSignupsOpen();
   return (
     <PublicPage>
       <Navbar />
@@ -82,9 +88,9 @@ export default function MethodePage() {
           intro="Un élève progresse quand il trouve lui-même, avec la bonne aide au bon moment. Tout Educalcul est construit autour de cette idée."
           actions={
             <>
-              <GlassButton href="/auth/inscription" variant="gold" className="font-[family-name:var(--font-display)] font-bold text-sm">
+              <SignupButton open={signupsOpen} variant="gold" className="font-[family-name:var(--font-display)] font-bold text-sm">
                 <span className="inline-flex items-center gap-2">Commencer gratuitement <ArrowRight className="w-4 h-4" /></span>
-              </GlassButton>
+              </SignupButton>
               <GlassButton href="/programmes" variant="light" className="font-[family-name:var(--font-display)] font-semibold text-sm">Voir les programmes</GlassButton>
             </>
           }

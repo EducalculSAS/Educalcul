@@ -31,6 +31,7 @@ import {
   Table,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "@/components/AppLink";
 import PageLoader from "@/components/PageLoader";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
@@ -507,6 +508,7 @@ export default function AdminUsersClient({
       const res = await fetch("/api/admin/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || "Erreur");
+      if (result.appliedTo === "parent") alert(`Compte créé. La formule a été offerte au parent (${result.parentName}) et à tous ses enfants.`);
       setShowFormModal(false);
       invalidateAdminCache("users:");
       fetchUsers();
@@ -636,7 +638,7 @@ export default function AdminUsersClient({
                           label=""
                         />
                         <div className="min-w-0">
-                          <button type="button" onClick={() => router.push(`/admin/users/detail?id=${user.id}`)} className="font-semibold text-gray-800 hover:text-[var(--greek-blue)] hover:underline text-left">{user.first_name} {user.last_name}</button>
+                          <Link href={`/admin/users/detail?id=${user.id}`} className="font-semibold text-gray-800 hover:text-[var(--greek-blue)] hover:underline text-left">{user.first_name} {user.last_name}</Link>
                           {/* Téléphone : l'email passe sous le nom, la colonne Email est masquée. */}
                           <div className="md:hidden text-xs text-gray-500 break-all">{user.email}</div>
                           {familyLine(user) && <div className="text-xs text-gray-500">{familyLine(user)}</div>}

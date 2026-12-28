@@ -3,6 +3,7 @@ import { applyFolderFilter, parseFolderParam } from "@/lib/adminFolderFilter";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/apiAuth";
+import { normalizeLevelValue } from "@/lib/constants";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { invalidateCatalog } from "@/lib/catalogCache";
 
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
         title,
         description,
         subject,
-        level: level || "6eme",
+        level: normalizeLevelValue(level) || "6eme",
         status: status || "draft",
         thumbnail_url,
         folder_id: folder_id || null,
@@ -164,7 +165,7 @@ export async function PUT(request: Request) {
     if (has("title")) updatePayload.title = title;
     if (has("description")) updatePayload.description = description;
     if (has("subject")) updatePayload.subject = subject;
-    if (has("level")) updatePayload.level = level;
+    if (has("level")) updatePayload.level = normalizeLevelValue(level);
     if (has("status")) {
       updatePayload.status = status;
       updatePayload.is_published = status === "published";

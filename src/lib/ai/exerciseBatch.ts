@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { normalizeLevelValue } from "@/lib/constants";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { runExerciseGeneration, type ExerciseGenerationParams } from "@/lib/exerciseGeneration";
 import { normFolderName as norm } from "@/lib/folderNames";
@@ -40,7 +41,7 @@ export async function resolveCourseExerciseFolders(level: string, courses: { id:
     if (!parent) { out.set(course.id, null); continue; }
     const { data: created } = await supabaseAdmin
       .from("exercise_folders")
-      .insert({ name: course.title, parent_id: parent.id, grade_level: level, status: "published", display_order: 100 })
+      .insert({ name: course.title, parent_id: parent.id, grade_level: normalizeLevelValue(level), status: "published", display_order: 100 })
       .select("id, name, parent_id, grade_level")
       .single();
     if (created) { ex.push(created as FolderRow); out.set(course.id, (created as FolderRow).id); }

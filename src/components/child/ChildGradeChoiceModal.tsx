@@ -10,13 +10,14 @@ import { getMyProfile } from "@/lib/updateMyProfile";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSwitch from "@/components/ui/GlassSwitch";
 import { PREMIERE_TRACKS, TERMINALE_TRACKS, hasSpecialtyChoice, isTerminale, type TrackOption } from "@/lib/specialties";
+import { needsGradeChoice } from "@/lib/gradePromotion";
 
 type Mode = "promotion" | "specialties";
 
 /**
  * Choix obligatoire (pas de fermeture) affiché à l'élève :
- * - « promotion » : il sort de Seconde (passage de classe automatique, voir
- *   gradePromotionRun.ts) et choisit sa voie de Première ;
+ * - « promotion » : il sort de Seconde ou de Première sans spécialité (passage
+ *   de classe, voir gradePromotionRun.ts) et choisit sa voie pour l'année suivante ;
  * - « specialties » : il est en Première ou Terminale et n'a pas encore
  *   indiqué ses spécialités (première connexion, ou entrée en Terminale).
  *   En Terminale, les maths expertes s'ajoutent à la spécialité maths.
@@ -32,11 +33,17 @@ export default function ChildGradeChoiceModal() {
   useEffect(() => {
     getMyProfile<{ role?: string; grade_level?: string; needs_grade_choice?: boolean; specialties_chosen_at?: string | null }>().then((p) => {
       if (!p || p.role !== "child") return;
-      if (p.needs_grade_choice && p.grade_level === "2nde") setMode("promotion");
+      if (p.needs_grade_choice && needsGradeChoice(p.grade_level)) {
+        // La voie à choisir est celle de l'année suivante : Terminale pour un élève de Première.
+        setTerminale(p.grade_level === "1ere-generale");
+        setMode("promotion");
+      }
       else if (hasSpecialtyChoice(p.grade_level) && !p.specialties_chosen_at) {
         setTerminale(isTerminale(p.grade_level));
         // Présélection : la voie actuelle, pour qu'un simple « Valider » suffise.
-        setTrack(p.grade_level === "terminale-generale-expertes" ? "terminale-generale-maths" : p.grade_level ?? null);
+        const current = p.grade_level === "terminale-generale-expertes" ? "terminale-generale-maths" : p.grade_level;
+        const offered = isTerminale(p.grade_level) ? TERMINALE_TRACKS : PREMIERE_TRACKS;
+        setTrack(offered.find((t) => t.level === current)?.level ?? null);
         setExpertes(p.grade_level === "terminale-generale-expertes");
         setMode("specialties");
       }
@@ -45,8 +52,8 @@ export default function ChildGradeChoiceModal() {
 
   if (!mode) return null;
 
-  const options: TrackOption[] = mode === "promotion" || !terminale ? PREMIERE_TRACKS : TERMINALE_TRACKS;
-  const title = mode === "promotion" ? "Tu passes en Première" : terminale ? "Tes maths en Terminale" : "Tes maths en Première";
+  const options: TrackOption[] = terminale ? TERMINALE_TRACKS : PREMIERE_TRACKS;
+  const title = mode === "promotion" ? `Tu passes en ${terminale ? "Terminale" : "Première"}` : terminale ? "Tes maths en Terminale" : "Tes maths en Première";
 
   const submit = async () => {
     if (!track) return;
@@ -56,7 +63,7 @@ export default function ChildGradeChoiceModal() {
       const res = await fetch(mode === "promotion" ? "/api/child/choose-grade" : "/api/child/specialties", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mode === "promotion" ? { choice: track } : { track, expertes: terminale && track === "terminale-generale-maths" && expertes }),
+        body: JSON.stringify({ [mode === "promotion" ? "choice" : "track"]: track, expertes: terminale && track === "terminale-generale-maths" && expertes }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Une erreur est survenue.");
@@ -108,7 +115,7 @@ export default function ChildGradeChoiceModal() {
           })}
         </div>
 
-        {mode === "specialties" && terminale && track === "terminale-generale-maths" && (
+        {terminale && track === "terminale-generale-maths" && (
           <label className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[rgba(197,161,72,0.3)] p-4 cursor-pointer">
             <span>
               <span className="block font-semibold text-[var(--greek-blue)]">Je suis aussi l&apos;option maths expertes</span>

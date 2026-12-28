@@ -8,6 +8,7 @@ import { X, Star, ArrowRight, Sparkles, Info, AlertTriangle } from "lucide-react
 import type { Plan } from "@/lib/plans";
 import { FEATURE_ROWS, formatVal, intervalLabel } from "@/lib/planFeatures";
 import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { DEFAULT_PERIODS, type BillingPeriod } from "@/lib/billingPeriods";
@@ -27,7 +28,7 @@ interface CompareItem {
 
 
 /* ─── Plan detail modal ─── */
-function PlanModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
+function PlanModal({ plan, onClose, signupsOpen }: { plan: Plan; onClose: () => void; signupsOpen: boolean }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -163,8 +164,8 @@ function PlanModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
               );
             })}
           </ul>
-          <GlassButton
-            href="/auth/inscription"
+          <SignupButton
+            open={signupsOpen}
             variant="gold"
             fullWidth
             className="font-[family-name:var(--font-display)] font-bold text-sm"
@@ -175,7 +176,7 @@ function PlanModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
                 : "Choisir ce plan"}
               <ArrowRight className="w-4 h-4" />
             </span>
-          </GlassButton>
+          </SignupButton>
         </div>
       </div>
     </div>
@@ -675,7 +676,9 @@ function Configurator({
   alreadyAdded,
   pricing,
   hideCompare = false,
+  signupsOpen,
 }: {
+  signupsOpen: boolean;
   onAdd: (c: CustomPlanConfig) => void;
   alreadyAdded: boolean;
   /** Comparateur masqué : le bouton mène à l'inscription au lieu d'ajouter à la comparaison. */
@@ -843,9 +846,9 @@ function Configurator({
             )}
           </div>
           {hideCompare ? (
-            <GlassButton href="/auth/inscription" variant="gold" fullWidth className="font-[family-name:var(--font-display)] font-bold text-sm">
+            <SignupButton open={signupsOpen} variant="gold" fullWidth className="font-[family-name:var(--font-display)] font-bold text-sm">
               <span className="inline-flex items-center gap-2">Commencer <ArrowRight className="w-4 h-4" /></span>
-            </GlassButton>
+            </SignupButton>
           ) : (
             <GlassButton
               onClick={() => onAdd(cfg)}
@@ -883,7 +886,10 @@ export default function TarifsInteractive({
   visibility = DEFAULT_VISIBILITY,
   layout = "byPeriod",
   popularAuto = true,
+  signupsOpen = true,
 }: {
+  /** Faux quand l'admin a coupé les inscriptions. */
+  signupsOpen?: boolean;
   /** Un onglet par période, ou une fiche par formule avec le choix de la durée dedans. */
   layout?: PricingLayout;
   /** Étiquette « Populaire » automatique sur la fiche du milieu quand aucune n'est marquée. */
@@ -1001,6 +1007,7 @@ export default function TarifsInteractive({
                 onAdd={(c) => setCustomConfig(c)}
                 alreadyAdded={customConfig !== null}
                 pricing={customPricing}
+                signupsOpen={signupsOpen}
                 hideCompare={!visibility.comparator}
               />
             </div>
@@ -1035,7 +1042,7 @@ export default function TarifsInteractive({
       </section>
 
       {selectedPlan && (
-        <PlanModal plan={selectedPlan} onClose={() => setSelectedPlan(null)} />
+        <PlanModal plan={selectedPlan} signupsOpen={signupsOpen} onClose={() => setSelectedPlan(null)} />
       )}
     </>
   );

@@ -2,7 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
-import Image from "next/image";
+import Emblem3D from "@/components/Emblem3D";
 import FadeInSection from "@/components/home/FadeInSection";
 import FaqList from "@/components/faq/FaqList";
 import { FAQ_DATA } from "@/lib/faqData";
@@ -21,7 +21,7 @@ const faqSchema = {
     { "@type": "Question", name: "Est-ce que ça suit le programme scolaire ?", acceptedAnswer: { "@type": "Answer", text: "Oui, tous les contenus sont alignés sur le programme officiel de l'Éducation Nationale." } },
     { "@type": "Question", name: "Comment créer un compte ?", acceptedAnswer: { "@type": "Answer", text: "Cliquez sur Inscription, choisissez votre type de compte, puis remplissez le formulaire. C'est rapide et vous pouvez commencer immédiatement." } },
     { "@type": "Question", name: "Quels abonnements sont proposés ?", acceptedAnswer: { "@type": "Answer", text: "Educalcul propose une formule Gratuite, une formule Solo et une formule Family. Consultez la page Tarifs pour le détail des fonctionnalités incluses." } },
-    { "@type": "Question", name: "L'abonnement se renouvelle-t-il automatiquement ?", acceptedAnswer: { "@type": "Answer", text: "Oui : les formules Solo et Family se renouvellent automatiquement à la fréquence choisie (mensuelle, trimestrielle, semestrielle ou annuelle) jusqu'à résiliation, annulable à tout moment sans engagement." } },
+    { "@type": "Question", name: "L'abonnement se renouvelle-t-il automatiquement ?", acceptedAnswer: { "@type": "Answer", text: "Oui : les formules Solo et Family se renouvellent automatiquement à la fréquence choisie (mensuelle, trimestrielle ou annuelle) jusqu'à résiliation, annulable à tout moment sans engagement." } },
     { "@type": "Question", name: "Sur quels appareils peut-on l'utiliser ?", acceptedAnswer: { "@type": "Answer", text: "Educalcul fonctionne sur ordinateur, tablette et téléphone. Le site s'adapte à toutes les tailles d'écran." } },
     { "@type": "Question", name: "Comment suivre les progrès de mon enfant ?", acceptedAnswer: { "@type": "Answer", text: "Le tableau de bord parent affiche l'avancée, les exercices réalisés, les badges obtenus et les points à revoir." } },
   ],
@@ -93,14 +93,10 @@ export default function FAQ() {
               durationMs={500}
               className="mt-10 mb-4 flex flex-col sm:flex-row items-center justify-between gap-5 py-6 border-y border-[var(--greek-border)]"
             >
-              <div className="flex items-center gap-5 flex-shrink-0">
-                <Image src="/logo-men.svg" alt="Ministère de l'Éducation Nationale" width={80} height={80} className="w-auto object-contain flex-shrink-0" style={{ height: 80 }} unoptimized />
-                <div className="w-px h-10 hidden sm:block" style={{ background: "var(--greek-border)" }} />
-                <Image src="/eduscol.svg" alt="Eduscol" width={80} height={26} className="w-auto object-contain flex-shrink-0" style={{ height: 26 }} unoptimized />
-              </div>
+              <span className="shrink-0"><Emblem3D kind="book" size={56} float={false} /></span>
               <div className="flex-1 text-center sm:text-left">
                 <p className="text-sm font-bold" style={{ color: "var(--greek-blue)" }}>
-                  Aligné sur le programme officiel
+                  Cours construits à partir des programmes officiels
                 </p>
                 <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
                   Du CP à la Terminale, voie générale

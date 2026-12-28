@@ -221,14 +221,6 @@ export async function POST(
         });
       return NextResponse.json({ success: true });
     }
-    if (action === "reset_password") {
-      if (user.email)
-        await supabaseAdmin.auth.admin.generateLink({
-          type: "recovery",
-          email: user.email,
-        });
-      return NextResponse.json({ success: true });
-    }
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (err: unknown) {
     return NextResponse.json(

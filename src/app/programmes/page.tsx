@@ -2,7 +2,6 @@ import Emblem3D from "@/components/Emblem3D";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import Image from "next/image";
 import { HeroRows, PublicCta, PublicHero, PublicPage } from "@/components/public/PublicPage";
 import FadeInSection from "@/components/home/FadeInSection";
 import LevelPicker from "@/components/programmes/LevelPicker";
@@ -17,7 +16,7 @@ const HUB_FAQ = [
   { q: "Les contenus d'Educalcul suivent-ils les programmes officiels ?", a: "Oui, chaque contenu est rattaché à un niveau et à une notion des programmes de l'Éducation nationale publiés sur Éduscol." },
   { q: "Comment choisir le bon niveau ?", a: "La classe de l'enfant (et son option au lycée : spécialité, maths expertes ou complémentaires) est choisie à la création de son compte ; il voit ensuite les contenus de son niveau." },
   { q: "Peut-on revoir les notions d'une année précédente ?", a: "Oui, les pages de chaque niveau restent consultables et Calia peut réexpliquer une notion ancienne qui bloque." },
-  { q: "Combien coûte Educalcul ?", a: "Les formules sont détaillées sur la page Tarifs. L'essai est gratuit pendant 7 jours, sans engagement." },
+  { q: "Combien coûte Educalcul ?", a: "Les formules sont détaillées sur la page Tarifs. L'essai du premier abonnement est gratuit pendant 7 jours, sans engagement." },
 ];
 
 // Page publique quasi-statique (PDFs édités en admin) : ISR au lieu d'un
@@ -61,16 +60,11 @@ export default async function ProgrammesPage() {
       {/* Contenu programmes */}
       <section className="py-16 px-6" style={{ background: "var(--greek-cream)" }}>
         <div className="max-w-3xl mx-auto space-y-12">
-          {/* Logos officiels + texte */}
           <FadeInSection translateY={24} durationMs={600} className="flex flex-col items-center text-center gap-5">
-            <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-8">
-              <Image src="/logo-men.svg" alt="Ministère de l'Éducation Nationale" width={180} height={180} className="w-auto h-28 sm:h-44 object-contain flex-shrink-0" unoptimized />
-              <div className="hidden sm:block w-px h-12" style={{ background: "var(--greek-border)" }} />
-              <Image src="/eduscol.svg" alt="Eduscol" width={110} height={36} className="h-9 w-auto object-contain" unoptimized />
-            </div>
+            <Emblem3D kind="book" size={96} float={false} />
             <div className="max-w-xl">
               <p className="font-bold text-base leading-relaxed" style={{ fontFamily: "var(--font-display)", color: "var(--greek-blue)" }}>
-                Les programmes officiels comme référence
+                Cours construits à partir des programmes officiels
               </p>
               <p className="text-sm mt-1.5 leading-relaxed" style={{ color: "var(--text-muted)" }}>
                 Les contenus d&apos;Educalcul sont élaborés à partir des programmes publiés par le Ministère de l&apos;Éducation Nationale et référencés sur Éduscol.

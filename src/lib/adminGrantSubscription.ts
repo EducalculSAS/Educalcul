@@ -23,6 +23,37 @@ export function isBillingMode(value: unknown): value is BillingMode {
   return value === "stripe" || value === "offert";
 }
 
+export interface SubscriptionOwner {
+  /** Compte dont l'abonnement fait foi (celui du parent pour un élève rattaché). */
+  authId: string;
+  parent: { id: number; first_name: string | null; last_name: string | null; email: string | null } | null;
+}
+
+/** Même règle que le site (voir freeAccess.ts) : un élève rattaché dépend de l'abonnement de son parent. */
+export async function resolveSubscriptionOwner(user: { auth_id: string; role: string; parent_id?: number | null }): Promise<SubscriptionOwner> {
+  if (user.role !== "child" || !user.parent_id) return { authId: user.auth_id, parent: null };
+  const { data, error } = await supabaseAdmin
+    .from("users")
+    .select("id, auth_id, first_name, last_name, email")
+    .eq("id", user.parent_id)
+    .maybeSingle();
+  // Une panne de lecture ne doit pas faire retomber sur le compte de l'enfant.
+  if (error) throw error;
+  if (!data?.auth_id) return { authId: user.auth_id, parent: null };
+  const { auth_id, ...parent } = data;
+  return { authId: auth_id, parent };
+}
+
+/** Nom affiché d'un parent dans les messages de l'admin. */
+export function parentName(parent: NonNullable<SubscriptionOwner["parent"]>): string {
+  return [parent.first_name, parent.last_name].filter(Boolean).join(" ") || parent.email || "parent";
+}
+
+/** Abonnement que Stripe continue de prélever : en effacer les identifiants couperait le lien sans arrêter la facturation. */
+export function hasRunningStripeSubscription(sub: { stripe_subscription_id?: string | null; status?: string | null } | null | undefined): boolean {
+  return !!sub?.stripe_subscription_id && ["active", "trialing", "past_due"].includes(sub.status ?? "");
+}
+
 export async function grantOfferedSubscription(params: {
   authId: string;
   planId: number | string;
@@ -38,6 +69,19 @@ export async function grantOfferedSubscription(params: {
     .maybeSingle();
 
   if (!plan) return { ok: false, error: "Plan introuvable" };
+
+  const { data: current, error: currentError } = await supabaseAdmin
+    .from("subscriptions")
+    .select("status, stripe_subscription_id")
+    .eq("user_id", authId)
+    .maybeSingle();
+  if (currentError) return { ok: false, error: currentError.message };
+  if (hasRunningStripeSubscription(current)) {
+    return {
+      ok: false,
+      error: "Ce compte a un abonnement Stripe encore en cours : lui offrir une formule effacerait le lien et le client continuerait d'être prélevé. Résiliez d'abord cet abonnement.",
+    };
+  }
 
   const periodDays =
     days && Number.isFinite(days) && days > 0
@@ -63,6 +107,7 @@ export async function grantOfferedSubscription(params: {
       // compte offert).
       has_paid: false,
       cancel_at_period_end: false,
+      renewal_reminder_for: null,
       current_period_start: now.toISOString(),
       current_period_end: end.toISOString(),
       updated_at: now.toISOString(),

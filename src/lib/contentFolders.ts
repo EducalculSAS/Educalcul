@@ -1,3 +1,4 @@
+import { normalizeLevelValue } from "@/lib/constants";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import type { ContentFolder } from "@/lib/contentFoldersClient";
 import { invalidateCatalog } from "@/lib/catalogCache";
@@ -76,6 +77,7 @@ export function pickFolderFields(body: Record<string, unknown>): Record<string, 
   for (const k of WRITABLE) {
     if (k in body) out[k] = body[k];
   }
+  if ("grade_level" in out) out.grade_level = normalizeLevelValue(out.grade_level);
   return out;
 }
 

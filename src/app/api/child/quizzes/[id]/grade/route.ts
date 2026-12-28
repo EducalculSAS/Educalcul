@@ -69,8 +69,8 @@ export async function POST(
       if (!allowed) {
         return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
       }
-      // Formule gratuite : pas de correction pour un quiz d'un cours verrouillé.
-      if (quiz.course_id && !(await mayOpenCourse({ ...me, parentId: me.parent_id }, quiz.course_id))) {
+      // Formule gratuite : pas de correction pour un quiz d'un cours verrouillé, ou sans cours.
+      if (!(await mayOpenCourse({ ...me, parentId: me.parent_id }, quiz.course_id))) {
         return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
       }
     }

@@ -291,7 +291,9 @@ export default function AdminUserDetailClient({
       if (!res.ok) throw new Error(result.error);
       showToast(
         "success",
-        result.offered
+        result.appliedTo === "parent"
+          ? `Formule offerte au parent (${result.parentName}) et à tous ses enfants (aucune facturation)`
+          : result.offered
           ? "Abonnement offert attribué (aucune facturation)"
           : result.stripeLinked
             ? "Abonnement mis à jour (Stripe synchronisé)"
@@ -313,7 +315,8 @@ export default function AdminUserDetailClient({
       const result = await res.json();
       if (!res.ok) throw new Error(result.error);
       setFreeWeeksOffset(w => w + sign);
-      showToast("success", sign > 0 ? "1 semaine ajoutée" : "1 semaine retirée");
+      const done = sign > 0 ? "1 semaine ajoutée" : "1 semaine retirée";
+      showToast("success", result.appliedTo === "parent" ? `${done} sur l'abonnement du parent` : done);
       fetchUser();
     } catch (err: unknown) { showToast("error", errMessage(err) || "Erreur"); }
     finally { setFreeTimeLoading(false); }
@@ -426,9 +429,9 @@ export default function AdminUserDetailClient({
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-gray-500">Parent</span>
                   {parent ? (
-                    <button type="button" onClick={() => router.push(`/admin/users/detail?id=${parent.id}`)} className="font-semibold text-[var(--greek-blue)] hover:underline text-right">
+                    <Link href={`/admin/users/detail?id=${parent.id}`} className="font-semibold text-[var(--greek-blue)] hover:underline text-right">
                       {[parent.first_name, parent.last_name].filter(Boolean).join(" ") || parent.email}
-                    </button>
+                    </Link>
                   ) : <span className="font-semibold text-gray-700">Aucun (compte autonome)</span>}
                 </div>
               )}
@@ -459,8 +462,8 @@ export default function AdminUserDetailClient({
               </h2>
               {isChild && (
                 <p className="text-xs text-gray-500 mb-3">
-                  {user.parent_id
-                    ? "Cet élève dépend normalement de l'abonnement de son parent : un abonnement attribué ici ne sera pas utilisé tant qu'il a un parent."
+                  {data.subscriptionFromParent
+                    ? "Cet enfant dépend du compte de son parent : la formule sera offerte au parent et à tous ses enfants. L'abonnement affiché ci-dessous est celui du parent."
                     : "Élève sans parent : c'est son propre abonnement qui détermine ses accès."}
                 </p>
               )}
@@ -523,7 +526,7 @@ export default function AdminUserDetailClient({
                 </GlassButton>
                 {subscription ? (
                   <p className="text-xs text-gray-400 text-center">
-                    Actuel : <span className="font-semibold text-gray-600">
+                    {data.subscriptionFromParent ? "Actuel (abonnement du parent)" : "Actuel"} : <span className="font-semibold text-gray-600">
                       {plans.find((p) => p.id.toString() === subscription?.plan_id?.toString())?.name || subscription?.plan_id || "?"}
                     </span>
                     {subscription.current_period_end && ` · jusqu'au ${new Date(subscription.current_period_end).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`}
@@ -540,7 +543,7 @@ export default function AdminUserDetailClient({
                   const remainingWeeks = Math.round(remainingDays / 7);
                   return (
                     <div className="pt-3 border-t border-gray-100 space-y-2">
-                      <p className={labelCls}>Durée gratuite offerte</p>
+                      <p className={labelCls}>Durée gratuite offerte{data.subscriptionFromParent ? " (abonnement du parent, pour toute la famille)" : ""}</p>
                       <p className="text-xs text-gray-500">
                         Temps restant : <span className="font-semibold text-gray-700">{remainingDays} jour{remainingDays > 1 ? "s" : ""}</span>
                         {" "}(~{remainingWeeks} semaine{remainingWeeks > 1 ? "s" : ""})
@@ -782,7 +785,7 @@ export default function AdminUserDetailClient({
                       <p className="text-xs text-gray-400">{dateFr(t.created_at)}</p>
                     </div>
                     <span className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${t.status === "Résolu" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}>
-                      {t.status}{t.priority === "high" ? " · Urgent" : ""}
+                      {t.status}{t.priority === "high" ? " · Prioritaire" : ""}
                     </span>
                   </div>
                 )) : <p className="text-sm text-gray-400 italic">Aucun ticket</p>}

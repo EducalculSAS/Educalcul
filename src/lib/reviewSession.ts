@@ -6,6 +6,7 @@ import type { Question } from "@/components/admin/QuizBuilder";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { stripBlockAnswers } from "@/lib/exerciseContent";
 import { checkDifficultyAccess } from "@/lib/checkSubscription";
+import { freeCourseIds, isContentOpen } from "@/lib/freeAccess";
 import { deleteSrsItems, dueItems, getSrs, srsKey, type SrsItem, type SrsKind } from "@/lib/srs";
 
 /**
@@ -51,14 +52,14 @@ function quizQuestionToBlock(q: Question): Block {
   }
 }
 
-/** Retrouve les blocs sources d'une liste de clés du carnet. */
+/** Retrouve les blocs sources d'une liste de clés du carnet (contenus publiés seulement : une clé se forge à la main). */
 export async function loadSources(keys: { kind: SrsKind; ref: string; block: string }[]): Promise<Map<string, Source>> {
   const out = new Map<string, Source>();
   const exerciseIds = [...new Set(keys.filter((k) => k.kind === "exercise").map((k) => k.ref))];
   const quizIds = [...new Set(keys.filter((k) => k.kind === "quiz").map((k) => k.ref))];
   const [exercises, quizzes] = await Promise.all([
-    exerciseIds.length ? supabaseAdmin.from("exercises").select("id, title, level, difficulty_level, course_id, content_json, grading_type").in("id", exerciseIds) : Promise.resolve({ data: [] as ExerciseRow[] }),
-    quizIds.length ? supabaseAdmin.from("quizzes").select("id, title, level, difficulty_level, course_id, content_json").in("id", quizIds) : Promise.resolve({ data: [] as QuizRow[] }),
+    exerciseIds.length ? supabaseAdmin.from("exercises").select("id, title, level, difficulty_level, course_id, content_json, grading_type").eq("status", "published").in("id", exerciseIds) : Promise.resolve({ data: [] as ExerciseRow[] }),
+    quizIds.length ? supabaseAdmin.from("quizzes").select("id, title, level, difficulty_level, course_id, content_json").eq("status", "published").in("id", quizIds) : Promise.resolve({ data: [] as QuizRow[] }),
   ]);
   const exById = new Map(parseList(z.custom<ExerciseRow>(isContentRow), exercises.data, "review exercises").map((e) => [String(e.id), e]));
   const qzById = new Map(parseList(z.custom<QuizRow>(isContentRow), quizzes.data, "review quizzes").map((q) => [String(q.id), q]));
@@ -84,6 +85,16 @@ export async function loadSources(keys: { kind: SrsKind; ref: string; block: str
   return out;
 }
 
+/** Formule gratuite : seules les questions d'un cours ouvert restent proposées (`open` null : toutes, sans lecture). */
+export async function openItems<T extends { kind: SrsKind; ref: string; block: string }>(items: T[], open: Set<string> | null): Promise<T[]> {
+  if (!open) return items;
+  const sources = await loadSources(items);
+  return items.filter((i) => {
+    const src = sources.get(srsKey(i.kind, i.ref, i.block));
+    return !!src && isContentOpen(open, src.courseId);
+  });
+}
+
 export interface ReviewSession {
   exercise: { id: "review"; title: string; level: string; grading_type: "auto"; content_json: Page[] };
   count: number;
@@ -92,9 +103,10 @@ export interface ReviewSession {
 }
 
 /** Prépare la séance du jour (au plus `limit` questions) ; null s'il n'y a rien à revoir. */
-export async function buildReviewSession(me: { id: number; authId: string }, level: string | null, limit = 8): Promise<ReviewSession | null> {
-  const state = await getSrs(me.id);
-  const due = dueItems(state, limit);
+export async function buildReviewSession(me: { id: number; authId: string; role: string; parent_id?: number | null }, level: string | null, limit = 8): Promise<ReviewSession | null> {
+  const [state, open] = await Promise.all([getSrs(me.id), freeCourseIds({ ...me, parentId: me.parent_id })]);
+  // En formule gratuite, les questions verrouillées restent au carnet : on lit donc tout avant de limiter.
+  const due = dueItems(state, open ? 1000 : limit);
   if (!due.length) return null;
 
   const sources = await loadSources(due);
@@ -103,12 +115,14 @@ export async function buildReviewSession(me: { id: number; authId: string }, lev
   const stale: SrsItem[] = [];
 
   for (const item of due) {
+    if (pages.length >= limit) break;
     const key = srsKey(item.kind, item.ref, item.block);
     const src = sources.get(key);
     if (!src) {
       stale.push(item);
       continue;
     }
+    if (!isContentOpen(open, src.courseId)) continue;
     const diffKey = src.difficulty ?? "";
     if (!allowedByDifficulty.has(diffKey)) allowedByDifficulty.set(diffKey, (await checkDifficultyAccess(me.authId, src.difficulty)).allowed);
     if (!allowedByDifficulty.get(diffKey)) continue;

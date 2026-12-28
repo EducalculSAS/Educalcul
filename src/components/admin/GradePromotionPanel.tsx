@@ -71,7 +71,7 @@ export default function GradePromotionPanel() {
       setLastRunYear(new Date().getFullYear());
       setMessage({
         type: "success",
-        text: `${data.advanced} enfant(s) avancé(s) de niveau, ${data.graduated} diplômé(s), ${data.needsManualChoice} élève(s) en Seconde devront choisir leur spécialité à leur prochaine connexion.`,
+        text: `${data.advanced} enfant(s) avancé(s) de niveau, ${data.graduated} diplômé(s), ${data.needsManualChoice} élève(s) en Seconde ou en Première sans spécialité devront choisir leur voie à leur prochaine connexion.`,
       });
       load();
     } catch (err: unknown) {

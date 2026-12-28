@@ -10,6 +10,7 @@ import {
 import { notify } from "@/lib/notify";
 import { startEmailVerification } from "@/lib/emailVerification";
 import { grantReferrerFreeWeek } from "@/lib/referral";
+import { formatRecurringAmount } from "@/lib/billingPeriods";
 import Stripe from "stripe";
 
 /** Champs lus selon la version de l'API Stripe : `current_period_end` (ancienne, sur l'abonnement) ou sur ses lignes (récente) ; `subscription` de la facture (ancienne) ou `parent.subscription_details` (récente). */
@@ -185,7 +186,7 @@ export async function POST(req: Request) {
           const subscriber = await getSubscriber("stripe_subscription_id", stripeSub.id);
           const price = stripeSub.items?.data?.[0]?.price;
           if (subscriber && price?.unit_amount != null) {
-            const amount = `${(price.unit_amount / 100).toFixed(2).replace(".", ",")} €${price.recurring?.interval === "year" ? " / an" : " / mois"}`;
+            const amount = formatRecurringAmount(price.unit_amount, price.recurring);
             await mail(subscriber, trialStartedEmail(subscriber.firstName, subscriber.planName, frDate(stripeSub.trial_end)!, amount));
           }
         }
@@ -287,7 +288,7 @@ export async function POST(req: Request) {
         const subscriber = await getSubscriber("stripe_subscription_id", sub.id);
         const price = sub.items?.data?.[0]?.price;
         if (subscriber && price?.unit_amount != null) {
-          const amount = `${(price.unit_amount / 100).toFixed(2).replace(".", ",")} €${price.recurring?.interval === "year" ? " / an" : " / mois"}`;
+          const amount = formatRecurringAmount(price.unit_amount, price.recurring);
           await mail(subscriber, trialEndingEmail(subscriber.firstName, subscriber.planName, frDate(sub.trial_end)!, amount));
           await notify({ userId: subscriber.authId, type: "subscription", title: "Votre essai se termine bientôt", body: `Fin de l'essai le ${frDate(sub.trial_end)}`, link: "/parent/subscription" });
         }

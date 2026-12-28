@@ -11,6 +11,8 @@ import { DEMO_COURSE, DEMO_COURSE_PYTHAGORE, DEMO_EXERCISE, DEMO_QUIZ } from "@/
 import { stripAnswers as stripExerciseAnswers } from "@/lib/exerciseContent";
 import { stripAnswers as stripQuizAnswers } from "@/lib/quizContent";
 import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
+import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 
 // Page publique statique : ISR pour servir depuis le cache plutôt que de
 // re-render à chaque visite.
@@ -63,7 +65,8 @@ const PILLARS = [
   },
 ];
 
-export default function Offres() {
+export default async function Offres() {
+  const signupsOpen = await fetchSignupsOpen();
   return (
     <div
       className="flex flex-col min-h-screen"
@@ -121,15 +124,15 @@ export default function Offres() {
                   les parents peuvent lire, du CP à la Terminale.
                 </p>
                 <div className="flex gap-3 flex-wrap max-sm:flex-col max-sm:max-w-xs max-sm:mx-auto max-sm:[&_.liquid-glass-wrap]:!w-full max-sm:[&_.liquid-glass-btn]:w-full max-md:justify-center">
-                  <GlassButton
-                    href="/auth/inscription"
+                  <SignupButton
+                    open={signupsOpen}
                     variant="gold"
                     className="font-[family-name:var(--font-display)] font-bold text-sm"
                   >
                     <span className="inline-flex items-center gap-2">
                       Commencer gratuitement <ArrowRight className="w-4 h-4" />
                     </span>
-                  </GlassButton>
+                  </SignupButton>
                   <GlassButton
                     href="/tarifs"
                     variant="light"
@@ -413,24 +416,26 @@ export default function Offres() {
               className="font-[family-name:var(--font-display)] font-bold leading-tight mb-4 text-white"
               style={{ fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)" }}
             >
-              Prêt à commencer ?
+              {signupsOpen ? "Prêt à commencer ?" : "Bientôt disponible"}
             </h2>
             <p
               className="text-sm mb-8"
               style={{ color: "rgba(255,255,255,0.55)" }}
             >
-              7 jours d&apos;essai gratuit, sans engagement, résiliable à tout moment.
+              {signupsOpen
+                ? "7 jours d'essai gratuit au premier abonnement, sans engagement, résiliable à tout moment."
+                : "Les inscriptions ne sont pas encore ouvertes. Écrivez-nous pour toute question."}
             </p>
             <div className="flex gap-4 justify-center flex-wrap">
-              <GlassButton
-                href="/auth/inscription"
+              <SignupButton
+                open={signupsOpen}
                 variant="gold"
                 className="font-[family-name:var(--font-display)] font-bold text-sm"
               >
                 <span className="inline-flex items-center gap-2">
                   Commencer gratuitement <ArrowRight className="w-4 h-4" />
                 </span>
-              </GlassButton>
+              </SignupButton>
               <GlassButton
                 href="/tarifs"
                 variant="light"

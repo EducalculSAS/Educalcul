@@ -328,7 +328,7 @@ RÈGLES :
 - Des mots écrits en lettres à transformer en chiffres, ou des nombres à écrire en lettres, se recopient tels quels, un par ligne.
 - hasFigure : true s'il y a une figure, un graphique, un tableau ou un schéma ; figureDescription décrit précisément chaque figure en nommant son exercice (formes, nombres lisibles, cases vides, axes) pour qu'on puisse la redessiner, sinon "".
 - figures : liste des figures à CASES À COMPLÉTER dont tu lis les nombres sans aucun doute (sinon n'en mets pas). Pyramide de briques : {"kind":"brick_pyramid","section":N,"levels":[[...sommet],[...],...,[...base]]} (chaque ligne a une brique de plus que la précédente, "" pour une brique vide). Carré magique ou grille : {"kind":"fill_grid","section":N,"cells":[[...],[...],[...]]} ("" pour une case vide). section = numéro de l'exercice de la fiche (1 si un seul). Les nombres sont écrits comme sur l'image (« -4 », « (+2) »).
-- level : niveau scolaire probable parmi cp, ce1, ce2, cm1, cm2, 6eme, 5eme, 4eme, 3eme, 2nde, 1ere-generale, terminale-generale, d'apres la difficulte des nombres et des notions (additions de nombres inferieurs a 100 : cp ou ce1 ; tables de multiplication : ce2 ou cm1 ; relatifs : 5eme ; Pythagore : 4eme).
+- level : niveau scolaire probable parmi cp, ce1, ce2, cm1, cm2, 6eme, 5eme, 4eme, 3eme, 2nde, 1ere-generale, terminale-generale-maths, d'apres la difficulte des nombres et des notions (additions de nombres inferieurs a 100 : cp ou ce1 ; tables de multiplication : ce2 ou cm1 ; relatifs : 5eme ; Pythagore : 4eme).
 - title : titre court (6 mots maximum). subjectArea : un seul parmi Algèbre, Géométrie, Statistiques, Arithmétique, Fonctions, Probabilités, Trigonométrie. questionCount : nombre total de questions ou calculs de la fiche.
 Réponds UNIQUEMENT en JSON : {"title":"","statement":"","subjectArea":"","level":"","questionCount":0,"hasFigure":false,"figureDescription":"","figures":[]}`;
 
@@ -412,7 +412,7 @@ Réponds UNIQUEMENT en JSON : {"title":"","statement":"","subjectArea":"","level
     statement: statement.slice(0, 8000),
     subjectArea: areas.includes(String(r.subjectArea)) ? String(r.subjectArea) : "Algèbre",
     questionCount: Math.min(30, Math.max(1, Math.trunc(Number(r.questionCount)) || 4)),
-    level: ["cp", "ce1", "ce2", "cm1", "cm2", "6eme", "5eme", "4eme", "3eme", "2nde", "1ere-generale", "terminale-generale"].includes(String(r.level)) ? String(r.level) : "",
+    level: ["cp", "ce1", "ce2", "cm1", "cm2", "6eme", "5eme", "4eme", "3eme", "2nde", "1ere-generale", "terminale-generale-maths"].includes(String(r.level)) ? String(r.level) : "",
     hasFigure: r.hasFigure === true,
     figureDescription: typeof r.figureDescription === "string" ? r.figureDescription.trim().slice(0, 1500) : "",
     figures,

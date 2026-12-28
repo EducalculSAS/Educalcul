@@ -3,7 +3,7 @@
 import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Cookie, X } from "lucide-react";
+import { Cookie } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 
 function getCookieConsent(): string | null {
@@ -15,9 +15,10 @@ function getCookieConsent(): string | null {
 // déconnexion (Navbar, AdminSidebar, suppression de compte...) effaçaient ce
 // choix avec le reste, faisant réapparaître la bannière après une simple
 // déconnexion — un cookie dédié survit à tout ça naturellement, 1 an.
-function setCookieConsent(value: "accepted" | "declined") {
+// Simple information, sans choix : le site n'utilise que des cookies nécessaires (ni publicité, ni suivi par des tiers).
+function setCookieConsent() {
   const maxAge = 60 * 60 * 24 * 365;
-  document.cookie = `cookie_consent=${value}; path=/; max-age=${maxAge}; SameSite=Lax`;
+  document.cookie = `cookie_consent=accepted; path=/; max-age=${maxAge}; SameSite=Lax`;
 }
 
 export default function CookieBanner() {
@@ -29,14 +30,8 @@ export default function CookieBanner() {
     if (getCookieConsent()) setVisible(false);
   }, []);
 
-  const accept = () => {
-    setCookieConsent("accepted");
-    setVisible(false);
-    window.dispatchEvent(new Event("cookie_consent_accepted"));
-  };
-
-  const decline = () => {
-    setCookieConsent("declined");
+  const close = () => {
+    setCookieConsent();
     setVisible(false);
   };
 
@@ -48,22 +43,15 @@ export default function CookieBanner() {
         <div className="flex items-start gap-3 flex-1">
           <Cookie className="w-5 h-5 text-[var(--greek-gold)] shrink-0 mt-0.5" />
           <p className="text-sm text-white/90 leading-relaxed">
-            Nous utilisons des cookies et données de navigation pour améliorer votre expérience. En continuant, vous acceptez notre{" "}
+            Educalcul utilise seulement les cookies nécessaires à son fonctionnement : ni publicité, ni suivi par des tiers.{" "}
             <Link href="/politique-confidentialite" className="text-[var(--greek-gold)] underline hover:no-underline">
-              politique de confidentialité
-            </Link>{" "}
-            et nos{" "}
-            <Link href="/cgu" className="text-[var(--greek-gold)] underline hover:no-underline">
-              CGU
-            </Link>.
+              Politique de confidentialité
+            </Link>
           </p>
         </div>
-        <div className="flex gap-3 shrink-0">
-          <GlassButton onClick={decline} variant="light" size="sm">
-            <X className="w-4 h-4" /> Refuser
-          </GlassButton>
-          <GlassButton onClick={accept} variant="gold" size="sm">
-            <CheckMark className="w-4 h-4" /> Accepter
+        <div className="flex shrink-0 max-sm:self-end">
+          <GlassButton onClick={close} variant="gold" size="sm">
+            <CheckMark className="w-4 h-4" /> Compris
           </GlassButton>
         </div>
       </div>

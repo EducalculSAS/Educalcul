@@ -5,6 +5,8 @@ import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
+import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 import { PublicCta, PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
 import QuickFacts from "@/components/seo/QuickFacts";
 import JsonLd from "@/components/JsonLd";
@@ -67,7 +69,7 @@ const aboutSchema = {
 };
 
 export default async function AProposPage() {
-  const [reviews, ratingOverride] = await Promise.all([fetchReviewsForHomepage(), fetchReviewRatingOverride()]);
+  const [reviews, ratingOverride, signupsOpen] = await Promise.all([fetchReviewsForHomepage(), fetchReviewRatingOverride(), fetchSignupsOpen()]);
   return (
     <PublicPage>
       <Navbar />
@@ -81,9 +83,9 @@ export default async function AProposPage() {
           intro="Educalcul est né d'une conviction simple : chaque élève peut réussir en mathématiques s'il a la bonne méthode et quelqu'un pour le guider au bon moment."
           actions={
             <>
-              <GlassButton href="/auth/inscription" variant="gold" className="font-[family-name:var(--font-display)] font-bold text-sm">
+              <SignupButton open={signupsOpen} variant="gold" className="font-[family-name:var(--font-display)] font-bold text-sm">
                 <span className="inline-flex items-center gap-2">Commencer gratuitement <ArrowRight className="w-4 h-4" /></span>
-              </GlassButton>
+              </SignupButton>
               <GlassButton href="/methode-pedagogique" variant="light" className="font-[family-name:var(--font-display)] font-semibold text-sm">Notre méthode</GlassButton>
             </>
           }

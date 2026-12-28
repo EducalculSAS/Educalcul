@@ -45,6 +45,9 @@ export const badgeUnlockSchema = z.looseObject({
 });
 export const idSchema = id;
 
+/** `exercises.category` : type d'exercice (relier, texte, vrai_faux…) ou « examen » (sujet d'examen), ou rien. */
+export const exerciseCategorySchema = z.string().regex(/^[a-z_]{1,40}$/).nullable();
+
 /** Plan d'abonnement tel que l'attend la page d'abonnement (champs lus : tous ceux de l'interface). */
 export const subscriptionPlanSchema = z.object({
   id: z.number(),
