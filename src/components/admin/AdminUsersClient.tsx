@@ -145,12 +145,12 @@ export default function AdminUsersClient({
             <input type="text" placeholder="Rechercher par nom, email..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 bg-gray-50 border-none rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20" />
           </div>
-          <div className="flex gap-2">
-            <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} className="flex-1 min-w-0 px-4 py-2 bg-gray-50 border-none rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20">
+          <div className="flex flex-wrap md:flex-nowrap gap-2">
+            <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} className="grow px-4 py-2 bg-gray-50 border-none rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20">
               <option value="all">Tous les rôles</option>
               <option value="admin">Admin</option><option value="parent">Parent</option><option value="child">Élève</option>
             </select>
-            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="flex-1 min-w-0 px-4 py-2 bg-gray-50 border-none rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20">
+            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="grow px-4 py-2 bg-gray-50 border-none rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--greek-blue)]/20">
               <option value="all">Tous les statuts</option>
               <option value="active">Actif</option><option value="inactive">Inactif</option>
             </select>
