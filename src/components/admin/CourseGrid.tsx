@@ -87,7 +87,7 @@ export default function CourseGrid(props: CourseGridProps) {
           }`}
         >
           <SelectBox title={course.title} checked={selection.has(course.id)} onToggle={() => selection.toggle(course.id)} />
-          <div className="relative h-40 bg-gray-100 rounded-t-[10px] overflow-hidden flex-shrink-0">
+          <div className="relative h-40 bg-gray-100 card-cover flex-shrink-0">
             {course.thumbnail_url ? (
               <img
                 src={course.thumbnail_url}

@@ -69,7 +69,7 @@ export default function QuizGrid(props: QuizGridProps) {
             }`}
           >
             <SelectBox title={quiz.title} checked={selection.has(quiz.id)} onToggle={() => selection.toggle(quiz.id)} />
-            <div className="relative h-40 bg-gray-100 rounded-t-[10px] overflow-hidden">
+            <div className="relative h-40 bg-gray-100 card-cover">
               {quiz.thumbnail_filename ? (
                 <img
                   src={quizThumbnailSrc(quiz.thumbnail_filename)}

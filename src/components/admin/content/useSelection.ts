@@ -12,6 +12,7 @@ export function useSelection<T extends { id: string }>(folderId: number | null, 
 
   return {
     selected,
+    allSelected: visible.length > 0 && selected.length === visible.length,
     has: (id: string) => ids.has(String(id)),
     toggle: (id: string) => {
       const next = new Set(ids);

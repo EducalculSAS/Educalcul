@@ -64,7 +64,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
             className={`bg-white rounded-xl shadow-sm border-2 ${difficultyBorderClass(exercise.difficulty_level)} relative hover:shadow-md transition-shadow has-[[role=menu]]:z-30 cursor-pointer`}
           >
             <SelectBox title={exercise.title} checked={selection.has(exercise.id)} onToggle={() => selection.toggle(exercise.id)} />
-            <div className="relative h-40 bg-gray-100 rounded-t-[10px] overflow-hidden">
+            <div className="relative h-40 bg-gray-100 card-cover">
               {exercise.thumbnail_url ? (
                 <img
                   src={exercise.thumbnail_url}

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { parseList } from "@/lib/validate";
-import { compareFolderOrder } from "@/lib/contentOrder";
 import type { DeletionSummary } from "@/lib/contentSummary";
 /**
  * Client des dossiers de contenu admin (cours / exercices / quiz) via
@@ -134,17 +133,4 @@ export async function reorderFolders(type: ContentFolderType, orderedIds: number
 export async function folderSummary(type: ContentFolderType, id: number): Promise<DeletionSummary | null> {
   const res = await fetch(`${base(type)}/${id}`).catch(() => null);
   return res?.ok ? res.json() : null;
-}
-
-/** Tous les dossiers dans l'ordre de l'arbre, avec leur chemin « Parent / Enfant » : pour choisir une destination. */
-export function folderPaths(folders: ContentFolder[]): { id: number; path: string }[] {
-  const out: { id: number; path: string }[] = [];
-  const walk = (parentId: number | null, prefix: string) => {
-    for (const f of folders.filter((x) => x.parent_id === parentId).sort(compareFolderOrder)) {
-      out.push({ id: f.id, path: prefix + f.name });
-      walk(f.id, `${prefix}${f.name} / `);
-    }
-  };
-  walk(null, "");
-  return out;
 }

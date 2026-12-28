@@ -50,7 +50,7 @@
 
 ## Façon de travailler (demandée par Ruben)
 - Répondre à Ruben en français simple. Tout va dans `main`, sans PR. Rien ne se publie sans son accord.
-- Répartition des rôles : le modèle principal s'occupe du général (plan, décisions, intégration, contrôles) ; **Haiku écrit le contenu** (cours, exercices, quiz), **Sonnet le relit** et corrige ; le code va à Sonnet. Le principal ne relit pas les contenus en détail.
+- Répartition des rôles : le modèle principal s'occupe du général (plan, décisions, intégration, contrôles) ; **Haiku écrit le contenu** (cours, exercices, quiz), **Sonnet le relit** et corrige ; **Sonnet écrit tout le code**. Le principal n'écrit ni code ni contenu : il donne les consignes, contrôle le résultat et met en ligne.
 - Peu de tokens : un script avant un agent ; peu d'agents, consignes dans un fichier, rapport de quelques lignes ; exporter la base en un seul `execute_sql` (le gros résultat s'enregistre sur le disque) puis analyser par script ; corriger par petits `replace` SQL, jamais en renvoyant un cours entier.
 - Mémoire : ce qui reste à faire est dans `docs/TACHES.md` (importé ci-dessous). Tâche finie = on RETIRE sa ligne. Nouveau problème = on ajoute une ligne. Si l'architecture change, corriger la carte ci-dessous dans le même commit.
 - L'auto mode peut bloquer une écriture : ne pas contourner, demander à Ruben.

@@ -10,8 +10,8 @@ const STEP = 24;
  * d'être visibles pendant le défilement. Dessiner 400 fiches d'un coup figeait la page.
  * Donner une `key` propre au dossier affiché, pour repartir du début dans le suivant.
  */
-export default function ProgressiveList<T>({ items, children }: { items: T[]; children: (item: T, index: number) => ReactNode }) {
-  const [count, setCount] = useState(STEP);
+export default function ProgressiveList<T>({ items, children, atLeast = 0 }: { items: T[]; children: (item: T, index: number) => ReactNode; atLeast?: number }) {
+  const [count, setCount] = useState(Math.max(STEP, atLeast));
   const end = useRef<HTMLDivElement>(null);
   const more = items.length > count;
 

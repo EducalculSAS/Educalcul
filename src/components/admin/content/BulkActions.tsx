@@ -44,7 +44,9 @@ export default function BulkActions<T extends Item>({
         >
           <GlassCloseButton size="sm" onClick={selection.clear} aria-label="Annuler la sélection" />
           <span className="text-sm font-bold text-[var(--greek-blue)]" aria-live="polite">{plural(count, "sélectionné")}</span>
-          <GlassButton size="sm" variant="outline" onClick={selection.selectAll}>Tout sélectionner</GlassButton>
+          <GlassButton size="sm" variant="outline" onClick={selection.allSelected ? selection.clear : selection.selectAll}>
+            {selection.allSelected ? "Tout désélectionner" : "Tout sélectionner"}
+          </GlassButton>
           <GlassButton size="sm" variant="navy" onClick={() => setDialog("move")}>
             <FolderInput size={16} aria-hidden="true" />
             <span>Déplacer</span>
