@@ -1,22 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import CheckMark from "@/components/ui/CheckMark";
 import GlassButton from "@/components/ui/GlassButton";
-import CgvConsent from "@/components/parent/CgvConsent";
 import { periodSuffix } from "@/lib/billingPeriods";
 import type { SubscriptionPlan } from "@/components/parent/SubscriptionClient";
 
-/** Fin d'inscription : la formule choisie, l'accord CGV et le bouton de paiement. */
+/** Fin d'inscription : la formule choisie et le bouton de paiement. */
 export default function SignupPlanCard({ plan, trialEligible, processing, onCancel, onPay }: {
   plan: SubscriptionPlan;
   trialEligible: boolean;
   processing: boolean;
   onCancel: () => void;
-  onPay: (acceptCgv: boolean) => void;
+  onPay: () => void;
 }) {
-  const [acceptCgv, setAcceptCgv] = useState(false);
-
   return (
     <div className="max-w-2xl mx-auto mb-12">
       <div className="bg-white rounded-xl shadow-sm border border-[var(--greek-gold)] ring-2 ring-[var(--greek-gold)] p-8">
@@ -39,16 +35,15 @@ export default function SignupPlanCard({ plan, trialEligible, processing, onCanc
             </li>
           ))}
         </ul>
-        {Number(plan.price) > 0 && <div className="mb-4"><CgvConsent checked={acceptCgv} onChange={setAcceptCgv} /></div>}
         <div className="grid grid-cols-2 gap-4">
           <GlassButton onClick={onCancel} variant="outline" fullWidth>
             Annuler
           </GlassButton>
           <GlassButton
-            onClick={() => onPay(acceptCgv)}
+            onClick={onPay}
             variant="navy"
             fullWidth
-            disabled={processing || (Number(plan.price) > 0 && !acceptCgv)}
+            disabled={processing}
           >
             {processing ? "Chargement..." : "Payer"}
           </GlassButton>

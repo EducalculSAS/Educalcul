@@ -4,7 +4,6 @@ import { useState } from "react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassDialog from "@/components/ui/GlassDialog";
 import LoaderDots from "@/components/LoaderDots";
-import CgvConsent from "@/components/parent/CgvConsent";
 import { useToast } from "@/components/Toast";
 import { periodSuffix } from "@/lib/billingPeriods";
 
@@ -31,7 +30,6 @@ export default function CheckoutDialog({ offer, user, replaces, freeDays, discou
   onClose: () => void;
 }) {
   const { error: toastError } = useToast();
-  const [accepted, setAccepted] = useState(false);
   const [paying, setPaying] = useState(false);
   const price = euros(offer.price);
 
@@ -41,7 +39,7 @@ export default function CheckoutDialog({ offer, user, replaces, freeDays, discou
       const response = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...offer.body, acceptCgv: accepted, userId: user.id, email: user.email }),
+        body: JSON.stringify({ ...offer.body, userId: user.id, email: user.email }),
       });
       const data = await response.json();
       if (data.url) {
@@ -63,7 +61,7 @@ export default function CheckoutDialog({ offer, user, replaces, freeDays, discou
       footer={
         <>
           <GlassButton onClick={onClose} variant="ghost" size="sm" disabled={paying}>Annuler</GlassButton>
-          <GlassButton onClick={pay} variant="navy" size="sm" disabled={!accepted || paying}>
+          <GlassButton onClick={pay} variant="navy" size="sm" disabled={paying}>
             {paying ? <LoaderDots /> : offer.trialDays + freeDays > 0 ? `Commencer l'essai, puis payer ${price}` : `Payer ${price}`}
           </GlassButton>
         </>
@@ -80,7 +78,9 @@ export default function CheckoutDialog({ offer, user, replaces, freeDays, discou
           {discount > 0 && <li>Réduction parrainage de {discount} % appliquée au paiement.</li>}
           {replaces && <li>La nouvelle formule démarre tout de suite et remplace l’ancienne. La période déjà payée n’est pas remboursée.</li>}
         </ul>
-        <div className="pt-1"><CgvConsent checked={accepted} onChange={setAccepted} /></div>
+        <p className="text-xs text-gray-500">
+          En payant, vous demandez l’accès immédiat au service (<a href="/cgv" target="_blank" className="underline">CGV</a>).
+        </p>
       </div>
     </GlassDialog>
   );

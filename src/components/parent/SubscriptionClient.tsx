@@ -146,7 +146,7 @@ function SubscriptionPageContent({
   useCheckoutReturn(isNewSignup, signupData);
 
   /** Formule choisie : la fenêtre de commande si elle est payante ; sinon (gratuite, inscription) directement le serveur. */
-  const handleSubscribe = async (planId: number, acceptCgv = false) => {
+  const handleSubscribe = async (planId: number) => {
     if (!isNewSignup) {
       if (!user) return router.push("/auth/connexion?redirect=/parent/subscription");
       const plan = plans.find((p) => p.id === planId);
@@ -164,13 +164,13 @@ function SubscriptionPageContent({
         body: JSON.stringify(isNewSignup && signupData
           ? {
               planId,
-              acceptCgv,
               isNewSignup: true,
               email: signupData.email,
               firstName: signupData.firstName,
               lastName: signupData.lastName,
               password: signupData.password,
               referralCode: signupData.referralCode || undefined,
+              cguAcceptedAt: signupData.cguAcceptedAt,
             }
           : { planId, userId: user?.id, email: user?.email }),
       });
@@ -247,7 +247,7 @@ function SubscriptionPageContent({
               trialEligible={trialEligible}
               processing={processingPlanId === selectedPlan.id}
               onCancel={handleCancel}
-              onPay={(acceptCgv) => handleSubscribe(selectedPlan.id, acceptCgv)}
+              onPay={() => handleSubscribe(selectedPlan.id)}
             />
           )
         ) : (

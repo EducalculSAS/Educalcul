@@ -16,6 +16,8 @@ export interface SignupData {
   email?: string | null;
   referralCode?: string | null;
   password?: string;
+  /** Case CGU cochée : sans elle, le serveur ne crée pas de compte. */
+  cguAcceptedAt?: string;
   [key: string]: unknown;
 }
 

@@ -2,7 +2,7 @@
 
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import CheckMark from "@/components/ui/CheckMark";
-import GlassCheckbox from "@/components/ui/GlassCheckbox";
+import LegalConsent from "@/components/auth/LegalConsent";
 import LoaderDots from "@/components/LoaderDots";
 import { useState, useEffect, useId } from "react";
 import PasswordStrength from "@/components/PasswordStrength";
@@ -273,22 +273,7 @@ export default function Inscription() {
         {referralStatus === "invalid" && <p className="text-xs text-red-400 mt-1">Code invalide ou expiré</p>}
       </div>
 
-      {/* CGU */}
-      <label className="flex items-start gap-3 cursor-pointer">
-        <GlassCheckbox checked={cguAccepted}
-          onChange={e => setCguAccepted(e.target.checked)}
-          className="mt-0.5 shrink-0"
-        />
-        <span className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-          J&apos;accepte les{" "}
-          <a href="/cgu" target="_blank" className="font-semibold hover:underline" style={{ color: accent }}>CGU</a>,{" "}
-          les{" "}
-          <a href="/cgv" target="_blank" className="font-semibold hover:underline" style={{ color: accent }}>CGV</a>{" "}
-          et la{" "}
-          <a href="/politique-confidentialite" target="_blank" className="font-semibold hover:underline" style={{ color: accent }}>Politique de confidentialité</a>
-          . Je certifie être majeur et, pour les enfants que j&apos;inscris, titulaire de l&apos;autorité parentale : je consens au traitement de leurs données tel que décrit dans la Politique de confidentialité.
-        </span>
-      </label>
+      <LegalConsent checked={cguAccepted} onChange={setCguAccepted} />
     </div>,
   ];
 

@@ -10,6 +10,7 @@ import { User, Mail, Lock, AlertCircle } from "lucide-react";
 import PasswordStrength from "@/components/PasswordStrength";
 import { validatePassword } from "@/lib/validation";
 import { getSignupSession, patchSignupSession } from "@/lib/signupSession";
+import LegalConsent from "@/components/auth/LegalConsent";
 import GlassButton from "@/components/ui/GlassButton";
 
 const ROLE = "parent" as const;
@@ -26,6 +27,7 @@ export default function CompleteGoogleProfile() {
   const [email, setEmail]                   = useState("");
   const [password, setPassword]             = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [cguAccepted, setCguAccepted]       = useState(false);
 
   useEffect(() => {
     const init = async () => {
@@ -69,6 +71,8 @@ export default function CompleteGoogleProfile() {
     const pwError = validatePassword(password);
     if (pwError) { setError(pwError); return; }
     if (password !== confirmPassword) { setError("Les mots de passe ne correspondent pas."); return; }
+
+    if (!cguAccepted) { setError("Vous devez accepter les CGU pour continuer."); return; }
 
     setSaving(true);
 
@@ -116,6 +120,7 @@ export default function CompleteGoogleProfile() {
       email,
       referralCode: null,
       referralStatus: "idle",
+      cguAcceptedAt: new Date().toISOString(),
     };
     await patchSignupSession({ mode: "google", pendingRole: ROLE, data: signupData });
 
@@ -215,8 +220,10 @@ export default function CompleteGoogleProfile() {
             </div>
           </div>
 
+          <LegalConsent checked={cguAccepted} onChange={setCguAccepted} />
+
           <div className="mt-2">
-            <GlassButton type="submit" disabled={saving} variant="navy" fullWidth>
+            <GlassButton type="submit" disabled={saving || !cguAccepted} variant="navy" fullWidth>
               {saving
                 ? <><LoaderDots /> Chargement…</>
                 : <><CheckMark className="w-4 h-4" /> Choisir un abonnement</>

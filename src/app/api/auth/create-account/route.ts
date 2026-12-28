@@ -8,6 +8,7 @@ import { validateEmail, validateName } from "@/lib/validation";
 import { isProviderVerified, startEmailVerification } from "@/lib/emailVerification";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { getAuthIdentityOnly } from "@/lib/apiAuth";
+import { CONSENT_REQUIRED } from "@/lib/legalConsent";
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,6 +26,10 @@ export async function POST(req: NextRequest) {
     // ✓ HIGH PRIORITY FIX: Input validation
     if (!role || !firstName || !email || !sessionId) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    if (!cguAcceptedAt) {
+      return NextResponse.json({ error: CONSENT_REQUIRED }, { status: 400 });
     }
 
     // ✓ SECURITY: this endpoint used to trust ANY sessionId at face value —
@@ -147,7 +152,7 @@ export async function POST(req: NextRequest) {
         email,
         role,
         status: "active",
-        cgu_accepted_at: cguAcceptedAt || new Date().toISOString(),
+        cgu_accepted_at: new Date().toISOString(), // date du serveur, jamais celle du navigateur
       });
       if (insertError) {
         console.error("User record insert error:", insertError);

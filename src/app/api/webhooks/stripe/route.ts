@@ -98,7 +98,8 @@ export async function POST(req: Request) {
               email: profileEmail,
               role: meta.role === "child" ? "child" : "parent",
               status: "active",
-              cgu_accepted_at: new Date().toISOString(),
+              // Inscription commencée avant ce contrôle : pas de date inventée, le compte payé est créé quand même.
+              cgu_accepted_at: authUser?.user?.app_metadata?.cgu_accepted_at ?? null,
             });
 
             if (insertError) {

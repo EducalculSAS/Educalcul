@@ -1,6 +1,5 @@
 "use client";
 
-import CgvConsent from "@/components/parent/CgvConsent";
 import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect } from "react";
 import LoaderDots from "@/components/LoaderDots";
@@ -38,7 +37,6 @@ export default function RecapClient() {
   const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid">("idle");
   const [referralValidating, setReferralValidating] = useState(false);
   const [signupMode, setSignupMode] = useState<string>("email");
-  const [acceptCgv, setAcceptCgv] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -52,6 +50,12 @@ export default function RecapClient() {
       if (!s.selectedPlan) { router.push("/auth/inscription/select-plan"); return; }
       if (s.mode === "email" && !getPendingSignupPassword()) {
         router.push("/auth/inscription");
+        return;
+      }
+
+      // Inscription commencée sans l'accord : on repasse par l'étape qui le demande.
+      if (!s.data.cguAcceptedAt) {
+        router.push(s.mode === "google" ? "/auth/inscription/complete-google" : "/auth/inscription");
         return;
       }
 
@@ -123,6 +127,7 @@ export default function RecapClient() {
             password: pwd,
             sessionId: "free",
             existingAuthId: null,
+            cguAcceptedAt: updatedData.cguAcceptedAt,
           }),
         });
         const createData = await createRes.json();
@@ -167,7 +172,7 @@ export default function RecapClient() {
           lastName: updatedData.lastName,
           password: getPendingSignupPassword(),
           referralCode: rc,
-          acceptCgv,
+          cguAcceptedAt: updatedData.cguAcceptedAt,
           ...body,
         }),
       });
@@ -308,9 +313,7 @@ export default function RecapClient() {
           )}
         </div>
 
-        {!isFree && <div className="mb-4"><CgvConsent checked={acceptCgv} onChange={setAcceptCgv} /></div>}
-
-        <GlassButton onClick={confirmAndPay} variant="navy" fullWidth disabled={processing || (!isFree && !acceptCgv)} className="text-lg">
+        <GlassButton onClick={confirmAndPay} variant="navy" fullWidth disabled={processing} className="text-lg">
           {processing
             ? <><LoaderDots /> Traitement…</>
             : isFree

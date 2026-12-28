@@ -14,8 +14,6 @@ vi.mock("@/lib/stripe", () => ({ stripe: { customers: { retrieve: async (id: str
 import { sendRenewalReminders } from "@/lib/renewalReminders";
 import { canWithdraw } from "@/lib/withdrawal";
 
-const post = (path: string, body: object) => new Request(`http://localhost${path}`, { method: "POST", body: JSON.stringify(body) });
-
 beforeEach(() => {
   db.tables = {
     subscriptions: [{ id: 1, user_id: "me", stripe_subscription_id: "sub_me", status: "active" }],
@@ -44,16 +42,6 @@ describe("bouton « Se rétracter du contrat »", () => {
   ])("jamais : %s", async (_name, change) => {
     Object.assign(row(), change);
     expect(await canWithdraw("me")).toBe(false);
-  });
-});
-
-describe("paiement sans accord sur les CGV", () => {
-  it.each([[{ planId: 3 }], [{ planId: 3, acceptCgv: "oui" }], [{ customConfig: { config: {} } }]])("refusé (400) : %o", async (body) => {
-    db.rows("subscription_plans").push({ id: 3, price: 39, is_active: true });
-    const { POST } = await import("@/app/api/create-checkout-session/route");
-    const res = await POST(post("/api/create-checkout-session", { email: "p@example.test", ...body }));
-    expect(res.status).toBe(400);
-    expect((await res.json()).error).toContain("CGV");
   });
 });
 

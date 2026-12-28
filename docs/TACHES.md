@@ -10,7 +10,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 ## À décider par Ruben
 - Le dépôt GitHub est PUBLIC : tout le code est visible. Le passer en privé (Settings > General) ; ne jamais y mettre de contenus ni de réponses.
 - Publier les cours de 5ème et de 6ème (46 cours, tous en brouillon, relus).
-- CGV : nommer le médiateur de la consommation (obligatoire pour vendre).
+- CGV : nommer le médiateur de la consommation (nom, adresse, site ; obligatoire pour vendre), dire que le rappel de reconduction vaut dès le trimestre, puis relecture par un juriste (accès immédiat demandé par une phrase et non une case ; résiliation derrière « Gérer votre abonnement », choix de Ruben).
 - Changement de formule : garder « sans remboursement » ou faire un vrai prorata.
 - À retirer après accord : quiz 1565 (test, publié), 1492 (inéquations), 1487 (radicaux, publié), exercice 20505 (doublon de 20504), 12334 ; 89 anciens quiz de 5ème et 6ème (id <= 1640, brouillons), gardés pour l'instant à sa demande.
 - Contenus des autres niveaux : tout est en brouillon alors que le site annonce « du CP à la Terminale ».
@@ -25,5 +25,5 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 
 ## À tester en réel
 - « Exercice depuis une photo » : une vraie photo, jamais essayée avec la vraie IA.
-- **Stripe (mode test)** : achat, e-mail de paiement déclenché, changement de formule, résiliation et fin de période vérifiés. Reste : un RENOUVELLEMENT simulé sans résiliation, une carte refusée, un essai de 7 jours. Le site et le webhook doivent utiliser le même compte Stripe. Pour ouvrir : clés réelles et webhook créé en mode réel.
+- **Stripe (mode test)** : achat, changement de formule, résiliation, fin de période, renouvellement et rétractation vérifiés. Reste : carte refusée, essai de 7 jours, inscription Google payante. Le site et le webhook doivent utiliser le même compte Stripe. Pour ouvrir : clés réelles et webhook créé en mode réel.
 - Arrivée des e-mails sur une vraie boîte ; connexion Google.
