@@ -12,10 +12,14 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Publier les cours de 5ème et de 6ème (46 cours, tous en brouillon, relus).
 - CGV : nommer le médiateur de la consommation (obligatoire pour vendre).
 - Changement de formule : garder « sans remboursement » ou faire un vrai prorata.
+- À retirer après accord : quiz 1565 (test, publié), 1492 (inéquations), 1487 (radicaux, publié), exercice 20505 (doublon de 20504), 12334 ; 89 anciens quiz de 5ème et 6ème (id <= 1640, brouillons), gardés pour l'instant à sa demande.
 - Contenus des autres niveaux : tout est en brouillon alors que le site annonce « du CP à la Terminale ».
 - `educalcul.vercel.app` suit la vieille branche `claude/project-thread-0w0m24` : à rattacher à `main` dans Vercel (Domains).
 
 ## Contenus
+- 4ème, repérage dans l'espace (cours 1694, quiz 1552) : garder le repérage dans un pavé droit, retirer la distance et le milieu dans l'espace, hors programme.
+- Quiz 1483 (question 1, doublon et réponse fausse) et 1504 (questions 1 à 5 identiques) : à refaire.
+- Cours 1701 : barème et épreuves du brevet à vérifier (réforme 2026). Cours 1661 : titre « ES » étrange.
 - Cours de 3ème sans étapes `.course-steps` : 1662, 1664, 1667, 1673, 1674, 1678, 1680, 1697. Cours 1701 sans check-list ni étapes.
 - Quiz sans cours, 3ème : bilans 1488, 1494, 1506, 1512, 1517 ; notions absentes des cours 1492 (inéquations), 1504, 1505, 1515, 1516, 1520 ; 1565 est un quiz de test publié.
 - Quiz sans cours, 4ème : bilans 802, 1528, 1533, 1538, 1543, 1548, 1553 ; notions absentes ou à vérifier 801, 1524, 1534, 1537, 1542, 1545 (réciproque de Pythagore), 1546, 1547.
