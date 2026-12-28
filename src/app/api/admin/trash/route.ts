@@ -24,7 +24,8 @@ export async function GET(request: Request) {
     if (searchParams.get("count")) {
       const { count, error } = await supabaseAdmin.from("trash_items").select("id", { count: "exact", head: true }).in("kind", kinds).gt("purge_at", now);
       if (error) throw error;
-      return NextResponse.json({ count: count ?? 0 });
+      // `at` : borne du « Supprimer tout » ; ce qui arrive après n'a pas été compté et reste.
+      return NextResponse.json({ count: count ?? 0, at: now });
     }
 
     const { data, error } = await supabaseAdmin
@@ -75,7 +76,7 @@ export async function POST(request: Request) {
   }
 }
 
-/** Supprime définitivement : ?id=<élément> ou ?area=<rubrique>&all=1 (vider la corbeille de la rubrique). */
+/** Supprime définitivement : ?id=<élément> ou ?area=<rubrique>&all=1&before=<date> (la corbeille de la rubrique, telle qu'elle était à cette date). */
 export async function DELETE(request: Request) {
   try {
     const admin = await requireRole(request, ["admin"]);
@@ -94,16 +95,17 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ success: true, deleted: 1 });
     }
 
-    if (isTrashArea(area) && searchParams.get("all") === "1") {
+    const before = searchParams.get("before") ?? "";
+    if (isTrashArea(area) && searchParams.get("all") === "1" && !Number.isNaN(Date.parse(before))) {
       const kinds = [...TRASH_AREAS[area]];
-      const { data, error } = await supabaseAdmin.from("trash_items").delete().in("kind", kinds).select("id");
+      const { count, error } = await supabaseAdmin.from("trash_items").delete({ count: "exact" }).in("kind", kinds).lte("deleted_at", before);
       if (error) throw error;
-      const deleted = data?.length ?? 0;
+      const deleted = count ?? 0;
       await auditLog({ action: AuditAction.CONTENT_PURGED, adminId: admin.id, targetType: `trash:${area}`, details: { emptied: true, deleted } }, request);
       return NextResponse.json({ success: true, deleted });
     }
 
-    return NextResponse.json({ error: "Précise un élément (id) ou une rubrique à vider (area + all=1)" }, { status: 400 });
+    return NextResponse.json({ error: "Précise un élément (id) ou une rubrique à vider (area + all=1 + before)" }, { status: 400 });
   } catch (error: unknown) {
     console.error("[trash] suppression définitive:", error);
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(error)) }, { status: 500 });

@@ -3,7 +3,7 @@
  * Sert aux tests d'intégration des routes : on vérifie ce qui est écrit en base et ce qui part par e-mail, sans réseau.
  */
 type Row = Record<string, unknown>;
-type Result = { data: unknown; error: { code?: string; message: string } | null };
+type Result = { data: unknown; error: { code?: string; message: string } | null; count?: number };
 
 export class FakeDb {
   tables: Record<string, Row[]> = {};
@@ -44,7 +44,7 @@ export class FakeDb {
       }
       if (op === "delete") {
         const hit = matches(); this.tables[table] = all.filter((r) => !hit.includes(r));
-        return { data: returning ? hit : null, error: null };
+        return { data: returning ? hit : null, error: null, count: hit.length };
       }
       let res = matches(); if (limitN !== null) res = res.slice(0, limitN);
       return { data: wantSingle ? res[0] ?? null : res, error: null };
@@ -60,6 +60,7 @@ export class FakeDb {
       neq: (c: string, v: unknown) => { filters.push((r) => r[c] !== v); return q; },
       in: (c: string, v: unknown[]) => { filters.push((r) => v.includes(r[c])); return q; },
       is: (c: string, v: unknown) => { filters.push((r) => (r[c] ?? null) === v); return q; },
+      lte: (c: string, v: string) => { filters.push((r) => String(r[c]) <= v); return q; },
       order: () => q,
       limit: (n: number) => { limitN = n; return q; },
       maybeSingle: () => { wantSingle = true; return q; },
