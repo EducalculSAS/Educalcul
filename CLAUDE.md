@@ -33,7 +33,7 @@
 
 ## Suppressions : jamais sans demander
 - Ne jamais supprimer de contenu (cours, exercices, quiz, dossiers, comptes, données) sans avoir d'abord LISTÉ ce qui va partir (nombre, titres, statut brouillon/publié, retouché à la main ou non, via `audit_logs`) et obtenu un accord explicite pour CETTE liste. « Supprime tout » ne suffit pas : montrer, puis demander, surtout pour les contenus publiés ou retouchés à la main.
-- Toute suppression de cours, exercice, quiz ou dossier passe par la corbeille (table `trash_items`, 30 jours, remplie par le déclencheur `trash_capture` de la base) : ne jamais la contourner (pas de `TRUNCATE`, pas de désactivation du déclencheur). L'interface est `TrashButton` dans chaque page admin (cours, exercices, quiz).
+- Toute suppression de cours, exercice, quiz ou dossier passe par la corbeille (table `trash_items`, 30 jours, remplie par le déclencheur `trash_capture` de la base) : ne jamais la contourner (pas de `TRUNCATE`, pas de désactivation du déclencheur). L'interface est `TrashButton` dans chaque page admin (cours, exercices, quiz), sans page dédiée (demandé par Ruben).
 - En cas de doute, vérifier en lecture seule et poser la question avant d'agir.
 
 ## Code simple et facile à reprendre (demandé par Ruben, vaut aussi pour les sous-agents)

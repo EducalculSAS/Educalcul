@@ -24,7 +24,7 @@ const PAGE = 100;
 /**
  * Contenu de la corbeille d'une rubrique (cours, exercices ou quiz) : tout ce qui est supprimé reste ici 30 jours, on peut
  * le restaurer, le supprimer définitivement ou vider la corbeille. Après 30 jours, la base l'efface seule.
- * Utilisé dans la fenêtre « Corbeille » de chaque page admin (TrashButton) et dans la page Corbeille du menu.
+ * Utilisé dans la fenêtre « Corbeille » de chaque page admin (TrashButton).
  */
 export default function TrashPanel({ area, onRestored, onCountChange }: { area: TrashArea; onRestored?: () => void; onCountChange?: (count: number) => void }) {
   const confirm = useConfirm();

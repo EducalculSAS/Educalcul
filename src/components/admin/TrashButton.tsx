@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
+import CountBadge from "@/components/ui/CountBadge";
 import GlassDialog from "@/components/ui/GlassDialog";
 import TrashPanel from "@/components/admin/TrashPanel";
 import { TRASH_AREA_LABELS, type TrashArea } from "@/lib/trash";
@@ -29,7 +30,8 @@ export default function TrashButton({ area, onRestored }: { area: TrashArea; onR
     <>
       <GlassButton size="sm" variant="ghost" onClick={() => setOpen(true)}>
         <Trash2 size={16} />
-        Corbeille{count ? ` (${count})` : ""}
+        Corbeille
+        <CountBadge count={count ?? 0} label="éléments dans la corbeille" />
       </GlassButton>
       {open && (
         <GlassDialog

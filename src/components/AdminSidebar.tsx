@@ -26,7 +26,6 @@ import {
   Flag,
   Gamepad2,
   Keyboard,
-  Trash2,
 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Bug } from "lucide-react";
@@ -37,6 +36,7 @@ import { useRouter } from "next/navigation";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { LiquidSleep } from "@/components/ui/LiquidGlass";
 import GlassButton from "@/components/ui/GlassButton";
+import CountBadge from "@/components/ui/CountBadge";
 
 // Un admin "support" (accès restreint) ne voit que ce qui touche à son
 // travail quotidien — tickets, forum, son propre profil. Tout le reste
@@ -77,7 +77,6 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
     { name: "Cours", href: "/admin/courses", icon: BookOpen },
     { name: "Exercices", href: "/admin/exercises", icon: Calculator },
     { name: "Quiz", href: "/admin/quizzes", icon: Trophy },
-    { name: "Corbeille", href: "/admin/trash", icon: Trash2 },
     { name: "Clavier", href: "/admin/clavier", icon: Keyboard },
     { name: "Mini-jeux", href: "/admin/minigames", icon: Gamepad2 },
     { name: "Rapports", href: "/admin/reports", icon: FileText },
@@ -178,15 +177,8 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
               >
                 <Icon size={18} className="flex-shrink-0" />
                 <span className="truncate">{item.name}</span>
-                {(badgeFor[item.href]?.count ?? 0) > 0 && (
-                  // Posée à droite sans pousser le libellé : il reste centré comme les autres.
-                  <span
-                    className="absolute right-3 top-1/2 -translate-y-1/2 min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center"
-                    aria-label={`${badgeFor[item.href].count} ${badgeFor[item.href].label}`}
-                  >
-                    {badgeFor[item.href].count > 99 ? "99+" : badgeFor[item.href].count}
-                  </span>
-                )}
+                {/* Posée à droite sans pousser le libellé : il reste centré comme les autres. */}
+                {badgeFor[item.href] && <CountBadge {...badgeFor[item.href]} className="absolute right-3 top-1/2 -translate-y-1/2" />}
               </GlassButton>
             );
           })}
