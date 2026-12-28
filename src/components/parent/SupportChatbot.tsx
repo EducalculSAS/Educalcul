@@ -61,7 +61,7 @@ export default function SupportChatbot() {
       <span className={`calia-dock fixed right-4 z-50 transition-all duration-300 hover:scale-110 hover:-translate-y-1 ${open ? "max-md:hidden" : ""}`}>
         <button onClick={() => setOpen((v) => !v)} aria-label="Ouvrir Calia"
           data-glass-host="" data-glass-alone="" className="liquid-glass-btn calia-glass calia-glass-ring relative isolate w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center">
-          <LiquidLayer tint={0.84} optics={CALIA_OPTICS} />
+          <LiquidLayer eager tint={0.84} optics={CALIA_OPTICS} />
           {open ? <X className="w-6 h-6" style={{ color: "rgba(240,237,232,0.85)" }} /> : (
             <Image src="/logoAI.png" alt="Calia" width={30} height={30} className="object-contain w-6 h-6 md:w-[30px] md:h-[30px]" />
           )}

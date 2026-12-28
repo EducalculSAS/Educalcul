@@ -317,7 +317,7 @@ export default function CaliaChatDemo({ signupsOpen = true }: { signupsOpen?: bo
               aria-label="Ouvrir Calia"
               data-glass-host="" data-glass-alone="" className="liquid-glass-btn calia-glass calia-glass-ring relative isolate w-20 h-20 rounded-full flex items-center justify-center"
             >
-          <LiquidLayer tint={0.84} optics={CALIA_OPTICS} />
+          <LiquidLayer eager tint={0.84} optics={CALIA_OPTICS} />
               <span className="absolute inset-0 rounded-full border-2 border-[var(--greek-gold)] animate-ping opacity-50 pointer-events-none" />
               <Image src="/logoAI.png" alt="" width={44} height={44} style={{ width: 44, height: 44 }} className="object-contain" />
             </button>

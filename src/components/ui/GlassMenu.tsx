@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MoreHorizontal, type LucideIcon } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
+import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassPopover from "@/components/ui/GlassPopover";
 
@@ -26,11 +27,14 @@ export default function GlassMenu({
   label,
   items,
   button,
+  size = "sm",
 }: {
   /** Lu par les lecteurs d'écran, ex. « Actions de Fractions ». */
   label: string;
   items: (GlassMenuItem | false | null | undefined)[];
   button?: { icon: LucideIcon; text: string };
+  /** Taille du « … », pour l'accorder aux boutons voisins. */
+  size?: "sm" | "md";
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -76,10 +80,14 @@ export default function GlassMenu({
               {button.text}
             </GlassButton>
           ) : (
-            <GlassIconButton glass={glass} icon={MoreHorizontal} size="sm" color="navy" aria-label={label} onClick={toggle} />
+            <GlassIconButton glass={glass} icon={MoreHorizontal} size={size} color="navy" aria-label={label} onClick={toggle} />
           )
         }
       >
+        <div className="flex items-center justify-between gap-2 py-2 pl-4 pr-2.5 border-b border-[rgba(197,161,72,0.2)]">
+          <span className="text-sm font-bold text-[var(--greek-blue)]">{button?.text ?? "Actions"}</span>
+          <GlassCloseButton size="sm" onClick={() => setOpen(false)} aria-label="Fermer le menu" />
+        </div>
         <div role="menu" aria-label={label} className="p-1.5 text-left">
           {shown.map((item, i) => (
             <button

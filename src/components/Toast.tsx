@@ -86,7 +86,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
       style={cfg.style}
       data-glass-host=""
     >
-      <LiquidLayer tint={0.82} blur={10} swell={false} optics={TOAST_OPTICS} />
+      <LiquidLayer eager tint={0.82} blur={10} swell={false} optics={TOAST_OPTICS} />
       {cfg.icon}
       <p className="text-sm font-medium flex-1" style={{ color: "rgba(255,255,255,0.9)" }}>{toast.message}</p>
       <GlassCloseButton onClick={() => onRemove(toast.id)} variant="dark" size="sm" />

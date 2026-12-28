@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { usePopupKit } from "@/components/ui/LiquidGlass";
+import { replayHover, useArmed, usePopupKit, type PopupKit } from "@/components/ui/LiquidGlass";
 
 interface GlassPopoverProps {
   open: boolean;
   /** Le bouton qui ouvre : passer `glass` à la prop `glass` de GlassButton / GlassIconButton. */
-  trigger: (glass?: ReactNode) => ReactNode;
+  trigger: (glass: ReactNode) => ReactNode;
   children: ReactNode;
   /** Largeur, hauteur maximale et ordre d'empilement du panneau. */
   className?: string;
@@ -14,28 +14,30 @@ interface GlassPopoverProps {
   onDark?: boolean;
 }
 
+type Popup = ReturnType<PopupKit["useGlassPopup"]>;
+
+/** Crée l'animation du moteur dans un composant à part : son arrivée ne remplace pas le bouton (sinon le clic en cours serait perdu). */
+function PopupMaker({ kit, onReady }: { kit: PopupKit; onReady: (popup: Popup) => void }) {
+  const popup = kit.useGlassPopup({ opening: "grow" });
+  useEffect(() => onReady(popup), [popup, onReady]);
+  return null;
+}
+
 /**
  * Menu ou panneau qui SORT de son bouton, comme chez Apple : le verre du bouton grandit jusqu'à devenir le panneau, puis y rentre à la
  * fermeture. S'aligne sous le bouton, à droite. Avant le chargement du verre (ou sans WebGL2), le panneau s'ouvre avec une animation CSS.
  * L'ouverture, la fermeture au clic extérieur et le clavier restent gérés par l'appelant.
  */
-export default function GlassPopover(props: GlassPopoverProps) {
-  const kit = usePopupKit();
-  return kit ? <LiquidPopover {...props} kit={kit} /> : <PlainPopover {...props} />;
-}
+export default function GlassPopover({ open, trigger, children, className = "", onDark = false }: GlassPopoverProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const kit = usePopupKit(useArmed(() => root.current));
+  const [popup, setPopup] = useState<Popup | null>(null);
+  // Jamais de changement de version pendant que le panneau est ouvert.
+  const [canSwap, setCanSwap] = useState(false);
+  if (popup && !open && !canSwap) setCanSwap(true);
+  const liquid = kit && popup && canSwap ? { kit, popup } : null;
+  useEffect(() => { if (canSwap) replayHover(root.current?.querySelector("[data-glass-host]")); }, [canSwap]);
 
-function PlainPopover({ open, trigger, children, className = "" }: GlassPopoverProps) {
-  return (
-    <div className="relative inline-block">
-      {trigger()}
-      {open && <div className={`menu-from-button absolute right-0 top-full mt-2 glass-panel overflow-hidden rounded-3xl ${className}`}>{children}</div>}
-    </div>
-  );
-}
-
-function LiquidPopover({ open, trigger, children, className = "", onDark = false, kit }: GlassPopoverProps & { kit: NonNullable<ReturnType<typeof usePopupKit>> }) {
-  const { useGlassPopup, GlassPopupAnchor, GlassPopupSurface } = kit;
-  const popup = useGlassPopup({ opening: "grow" });
   const panel = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
@@ -54,9 +56,10 @@ function LiquidPopover({ open, trigger, children, className = "", onDark = false
   }, [open, mounted]);
 
   return (
-    <div className={`glass-popover-root relative inline-block ${onDark ? "on-dark" : ""}`}>
-      {trigger(<GlassPopupAnchor popup={popup} />)}
-      {mounted && (
+    <div ref={root} className={`glass-popover-root relative inline-block ${onDark ? "on-dark" : ""}`}>
+      {kit && <PopupMaker kit={kit} onReady={setPopup} />}
+      {trigger(liquid ? <liquid.kit.GlassPopupAnchor popup={liquid.popup} /> : <span hidden />)}
+      {liquid && mounted && (
         <div
           ref={panel}
           data-glass-popup=""
@@ -68,10 +71,11 @@ function LiquidPopover({ open, trigger, children, className = "", onDark = false
           inert={!open}
           className={`glass-popover absolute right-0 top-full mt-2 rounded-3xl ${className}`}
         >
-          <GlassPopupSurface popup={popup} />
+          <liquid.kit.GlassPopupSurface popup={liquid.popup} />
           <div data-glass-list="" className="glass-popover-body overflow-hidden rounded-[inherit]">{children}</div>
         </div>
       )}
+      {!liquid && open && <div className={`menu-from-button absolute right-0 top-full mt-2 glass-panel overflow-hidden rounded-3xl ${className}`}>{children}</div>}
     </div>
   );
 }

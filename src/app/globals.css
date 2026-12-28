@@ -546,18 +546,17 @@ main,
 }
 /* Verre WebGL en place : il répond lui-même au survol. */
 .liquid-glass-btn[data-glass-ready]::after { content: none; }
-/* « Verre léger » : le même style en CSS pur, avant l'arrivée du verre WebGL et sur les appareils sans carte graphique. Les valeurs sont
+/* « Verre léger » : le même style en CSS pur, tant qu'on ne s'approche pas du bouton (voir LiquidGlass.tsx) et sur les appareils sans carte graphique. Les valeurs sont
    relevées sur le verre WebGL (ombre en haut et sur les bords, bas clair, ombre portée fine) : rien ne doit changer à l'œil quand il arrive. */
 .liquid-glass-btn:not([data-glass-ready]) {
   box-shadow:
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.35), inset 1px 0 1px rgba(255, 255, 255, 0.22), inset -1px 0 1px rgba(255, 255, 255, 0.22),
-    inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 3px 11px rgba(0, 0, 36, 0.15), 0 4px 6px -2px rgba(15, 30, 58, 0.13);
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.12), inset 1px 0 1px rgba(255, 255, 255, 0.07), inset -1px 0 1px rgba(255, 255, 255, 0.09), inset 0 3px 11px rgba(0, 0, 36, 0.15), 0 4px 6px -2px rgba(15, 30, 58, 0.13);
   transition: scale 0.38s cubic-bezier(0.32, 1.6, 0.6, 1), background-color 0.2s ease, color 0.2s ease;
 }
 /* Verre transparent sur fond bleu nuit : la lumière vient d'en haut. */
 .liquid-glass-btn:is([data-variant="light"], .is-white)::after { background-image: linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)); }
 .liquid-glass-btn:is([data-variant="light"], .is-white):not([data-glass-ready]) {
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.32), inset 0 0 4px rgba(255, 255, 255, 0.14), 0 4px 6px -2px rgba(15, 30, 58, 0.13);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.14), inset 0 0 3px rgba(255, 255, 255, 0.12), 0 4px 6px -2px rgba(15, 30, 58, 0.13);
 }
 /* Menus à fond plein (barre latérale, menu ☰) : verre teinté tout simple, comme le moteur (voir LiquidSleep). */
 [data-glass-solid] .liquid-glass-btn[data-variant]:not([data-glass-ready]) { box-shadow: inset 0 3px 11px rgba(0, 0, 36, 0.15); }
@@ -3644,8 +3643,10 @@ html[data-theme="dark"] .menu-from-button.glass-panel { background: #111a2e; }
 .glass-popover-root { --glass-card-tint: #fcfaf4; --glass-card-cover: 0.9; }
 .glass-popover-root.on-dark { --glass-control-tint: #ffffff; --glass-control-cover: 0.14; }
 /* Bouton rond « … » posé sur une carte : gris assez marqué pour se voir, le même que sa version CSS. */
-.glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #cfd1d8; --glass-control-cover: 1; }
+.glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #dcdde3; --glass-control-cover: 1; }
 html[data-theme="dark"] .glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #26334f; }
+.glass-popover-root .liquid-glass-btn.is-navy:not(.glass-icon-btn) { --glass-control-tint: #1d2b46; --glass-control-cover: 1; }
+html[data-theme="dark"] .glass-popover-root .liquid-glass-btn.is-navy:not(.glass-icon-btn) { --glass-control-tint: #254f93; }
 html[data-theme="dark"] .glass-popover-root { --glass-card-tint: #111a2c; --glass-card-cover: 0.92; }
 /* Fond réel d'une fenêtre dessinée par le moteur, pour les boutons posés dessus. */
 [data-glass-surface] { --glass-surface: #fcfaf4; }

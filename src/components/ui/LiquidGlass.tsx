@@ -6,9 +6,10 @@ import type { GlassLensProps } from "@/components/liquid-glass/glass-lens";
 
 /**
  * Le moteur de verre liquide (WebGL, src/components/liquid-glass) est chargé APRÈS l'affichage de la page, quand le navigateur est
- * libre : il ne ralentit pas l'ouverture. En attendant, et sur les appareils sans WebGL2, chaque composant garde son apparence CSS.
+ * libre : il ne ralentit pas l'ouverture. Un bouton garde son apparence CSS tant qu'on ne s'en approche pas : au rechargement rien ne
+ * change à l'écran et la page ne se fige pas (redessiner 50 boutons d'un coup se voyait). Voir `useArmed`.
  */
-type PopupKit = Pick<typeof import("@/components/liquid-glass/glass-popup"), "useGlassPopup" | "GlassPopupAnchor" | "GlassPopupSurface">;
+export type PopupKit = Pick<typeof import("@/components/liquid-glass/glass-popup"), "useGlassPopup" | "GlassPopupAnchor" | "GlassPopupSurface">;
 type Kit = { popup: PopupKit | null; Layer: ComponentType<GlassLayerProps>; Lens: ComponentType<GlassLensProps> };
 
 let allowed: boolean | null = null;
@@ -90,8 +91,8 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-function useKit(): Kit | null {
-  return useSyncExternalStore(subscribe, () => kit, () => null);
+function useKit(wanted = true): Kit | null {
+  return useSyncExternalStore(wanted ? subscribe : never, () => (wanted ? kit : null), () => null);
 }
 
 /** Faux tant que le verre dessiné par la carte graphique n'est pas là : le composant joue alors sa version CSS. */
@@ -100,24 +101,45 @@ export function useLiquidReady(): boolean {
 }
 
 /** Menus qui sortent de leur bouton : voir GlassPopover. */
-export function usePopupKit(): PopupKit | null {
-  return useKit()?.popup ?? null;
+export function usePopupKit(wanted: boolean): PopupKit | null {
+  return useKit(wanted)?.popup ?? null;
 }
 
-/** Un seul observateur pour toute la page : un tableau de 200 lignes ne crée le verre que de ce qu'on approche. */
-let observer: IntersectionObserver | null = null;
-const seen = new WeakMap<Element, () => void>();
-function whenNear(el: Element, show: () => void) {
-  observer ??= new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      observer?.unobserve(e.target);
-      seen.get(e.target)?.();
-    }
-  }, { rootMargin: "300px" });
-  seen.set(el, show);
-  observer.observe(el);
-  return () => observer?.unobserve(el);
+/** Boutons encore en CSS. Survoler ou toucher l'un d'eux réveille aussi ses voisins, pour qu'ils puissent fusionner. */
+const waiting = new Map<Element, () => void>();
+const NEIGHBOUR_PX = 60;
+
+/** Vrai dès que la souris, le doigt ou le clavier arrive sur `target` (l'élément rendu, son parent, etc.). */
+export function useArmed(find: () => Element | null | undefined): boolean {
+  const [armed, setArmed] = useState(false);
+  const findRef = useRef(find);
+  useEffect(() => {
+    const el = findRef.current();
+    if (armed || !el) return;
+    loadKit();
+    waiting.set(el, () => setArmed(true));
+    const wake = () => {
+      const a = el.getBoundingClientRect();
+      for (const [other, arm] of [...waiting]) {
+        const b = other.getBoundingClientRect();
+        const near = b.left < a.right + NEIGHBOUR_PX && b.right > a.left - NEIGHBOUR_PX && b.top < a.bottom + NEIGHBOUR_PX && b.bottom > a.top - NEIGHBOUR_PX;
+        if (near) arm();
+      }
+    };
+    el.addEventListener("pointerenter", wake);
+    el.addEventListener("focusin", wake);
+    return () => {
+      waiting.delete(el);
+      el.removeEventListener("pointerenter", wake);
+      el.removeEventListener("focusin", wake);
+    };
+  }, [armed]);
+  return armed;
+}
+
+/** Le verre arrive alors que la souris est déjà dessus : on lui redit qu'elle est entrée, sinon il ne gonfle pas. */
+export function replayHover(host: Element | null | undefined) {
+  if (host?.matches(":hover") && matchMedia("(hover: hover)").matches) host.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
 }
 
 const Asleep = createContext({ closed: false, solid: false });
@@ -136,15 +158,21 @@ export function LiquidSleep({ asleep, children }: { asleep: boolean; children: R
   return <Asleep.Provider value={value}><div className="contents" data-glass-solid="">{children}</div></Asleep.Provider>;
 }
 
-/** À placer en PREMIER enfant d'un élément `data-glass-host` (positionné, `isolate`). */
-export function LiquidLayer(props: GlassLayerProps) {
-  const loaded = useKit();
-  const [near, setNear] = useState(false);
+/** À placer en PREMIER enfant d'un élément `data-glass-host` (positionné, `isolate`). `eager` : verre posé dès que possible, pour les
+ * surfaces qui s'ouvrent (fenêtre, bulle), au lieu d'attendre qu'on s'en approche. */
+export function LiquidLayer({ eager = false, ...props }: GlassLayerProps & { eager?: boolean }) {
   const probe = useRef<HTMLSpanElement>(null);
+  const armed = useArmed(() => probe.current?.parentElement);
+  const loaded = useKit(armed || eager);
   const { closed, solid } = useContext(Asleep);
-  useEffect(() => (probe.current ? whenNear(probe.current, () => setNear(true)) : undefined), []);
-  if (loaded && near && !closed) return solid ? <loaded.Layer material="tinted" /> : <loaded.Layer {...props} />;
-  return <span ref={probe} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" />;
+  const shown = !!loaded && !closed;
+  useEffect(() => { if (shown) replayHover(probe.current?.parentElement); }, [shown]);
+  return (
+    <>
+      {shown && (solid ? <loaded.Layer material="tinted" /> : <loaded.Layer {...props} />)}
+      <span ref={probe} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" />
+    </>
+  );
 }
 
 /** La loupe qui voyage entre les options d'un sélecteur. */
@@ -171,7 +199,7 @@ function subscribeTheme(listener: () => void) {
  * fenêtre ferait croire au moteur que la page est sombre : la couleur vient donc du thème du site. */
 export function LiquidPane() {
   const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => false);
-  return <LiquidLayer tint={0.94} blur={10} swell={false} optics={dark ? PANE_DARK : PANE_LIGHT} />;
+  return <LiquidLayer eager tint={0.94} blur={10} swell={false} optics={dark ? PANE_DARK : PANE_LIGHT} />;
 }
 
 /** Bulle de Calia : verre bleu nuit cerclé d'or. */

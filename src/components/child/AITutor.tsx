@@ -402,7 +402,7 @@ export default function AITutor() {
         aria-label="Ouvrir Calia"
         data-glass-host="" data-glass-alone="" className="liquid-glass-btn calia-glass calia-glass-ring relative isolate w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center select-none"
       >
-          <LiquidLayer tint={0.84} optics={CALIA_OPTICS} />
+          <LiquidLayer eager tint={0.84} optics={CALIA_OPTICS} />
         {!isSupportMode && !hasOpened && !sub.loading && sub.features.ai_access !== "none" && (
           <span className="absolute inset-0 rounded-full border-2 border-[var(--greek-gold)] animate-ping opacity-60 pointer-events-none" />
         )}
