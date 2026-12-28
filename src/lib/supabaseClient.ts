@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { createBrowserClient } from "@supabase/ssr";
+import { retryStalledRead } from "@/lib/retryStalledRead";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -205,6 +206,7 @@ function getAdminClient(): SupabaseClient {
     }
     globalStore.__sb_admin__ = createClient(supabaseUrl, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
+      global: { fetch: retryStalledRead },
     });
   }
   return globalStore.__sb_admin__ as SupabaseClient;
