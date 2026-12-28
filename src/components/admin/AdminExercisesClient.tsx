@@ -16,6 +16,8 @@ import { EXERCISE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
 import { errMessage } from "@/lib/safeError";
 import ContentHeaderActions from "@/components/admin/content/ContentHeaderActions";
 import FolderCards from "@/components/admin/content/FolderCards";
+import BulkActions from "@/components/admin/content/BulkActions";
+import { useSelection } from "@/components/admin/content/useSelection";
 import ContentFiltersBar from "@/components/admin/content/ContentFiltersBar";
 import { EXERCISES_KIND } from "@/components/admin/content/contentKinds";
 import { freeTitle, hasNameConflict, nameConflictMessage } from "@/components/admin/content/nameConflict";
@@ -491,6 +493,8 @@ export default function AdminExercisesClient({
         getLevelCycle(folder.grade_level) === cycleFilter)
   );
 
+  const selection = useSelection(currentFolderId, filteredExercises);
+
   return (
     <div className="space-y-6">
       <AdminPageHeader
@@ -536,11 +540,13 @@ export default function AdminExercisesClient({
       {/* Exercises Grid */}
       <Frozen when={isModalOpen}>
       <ExerciseGrid
+        selection={selection}
         folderCards={<FolderCards kind={EXERCISES_KIND} state={folderState} list={list} actions={folderActions} visible={filteredFolders} canReorder={canReorderFolders} onOpened={() => setSearchQuery("")} />}
         hasFolders={filteredFolders.length > 0}
         loading={loading} filteredExercises={filteredExercises} handleDragStart={handleDragStart} setDraggedExerciseId={setDraggedExerciseId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveItem={moveItem} getDifficultyBadge={getDifficultyBadge} getFullExercise={getFullExercise} handlePreview={handlePreview} openEditModal={openEditModal} duplicateExercise={duplicateExercise} handleDelete={handleDelete}
       />
       </Frozen>
+      <BulkActions kind={EXERCISES_KIND} state={folderState} list={list} selection={selection} />
 
       {/* Folder Creation/Edit Modal */}
       {isFolderModalOpen && <ExerciseFolderModal editingFolder={editingFolder} setIsFolderModalOpen={setIsFolderModalOpen} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleSaveFolder={handleSaveFolder} folderFormData={folderFormData} />}

@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/apiAuth";
 import { normalizeLevelValue } from "@/lib/constants";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { invalidateCatalog } from "@/lib/catalogCache";
+import { deleteItems, statusFields } from "@/lib/contentItems";
 
 /** Valeurs de difficulté acceptées pour un cours (les mêmes que pour les exercices et les quiz). */
 const COURSE_DIFFICULTIES = ["easy", "medium", "hard"];
@@ -166,10 +167,7 @@ export async function PUT(request: Request) {
     if (has("description")) updatePayload.description = description;
     if (has("subject")) updatePayload.subject = subject;
     if (has("level")) updatePayload.level = normalizeLevelValue(level);
-    if (has("status")) {
-      updatePayload.status = status;
-      updatePayload.is_published = status === "published";
-    }
+    if (has("status")) Object.assign(updatePayload, statusFields("course", status));
     if (has("thumbnail_url")) updatePayload.thumbnail_url = thumbnail_url;
     if (has("folder_id")) updatePayload.folder_id = folder_id || null;
     if (has("estimated_time")) updatePayload.estimated_time = body.estimated_time ?? 15;
@@ -220,27 +218,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const { data: existing } = await supabaseAdmin
-      .from("courses")
-      .select("title")
-      .eq("id", id)
-      .maybeSingle();
-
-    const { error } = await supabaseAdmin.from("courses").delete().eq("id", id);
-
-    if (error) {
-      return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 400 });
-    }
-
-    invalidateCatalog();
-
-    await auditLog({
-      action: AuditAction.CONTENT_DELETED,
-      adminId: admin.id,
-      targetType: "course",
-      targetId: id,
-      details: { title: existing?.title ?? null },
-    }, request);
+    await deleteItems("course", [id], admin.id, request);
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

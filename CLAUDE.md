@@ -50,7 +50,8 @@
 
 ## Façon de travailler (demandée par Ruben)
 - Répondre à Ruben en français simple. Tout va dans `main`, sans PR. Rien ne se publie sans son accord.
-- Le modèle principal (Opus) découpe, lance des sous-agents Sonnet ou Haiku selon la difficulté (fichiers séparés, consignes précises, rapport court), puis relit leur code et lance les contrôles. Objectif : économiser les tokens.
+- Répartition des rôles : le modèle principal s'occupe du général (plan, décisions, intégration, contrôles) ; **Haiku écrit le contenu** (cours, exercices, quiz), **Sonnet le relit** et corrige ; le code va à Sonnet. Le principal ne relit pas les contenus en détail.
+- Peu de tokens : un script avant un agent ; peu d'agents, consignes dans un fichier, rapport de quelques lignes ; exporter la base en un seul `execute_sql` (le gros résultat s'enregistre sur le disque) puis analyser par script ; corriger par petits `replace` SQL, jamais en renvoyant un cours entier.
 - Mémoire : ce qui reste à faire est dans `docs/TACHES.md` (importé ci-dessous). Tâche finie = on RETIRE sa ligne. Nouveau problème = on ajoute une ligne. Si l'architecture change, corriger la carte ci-dessous dans le même commit.
 - L'auto mode peut bloquer une écriture : ne pas contourner, demander à Ruben.
 
@@ -84,7 +85,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 - Lecteurs : `components/viewers/{CourseViewer,CourseInlineBlocks,ExerciseViewer,QuizViewer,CodeEditor}.tsx`. Code : `lib/runCode.ts`, `pyodideInteractive.ts`, `judgeCode.ts`.
 - Correction par le serveur : `api/child/{exercises,quizzes}/[id]/grade`, `lib/structuredGrading.ts`, `mathAnswerCheck.ts` (exact, sans IA), `gradeFreeAnswer.ts` (IA en dernier recours).
 - Examens : `app/child/examens`, `lib/examPlan.ts` ; un sujet = exercice publié avec l'interrupteur « Sujet d'examen » (`category = "examen"`).
-- Référence de cours : 1704 « Équations » (4ème). Pas de Markdown ni de LaTeX nu, vraies listes HTML, étapes `.course-steps`, check-list, récapitulatif. Exercices : méthode ChingMath, sous-titre = lien source. Ne pas recréer les cours 1657, 1686, 1687, ni le niveau `terminale-generale`.
+- Structure d'un cours, d'un exercice et d'un quiz : `docs/STRUCTURE_COURS.md`, à suivre pour tout nouveau contenu (référence : cours 1704). Ne pas recréer les cours 1657, 1686, 1687, ni le niveau `terminale-generale`.
 
 - Figures : moteur `lib/figures` (redessine aussi les figures déjà enregistrées). Couleurs dans `svg.ts` ET `--ef-*` de `globals.css` ; `fitFrame` agrandit le cadre pour qu'aucun texte ne soit coupé (test `figureFrame`). Tableaux : `.math-table` dans `globals.css`, centrés.
 
@@ -94,6 +95,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 **Forum** : `api/forum`, `components/forum`, filtre `lib/forumFilter.ts`.
 **Support** : `api/support` ; la priorité vient de la formule, jamais du navigateur.
 **IA** : modèles dans `lib/ai/models.ts`, appels `lib/llm.ts` et `llmCore.ts`. Calia : `api/child/ai-tutor`, `api/calia/*`, garde-fou « ne donne pas la réponse » `lib/calia/answerGuard.ts`. Admin : la seule génération par IA est « Exercice depuis une photo » (`api/admin/exercise-photo`, `lib/ai/exerciseFromPhoto.ts`, Anthropic, `ANTHROPIC_API_KEY`), toujours en brouillon ; ne pas remettre les autres.
+**Actions en masse admin** (cases, déplacer, corbeille, dossier supprimé avec son contenu) : `api/admin/content-bulk`, `lib/contentItems.ts`, `components/admin/content/BulkActions.tsx`.
 **Admin** : `app/admin/*`, `components/admin/*`, `api/admin/*` ; journal `lib/auditLog.ts`, corbeille `lib/trash.ts`.
 **Public** : `app/{page,offres,tarifs,faq,programmes,…}`, briques `components/public`. CGU, CGV, mentions : textes en base (`legal_pages`), modifiables dans admin > Juridique. Avis : table `manual_reviews`, recopiés de Trustpilot.
 **Style** : `components/ui/Glass*`, moteur `components/liquid-glass`, thème `lib/theme.ts` (le sombre ne concerne que les espaces connectés).

@@ -139,7 +139,7 @@ export default function TrashPanel({ area, onRestored, onCountChange }: { area: 
     <div>
       <p className="text-sm text-gray-500 mb-4">
         Ce que tu supprimes reste ici {TRASH_RETENTION_DAYS} jours, puis disparaît définitivement. Tu peux le restaurer, ou le supprimer toi-même avant.
-        Un dossier restauré revient vide : son contenu avait été déplacé à la racine.
+        Un dossier revient vide : restaure-le avant ses sous-dossiers et son contenu, pour qu&apos;ils y retournent.
       </p>
 
       {(error || message) && (

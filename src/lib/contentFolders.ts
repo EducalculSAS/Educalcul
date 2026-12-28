@@ -2,6 +2,8 @@ import { normalizeLevelValue } from "@/lib/constants";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import type { ContentFolder } from "@/lib/contentFoldersClient";
 import { invalidateCatalog } from "@/lib/catalogCache";
+import { readItems } from "@/lib/contentItems";
+import { subtreeIds } from "@/lib/contentSummary";
 
 /**
  * Logique commune aux dossiers de contenu admin (cours / exercices / quiz).
@@ -129,4 +131,28 @@ export async function reorderFolders(table: string, ids: unknown): Promise<{ err
   if (failed?.error) throw failed.error;
   invalidateCatalog();
   return { ok: true, count: clean.length };
+}
+
+/** Tout ce qu'un dossier contient, sous-dossiers compris : ce qui partira à la corbeille avec lui. */
+export async function folderContents(type: FolderType, folderId: number) {
+  const folders: { id: number; parent_id: number | null; name: string; is_system: boolean | null }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabaseAdmin
+      .from(FOLDER_TABLES[type])
+      .select("id, parent_id, name, is_system")
+      .order("id")
+      .range(from, from + 999)
+      .returns<typeof folders>();
+    if (error) throw error;
+    folders.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  const ids = subtreeIds(folders, folderId);
+  const inside = folders.filter((f) => ids.includes(f.id));
+  return {
+    name: inside.find((f) => f.id === folderId)?.name ?? null,
+    subfolders: ids.length - 1,
+    hasSystemFolder: inside.some((f) => f.is_system),
+    items: await readItems(type, "folder_id", ids),
+  };
 }

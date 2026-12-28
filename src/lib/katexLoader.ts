@@ -80,8 +80,11 @@ export function renderLatexInHTML(html: string): string {
     return token;
   };
 
+  // La description d'une figure (JSON) peut contenir des formules dans sa légende : les rendre ici la rendrait illisible.
+  const source = String(html).replace(/data-edufig="[^"]*"/g, protect);
+
   // Code écrit « ```python … ``` » ou « `x` » dans les énoncés : un vrai bloc de code, que les formules ne touchent pas.
-  let result = String(html)
+  let result = source
     .replace(/```[a-zA-Z]*(?:\s|<br\s*\/?>)*([\s\S]*?)```/g, (_match, code: string) => {
       const text = code.replace(/<br\s*\/?>\n?|<\/p>\s*<p>/gi, "\n").replace(/<\/?(p|strong|em|b|i)>/gi, "").trimEnd();
       return protect(`<pre class="edu-code"><code>${text.replace(/<(?![a-zA-Z/!])|</g, "&lt;")}</code></pre>`);

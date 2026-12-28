@@ -8,6 +8,8 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben
+- Le dépôt GitHub est PUBLIC : tout le code est visible. Le passer en privé (Settings > General) ; ne jamais y mettre de contenus ni de réponses.
+- Publier les cours de 5ème et de 6ème (46 cours, tous en brouillon, relus).
 - CGV : nommer le médiateur de la consommation (obligatoire pour vendre).
 - Changement de formule : garder « sans remboursement » ou faire un vrai prorata.
 - Contenus des autres niveaux : tout est en brouillon alors que le site annonce « du CP à la Terminale ».
@@ -18,7 +20,6 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Quiz sans cours, 3ème : bilans 1488, 1494, 1506, 1512, 1517 ; notions absentes des cours 1492 (inéquations), 1504, 1505, 1515, 1516, 1520 ; 1565 est un quiz de test publié.
 - Quiz sans cours, 4ème : bilans 802, 1528, 1533, 1538, 1543, 1548, 1553 ; notions absentes ou à vérifier 801, 1524, 1534, 1537, 1542, 1545 (réciproque de Pythagore), 1546, 1547.
 - Exercices de 4ème sans cours : 28, dont 26 publiés (bilans, relatifs, puissances, simulation, réciproque de Pythagore).
-- 5ème : 410 exercices et 41 quiz sans cours, 6 cours en brouillon sans ordre de chapitre.
 - Sujets d'examen : les 4 exercices de brevet (20570 à 20573) sont prêts mais en brouillon ; la page Examens reste vide tant qu'ils ne sont pas publiés.
 
 ## À tester en réel

@@ -17,6 +17,8 @@ import { getLevelCycle } from "@/lib/constants";
 import { errMessage } from "@/lib/safeError";
 import ContentHeaderActions from "@/components/admin/content/ContentHeaderActions";
 import FolderCards from "@/components/admin/content/FolderCards";
+import BulkActions from "@/components/admin/content/BulkActions";
+import { useSelection } from "@/components/admin/content/useSelection";
 import ContentFiltersBar from "@/components/admin/content/ContentFiltersBar";
 import { COURSES_KIND } from "@/components/admin/content/contentKinds";
 import { hasNameConflict, nameConflictMessage } from "@/components/admin/content/nameConflict";
@@ -353,6 +355,8 @@ export default function AdminCoursesClient({
     return matchesSearch && matchesCycle;
   }).sort(compareCourseOrder);
 
+  const selection = useSelection(currentFolderId, filteredCourses);
+
   return (
     <div className="space-y-6">
       <AdminPageHeader
@@ -395,11 +399,13 @@ export default function AdminCoursesClient({
       {/* Content Grid */}
       <Frozen when={isModalOpen}>
       <CourseGrid
+        selection={selection}
         folderCards={<FolderCards kind={COURSES_KIND} state={folderState} list={list} actions={folderActions} visible={filteredFolders} canReorder={canReorderFolders} onOpened={() => setSearchTerm("")} />}
         hasFolders={filteredFolders.length > 0}
         gridRef={gridRef} loading={loading} filteredCourses={filteredCourses} handleDragStart={handleDragStart} setDraggedCourseId={setDraggedCourseId} draggedCourseId={draggedCourseId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveCourse={moveCourse} getFullCourse={getFullCourse} handlePreview={handlePreview} handleOpenModal={handleOpenModal} handleDelete={handleDelete} openNewFolderModal={openNewFolderModal}
       />
       </Frozen>
+      <BulkActions kind={COURSES_KIND} state={folderState} list={list} selection={selection} />
 
       {/* Create Course Modal */}
       {isAreasEditorOpen && <SubjectAreasEditor areas={subjectAreas} onSaved={setSubjectAreas} onClose={() => setIsAreasEditorOpen(false)} />}

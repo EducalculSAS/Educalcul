@@ -14,6 +14,8 @@ import { getLevelCycle } from "@/lib/constants";
 import { errMessage } from "@/lib/safeError";
 import ContentHeaderActions from "@/components/admin/content/ContentHeaderActions";
 import FolderCards from "@/components/admin/content/FolderCards";
+import BulkActions from "@/components/admin/content/BulkActions";
+import { useSelection } from "@/components/admin/content/useSelection";
 import ContentFiltersBar from "@/components/admin/content/ContentFiltersBar";
 import { QUIZZES_KIND } from "@/components/admin/content/contentKinds";
 import { hasNameConflict, nameConflictMessage } from "@/components/admin/content/nameConflict";
@@ -386,6 +388,8 @@ export default function AdminQuizzesClient({
         getLevelCycle(folder.grade_level) === cycleFilter)
   );
 
+  const selection = useSelection(currentFolderId, filteredQuizzes);
+
   return (
     <div className="space-y-6">
       <AdminPageHeader
@@ -429,11 +433,13 @@ export default function AdminQuizzesClient({
       {/* Quiz Grid */}
       <Frozen when={isModalOpen}>
       <QuizGrid
+        selection={selection}
         folderCards={<FolderCards kind={QUIZZES_KIND} state={folderState} list={list} actions={folderActions} visible={filteredFolders} canReorder={canReorderFolders} onOpened={() => setSearchQuery("")} />}
         hasFolders={filteredFolders.length > 0}
         loading={loading} filteredQuizzes={filteredQuizzes} handleDragStart={handleDragStart} setDraggedQuizId={setDraggedQuizId} draggedQuizId={draggedQuizId} getStatusBadge={getStatusBadge} canReorder={canReorder} moveItem={moveItem} getFullQuiz={getFullQuiz} handlePreview={handlePreview} handleOpenModal={handleOpenModal} handleDelete={handleDelete}
       />
       </Frozen>
+      <BulkActions kind={QUIZZES_KIND} state={folderState} list={list} selection={selection} />
 
       {/* Folder Creation/Edit Modal */}
       {isFolderModalOpen && <QuizFolderModal editingFolder={editingFolder} setIsFolderModalOpen={setIsFolderModalOpen} setEditingFolder={setEditingFolder} setFolderFormData={setFolderFormData} handleSaveFolder={handleSaveFolder} folderFormData={folderFormData} />}

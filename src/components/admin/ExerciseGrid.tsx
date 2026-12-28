@@ -6,11 +6,14 @@ import PageLoader from "@/components/PageLoader";
 import ProgressiveList from "@/components/ui/ProgressiveList";
 import { BookOpen } from "lucide-react";
 import ContentCardMenu from "@/components/admin/content/ContentCardMenu";
+import SelectBox from "@/components/admin/content/SelectBox";
+import type { Selection } from "@/components/admin/content/useSelection";
 import { formatDateFr } from "@/lib/formatDate";
 import { openPreviewLoadingWindow } from "@/lib/openPreviewWindow";
 import { type Exercise } from "@/components/admin/AdminExercisesClient";
 
 type ExerciseGridProps = {
+  selection: Selection;
   loading: boolean;
   /** Cartes des sous-dossiers (FolderCards), affichées avant les contenus. */
   folderCards: React.ReactNode;
@@ -30,7 +33,7 @@ type ExerciseGridProps = {
 };
 
 export default function ExerciseGrid(props: ExerciseGridProps) {
-  const { loading, folderCards, hasFolders, filteredExercises, handleDragStart, setDraggedExerciseId, getStatusBadge, canReorder, moveItem, getDifficultyBadge, getFullExercise, handlePreview, openEditModal, duplicateExercise, handleDelete } = props;
+  const { selection, loading, folderCards, hasFolders, filteredExercises, handleDragStart, setDraggedExerciseId, getStatusBadge, canReorder, moveItem, getDifficultyBadge, getFullExercise, handlePreview, openEditModal, duplicateExercise, handleDelete } = props;
 
   const preview = (exercise: Exercise) => {
     // Onglet ouvert AVANT d'attendre le contenu : voir openContentPreview.
@@ -60,6 +63,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
             onDragEnd={() => setDraggedExerciseId(null)}
             className={`bg-white rounded-xl shadow-sm border-2 ${difficultyBorderClass(exercise.difficulty_level)} relative hover:shadow-md transition-shadow has-[[role=menu]]:z-30 cursor-pointer`}
           >
+            <SelectBox title={exercise.title} checked={selection.has(exercise.id)} onToggle={() => selection.toggle(exercise.id)} />
             <div className="relative h-40 bg-gray-100 rounded-t-[10px] overflow-hidden">
               {exercise.thumbnail_url ? (
                 <img

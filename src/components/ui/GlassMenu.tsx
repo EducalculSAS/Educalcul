@@ -28,6 +28,7 @@ export default function GlassMenu({
   items,
   button,
   size = "sm",
+  side,
 }: {
   /** Lu par les lecteurs d'écran, ex. « Actions de Fractions ». */
   label: string;
@@ -35,6 +36,7 @@ export default function GlassMenu({
   button?: { icon: LucideIcon; text: string };
   /** Taille du « … », pour l'accorder aux boutons voisins. */
   size?: "sm" | "md";
+  side?: "top" | "bottom";
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -72,6 +74,7 @@ export default function GlassMenu({
     <div ref={root} className="inline-block" onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()}>
       <GlassPopover
         open={open}
+        side={side}
         className="z-[60] w-60"
         trigger={(glass) =>
           button ? (

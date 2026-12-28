@@ -139,6 +139,14 @@ export function useContentList<T extends { id: string; folder_id: number | null;
   /** Retire un élément de l'écran sans attendre le serveur (suppression, changement de dossier). */
   const hideItem = (id: string) => setItems((all) => all.filter((x) => x.id !== id));
 
+  /** Modifie la liste avant la réponse du serveur ; rend de quoi revenir en arrière. */
+  const change = (next: (all: T[]) => T[]) => {
+    const before = items;
+    lastRead.current++;
+    setItems(next);
+    return () => setItems(before);
+  };
+
   /** Met un élément à la corbeille (après confirmation), puis le retire de la liste. */
   const trashItem = async (id: string, confirmMessage: string) => {
     if (
@@ -149,12 +157,10 @@ export function useContentList<T extends { id: string; folder_id: number | null;
     )
       return;
 
-    const before = items;
-    hideItem(id);
-    lastRead.current++;
+    const undo = change((all) => all.filter((x) => x.id !== id));
     const response = await fetch(`${kind.apiPath}?id=${id}`, { method: "DELETE" }).catch(() => null);
     if (!response?.ok) {
-      setItems(before);
+      undo();
       const result = await response?.json().catch(() => null);
       alert(result?.error || "Erreur lors de la suppression");
       return;
@@ -162,5 +168,5 @@ export function useContentList<T extends { id: string; folder_id: number | null;
     reload();
   };
 
-  return { items, setItems, hideItem, loading, reload, showSaved, prefetchFolder, getFullItem, trashItem };
+  return { items, setItems, change, hideItem, loading, reload, showSaved, prefetchFolder, getFullItem, trashItem };
 }

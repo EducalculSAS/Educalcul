@@ -2,13 +2,11 @@ import { useState } from "react";
 import {
   createFolder,
   updateFolder,
-  deleteFolder,
   isSelfOrDescendant,
   reorderFolders,
-  type ContentFolder,
 } from "@/lib/contentFoldersClient";
 import { invalidateAdminCache } from "@/lib/adminCache";
-import { useConfirm } from "@/components/ConfirmDialog";
+import { useFolderDeletion } from "@/components/admin/content/useFolderDeletion";
 import { errMessage } from "@/lib/safeError";
 import type { ContentKind } from "@/components/admin/content/contentKinds";
 import type { ContentFoldersState } from "@/components/admin/content/useContentFolders";
@@ -22,12 +20,13 @@ export function useContentFolderActions(
   state: ContentFoldersState,
   list: { items: { id: string; title: string }[]; hideItem: (id: string) => void; reload: () => void },
 ) {
-  const confirm = useConfirm();
   const { items, hideItem, reload } = list;
   const {
     currentFolderId, allFolders, setAllFolders, folders,
     editingFolder, setEditingFolder, folderFormData, setFolderFormData, setIsFolderModalOpen,
   } = state;
+
+  const { handleDeleteFolder, deletion } = useFolderDeletion(kind, state, reload);
 
   // Drag and drop state
   const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
@@ -78,15 +77,6 @@ export function useContentFolderActions(
           (errMessage(error) || JSON.stringify(error)),
       );
     }
-  };
-
-  const handleDeleteFolder = async (folder: ContentFolder) => {
-    if (!(await confirm(kind.deleteFolderPrompt(folder.name)))) return;
-
-    setAllFolders((all) => all.filter((f) => f.id !== folder.id));
-    const { ok } = await deleteFolder(kind.folderType, folder.id);
-    reload();
-    if (!ok) alert("Erreur lors de la suppression du dossier");
   };
 
   // Ordre des dossiers du niveau courant, réglé avec les flèches : c'est celui
@@ -179,7 +169,7 @@ export function useContentFolderActions(
 
   return {
     draggedItemId, setDraggedItemId, dragOverFolderId,
-    handleSaveFolder, handleDeleteFolder, moveFolder,
+    handleSaveFolder, handleDeleteFolder, deletion, moveFolder,
     handleDragStart, handleFolderDragStart, handleDragOver, handleDragLeave,
     handleDrop, handleBreadcrumbDrop,
   };

@@ -8,11 +8,14 @@ import PageLoader from "@/components/PageLoader";
 import ProgressiveList from "@/components/ui/ProgressiveList";
 import { BookOpen, Clock } from "lucide-react";
 import ContentCardMenu from "@/components/admin/content/ContentCardMenu";
+import SelectBox from "@/components/admin/content/SelectBox";
+import type { Selection } from "@/components/admin/content/useSelection";
 import { formatDateFr } from "@/lib/formatDate";
 import { openPreviewLoadingWindow } from "@/lib/openPreviewWindow";
 import { type Quiz } from "@/components/admin/AdminQuizzesClient";
 
 type QuizGridProps = {
+  selection: Selection;
   loading: boolean;
   /** Cartes des sous-dossiers (FolderCards), affichées avant les contenus. */
   folderCards: React.ReactNode;
@@ -31,7 +34,7 @@ type QuizGridProps = {
 };
 
 export default function QuizGrid(props: QuizGridProps) {
-  const { loading, folderCards, hasFolders, filteredQuizzes, handleDragStart, setDraggedQuizId, draggedQuizId, getStatusBadge, canReorder, moveItem, getFullQuiz, handlePreview, handleOpenModal, handleDelete } = props;
+  const { selection, loading, folderCards, hasFolders, filteredQuizzes, handleDragStart, setDraggedQuizId, draggedQuizId, getStatusBadge, canReorder, moveItem, getFullQuiz, handlePreview, handleOpenModal, handleDelete } = props;
 
   const preview = (quiz: Quiz) => {
     // Onglet ouvert AVANT d'attendre le contenu : voir openContentPreview.
@@ -65,6 +68,7 @@ export default function QuizGrid(props: QuizGridProps) {
                 : `${difficultyBorderClass(quiz.difficulty_level)} hover:shadow-md`
             }`}
           >
+            <SelectBox title={quiz.title} checked={selection.has(quiz.id)} onToggle={() => selection.toggle(quiz.id)} />
             <div className="relative h-40 bg-gray-100 rounded-t-[10px] overflow-hidden">
               {quiz.thumbnail_filename ? (
                 <img

@@ -1,4 +1,5 @@
 import FolderCard from "@/components/admin/content/FolderCard";
+import DeletionDialog from "@/components/admin/content/DeletionDialog";
 import type { ContentKind } from "@/components/admin/content/contentKinds";
 import type { ContentFoldersState } from "@/components/admin/content/useContentFolders";
 import type { useContentFolderActions } from "@/components/admin/content/useContentFolderActions";
@@ -24,7 +25,8 @@ export default function FolderCards({
   onOpened: () => void;
 }) {
   const { folders, currentFolderId, subfolderCounts } = state;
-  return visible.map((folder) => (
+  const { deletion } = actions;
+  const cards = visible.map((folder) => (
     <FolderCard
       key={`folder-${folder.id}`}
       folder={folder}
@@ -44,4 +46,20 @@ export default function FolderCards({
       canMoveForward={folders[folders.length - 1]?.id !== folder.id}
     />
   ));
+  return (
+    <>
+      {cards}
+      {deletion && (
+        <DeletionDialog
+          title={`Supprimer « ${deletion.folder.name} » ?`}
+          noun={kind.noun}
+          intro="Ce dossier contient"
+          summary={deletion.summary}
+          confirmLabel="Supprimer le dossier et son contenu"
+          onConfirm={deletion.confirm}
+          onCancel={deletion.cancel}
+        />
+      )}
+    </>
+  );
 }

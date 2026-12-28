@@ -6,11 +6,14 @@ import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
 import ContentCardMenu from "@/components/admin/content/ContentCardMenu";
+import SelectBox from "@/components/admin/content/SelectBox";
+import type { Selection } from "@/components/admin/content/useSelection";
 import { formatDateFr } from "@/lib/formatDate";
 import { openPreviewLoadingWindow } from "@/lib/openPreviewWindow";
 import { type Course } from "@/components/admin/AdminCoursesClient";
 
 type CourseGridProps = {
+  selection: Selection;
   gridRef: React.RefObject<HTMLDivElement | null>;
   loading: boolean;
   /** Cartes des sous-dossiers (FolderCards), affichées avant les contenus. */
@@ -31,7 +34,7 @@ type CourseGridProps = {
 };
 
 export default function CourseGrid(props: CourseGridProps) {
-  const { gridRef, loading, folderCards, hasFolders, openNewFolderModal, filteredCourses, handleDragStart, setDraggedCourseId, draggedCourseId, getStatusBadge, canReorder, moveCourse, getFullCourse, handlePreview, handleOpenModal, handleDelete } = props;
+  const { selection, gridRef, loading, folderCards, hasFolders, openNewFolderModal, filteredCourses, handleDragStart, setDraggedCourseId, draggedCourseId, getStatusBadge, canReorder, moveCourse, getFullCourse, handlePreview, handleOpenModal, handleDelete } = props;
 
   const preview = (course: Course) => {
     // Onglet ouvert AVANT d'attendre le contenu : voir openContentPreview.
@@ -83,6 +86,7 @@ export default function CourseGrid(props: CourseGridProps) {
               : `${difficultyBorderClass(course.difficulty_level)} hover:shadow-md`
           }`}
         >
+          <SelectBox title={course.title} checked={selection.has(course.id)} onToggle={() => selection.toggle(course.id)} />
           <div className="relative h-40 bg-gray-100 rounded-t-[10px] overflow-hidden flex-shrink-0">
             {course.thumbnail_url ? (
               <img

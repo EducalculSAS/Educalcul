@@ -6,6 +6,7 @@ import { getAuthenticatedUser, requireRole } from "@/lib/apiAuth";
 import { normalizeLevelValue } from "@/lib/constants";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { invalidateCatalog } from "@/lib/catalogCache";
+import { deleteItems, statusFields } from "@/lib/contentItems";
 import { stripAnswers, fillEmptyContentJson, dedupeBlockIds } from "@/lib/exerciseContent";
 import { exerciseBlockingProblems, publishRefusal } from "@/lib/contentIntegrity";
 import { exerciseCategorySchema } from "@/lib/schemas";
@@ -351,10 +352,7 @@ export async function PUT(request: Request) {
     if (has("difficulty_level")) updatePayload.difficulty_level = difficulty_level;
     if (has("type")) updatePayload.type = type;
     if (has("level")) updatePayload.level = normalizeLevelValue(level);
-    if (has("status")) {
-      updatePayload.status = status;
-      updatePayload.is_published = status === "published" || status === "active";
-    }
+    if (has("status")) Object.assign(updatePayload, statusFields("exercise", status));
     if (has("folder_id")) updatePayload.folder_id = folder_id || null;
     if (has("thumbnail_url")) updatePayload.thumbnail_url = thumbnail_url;
     // « Sujet d'examen » : écrit seulement si le réglage est envoyé, sinon la catégorie existante reste.
@@ -432,30 +430,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const { data: existing } = await supabaseAdmin
-      .from("exercises")
-      .select("title")
-      .eq("id", id)
-      .maybeSingle();
-
-    const { error } = await supabaseAdmin
-      .from("exercises")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 400 });
-    }
-
-    invalidateCatalog();
-
-    await auditLog({
-      action: AuditAction.CONTENT_DELETED,
-      adminId: admin.id,
-      targetType: "exercise",
-      targetId: id,
-      details: { title: existing?.title ?? null },
-    }, request);
+    await deleteItems("exercise", [id], admin.id, request);
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

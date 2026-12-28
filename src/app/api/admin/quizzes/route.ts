@@ -6,6 +6,7 @@ import { getAuthenticatedUser, requireRole } from "@/lib/apiAuth";
 import { normalizeLevelValue } from "@/lib/constants";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { invalidateCatalog } from "@/lib/catalogCache";
+import { deleteItems, statusFields } from "@/lib/contentItems";
 import { quizBlockingProblems, publishRefusal } from "@/lib/contentIntegrity";
 import { stripAnswers } from "@/lib/quizContent";
 import { parseMinScorePercent } from "@/lib/scorePercent";
@@ -204,7 +205,7 @@ export async function PUT(request: Request) {
     if (has("course_id")) updatePayload.course_id = course_id || null;
     if (has("time_limit_minutes")) updatePayload.time_limit_minutes = time_limit_minutes;
     if (has("min_score_percent")) updatePayload.min_score_percent = parseMinScorePercent(body.min_score_percent);
-    if (has("status")) updatePayload.status = status;
+    if (has("status")) Object.assign(updatePayload, statusFields("quiz", status));
     if (has("folder_id")) updatePayload.folder_id = folder_id || null;
     if (has("thumbnail_filename")) updatePayload.thumbnail_filename = thumbnail_filename;
     if (has("content_json")) updatePayload.content_json = content_json;
@@ -274,27 +275,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const { data: existing } = await supabaseAdmin
-      .from("quizzes")
-      .select("title")
-      .eq("id", id)
-      .maybeSingle();
-
-    const { error } = await supabaseAdmin.from("quizzes").delete().eq("id", id);
-
-    if (error) {
-      return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 400 });
-    }
-
-    invalidateCatalog();
-
-    await auditLog({
-      action: AuditAction.CONTENT_DELETED,
-      adminId: admin.id,
-      targetType: "quiz",
-      targetId: id,
-      details: { title: existing?.title ?? null },
-    }, request);
+    await deleteItems("quiz", [id], admin.id, request);
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
