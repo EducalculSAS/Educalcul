@@ -43,10 +43,8 @@ export default async function SubscriptionPage({
   if (!authUser) redirect("/auth/connexion");
 
   const supabase = await createSupabaseServerClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  const authEmail = session?.user?.email ?? null;
-
-  const [{ data: plansData }, { data: pricingRow }, { data: userRow }, subDetails] = await Promise.all([
+  const [{ data: { session } }, { data: plansData }, { data: pricingRow }, { data: userRow }, subDetails, { data: existing }] = await Promise.all([
+    supabase.auth.getSession(),
     supabaseAdmin
       .from("subscription_plans")
       .select("*")
@@ -65,19 +63,14 @@ export default async function SubscriptionPage({
       console.error("subscription-details fetch failed:", err);
       return { subscription: null, invoices: [] as BillingInvoice[] };
     }),
+    supabaseAdmin.from("referral_codes").select("*").eq("owner_user_id", authUser.id).eq("is_active", true).maybeSingle(),
   ]);
+  const authEmail = session?.user?.email ?? null;
   const plans = (plansData || []).filter((p) => p.is_active);
   const pricingConfig = pricingRow?.value ? normalizePricingConfig(pricingRow.value) : DEFAULT_PRICING_CONFIG;
 
   let referralCode: ReferralCodeWithUses | null = null;
   if (userRow) {
-    const { data: existing } = await supabaseAdmin
-      .from("referral_codes")
-      .select("*")
-      .eq("owner_user_id", userRow.id)
-      .eq("is_active", true)
-      .maybeSingle();
-
     if (existing) {
       const { data: uses } = await supabaseAdmin
         .from("referral_uses")

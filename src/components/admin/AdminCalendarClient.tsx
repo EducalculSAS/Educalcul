@@ -279,11 +279,14 @@ export default function AdminCalendarClient({ initialEvents }: { authId?: string
           defaultDate={from > today ? from : today}
           onClose={() => setEditor(null)}
           onDelete={editor.group ? () => { const g = editor.group!; setEditor(null); removeGroup(g); } : undefined}
-          onSaved={async (msg) => {
+          onApply={(change) => { setEvents(change); setEditor(null); }}
+          onSaved={async (msg, added) => {
             setEditor(null);
+            setEvents((list) => [...list, ...added]);
             toast.success(msg);
             await reload();
           }}
+          onFailed={reload}
         />
       )}
       {importOpen && (
@@ -381,13 +384,15 @@ function Timeline({
 
 /** Création / modification d'une période, sur une ou plusieurs zones. */
 function PeriodEditor({
-  group, preset, defaultDate, onClose, onSaved, onDelete,
+  group, preset, defaultDate, onClose, onApply, onSaved, onFailed, onDelete,
 }: {
   group: Group | null;
   preset?: Partial<Group>;
   defaultDate: string;
   onClose: () => void;
-  onSaved: (message: string) => void;
+  onApply: (change: (list: GlobalEvent[]) => GlobalEvent[]) => void;
+  onSaved: (message: string, added: GlobalEvent[]) => void;
+  onFailed: () => void;
   onDelete?: () => void;
 }) {
   const toast = useToast();
@@ -434,17 +439,27 @@ function PeriodEditor({
       } else {
         calls.push(fetch("/api/admin/calendar-events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, zones: wanted }) }));
       }
+      // Modification : la liste change tout de suite (les zones ajoutées arrivent avec la relecture, faute d'identifiant).
+      if (group) {
+        const ids = new Set(group.rows.map((r) => r.id));
+        onApply((list) =>
+          list.flatMap((e) => (!ids.has(e.id) ? [e] : wanted.includes(e.zone) ? [{ ...e, ...payload }] : [])),
+        );
+      }
       const results = await Promise.all(calls);
       const failed = results.find((r) => !r.ok);
       if (failed) {
         toast.error((await failed.json().catch(() => ({}))).error || "Enregistrement impossible");
-        setSaving(false);
+        if (group) onFailed();
+        else setSaving(false);
         return;
       }
-      onSaved(group ? "Période modifiée." : "Période ajoutée.");
+      const added = group ? [] : ((await results[0].json().catch(() => ({}))).events ?? []);
+      onSaved(group ? "Période modifiée." : "Période ajoutée.", added);
     } catch {
       toast.error("Enregistrement impossible");
-      setSaving(false);
+      if (group) onFailed();
+      else setSaving(false);
     }
   };
 

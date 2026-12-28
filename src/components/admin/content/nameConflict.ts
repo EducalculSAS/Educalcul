@@ -24,3 +24,11 @@ export function hasNameConflict(
 
 export const nameConflictMessage = (kind: ContentKind) =>
   `Un dossier ou un ${kind.noun} porte déjà ce nom à cet emplacement.`;
+
+/** Premier titre libre : « Titre », puis « Titre (2) »… ; pour une copie : « Titre (copie) », puis « Titre (copie 2) »… */
+export function freeTitle(title: string, items: { title: string }[], copy = false): string {
+  const taken = new Set(items.map((i) => i.title.trim().toLowerCase()));
+  let candidate = copy ? `${title} (copie)` : title;
+  for (let n = 2; taken.has(candidate.trim().toLowerCase()); n++) candidate = `${title} (${copy ? "copie " : ""}${n})`;
+  return candidate;
+}

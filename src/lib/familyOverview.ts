@@ -2,7 +2,7 @@ import "server-only";
 import { one } from "@/lib/relations";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { relativeTime } from "@/lib/relativeTime";
-import { getChildPrefsMany, studentSummaries, type ChildPrefs, type StudentSummary } from "@/lib/studentStats";
+import { getChildPrefsMany, loadActivityMany, summarize, type ChildPrefs, type StudentSummary } from "@/lib/studentStats";
 
 /** Les enfants d'un parent avec tout ce qu'il faut pour leur fiche : même chargement pour le tableau de bord et « Mes enfants ». */
 
@@ -33,9 +33,9 @@ export interface FamilyEntry {
 
 async function fetchChildStats(childId: number): Promise<ChildStats> {
   const [{ count: totalEx }, { count: totalQuiz }, { count: correctCount }, { data: lastQuiz }, { data: lastEx }] = await Promise.all([
-    supabaseAdmin.from("user_exercise_attempts").select("*", { count: "exact", head: true }).eq("user_id", childId),
-    supabaseAdmin.from("user_quiz_attempts").select("*", { count: "exact", head: true }).eq("user_id", childId),
-    supabaseAdmin.from("user_exercise_attempts").select("*", { count: "exact", head: true }).eq("user_id", childId).eq("is_correct", true),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId),
+    supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).eq("is_correct", true),
     supabaseAdmin.from("user_quiz_attempts").select("completed_at, quizzes(title)").eq("user_id", childId).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
     supabaseAdmin.from("user_exercise_attempts").select("attempted_at, exercises(title)").eq("user_id", childId).order("attempted_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
@@ -63,6 +63,9 @@ export async function loadFamily(parentId: number): Promise<FamilyEntry[]> {
     .order("first_name");
   const children = (data ?? []) as FamilyChild[];
   const ids = children.map((c) => c.id);
-  const [stats, summaries, prefs] = await Promise.all([Promise.all(children.map((c) => fetchChildStats(c.id))), studentSummaries(ids), getChildPrefsMany(ids)]);
-  return children.map((child, i) => ({ child, stats: stats[i], summary: summaries.get(child.id)!, prefs: prefs.get(String(child.id))! }));
+  const [stats, activities, prefs] = await Promise.all([Promise.all(children.map((c) => fetchChildStats(c.id))), loadActivityMany(ids), getChildPrefsMany(ids)]);
+  return children.map((child, i) => {
+    const childPrefs = prefs.get(String(child.id))!;
+    return { child, stats: stats[i], summary: summarize(activities.get(child.id)!, childPrefs), prefs: childPrefs };
+  });
 }

@@ -8,7 +8,6 @@ import type { AdminUserDetail } from "@/lib/adminUserDetail";
 import type { Row } from "@/types/db";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useEffect } from "react";
-import { invalidateAdminCache } from "@/lib/adminCache";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Shield, Baby, Ban, MessageCircle, KeyRound, Trash2, AlertTriangle, Send, X, Loader2, Edit, User as UserIcon, ChevronDown, ChevronUp, Save, Eye, EyeOff, ShieldCheck, UserCog } from "lucide-react";
@@ -174,9 +173,8 @@ export default function AdminUserDetailClient({
   const [freeWeeksOffset, setFreeWeeksOffset] = useState<number>(0);
   const [freeTimeLoading, setFreeTimeLoading] = useState(false);
 
-  /** Après une modification : relit la fiche, sans écran de chargement, et périme les autres pages admin. */
+  /** Après une modification : relit la fiche, sans écran de chargement. */
   const fetchUser = async () => {
-    invalidateAdminCache("users:");
     router.refresh();
     const res = await fetch(`/api/admin/user-detail?id=${id}`);
     if (res.ok) {
@@ -230,22 +228,26 @@ export default function AdminUserDetailClient({
       if (!res.ok) throw new Error(result.error);
       showToast("success", "Action effectuée");
       fetchUser();
-    } catch (err: unknown) { setData(previous); showToast("error", errMessage(err)); }
+      return true;
+    } catch (err: unknown) { setData(previous); showToast("error", errMessage(err)); return false; }
     finally { setActionLoading(false); }
   };
 
   const saveEdit = async () => {
-    setActionLoading(true);
+    const previous = data;
+    const { first_name, last_name, email, role, status, grade_level } = editForm;
+    setData((d) => ({ ...d, user: { ...d.user, first_name, last_name, email, role, status, grade_level: grade_level || d.user.grade_level } }));
+    setShowEditModal(false);
     try {
       const res = await fetch(`/api/admin/user-detail?id=${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(editForm) });
       if (!res.ok) throw new Error((await res.json()).error);
       showToast("success", "Profil mis à jour");
-      setShowEditModal(false);
-      const { first_name, last_name, email, status, grade_level } = editForm;
-      setData((d) => ({ ...d, user: { ...d.user, first_name, last_name, email, status, grade_level: grade_level || d.user.grade_level } }));
       fetchUser();
-    } catch (err: unknown) { showToast("error", errMessage(err)); }
-    finally { setActionLoading(false); }
+    } catch (err: unknown) {
+      setData(previous);
+      setShowEditModal(true);
+      showToast("error", errMessage(err));
+    }
   };
 
   const setStatus = (status: "active" | "inactive") => (d: AdminUserDetail) => ({ ...d, user: { ...d.user, status } });
@@ -254,30 +256,34 @@ export default function AdminUserDetailClient({
     setShowBanModal(false); setBanReason(""); setBanDays(null);
   };
 
+  const setReportStatus = (reportId: AdminUserDetail["reports"][number]["id"], status: "reviewed" | "dismissed") => (d: AdminUserDetail) =>
+    ({ ...d, reports: d.reports.map((r) => (r.id === reportId ? { ...r, status } : r)) });
+
+  /** Signalement traité, message et sanction : affichés tout de suite, envoyés ensemble. */
   const submitReportAction = async () => {
     if (!reportModal) return;
-    setActionLoading(true);
+    const actions: { action: string; payload: Record<string, unknown> }[] = [{ action: "review_report", payload: { report_id: reportModal.id } }];
+    if (reportMsg.trim()) actions.push({ action: "send_message", payload: { title: "Suite à un signalement", content: reportMsg.trim(), type: "warning" } });
+    const ban = reportConsequence === "ban7" || reportConsequence === "ban_perm";
+    if (ban) actions.push({ action: "ban", payload: { reason: `Signalement retenu : ${reportModal.reason}`, banDays: reportConsequence === "ban7" ? 7 : null } });
+
+    const previous = data;
+    setData((d) => {
+      const next = setReportStatus(reportModal.id, "reviewed")(d);
+      return ban ? setStatus("inactive")(next) : next;
+    });
+    setReportModal(null); setReportMsg(""); setReportConsequence("none");
     try {
-      // 1. Marque le signalement traité.
-      await fetch(`/api/admin/user-detail?id=${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "review_report", payload: { report_id: reportModal.id } }) });
-      // 2. Message à l'utilisateur signalé (facultatif).
-      if (reportMsg.trim()) {
-        await fetch(`/api/admin/user-detail?id=${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "send_message", payload: { title: "Suite à un signalement", content: reportMsg.trim(), type: "warning" } }) });
-      }
-      // 3. Conséquence.
-      if (reportConsequence === "ban7") {
-        await fetch(`/api/admin/user-detail?id=${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ban", payload: { reason: `Signalement retenu : ${reportModal.reason}`, banDays: 7 } }) });
-      } else if (reportConsequence === "ban_perm") {
-        await fetch(`/api/admin/user-detail?id=${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ban", payload: { reason: `Signalement retenu : ${reportModal.reason}`, banDays: null } }) });
-      }
+      const results = await Promise.all(actions.map((body) =>
+        fetch(`/api/admin/user-detail?id=${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+      ));
+      if (results.some((r) => !r.ok)) throw new Error("Échec");
       showToast("success", "Signalement traité");
-      setReportModal(null); setReportMsg(""); setReportConsequence("none");
-      fetchUser();
     } catch (err: unknown) {
+      setData(previous);
       showToast("error", errMessage(err) || "Échec");
-    } finally {
-      setActionLoading(false);
     }
+    fetchUser(); // une partie a pu passer : la fiche reprend l'état réel
   };
 
   const handleDelete = async () => {
@@ -337,9 +343,11 @@ export default function AdminUserDetailClient({
   };
 
   const handleSendMessage = async () => {
-    await doAction("send_message", msgForm);
+    const sent = msgForm;
     setShowMessageModal(false);
     setMsgForm({ title: "", content: "", type: "message" });
+    // Refusé : la fenêtre revient avec le texte saisi.
+    if (!(await doAction("send_message", sent))) { setMsgForm(sent); setShowMessageModal(true); }
   };
 
   const {
@@ -903,7 +911,7 @@ export default function AdminUserDetailClient({
                         {r.status === "pending" && (
                           <>
                             <GlassIconButton icon={CheckMarkIcon} color="green" size="sm" loading={actionLoading} onClick={() => { setReportModal(r); setReportMsg(""); setReportConsequence("none"); }} aria-label="Traiter le signalement" />
-                            <GlassIconButton icon={X} color="gray" size="sm" loading={actionLoading} onClick={() => doAction("dismiss_report", { report_id: r.id })} aria-label="Ignorer le signalement" />
+                            <GlassIconButton icon={X} color="gray" size="sm" loading={actionLoading} onClick={() => doAction("dismiss_report", { report_id: r.id }, setReportStatus(r.id, "dismissed"))} aria-label="Ignorer le signalement" />
                           </>
                         )}
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === "pending" ? "bg-red-100 text-red-700" : r.status === "reviewed" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>

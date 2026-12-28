@@ -22,4 +22,5 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Sujets d'examen : les 4 exercices de brevet (20570 à 20573) sont prêts mais en brouillon ; la page Examens reste vide tant qu'ils ne sont pas publiés.
 
 ## À tester en réel
+- « Exercice depuis une photo » : une vraie photo, jamais essayée avec la vraie IA.
 - Paiement complet, essai, changement de formule et passage à la gratuite (Stripe en mode test) ; arrivée des e-mails ; connexion Google.

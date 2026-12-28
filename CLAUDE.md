@@ -24,6 +24,7 @@
 - Animations d'ouverture à 60 images/s : seulement `transform` et `opacity`. Exception : la cloche (`GlassPopover`) garde l'animation d'origine de Liquid Glass (`opening: "grow"`), ne pas la réécrire. Le menu ☰ garde son ouverture simple.
 - Pas d'animation infinie hors écran : les contours et titres animés sont mis en pause hors de la fenêtre (voir `AnimationGovernor`).
 - Affichage instantané : après une action, modifier la liste tout de suite, puis revenir en arrière avec un message si le serveur refuse ; jamais de `reload` ni de liste vidée pour se rafraîchir. Bibliothèques admin : `components/admin/content/useContentList.ts` (relecture discrète toutes les 20 s).
+- Filtre, tri, recherche : en mémoire quand toute la liste est déjà chargée ; sinon garder l'ancienne liste à l'écran et ignorer les réponses en retard. Clic sur un lien : `loading.tsx` montre la silhouette de la page (`ui/PageSkeleton`). Pages serveur : requêtes indépendantes dans un `Promise.all`.
 - Bande qui défile en largeur : toujours `overflow-x-auto overflow-y-hidden`, sinon elle bouge aussi en hauteur.
 - Éviter les `backdrop-blur` sur de grandes surfaces qui défilent.
 
@@ -86,7 +87,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 **Mini-jeux** : `lib/minigames/*`, `api/child/minigames`, `components/minigames`. Fiches du jour créées par l'IA, sauf Mathador (calculé).
 **Forum** : `api/forum`, `components/forum`, filtre `lib/forumFilter.ts`.
 **Support** : `api/support` ; la priorité vient de la formule, jamais du navigateur.
-**IA** : modèles dans `lib/ai/models.ts`, appels `lib/llm.ts` et `llmCore.ts`. Calia : `api/child/ai-tutor`, `api/calia/*`, garde-fou « ne donne pas la réponse » `lib/calia/answerGuard.ts`. L'admin n'a plus de génération par IA (retirée à la demande de Ruben) : ne pas la remettre.
+**IA** : modèles dans `lib/ai/models.ts`, appels `lib/llm.ts` et `llmCore.ts`. Calia : `api/child/ai-tutor`, `api/calia/*`, garde-fou « ne donne pas la réponse » `lib/calia/answerGuard.ts`. Admin : la seule génération par IA est « Exercice depuis une photo » (`api/admin/exercise-photo`, `lib/ai/exerciseFromPhoto.ts`, Anthropic, `ANTHROPIC_API_KEY`), toujours en brouillon ; ne pas remettre les autres.
 **Admin** : `app/admin/*`, `components/admin/*`, `api/admin/*` ; journal `lib/auditLog.ts`, corbeille `lib/trash.ts`.
 **Public** : `app/{page,offres,tarifs,faq,programmes,…}`, briques `components/public`. CGU, CGV, mentions : textes en base (`legal_pages`), modifiables dans admin > Juridique. Avis : table `manual_reviews`, recopiés de Trustpilot.
 **Style** : `components/ui/Glass*`, moteur `components/liquid-glass`, thème `lib/theme.ts` (le sombre ne concerne que les espaces connectés).

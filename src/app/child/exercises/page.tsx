@@ -28,7 +28,7 @@ export default async function ChildExercisesPage({
   const { course: filterCourseId } = await searchParams;
 
   // Niveau, dossiers et progression sont indépendants : ils partent ensemble.
-  const [{ data: userData }, allFolders, attempts] = await Promise.all([
+  const [{ data: userData }, allFolders, attempts, openCourseIds] = await Promise.all([
     supabaseAdmin.from("users").select("grade_level, extra_levels").eq("id", authUser.id).maybeSingle(),
     loadPublishedFolders(
       "exercise_folders",
@@ -45,13 +45,14 @@ export default async function ChildExercisesPage({
         .order("id")
         .range(from, to),
     ),
+    // Formule gratuite : cours ouverts (null sinon).
+    freeCourseIds(authUser),
   ]);
   // Classe principale + niveaux en plus (maths expertes, niveau attribué par l'admin).
   const scope = resolveLevelScope(allFolders, visibleLevels(userData?.grade_level, userData?.extra_levels));
 
   // Seul le sous-arbre du niveau de l'élève, paginé (voir childCatalog.ts).
   // Pas de content_json : il n'est chargé qu'à l'ouverture d'un exercice.
-  const openCourseIds = await freeCourseIds(authUser);
   const allExercisesRaw = await loadPublishedCatalog(
     "exercises",
     `id, title, description, question, difficulty_level, thumbnail_url, folder_id, course_id, display_order, courses (title)`,

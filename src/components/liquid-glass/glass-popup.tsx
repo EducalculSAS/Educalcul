@@ -983,7 +983,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         dispersion: lerp(0.12, 0, card),
         blurCenter: 0.35,
         blurEdge: 2.2,
-        frost: lerp(cover, cardCover, card),
+        // Educalcul: a coloured button turns to clear glass as it swells, so it opens like the bell.
+        frost: lerp(grows ? lerp(cover, Math.min(cover, 0.14), s.out) : cover, cardCover, card),
         blur: CARD.blur * card,
         blurMix: CARD.frostMix,
       },

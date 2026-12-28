@@ -20,11 +20,11 @@ export async function loadActivityCounts(userId: number): Promise<ActivityCounts
     quizScores, mathadorScores,
   ] = await Promise.all([
     // Réussis (ou terminés quand aucun seuil n'était défini : passed IS NULL)
-    supabaseAdmin.from("user_exercise_attempts").select("*", { count: "exact", head: true }).eq("user_id", userId).or("passed.eq.true,passed.is.null"),
-    supabaseAdmin.from("user_exercise_attempts").select("*", { count: "exact", head: true }).eq("user_id", userId).eq("is_correct", true),
-    supabaseAdmin.from("user_quiz_attempts").select("*", { count: "exact", head: true }).eq("user_id", userId).or("passed.eq.true,passed.is.null"),
-    supabaseAdmin.from("user_course_progress").select("*", { count: "exact", head: true }).eq("user_id", userId),
-    supabaseAdmin.from("minigame_sessions").select("*", { count: "exact", head: true }).eq("user_id", userId).eq("status", "completed"),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).or("passed.eq.true,passed.is.null"),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_correct", true),
+    supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).or("passed.eq.true,passed.is.null"),
+    supabaseAdmin.from("user_course_progress").select("id", { count: "exact", head: true }).eq("user_id", userId),
+    supabaseAdmin.from("minigame_sessions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "completed"),
     selectAllPages<{ score: number; total_questions: number }>((from, to) =>
       supabaseAdmin.from("user_quiz_attempts").select("score, total_questions").eq("user_id", userId).order("id").range(from, to),
     ),

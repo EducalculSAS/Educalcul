@@ -48,20 +48,22 @@ export default function CategoryManager({
 
   const save = async () => {
     if (!draft) return;
+    const { id, ...fields } = draft;
+    const order_index = (categories.at(-1)?.order_index ?? 0) + 1;
+    onReorder(
+      id
+        ? categories.map((c) => (c.id === id ? { ...c, ...fields } : c))
+        : [...categories, { id: -Date.now(), icon: null, post_count: 0, order_index, ...fields }],
+    );
+    setDraft(null);
     setBusy(true);
     try {
-      await forumApi.saveCategory(draft.id, {
-        name: draft.name,
-        description: draft.description,
-        color: draft.color,
-        audience: draft.audience,
-        admin_only: draft.admin_only,
-        ...(draft.id ? {} : { order_index: (categories.at(-1)?.order_index ?? 0) + 1 }),
-      });
-      toast.success(draft.id ? "Catégorie modifiée." : "Catégorie créée.");
-      setDraft(null);
+      await forumApi.saveCategory(id, { ...fields, ...(id ? {} : { order_index }) });
+      toast.success(id ? "Catégorie modifiée." : "Catégorie créée.");
       onChanged();
     } catch (e) {
+      onReorder(categories);
+      setDraft(draft);
       toast.error((e as Error).message);
     } finally {
       setBusy(false);

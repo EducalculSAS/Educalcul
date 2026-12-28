@@ -88,13 +88,15 @@ export default async function ExerciseDetailPage({
   // résout lui-même l'enfant -> abonnement du parent).
   // Un brouillon n'existe pas pour un élève : le catalogue ne le montre pas, et l'adresse directe non plus.
   if (exercise && authUser.role !== "admin" && exercise.status !== "published") redirect("/child/exercises");
-  // Un élève n'ouvre par adresse directe que le contenu de ses niveaux (comme le catalogue).
-  if (exercise && !(await childMayOpen(authUser, { kind: "exercise", id: exerciseId, level: exercise.level, folder_id: exercise.folder_id }, "exercise_folders"))) redirect("/child/exercises");
-  // Formule gratuite : un exercice d'un cours verrouillé, ou sans cours, est verrouillé.
-  if (exercise && !(await mayOpenCourse(authUser, exercise.course_id))) redirect("/child/exercises");
+  // Trois contrôles indépendants, lancés ensemble : niveau de l'élève (comme le catalogue), formule gratuite
+  // (cours verrouillé ou contenu sans cours) et difficulté. Rien n'est affiché avant leurs réponses.
   if (exercise) {
-    const { allowed } = await checkDifficultyAccess(authUser.authId, exercise.difficulty_level);
-    if (!allowed) redirect("/child/exercises");
+    const [levelOk, planOk, { allowed }] = await Promise.all([
+      childMayOpen(authUser, { kind: "exercise", id: exerciseId, level: exercise.level, folder_id: exercise.folder_id }, "exercise_folders"),
+      mayOpenCourse(authUser, exercise.course_id),
+      checkDifficultyAccess(authUser.authId, exercise.difficulty_level),
+    ]);
+    if (!levelOk || !planOk || !allowed) redirect("/child/exercises");
   }
 
   let attemptsHistory: AttemptSummary[] = [];

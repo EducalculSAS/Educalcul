@@ -63,50 +63,33 @@ export async function GET(req: Request) {
 
     const sub = await getLiveSubscription(subUserAuthId);
 
-    let plan_id: number | null = null;
-    let plan_name = "Découverte";
-    let features: Record<string, unknown> = FREE_FEATURES;
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const [{ data: plan }, { data: anySub }, { count }, trialEligible] = await Promise.all([
+      sub?.plan_id
+        ? supabaseAdmin.from("subscription_plans").select("id, name, features").eq("id", Number(sub.plan_id)).maybeSingle()
+        : { data: null },
+      sub ? { data: null } : supabaseAdmin.from("subscriptions").select("id").eq("user_id", subUserAuthId).limit(1).maybeSingle(),
+      supabaseAdmin
+        .from("user_ai_interactions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", me.id)
+        .eq("feature_type", "ai_tutor")
+        .gte("created_at", todayStart.toISOString()),
+      // Pour l'écran Abonnement du parent : ne plus annoncer d'essai à un compte qui en a déjà profité.
+      me.role === "parent" ? isTrialEligible(me.authId) : undefined,
+    ]);
 
-    if (sub?.plan_id) {
-      const { data: plan } = await supabaseAdmin
-        .from("subscription_plans")
-        .select("id, name, features")
-        .eq("id", Number(sub.plan_id))
-        .maybeSingle();
-      if (plan) {
-        plan_id = plan.id;
-        plan_name = plan.name;
-        features = { ...FREE_FEATURES, ...(plan.features as object) };
-      }
-    }
+    const plan_id: number | null = plan?.id ?? null;
+    const plan_name = plan?.name ?? "Découverte";
+    const features: Record<string, unknown> = plan ? { ...FREE_FEATURES, ...(plan.features as object) } : FREE_FEATURES;
 
     // Distingue "jamais souscrit -> plan gratuit légitime" de "a déjà eu un
     // abonnement payant, aujourd'hui résilié/expiré -> doit repasser par
     // /parent/subscription pour régulariser". Sans ça, ParentLayout ne peut
     // pas laisser passer les comptes gratuits (qui n'ont jamais de ligne
     // "subscriptions") sans rouvrir la porte aux comptes payants en défaut.
-    let status: string = sub ? "active" : "none";
-    if (!sub) {
-      const { data: anySub } = await supabaseAdmin
-        .from("subscriptions")
-        .select("id")
-        .eq("user_id", subUserAuthId)
-        .limit(1)
-        .maybeSingle();
-      if (!anySub) status = "free";
-    }
-
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    const { count } = await supabaseAdmin
-      .from("user_ai_interactions")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", me.id)
-      .eq("feature_type", "ai_tutor")
-      .gte("created_at", todayStart.toISOString());
-
-    // Pour l'écran Abonnement du parent : ne plus annoncer d'essai à un compte qui en a déjà profité.
-    const trialEligible = me.role === "parent" ? await isTrialEligible(me.authId) : undefined;
+    const status: string = sub ? "active" : anySub ? "none" : "free";
 
     return NextResponse.json({
       trialEligible,

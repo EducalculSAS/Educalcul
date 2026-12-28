@@ -21,8 +21,11 @@ export default async function MinigamesPage() {
   if (!authUser) redirect("/auth/connexion");
   if (authUser.role !== "child") redirect("/dashboard");
 
-  const { data: me } = await supabaseAdmin.from("users").select("grade_level").eq("id", authUser.id).maybeSingle();
-  const [hub, access] = await Promise.all([loadMinigamesHub(authUser.id, me?.grade_level ?? null), checkMinigamesAccess(authUser.authId)]);
+  const loadHub = async () => {
+    const { data: me } = await supabaseAdmin.from("users").select("grade_level").eq("id", authUser.id).maybeSingle();
+    return loadMinigamesHub(authUser.id, me?.grade_level ?? null);
+  };
+  const [hub, access] = await Promise.all([loadHub(), checkMinigamesAccess(authUser.authId)]);
   const allDone = hub.availableCount > 0 && hub.doneToday >= hub.availableCount;
   const pct = hub.availableCount > 0 ? Math.round((hub.doneToday / hub.availableCount) * 100) : 0;
 

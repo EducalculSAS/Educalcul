@@ -22,14 +22,13 @@ interface Question {
 
 export default function PlacementQuizPanel() {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); // seulement au premier chargement
   const [questions, setQuestions] = useState<Question[]>([]);
   const [level, setLevel] = useState(SCHOOL_LEVELS[0].value);
   const [saving, setSaving] = useState<number | "new" | null>(null);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const load = async () => {
-    setLoading(true);
     const res = await fetch("/api/admin/placement-quiz", { headers: await authHeaders() });
     const data = await res.json();
     if (res.ok) setQuestions(data);
@@ -86,16 +85,15 @@ export default function PlacementQuizPanel() {
   };
 
   const deleteQuestion = async (id: number) => {
-    setSaving(id);
+    const previous = questions;
+    setQuestions((qs) => qs.filter((q) => q.id !== id));
     try {
       const res = await fetch(`/api/admin/placement-quiz?id=${id}`, { method: "DELETE", headers: await authHeaders() });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      setQuestions((qs) => qs.filter((q) => q.id !== id));
     } catch (err: unknown) {
+      setQuestions(previous);
       flash("error", errMessage(err) || "Erreur.");
-    } finally {
-      setSaving(null);
     }
   };
 

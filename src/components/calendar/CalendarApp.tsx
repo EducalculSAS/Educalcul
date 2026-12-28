@@ -10,7 +10,6 @@ import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import { useToast } from "@/components/Toast";
-import { useConfirm } from "@/components/ConfirmDialog";
 import { getEventTypeMeta } from "@/lib/calendarEventTypes";
 import { STUDENT_ZONE_OPTIONS } from "@/lib/calendarZones";
 import {
@@ -20,9 +19,10 @@ import {
 import DayPanel from "./DayPanel";
 import EventEditor, { type EventDraft } from "./EventEditor";
 import AiPlanDialog from "./AiPlanDialog";
+import { FAMILY, useCalendarData } from "./useCalendarData";
+import { useEventActions } from "./useEventActions";
 
 type View = "month" | "week" | "list";
-const FAMILY = -1;
 
 const FILTERS: { id: string; label: string }[] = [
   { id: "controle", label: "Contrôles" },
@@ -54,13 +54,12 @@ export default function CalendarApp({
   extraEvents?: CalendarEventItem[];
 }) {
   const toast = useToast();
-  const confirm = useConfirm();
   const isParent = role === "parent";
 
-  const [ownerId, setOwnerId] = useState(initialOwnerId);
-  const [events, setEvents] = useState<CalendarEventItem[]>(initialEvents);
-  const [globalEvents, setGlobalEvents] = useState<CalendarEventItem[]>(initialGlobalEvents);
-  const [zone, setZone] = useState(initialZone);
+  const { ownerId, events, setEvents, globalEvents, zone, setZone, switchOwner, reload } = useCalendarData(
+    owners, initialOwnerId, { events: initialEvents, globalEvents: initialGlobalEvents, zone: initialZone },
+  );
+  const { save, remove: deleteEvent, toggleDone } = useEventActions(setEvents, reload);
   const [view, setView] = useState<View>("month");
   const [cursor, setCursor] = useState(todayIso());
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -71,35 +70,6 @@ export default function CalendarApp({
 
   const ownerName = useCallback((id: number) => owners.find((o) => o.id === id)?.name ?? "", [owners]);
   const studentOwners = owners.filter((o) => o.id !== meId || !isParent);
-
-  // ── Chargement ─────────────────────────────────────────────────
-  const fetchOwner = useCallback(async (id: number) => {
-    const res = await fetch(`/api/calendar/events?ownerId=${id}`);
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Chargement impossible");
-    return res.json() as Promise<{ events: CalendarEventItem[]; globalEvents: CalendarEventItem[]; schoolZone: string }>;
-  }, []);
-
-  const reload = useCallback(async (id: number = ownerId) => {
-    try {
-      if (id === FAMILY) {
-        const all = await Promise.all(owners.map((o) => fetchOwner(o.id).then((d) => ({ o, d }))));
-        setEvents(all.flatMap(({ o, d }) => d.events.map((e) => ({ ...e, ownerName: o.name }))));
-        setGlobalEvents(all[0]?.d.globalEvents ?? []);
-      } else {
-        const d = await fetchOwner(id);
-        setEvents(d.events);
-        setGlobalEvents(d.globalEvents);
-        setZone(d.schoolZone || "C");
-      }
-    } catch (e) {
-      toast.error((e as Error).message);
-    }
-  }, [fetchOwner, owners, ownerId, toast]);
-
-  const switchOwner = (id: number) => {
-    setOwnerId(id);
-    reload(id);
-  };
 
   // ── Données affichées ──────────────────────────────────────────
   const allEvents = useMemo(() => {
@@ -158,53 +128,12 @@ export default function CalendarApp({
     [isParent, meId],
   );
 
-  const saveEvent = async (draft: EventDraft): Promise<boolean> => {
-    const editing = editor?.event;
-    const body = { ...draft, ownerId: ownerId === FAMILY ? draft.ownerId : ownerId };
-    const res = await fetch(editing ? `/api/calendar/events/${editing.id}` : "/api/calendar/events", {
-      method: editing ? "PATCH" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      toast.error(data.error || "Enregistrement impossible");
-      return false;
-    }
-    toast.success(editing ? "Événement modifié." : draft.repeatWeeks > 1 ? `${draft.repeatWeeks} événements ajoutés.` : "Événement ajouté.");
+  const saveEvent = async (draft: EventDraft) => {
+    const editing = editor?.event ?? null;
+    const target = ownerId === FAMILY ? draft.ownerId : ownerId;
     setEditor(null);
-    // Les événements renvoyés par le serveur s'affichent sans attendre la relecture du calendrier.
-    const saved: CalendarEventItem[] = (data.events ?? [data.event]).filter(Boolean)
-      .map((e: CalendarEventItem) => (ownerId === FAMILY ? { ...e, ownerName: editing?.ownerName ?? ownerName(draft.ownerId) } : e));
-    setEvents((list) => [...list.filter((e) => !saved.some((s) => s.id === e.id)), ...saved]);
-    void reload();
+    void save(editing, draft, target, ownerId === FAMILY ? editing?.ownerName ?? ownerName(draft.ownerId) : undefined);
     return true;
-  };
-
-  const deleteEvent = async (ev: CalendarEventItem) => {
-    if (!(await confirm(`« ${ev.title} » sera supprimé.`, { title: "Supprimer l'événement ?", confirmLabel: "Supprimer" }))) return;
-    setEvents((list) => list.filter((e) => e.id !== ev.id));
-    const res = await fetch(`/api/calendar/events/${ev.id}`, { method: "DELETE" });
-    if (!res.ok) {
-      setEvents((list) => [...list, ev]);
-      toast.error((await res.json().catch(() => ({}))).error || "Suppression impossible");
-      return;
-    }
-    toast.success("Événement supprimé.");
-  };
-
-  const toggleDone = async (ev: CalendarEventItem) => {
-    const completed = !ev.completed_at;
-    setEvents((list) => list.map((e) => (e.id === ev.id ? { ...e, completed_at: completed ? new Date().toISOString() : null } : e)));
-    const res = await fetch(`/api/calendar/events/${ev.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed }),
-    });
-    if (!res.ok) {
-      setEvents((list) => list.map((e) => (e.id === ev.id ? { ...e, completed_at: ev.completed_at } : e)));
-      toast.error("Impossible d'enregistrer.");
-    } else if (completed) toast.success("Bravo, c'est fait");
   };
 
   const acceptPlan = async (sessions: Proposal[]): Promise<boolean> => {

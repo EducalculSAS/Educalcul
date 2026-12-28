@@ -20,8 +20,9 @@ export default function ParentAlertSettings({ initial }: { initial: AlertPrefs }
   const [error, setError] = useState("");
 
   const save = async (patch: Partial<AlertPrefs>) => {
-    const previous = prefs;
-    setPrefs({ ...prefs, ...patch });
+    // Seuls les champs modifiés sont remis en place si le serveur refuse.
+    const previous = Object.fromEntries(Object.keys(patch).map((k) => [k, prefs[k as keyof AlertPrefs]]));
+    setPrefs((p) => ({ ...p, ...patch }));
     setError("");
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -32,7 +33,7 @@ export default function ParentAlertSettings({ initial }: { initial: AlertPrefs }
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Enregistrement impossible.");
     } catch (e) {
-      setPrefs(previous);
+      setPrefs((p) => ({ ...p, ...previous }));
       setError(e instanceof Error ? e.message : "Enregistrement impossible.");
     }
   };

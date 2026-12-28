@@ -1,5 +1,6 @@
 import CheckMark from "@/components/ui/CheckMark";
 import { redirect } from "next/navigation";
+import { one } from "@/lib/relations";
 import { ArrowLeft, XCircle, Clock, Eye } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import Link from "@/components/AppLink";
@@ -13,7 +14,7 @@ export default async function QuizHistoryPage() {
 
   const { data: attempts } = await supabaseAdmin
     .from("user_quiz_attempts")
-    .select("*, quizzes(title)")
+    .select("id, quiz_id, passed, score, total_points, score_percent, completed_at, quizzes(title)")
     .eq("user_id", authUser.id)
     .eq("status", "completed")
     .order("completed_at", { ascending: false })
@@ -57,7 +58,7 @@ export default async function QuizHistoryPage() {
                   )}
                   <div className="min-w-0">
                     <div className="font-bold text-[var(--text-dark)] truncate">
-                      {a.quizzes?.title || "Quiz"}
+                      {one(a.quizzes)?.title || "Quiz"}
                     </div>
                     <div className="text-sm text-[var(--text-muted)] flex items-center gap-2">
                       <Clock className="w-3.5 h-3.5" />

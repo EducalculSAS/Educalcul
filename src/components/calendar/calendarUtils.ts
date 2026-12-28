@@ -77,6 +77,19 @@ export const courseTitle = (ev: CalendarEventItem) => {
   return c?.title ?? null;
 };
 
+/** Événement tel qu'il s'affiche avant la réponse du serveur. Un nouveau est `isVirtual` : il n'est pas
+ * modifiable tant qu'il n'a pas son identifiant. */
+export function eventFromDraft(
+  draft: Pick<CalendarEventItem, "title" | "description" | "event_type" | "start_date" | "end_date" | "start_time" | "end_time" | "visible_to_child">,
+  ownerId: number,
+  editing: CalendarEventItem | null,
+  tempId: string,
+): CalendarEventItem {
+  const { title, description, event_type, start_date, end_date, start_time, end_time, visible_to_child } = draft;
+  const fields = { title, description, event_type, start_date, end_date, start_time, end_time, visible_to_child };
+  return editing ? { ...editing, ...fields } : { ...fields, id: tempId, owner_id: ownerId, isVirtual: true };
+}
+
 /** Événements triés par jour (un événement sur plusieurs jours apparaît chaque jour). */
 export function groupByDay(events: CalendarEventItem[]): Map<string, CalendarEventItem[]> {
   const map = new Map<string, CalendarEventItem[]>();

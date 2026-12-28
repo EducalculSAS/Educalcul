@@ -13,17 +13,15 @@ export async function GET(req: Request) {
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const head = { count: "exact" as const, head: true };
 
-  const [tickets, reports] = await Promise.all([
+  const full = admin.adminLevel !== "support";
+  const [tickets, reports, errors, pastDue] = await Promise.all([
     supabaseAdmin.from("support_tickets").select("id", head).eq("status", "Ouvert").eq("is_archived", false),
     supabaseAdmin.from("forum_reports").select("id", head).eq("status", "pending"),
+    full ? supabaseAdmin.from("error_logs").select("id", head).eq("resolved", false) : null,
+    full ? supabaseAdmin.from("subscriptions").select("id", head).eq("status", "past_due") : null,
   ]);
   const out: Record<string, number> = { tickets: tickets.count ?? 0, reports: reports.count ?? 0 };
-
-  if (admin.adminLevel !== "support") {
-    const [errors, pastDue] = await Promise.all([
-      supabaseAdmin.from("error_logs").select("id", head).eq("resolved", false),
-      supabaseAdmin.from("subscriptions").select("id", head).eq("status", "past_due"),
-    ]);
+  if (errors && pastDue) {
     out.errors = errors.count ?? 0;
     out.pastDue = pastDue.count ?? 0;
   }

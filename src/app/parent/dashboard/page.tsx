@@ -21,15 +21,12 @@ export default async function ParentDashboard() {
   if (!authUser) redirect("/auth/connexion");
   if (authUser.role !== "parent") redirect("/dashboard");
 
-  const { data: userData } = await supabaseAdmin
-    .from("users")
-    .select("first_name, role, id, avatar, equipped_border, name_color")
-    .eq("id", authUser.id)
-    .maybeSingle();
+  const [{ data: userData }, children, off] = await Promise.all([
+    supabaseAdmin.from("users").select("first_name, role, id, avatar, equipped_border, name_color").eq("id", authUser.id).maybeSingle(),
+    loadFamily(authUser.id),
+    getDisabledFeatures(),
+  ]);
   if (!userData) redirect("/dashboard");
-
-  const children = await loadFamily(userData.id);
-  const off = await getDisabledFeatures();
   const on = (key: string) => !off.has(key);
 
   const activeToday = children.filter((c) => c.summary.today > 0).length;

@@ -38,42 +38,54 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
   const [tickets, setTickets] = useState<Ticket[]>(initialTickets);
   const [openTicketIds, setOpenTicketIds] = useState<Set<number>>(new Set());
   const [replyText, setReplyText] = useState<Record<number, string>>({});
-  const [sending, setSending] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const [showForm, setShowForm] = useState(false);
   const [newForm, setNewForm] = useState({ subject: "", message: "" });
-  const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const showError = (text: string) => {
+    setToast(`Erreur : ${text || "Envoi impossible"}`);
+    setTimeout(() => setToast(null), 4000);
+  };
 
   const submitNewTicket = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    const { data: { session } } = await supabase.auth.getSession();
-    const user = session?.user;
-    if (!session || !user) { setSubmitting(false); return; }
-    const profile = await getMyProfile<{ first_name?: string; last_name?: string; email?: string }>();
-    const res = await fetch("/api/support", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-      body: JSON.stringify({
-        userEmail: profile?.email || user.email,
-        userName: `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim(),
-        subject: newForm.subject,
-        message: newForm.message,
-      }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setToast("Ticket envoyé. Un admin vous répondra bientôt.");
-      setShowForm(false);
-      setNewForm({ subject: "", message: "" });
-      setTickets((list) => [{ ...data, replies: [] }, ...list]);
-    } else {
-      setToast(`Erreur : ${data.error || "Envoi impossible"}`);
-    }
-    setSubmitting(false);
+    // Affiché tout de suite (identifiant provisoire négatif) ; retiré et rendu au formulaire si le serveur refuse.
+    const form = newForm;
+    const now = new Date().toISOString();
+    const tempId = -Date.now();
+    setTickets((list) => [{ id: tempId, ...form, status: "En attente", created_at: now, updated_at: now, replies: [] }, ...list]);
+    setShowForm(false);
+    setNewForm({ subject: "", message: "" });
+    setToast("Ticket envoyé. Un admin vous répondra bientôt.");
     setTimeout(() => setToast(null), 4000);
+    const fail = (text: string) => {
+      setTickets((list) => list.filter((t) => t.id !== tempId));
+      setNewForm(form);
+      setShowForm(true);
+      showError(text);
+    };
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
+      if (!session || !user) return fail("Session expirée");
+      const profile = await getMyProfile<{ first_name?: string; last_name?: string; email?: string }>();
+      const res = await fetch("/api/support", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({
+          userEmail: profile?.email || user.email,
+          userName: `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim(),
+          ...form,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return fail(data.error);
+      setTickets((list) => list.map((t) => (t.id === tempId ? { ...data, replies: [] } : t)));
+    } catch {
+      fail("Erreur réseau");
+    }
   };
 
   const toggleTicket = (id: number) => {
@@ -87,26 +99,32 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
 
   const handleReply = async (ticketId: number) => {
     const msg = replyText[ticketId]?.trim();
-    if (!msg) return;
-    setSending(ticketId);
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { setSending(null); return; }
-    const res = await fetch("/api/parent/support/reply", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-      body: JSON.stringify({ ticketId, message: msg }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) {
-      setReplyText((prev) => ({ ...prev, [ticketId]: "" }));
-      setTickets((list) => list.map((t) => t.id === ticketId
-        ? { ...t, status: "En attente", updated_at: data.reply.replied_at, replies: [...(t.replies || []), data.reply] }
-        : t));
-    } else {
-      setToast(`Erreur : ${data.error || "Envoi impossible"}`);
-      setTimeout(() => setToast(null), 4000);
+    const ticket = tickets.find((t) => t.id === ticketId);
+    if (!msg || !ticket || ticketId < 0) return;
+    const now = new Date().toISOString();
+    const temp: Reply = { id: -Date.now(), reply_message: msg, is_admin: false, author_name: null, replied_at: now };
+    const patchTicket = (fn: (t: Ticket) => Ticket) => setTickets((list) => list.map((t) => (t.id === ticketId ? fn(t) : t)));
+    patchTicket((t) => ({ ...t, status: "En attente", updated_at: now, replies: [...(t.replies || []), temp] }));
+    setReplyText((prev) => ({ ...prev, [ticketId]: "" }));
+    const fail = (text: string) => {
+      patchTicket((t) => ({ ...t, status: ticket.status, updated_at: ticket.updated_at, replies: t.replies.filter((r) => r.id !== temp.id) }));
+      setReplyText((prev) => ({ ...prev, [ticketId]: msg }));
+      showError(text);
+    };
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return fail("Session expirée");
+      const res = await fetch("/api/parent/support/reply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ ticketId, message: msg }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return fail(data.error);
+      patchTicket((t) => ({ ...t, replies: t.replies.map((r) => (r.id === temp.id ? data.reply : r)) }));
+    } catch {
+      fail("Erreur réseau");
     }
-    setSending(null);
   };
 
   const statusColor = (s: string) => {
@@ -146,13 +164,8 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <GlassButton onClick={() => setShowForm(false)} variant="ghost" size="sm">Annuler</GlassButton>
-              <GlassButton
-                type="submit"
-                variant="navy"
-                size="sm"
-                disabled={submitting}
-              >
-                {submitting ? "Envoi..." : <><Send size={14} /> Envoyer</>}
+              <GlassButton type="submit" variant="navy" size="sm">
+                <Send size={14} /> Envoyer
               </GlassButton>
             </div>
           </form>
@@ -237,8 +250,7 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
                           <GlassIconButton
                             icon={Send}
                             onClick={() => handleReply(ticket.id)}
-                            disabled={!replyText[ticket.id]?.trim()}
-                            loading={sending === ticket.id}
+                            disabled={ticket.id < 0 || !replyText[ticket.id]?.trim()}
                             color="navy"
                             aria-label="Envoyer la réponse"
                           />

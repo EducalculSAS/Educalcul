@@ -58,11 +58,19 @@ export default async function QuizDetailPage({
   const authUser = await getServerUser();
   if (!authUser) redirect("/auth/connexion");
 
-  const { data: quizData, error } = await supabaseAdmin
-    .from("quizzes")
-    .select(`*, courses (title), quiz_folders (name, color)`)
-    .eq("id", quizId)
-    .maybeSingle();
+  const [{ data: quizData, error }, { data: attemptRow }] = await Promise.all([
+    supabaseAdmin
+      .from("quizzes")
+      .select(`*, courses (title), quiz_folders (name, color)`)
+      .eq("id", quizId)
+      .maybeSingle(),
+    supabaseAdmin
+      .from("user_quiz_attempts")
+      .select("status, attempts_history")
+      .eq("user_id", authUser.id)
+      .eq("quiz_id", quizId)
+      .maybeSingle(),
+  ]);
 
   const quiz = error || !quizData ? null : stripAnswers(quizData);
 
@@ -70,24 +78,20 @@ export default async function QuizDetailPage({
   // src/app/child/exercises/[id]/page.tsx et contexte du plan).
   // Un brouillon n'existe pas pour un élève : le catalogue ne le montre pas, et l'adresse directe non plus.
   if (quiz && authUser.role !== "admin" && quiz.status !== "published") redirect("/child/quiz");
-  // Un élève n'ouvre par adresse directe que le contenu de ses niveaux (comme le catalogue).
-  if (quiz && !(await childMayOpen(authUser, { kind: "quiz", id: quizId, level: quiz.level, folder_id: quiz.folder_id }, "quiz_folders"))) redirect("/child/quiz");
-  // Formule gratuite : un quiz d'un cours verrouillé, ou sans cours, est verrouillé.
-  if (quiz && !(await mayOpenCourse(authUser, quiz.course_id))) redirect("/child/quiz");
+  // Trois contrôles indépendants, lancés ensemble : niveau de l'élève (comme le catalogue), formule gratuite
+  // (cours verrouillé ou contenu sans cours) et difficulté. Rien n'est affiché avant leurs réponses.
   if (quiz) {
-    const { allowed } = await checkDifficultyAccess(authUser.authId, quiz.difficulty_level);
-    if (!allowed) redirect("/child/quiz");
+    const [levelOk, planOk, { allowed }] = await Promise.all([
+      childMayOpen(authUser, { kind: "quiz", id: quizId, level: quiz.level, folder_id: quiz.folder_id }, "quiz_folders"),
+      mayOpenCourse(authUser, quiz.course_id),
+      checkDifficultyAccess(authUser.authId, quiz.difficulty_level),
+    ]);
+    if (!levelOk || !planOk || !allowed) redirect("/child/quiz");
   }
 
   let attemptsHistory: AttemptSummary[] = [];
   let alreadyCompleted = false;
   if (quiz) {
-    const { data: attemptRow } = await supabaseAdmin
-      .from("user_quiz_attempts")
-      .select("status, attempts_history")
-      .eq("user_id", authUser.id)
-      .eq("quiz_id", quizId)
-      .maybeSingle();
     attemptsHistory = parseList(attemptSummarySchema, attemptRow?.attempts_history, "attempts_history");
     alreadyCompleted = attemptRow?.status === "completed";
   }

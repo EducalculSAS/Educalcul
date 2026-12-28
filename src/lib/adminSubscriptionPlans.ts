@@ -26,13 +26,11 @@ export async function fetchAdminSubscriptionPlans() {
 
   const authIds = [...new Set(subs.map((s) => s.user_id).filter(Boolean))];
   const users = new Map<string, SubUser>();
-  for (let i = 0; i < authIds.length; i += 300) {
-    const { data } = await supabaseAdmin
-      .from("users")
-      .select("auth_id, first_name, last_name, email, avatar")
-      .in("auth_id", authIds.slice(i, i + 300));
-    (data ?? []).forEach((u) => users.set(u.auth_id, u));
-  }
+  const chunks = Array.from({ length: Math.ceil(authIds.length / 300) }, (_, i) => authIds.slice(i * 300, (i + 1) * 300));
+  const results = await Promise.all(
+    chunks.map((ids) => supabaseAdmin.from("users").select("auth_id, first_name, last_name, email, avatar").in("auth_id", ids)),
+  );
+  for (const { data } of results) (data ?? []).forEach((u) => users.set(u.auth_id, u));
 
   return (plans || []).map((plan) => {
     const subscribers = subs

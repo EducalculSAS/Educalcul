@@ -69,14 +69,13 @@ function HowToGet({ card, onClose }: { card: CosmeticCard; onClose: () => void }
   );
 }
 
-function Card({ card, kind, equipped, busy, avatar, firstName, onPick }: {
-  card: CosmeticCard; kind: Kind; equipped: boolean; busy: boolean; avatar?: string; firstName: string; onPick: () => void;
+function Card({ card, kind, equipped, avatar, firstName, onPick }: {
+  card: CosmeticCard; kind: Kind; equipped: boolean; avatar?: string; firstName: string; onPick: () => void;
 }) {
   const status = statusOf(card, equipped);
   return (
     <GlassChoice
       onClick={onPick}
-      disabled={busy}
       aria-label={`${card.unlocked ? "Équiper" : "Comment obtenir"} : ${card.label}`}
       aria-pressed={equipped} tone={equipped ? "soft" : "idle"} shape="tile" className="cosmetic-card h-full w-full flex flex-col items-center justify-between gap-2 px-3 py-4 text-center">
       <span className={`flex items-center justify-center h-[92px] ${card.unlocked ? "" : "opacity-55"}`}>
@@ -100,7 +99,7 @@ function Card({ card, kind, equipped, busy, avatar, firstName, onPick }: {
 }
 
 export default function CosmeticsShowcase({
-  borders, colors, avatar, firstName, equippedBorder, equippedColor, busy, onEquip, isAdmin = false,
+  borders, colors, avatar, firstName, equippedBorder, equippedColor, onEquip, isAdmin = false,
 }: {
   borders: CosmeticCard[];
   colors: CosmeticCard[];
@@ -108,7 +107,6 @@ export default function CosmeticsShowcase({
   firstName: string;
   equippedBorder: string;
   equippedColor: string;
-  busy: boolean;
   onEquip: (border?: string, color?: string) => void;
   isAdmin?: boolean;
 }) {
@@ -194,7 +192,7 @@ export default function CosmeticsShowcase({
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {shown.map((c) => (
             <li key={c.key}>
-              <Card card={c} kind={kind} equipped={equippedKey === c.key} busy={busy} avatar={avatar} firstName={firstName} onPick={() => pick(c)} />
+              <Card card={c} kind={kind} equipped={equippedKey === c.key} avatar={avatar} firstName={firstName} onPick={() => pick(c)} />
             </li>
           ))}
         </ul>

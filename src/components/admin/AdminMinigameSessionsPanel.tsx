@@ -1,7 +1,8 @@
 "use client";
 
 import { getLevelLabel } from "@/lib/constants";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useToast } from "@/components/Toast";
 import { Trash2, Sigma, Calculator, Clock, PuzzleIcon, TrendingUp, Languages } from "lucide-react";
 import { authHeaders } from "@/lib/authHeaders";
 import LoaderDots from "@/components/LoaderDots";
@@ -44,58 +45,56 @@ function formatDuration(seconds: number | null) {
 
 type SessionGameType = "mathador" | "calcul_mental" | "enigmes" | "suites" | "langues";
 
+const GAME_TYPES: SessionGameType[] = ["mathador", "calcul_mental", "enigmes", "suites", "langues"];
+type GameList = { sessions: Session[]; total: number };
+
 export default function AdminMinigameSessionsPanel() {
+  const toast = useToast();
   const [gameType, setGameType] = useState<SessionGameType>("mathador");
-  const [sessions, setSessions] = useState<Session[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [offset, setOffset] = useState(0);
+  // Une liste par jeu : changer d'onglet est immédiat et une réponse tardive ne peut écrire que dans son propre jeu.
+  const [lists, setLists] = useState<Partial<Record<SessionGameType, GameList>>>({});
+  const [loadingMore, setLoadingMore] = useState(false);
+  const list = lists[gameType];
+  const sessions = list?.sessions ?? [];
+  const total = list?.total ?? 0;
+  const loading = !list || loadingMore;
 
-  // Basculer d'onglet (mathador <-> calcul_mental) ou paginer relance un fetch
-  // avant que le précédent ait fini — sans garde, une réponse plus lente pour
-  // un appel plus ancien peut arriver APRÈS celle du dernier appel et écraser
-  // l'état avec des données obsolètes/mal étiquetées. Un compteur strictement
-  // croissant est plus robuste qu'une comparaison de gameType : IMMUNE à tout
-  // recoupement, même entre deux appels pour le même gameType (double-clic,
-  // pagination qui chevauche un changement d'onglet, etc.) — seule la toute
-  // dernière requête émise a le droit d'écrire dans l'état.
-  const requestIdRef = useRef(0);
-
-  const load = async (nextOffset: number, replace: boolean) => {
-    const myRequestId = ++requestIdRef.current;
-    const requestedGameType = gameType;
-    setLoading(true);
-    // Sur un changement d'onglet (replace=true), on vide IMMÉDIATEMENT les
-    // lignes précédentes avant même de partir chercher les nouvelles : sinon
-    // les anciennes lignes (ex. Mathador) restent affichées pendant tout le
-    // temps de la requête, juste reformatées avec les colonnes du nouvel
-    // onglet (ex. "? questions" au lieu de "12 · 4 · 3 → 40") puisque cette
-    // mise en forme lit le `gameType` courant — d'où le flash de données
-    // mal étiquetées avant que la vraie réponse (vide ou non) n'arrive.
-    if (replace) setSessions([]);
+  const load = async (game: SessionGameType, offset: number) => {
     const headers = await authHeaders();
-    const res = await fetch(`/api/admin/minigames/sessions?gameType=${requestedGameType}&offset=${nextOffset}`, { headers, cache: "no-store" });
-    if (myRequestId !== requestIdRef.current) return; // réponse obsolète, ignorée
-    if (res.ok) {
-      const data = await res.json();
-      setSessions((prev) => (replace ? data.sessions : [...prev, ...data.sessions]));
-      setTotal(data.total);
-      setOffset(nextOffset);
-    }
-    setLoading(false);
+    const res = await fetch(`/api/admin/minigames/sessions?gameType=${game}&offset=${offset}`, { headers, cache: "no-store" }).catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    setLists((prev) => {
+      const old = prev[game]?.sessions ?? [];
+      if (!data) return prev[game] ? prev : { ...prev, [game]: { sessions: [], total: 0 } };
+      return { ...prev, [game]: { sessions: offset ? [...old, ...data.sessions] : data.sessions, total: data.total } };
+    });
   };
 
+  // Les autres jeux sont chargés d'avance.
   useEffect(() => {
-    load(0, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gameType]);
+    GAME_TYPES.forEach((g) => load(g, 0));
+  }, []);
+
+  const changeGame = (game: SessionGameType) => {
+    setGameType(game);
+    void load(game, 0);
+  };
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    await load(gameType, sessions.length);
+    setLoadingMore(false);
+  };
 
   const remove = async (id: string) => {
+    const game = gameType;
+    const previous = lists[game];
+    setLists((prev) => ({ ...prev, [game]: { sessions: sessions.filter((s) => s.id !== id), total: total - 1 } }));
     const headers = await authHeaders();
-    const res = await fetch(`/api/admin/minigames/sessions/${id}`, { method: "DELETE", headers });
-    if (res.ok) {
-      setSessions((prev) => prev.filter((s) => s.id !== id));
-      setTotal((t) => t - 1);
+    const res = await fetch(`/api/admin/minigames/sessions/${id}`, { method: "DELETE", headers }).catch(() => null);
+    if (!res?.ok) {
+      setLists((prev) => ({ ...prev, [game]: previous }));
+      toast.error("Suppression impossible.");
     }
   };
 
@@ -112,7 +111,7 @@ export default function AdminMinigameSessionsPanel() {
             { id: "langues", label: <span className="flex items-center gap-1.5"><Languages className="w-3.5 h-3.5" /> Langues</span> },
           ]}
           value={gameType}
-          onChange={(v) => setGameType(v as SessionGameType)}
+          onChange={(v) => changeGame(v as SessionGameType)}
         />
         <span className="text-xs text-gray-400">{total} partie(s)</span>
       </div>
@@ -173,7 +172,7 @@ export default function AdminMinigameSessionsPanel() {
 
       {!loading && sessions.length < total && (
         <div className="px-4 py-3 border-t border-gray-100 flex justify-center">
-          <GlassButton size="sm" variant="ghost" onClick={() => load(offset + sessions.length, false)}>
+          <GlassButton size="sm" variant="ghost" onClick={loadMore}>
             Charger plus
           </GlassButton>
         </div>

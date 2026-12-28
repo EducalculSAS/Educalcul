@@ -29,11 +29,12 @@ export default async function ExamensPage() {
   const today = parisDay();
   const info = examInfo(child?.grade_level, today);
   const examDate = prefs.examDate && prefs.examDate >= today ? prefs.examDate : null;
-  const plan = examDate ? await buildExamPlan({ id: user.id, gradeLevel: child?.grade_level ?? null, placementScore: child?.onboarding_quiz_score ?? null }, examDate, today, open) : null;
-
-  const { data: practice } = !open && child?.grade_level
-    ? await supabaseAdmin.from("exercises").select("id, title").eq("status", "published").eq("level", child.grade_level).eq("category", "examen").limit(12)
-    : { data: [] as { id: string; title: string }[] };
+  const [plan, { data: practice }] = await Promise.all([
+    examDate ? buildExamPlan({ id: user.id, gradeLevel: child?.grade_level ?? null, placementScore: child?.onboarding_quiz_score ?? null }, examDate, today, open) : null,
+    !open && child?.grade_level
+      ? supabaseAdmin.from("exercises").select("id, title").eq("status", "published").eq("level", child.grade_level).eq("category", "examen").limit(12)
+      : { data: [] as { id: string; title: string }[] },
+  ]);
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)] pb-12">

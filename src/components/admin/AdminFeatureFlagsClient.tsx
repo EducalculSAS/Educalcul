@@ -46,7 +46,14 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
   const [messages, setMessages] = useState<Record<string, string>>(() =>
     Object.fromEntries(initialStates.map((s) => [s.key, s.message ?? ""])),
   );
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
+  const markBusy = (key: string, on: boolean) =>
+    setBusy((b) => {
+      const next = new Set(b);
+      if (on) next.add(key);
+      else next.delete(key);
+      return next;
+    });
   const [query, setQuery] = useState("");
 
   const isOn = (key: string) => states[key]?.enabled !== false;
@@ -55,7 +62,7 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
 
   const save = async (key: string, enabled: boolean, message = messages[key] ?? "") => {
     const previous = states[key];
-    setBusy(key);
+    markBusy(key, true);
     setStates((s) => ({ ...s, [key]: { key, enabled, message: message || null, updated_at: new Date().toISOString() } }));
     try {
       const res = await fetch("/api/admin/feature-flags", {
@@ -78,7 +85,7 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
       toast.error((e as Error).message);
       return false;
     } finally {
-      setBusy(null);
+      markBusy(key, false);
     }
   };
 
@@ -104,7 +111,9 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
       title: "Tout réactiver ?", confirmLabel: "Tout réactiver", danger: false,
     });
     if (!ok) return;
-    setBusy("*");
+    const previous = states;
+    markBusy("*", true);
+    setStates((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, { ...v, enabled: true }])));
     try {
       const res = await fetch("/api/admin/feature-flags", {
         method: "PUT",
@@ -112,13 +121,13 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
         body: JSON.stringify({ action: "enable_all" }),
       });
       if (!res.ok) throw new Error((await res.json()).error || "Échec");
-      setStates((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, { ...v, enabled: true }])));
       toast.success("Tout est réactivé.");
       router.refresh();
     } catch (e) {
+      setStates(previous);
       toast.error((e as Error).message);
     } finally {
-      setBusy(null);
+      markBusy("*", false);
     }
   };
 
@@ -160,7 +169,7 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
               <GlassSwitch
                 tone="danger"
                 checked={maintenanceOn}
-                disabled={busy !== null}
+                disabled={busy.has(MAINTENANCE_KEY) || busy.has("*")}
                 onChange={(active) => toggle(maintenance, !active)}
                 label="Mode maintenance"
               />
@@ -170,7 +179,7 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
               onChange={(v) => setMessages((m) => ({ ...m, [MAINTENANCE_KEY]: v }))}
               onSave={() => save(MAINTENANCE_KEY, isOn(MAINTENANCE_KEY)).then((ok) => ok && toast.success("Message enregistré."))}
               placeholder="Message affiché pendant la maintenance (facultatif), ex. « Retour prévu à 14 h »."
-              saving={busy === MAINTENANCE_KEY}
+              saving={busy.has(MAINTENANCE_KEY)}
             />
             {maintenanceOn && (
               <p className="mt-3 text-sm font-semibold text-red-700">
@@ -199,7 +208,7 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
             {disabledCount ? `${disabledCount} fonctionnalité${disabledCount > 1 ? "s" : ""} coupée${disabledCount > 1 ? "s" : ""}` : "Tout est actif"}
           </span>
           {(disabledCount > 0 || maintenanceOn) && (
-            <GlassButton variant="outline" size="sm" onClick={enableAll} disabled={busy !== null}>
+            <GlassButton variant="outline" size="sm" onClick={enableAll} disabled={busy.size > 0}>
               <RotateCcw className="w-4 h-4" /> Tout réactiver
             </GlassButton>
           )}
@@ -245,14 +254,14 @@ export default function AdminFeatureFlagsClient({ initialStates }: { initialStat
                             onChange={(v) => setMessages((m) => ({ ...m, [f.key]: v }))}
                             onSave={() => save(f.key, false).then((ok) => ok && toast.success("Message enregistré."))}
                             placeholder="Message affiché aux utilisateurs (facultatif)"
-                            saving={busy === f.key}
+                            saving={busy.has(f.key)}
                           />
                         )}
                         {states[f.key]?.updated_at && (
                           <p className="text-[11px] text-gray-400 mt-1">Modifié {relativeTime(states[f.key]!.updated_at)}</p>
                         )}
                       </div>
-                      <GlassSwitch checked={on} disabled={busy !== null} onChange={(next) => toggle(f, next)} label={f.label} />
+                      <GlassSwitch checked={on} disabled={busy.has(f.key) || busy.has("*")} onChange={(next) => toggle(f, next)} label={f.label} />
                     </div>
                   </li>
                 );

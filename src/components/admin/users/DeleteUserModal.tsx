@@ -1,32 +1,29 @@
 "use client";
 
-import { useState } from "react";
-import { Loader2, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassDialog from "@/components/ui/GlassDialog";
 import type { User } from "./types";
 
 export default function DeleteUserModal({
-  user, currentAuthId, onClose, onDeleted, onDone,
+  user, currentAuthId, onClose, onRemove, onRestore,
 }: {
   user: User;
   currentAuthId: string;
   onClose: () => void;
-  onDeleted: (id: string) => void;
-  onDone: () => void;
+  onRemove: () => void;
+  onRestore: () => void;
 }) {
-  const [submitting, setSubmitting] = useState(false);
-
+  // La ligne disparaît tout de suite ; elle revient si le serveur refuse.
   const confirm = async () => {
-    setSubmitting(true);
-    const res = await fetch(`/api/admin/users?auth_id=${user.auth_id}&userId=${currentAuthId}`, { method: "DELETE" });
-    if (res.ok) {
-      onDeleted(user.id);
-      const json = await res.json().catch(() => null);
-      if (json?.warning) alert(json.warning);
-    }
-    onDone();
+    onRemove();
     onClose();
+    const res = await fetch(`/api/admin/users?auth_id=${user.auth_id}&userId=${currentAuthId}`, { method: "DELETE" }).catch(() => null);
+    const json = await res?.json().catch(() => null);
+    if (!res?.ok) {
+      onRestore();
+      alert(json?.error || "Erreur lors de la suppression");
+    } else if (json?.warning) alert(json.warning);
   };
 
   return (
@@ -36,8 +33,8 @@ export default function DeleteUserModal({
       footer={
         <>
           <GlassButton size="sm" variant="ghost" onClick={onClose}>Annuler</GlassButton>
-          <GlassButton size="sm" variant="danger" disabled={submitting} onClick={confirm}>
-            {submitting && <Loader2 className="w-4 h-4 animate-spin" />}<Trash2 size={15} /> Supprimer définitivement
+          <GlassButton size="sm" variant="danger" onClick={confirm}>
+            <Trash2 size={15} /> Supprimer définitivement
           </GlassButton>
         </>
       }

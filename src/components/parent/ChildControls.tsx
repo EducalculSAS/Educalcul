@@ -3,7 +3,7 @@
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { copyText } from "@/lib/copyText";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, FileText, Link2, Moon, Target, Unlink } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
@@ -44,11 +44,13 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
   const [error, setError] = useState("");
   const [shareUrl, setShareUrl] = useState("");
   const [copied, setCopied] = useState(false);
+  const latest = useRef(0);
 
   const patch = async (body: Record<string, unknown>, label: string) => {
     setError("");
     // Affiché tout de suite, remis en place si le serveur refuse.
     const previous = prefs;
+    const turn = ++latest.current;
     const { liftQuietMinutes, ...changes } = body;
     setPrefs({
       ...prefs,
@@ -61,29 +63,32 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
       const res = await fetch("/api/parent/child-settings", { method: "PATCH", headers: await authHeaders(), body: JSON.stringify({ childId, ...body }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Enregistrement impossible.");
-      setPrefs(data.prefs);
+      // Une réponse en retard n'écrase pas un réglage plus récent.
+      if (turn === latest.current) setPrefs(data.prefs);
       setSaved(label);
       setTimeout(() => setSaved(""), 2000);
       router.refresh();
     } catch (e) {
-      setPrefs(previous);
+      if (turn === latest.current) setPrefs(previous);
       setError(e instanceof Error ? e.message : "Enregistrement impossible.");
     }
   };
 
   const share = async (action: "create" | "revoke") => {
     setError("");
+    const previousUrl = shareUrl;
+    if (action === "revoke") {
+      setShareUrl("");
+      setSaved("Liens révoqués");
+      setTimeout(() => setSaved(""), 2000);
+    }
     try {
       const res = await fetch("/api/parent/share-child", { method: "POST", headers: await authHeaders(), body: JSON.stringify({ childId, action }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Action impossible.");
       if (action === "create") setShareUrl(data.url);
-      else {
-        setShareUrl("");
-        setSaved("Liens révoqués");
-        setTimeout(() => setSaved(""), 2000);
-      }
     } catch (e) {
+      if (action === "revoke") { setShareUrl(previousUrl); setSaved(""); }
       setError(e instanceof Error ? e.message : "Action impossible.");
     }
   };

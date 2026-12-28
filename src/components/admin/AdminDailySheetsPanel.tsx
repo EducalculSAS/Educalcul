@@ -131,18 +131,17 @@ function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, 
 
 export default function AdminDailySheetsPanel({ gameType }: { gameType: MinigameType }) {
   const [date, setDate] = useState(todayStr());
-  const [sheets, setSheets] = useState<Sheet[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Une entrée par (jour, jeu) : un choix déjà vu s'affiche aussitôt puis est relu.
+  const [seen, setSeen] = useState<Record<string, Sheet[]>>({});
+  const key = `${date}|${gameType}`;
+  const sheets = seen[key] ?? [];
+  const loading = !seen[key];
 
-  const load = async (silent = false) => {
-    if (!silent) setLoading(true);
+  const load = async () => {
     const headers = await authHeaders();
-    const res = await fetch(`/api/admin/minigames/daily-sheets?date=${date}&gameType=${gameType}`, { headers });
-    if (res.ok) {
-      const data = await res.json();
-      setSheets(data.sheets || []);
-    }
-    setLoading(false);
+    const res = await fetch(`/api/admin/minigames/daily-sheets?date=${date}&gameType=${gameType}`, { headers }).catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    setSeen((prev) => (data ? { ...prev, [key]: data.sheets || [] } : { ...prev, [key]: prev[key] ?? [] }));
   };
 
   useEffect(() => {
@@ -180,7 +179,7 @@ export default function AdminDailySheetsPanel({ gameType }: { gameType: Minigame
             return (
               <div key={rule.code} className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-4">
                 <h3 className="font-bold text-[var(--greek-blue)] mb-3">{rule.label}</h3>
-                <TierCard gameType={gameType} answerType={config.answerType} palierCode={rule.code} freeQuestionCount={config.freeQuestionCount} sheet={sheet} date={date} onChanged={() => load(true)} />
+                <TierCard key={key} gameType={gameType} answerType={config.answerType} palierCode={rule.code} freeQuestionCount={config.freeQuestionCount} sheet={sheet} date={date} onChanged={load} />
               </div>
             );
           })}

@@ -2,19 +2,18 @@
 
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import GlassChoice from "@/components/ui/GlassChoice";
-import { CheckMarkIcon } from "@/components/ui/CheckMark";
-import Emblem3D from "@/components/Emblem3D";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Eye, Heart, Lock, Megaphone, MessageCircle, Pin, Plus, Search, Settings2, Sparkles } from "lucide-react";
+import { Megaphone, Plus, Search, Settings2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
-import { relativeTime } from "@/lib/relativeTime";
 import {
-  AUDIENCE_LABELS, type ForumCategory, type ForumFilter, type ForumPostSummary, type ForumRole, type ForumSort,
+  AUDIENCE_LABELS, type ForumCategory, type ForumFilter, type ForumRole, type ForumSort, type ForumThread,
 } from "@/lib/forumTypes";
 import { forumApi } from "./forumApi";
-import { AuthorLine, CategoryPill } from "./ForumBits";
+import { useToast } from "@/components/Toast";
+import { useForumList } from "./useForumList";
+import { EmptyState, TopicCard } from "./TopicCard";
 import ForumThreadView from "./ForumThreadView";
 import NewTopicDialog from "./NewTopicDialog";
 import CategoryManager from "./CategoryManager";
@@ -65,64 +64,28 @@ export default function ForumApp({ role }: { role: ForumRole }) {
       ["view", "postId", "categoryId", "categoryName"].forEach((k) => next.delete(k));
       Object.entries(patch).forEach(([k, v]) => (v === null || v === "" ? next.delete(k) : next.set(k, String(v))));
       const url = next.toString() ? `${pathname}?${next}` : pathname;
-      if (replace) router.replace(url, { scroll: false });
-      else router.push(url, { scroll: false });
+      // Historique du navigateur : Next suit l'adresse sans redemander la page au serveur.
+      if (replace) window.history.replaceState(null, "", url);
+      else window.history.pushState(null, "", url);
     },
-    [pathname, router, sp],
+    [pathname, sp],
   );
 
+  const toast = useToast();
   const [categories, setCategories] = useState<ForumCategory[]>([]);
-  const [items, setItems] = useState<ForumPostSummary[]>([]);
-  const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState(q);
   const [composerOpen, setComposerOpen] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false);
-  const requestRef = useRef(0);
-  const shownListRef = useRef("");
+  // Sujets déjà ouverts : réaffichés tout de suite, puis relus.
+  const [threadCache] = useState(() => new Map<number, ForumThread>());
 
   const loadCategories = useCallback(() => {
     forumApi.categories().then(setCategories).catch(() => {});
   }, []);
   useEffect(loadCategories, [loadCategories]);
 
-  // Liste : rechargée à chaque changement de catégorie / recherche / filtre /
-  // tri. Un compteur de requête ignore les réponses arrivées dans le désordre.
-  const loadList = useCallback(() => {
-    const req = ++requestRef.current;
-    // Même vue qu'à l'écran (retour d'un sujet, catégorie modifiée) : mise à jour sans squelette.
-    const key = JSON.stringify([categoryId, q, filter, sort]);
-    setLoading(shownListRef.current !== key);
-    setError(null);
-    forumApi
-      .list({ category: categoryId, q, filter, sort })
-      .then((r) => {
-        if (req !== requestRef.current) return;
-        shownListRef.current = key;
-        setItems(r.items);
-        setHasMore(r.hasMore);
-      })
-      .catch((e) => req === requestRef.current && setError(e.message))
-      .finally(() => req === requestRef.current && setLoading(false));
-  }, [categoryId, q, filter, sort]);
-  useEffect(() => {
-    if (!threadId) loadList();
-  }, [loadList, threadId]);
-
-  const loadMore = async () => {
-    setLoadingMore(true);
-    try {
-      const r = await forumApi.list({ category: categoryId, q, filter, sort, offset: items.length });
-      setItems((prev) => [...prev, ...r.items.filter((i) => !prev.some((p) => p.id === i.id))]);
-      setHasMore(r.hasMore);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoadingMore(false);
-    }
-  };
+  const { page, items, stale, error, loadingMore, reload, loadMore, hide, unhide } =
+    useForumList({ categoryId, q, filter, sort }, !threadId);
 
   // Recherche : appliquée 350 ms après la dernière frappe.
   useEffect(() => setSearch(q), [q]);
@@ -136,18 +99,31 @@ export default function ForumApp({ role }: { role: ForumRole }) {
   const totalPosts = useMemo(() => categories.reduce((n, c) => n + c.post_count, 0), [categories]);
   const returnTo = useMemo(() => (sp.toString() ? `${pathname}?${sp}` : pathname), [pathname, sp]);
 
+  const deletePost = (id: number) => {
+    hide(id);
+    setParams({ t: null }, { replace: true });
+    forumApi
+      .deletePost(id)
+      .then(() => {
+        threadCache.delete(id);
+        toast.success("Sujet supprimé.");
+        loadCategories();
+      })
+      .catch((e: Error) => {
+        unhide(id);
+        toast.error(e.message);
+      });
+  };
+
   if (threadId) {
     return (
       <ForumThreadView
         role={role}
         postId={threadId}
+        cache={threadCache}
         returnTo={returnTo}
         onBack={() => (window.history.length > 1 ? router.back() : setParams({ t: null }))}
-        onDeleted={() => {
-          setItems((list) => list.filter((p) => p.id !== threadId));
-          setParams({ t: null }, { replace: true });
-          loadCategories();
-        }}
+        onDelete={() => deletePost(threadId)}
       />
     );
   }
@@ -240,11 +216,11 @@ export default function ForumApp({ role }: { role: ForumRole }) {
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl px-4 py-3 text-sm flex items-center justify-between gap-3">
             {error}
-            <GlassButton variant="ghost" size="sm" onClick={loadList}>Réessayer</GlassButton>
+            <GlassButton variant="ghost" size="sm" onClick={reload}>Réessayer</GlassButton>
           </div>
         )}
 
-        {loading ? (
+        {!page ? (error ? null : (
           <div className="space-y-3" aria-busy="true" aria-label="Chargement des sujets">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] p-5 animate-pulse">
@@ -254,19 +230,19 @@ export default function ForumApp({ role }: { role: ForumRole }) {
               </div>
             ))}
           </div>
-        ) : items.length === 0 ? (
-          <EmptyState filter={filter} q={q} onCreate={() => setComposerOpen(true)} />
+        )) : items.length === 0 ? (
+          <EmptyState filter={page.filter} q={page.q} onCreate={() => setComposerOpen(true)} />
         ) : (
           <ul className="space-y-3">
             {items.map((p) => (
               <li key={p.id}>
-                <TopicCard post={p} role={role} returnTo={returnTo} showCategory={!categoryId} onOpen={() => setParams({ t: p.id })} />
+                <TopicCard post={p} role={role} returnTo={returnTo} showCategory={!page.categoryId} onOpen={() => setParams({ t: p.id })} />
               </li>
             ))}
           </ul>
         )}
 
-        {hasMore && !loading && (
+        {page?.hasMore && !stale && (
           <div className="flex justify-center pt-2">
             <GlassButton variant="outline" size="sm" onClick={loadMore} disabled={loadingMore}>
               {loadingMore ? "Chargement…" : "Voir plus de sujets"}
@@ -295,7 +271,7 @@ export default function ForumApp({ role }: { role: ForumRole }) {
           onReorder={setCategories}
           onChanged={() => {
             loadCategories();
-            loadList();
+            reload();
           }}
         />
       )}
@@ -318,91 +294,5 @@ function CategoryButton({
       {audience && <span className="text-[10px] font-semibold shrink-0 text-[var(--text-muted)]">{audience}</span>}
       <span className="text-xs tabular-nums shrink-0 text-[var(--text-muted)]">{count}</span>
     </GlassChoice>
-  );
-}
-
-function TopicCard({
-  post, role, returnTo, showCategory, onOpen,
-}: {
-  post: ForumPostSummary; role: ForumRole; returnTo: string; showCategory: boolean; onOpen: () => void;
-}) {
-  return (
-    <article
-      className={`group bg-white rounded-[20px] border shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all p-5 cursor-pointer ${
-        post.is_pinned ? "border-[var(--greek-gold)]/60" : "border-[rgba(197,161,72,0.25)]"
-      }`}
-      onClick={onOpen}
-    >
-      <div className="flex items-start justify-between gap-3 mb-2">
-        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-          {post.is_pinned && <StatusTag icon={Pin} label="Épinglé" tone="gold" />}
-          {post.solved && <StatusTag icon={CheckMarkIcon} label="Résolu" tone="green" />}
-          {post.is_locked && <StatusTag icon={Lock} label="Verrouillé" tone="gray" />}
-          {showCategory && post.category && <CategoryPill name={post.category.name} color={post.category.color} />}
-        </div>
-        <span className="text-xs text-[var(--text-muted)] shrink-0" title="Dernière activité">{relativeTime(post.last_activity_at)}</span>
-      </div>
-      <h3 className="font-bold text-[var(--greek-blue)] text-lg leading-snug mb-1 line-clamp-2 [overflow-wrap:anywhere] group-hover:underline decoration-[var(--greek-gold)] underline-offset-4">
-        <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(); }} className="text-left">
-          {post.title}
-        </button>
-      </h3>
-      {post.excerpt && <p className="text-sm text-[var(--text-muted)] line-clamp-2 mb-4 [overflow-wrap:anywhere]">{post.excerpt}</p>}
-      <div className="flex items-center justify-between gap-3 flex-wrap" onClick={(e) => e.stopPropagation()}>
-        <AuthorLine author={post.author} date={post.created_at} viewerRole={role} returnTo={returnTo} size="sm" />
-        <div className="flex items-center gap-4 text-xs text-[var(--text-muted)]">
-          <Stat icon={MessageCircle} value={post.comment_count} label="réponses" highlight={post.comment_count === 0 ? "Sans réponse" : undefined} />
-          <Stat icon={Heart} value={post.like_count} label="j'aime" />
-          <Stat icon={Eye} value={post.view_count} label="vues" />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function StatusTag({ icon: Icon, label, tone }: { icon: typeof Pin; label: string; tone: "gold" | "green" | "gray" }) {
-  const cls = {
-    gold: "bg-[rgba(197,161,72,0.15)] text-[var(--greek-bronze)]",
-    green: "bg-emerald-50 text-emerald-700",
-    gray: "bg-gray-100 text-gray-600",
-  }[tone];
-  return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${cls}`}>
-      <Icon className="w-3 h-3" aria-hidden="true" /> {label}
-    </span>
-  );
-}
-
-function Stat({ icon: Icon, value, label, highlight }: { icon: typeof Pin; value: number; label: string; highlight?: string }) {
-  if (highlight) {
-    return <span className="inline-flex items-center gap-1 font-semibold text-[var(--greek-bronze)]"><Sparkles className="w-3.5 h-3.5" /> {highlight}</span>;
-  }
-  return (
-    <span className="inline-flex items-center gap-1 tabular-nums" title={`${value} ${label}`}>
-      <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {value}
-    </span>
-  );
-}
-
-function EmptyState({ filter, q, onCreate }: { filter: ForumFilter; q: string; onCreate: () => void }) {
-  const text = q
-    ? `Aucun sujet ne correspond à « ${q} ».`
-    : filter === "following"
-      ? "Tu ne suis encore aucun sujet. Ouvre un sujet et clique sur « Suivre » pour être prévenu des réponses."
-      : filter === "mine"
-        ? "Tu n'as pas encore créé de sujet."
-        : filter === "unanswered"
-          ? "Tous les sujets ont reçu une réponse."
-          : filter === "solved"
-            ? "Aucun sujet résolu pour l'instant."
-            : "Aucun sujet ici pour l'instant. Lance la discussion.";
-  return (
-    <div className="bg-white rounded-[20px] border border-dashed border-[rgba(197,161,72,0.4)] p-10 text-center">
-      <Emblem3D kind="chat" size={72} className="mx-auto mb-3" />
-      <p className="text-[var(--text-muted)] mb-5 max-w-md mx-auto">{text}</p>
-      <GlassButton variant="navy" size="sm" onClick={onCreate}>
-        <Plus className="w-4 h-4" /> Créer un sujet
-      </GlassButton>
-    </div>
   );
 }

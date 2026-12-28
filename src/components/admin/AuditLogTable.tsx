@@ -1,7 +1,7 @@
 "use client";
 
 import type { AuditLogEntry } from "@/lib/auditLogQuery";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -61,6 +61,8 @@ export default function AuditLogTable({
   const [entries, setEntries] = useState<AuditLogEntry[]>(initialEntries);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(initialTotal);
+  const seen = useRef(new Map([[1, initialEntries]]));
+  const wanted = useRef(1);
 
   const exportCsv = async () => {
     setExporting(true);
@@ -85,15 +87,20 @@ export default function AuditLogTable({
     }
   };
 
+  // Une page déjà vue s'affiche aussitôt puis est relue ; seule la dernière demande a le droit d'écrire.
   const load = async (p: number) => {
-    setLoading(true);
+    wanted.current = p;
+    const cached = seen.current.get(p);
+    if (cached) { setEntries(cached); setPage(p); }
+    setLoading(!cached);
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    const res = await fetch(`/api/admin/audit-log?page=${p}`, {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-    });
-    const data = await res.json();
-    if (res.ok) {
+    const res = session
+      ? await fetch(`/api/admin/audit-log?page=${p}`, { headers: { Authorization: `Bearer ${session.access_token}` } }).catch(() => null)
+      : null;
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    if (data) seen.current.set(p, data.entries);
+    if (wanted.current !== p) return;
+    if (data) {
       setEntries(data.entries);
       setTotal(data.total);
       setPage(p);

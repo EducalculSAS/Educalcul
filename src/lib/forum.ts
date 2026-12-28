@@ -1,7 +1,9 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import type { AuthenticatedUser } from "@/lib/apiAuth";
-import type { ForumAudience, ForumAuthor } from "@/lib/forumTypes";
+import { COMMENT_MAX_LENGTH, type ForumAudience } from "@/lib/forumTypes";
+
+export { publicAuthor } from "@/lib/forumTypes";
 
 /**
  * Règles du forum, communes à toutes ses routes — une seule définition de
@@ -11,7 +13,7 @@ import type { ForumAudience, ForumAuthor } from "@/lib/forumTypes";
 export const TITLE_MIN = 5;
 export const TITLE_MAX = 150;
 export const CONTENT_MAX = 5000;
-export const COMMENT_MAX = 3000;
+export const COMMENT_MAX = COMMENT_MAX_LENGTH;
 export const PAGE_SIZE = 20;
 
 /** Colonnes publiques d'un auteur (vue user_public_profiles). */
@@ -28,34 +30,6 @@ export function audiencesFor(role: string): ForumAudience[] {
 
 export function canSeeAudience(role: string, audience: string | null | undefined): boolean {
   return audiencesFor(role).includes((audience || "tous") as ForumAudience);
-}
-
-/**
- * Auteur tel qu'il s'affiche à un AUTRE utilisateur. Un élève n'apparaît
- * jamais sous son nom de famille : pseudo, sinon prénom seul. Un adulte :
- * prénom + initiale.
- */
-export function publicAuthor(row: Record<string, unknown> | null | undefined): ForumAuthor | null {
-  if (!row) return null;
-  const role = String(row.role || "");
-  const first = String(row.first_name || "").trim();
-  const last = String(row.last_name || "").trim();
-  const username = String(row.child_username || "").trim();
-  const displayName =
-    role === "child"
-      ? username || first || "Élève"
-      : role === "admin"
-        ? username || "Équipe Educalcul"
-        : [first, last ? `${last[0].toUpperCase()}.` : ""].filter(Boolean).join(" ") || "Parent";
-  return {
-    id: Number(row.id),
-    displayName,
-    role: role as ForumAuthor["role"],
-    avatar: (row.avatar as string) || null,
-    equippedBorder: (row.equipped_border as string) || null,
-    nameColor: (row.name_color as string) || null,
-    featuredBadges: Array.isArray(row.featured_badges) ? (row.featured_badges as number[]) : [],
-  };
 }
 
 /** Texte saisi : on le garde tel quel (le rendu l'échappe toujours), sans

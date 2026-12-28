@@ -22,7 +22,7 @@ export default async function ChildCoursesPage() {
   if (authUser.role !== "child") redirect("/dashboard");
 
   // Niveau, dossiers et progression sont indépendants : ils partent ensemble.
-  const [{ data: userData }, allFolders, progressRows] = await Promise.all([
+  const [{ data: userData }, allFolders, progressRows, openIds] = await Promise.all([
     supabaseAdmin.from("users").select("grade_level, extra_levels").eq("id", authUser.id).maybeSingle(),
     loadPublishedFolders(
       "course_folders",
@@ -38,6 +38,8 @@ export default async function ChildCoursesPage() {
         .order("id")
         .range(from, to),
     ),
+    // Formule gratuite : cours ouverts (null sinon).
+    freeCourseIds(authUser),
   ]);
   // Classe principale + niveaux en plus (maths expertes, niveau attribué par l'admin).
   const scope = resolveLevelScope(allFolders, visibleLevels(userData?.grade_level, userData?.extra_levels));
@@ -54,7 +56,6 @@ export default async function ChildCoursesPage() {
   );
 
   // Formule gratuite : les cours hors du premier chapitre sont listés, mais marqués verrouillés (leur page refuse de s'ouvrir).
-  const openIds = await freeCourseIds(authUser);
   const lockedCourseIds = openIds ? allCourses.filter((c) => !openIds.has(String(c.id))).map((c) => String(c.id)) : [];
 
   // Progression indexée une fois (Map) au lieu d'un .find() par cours.

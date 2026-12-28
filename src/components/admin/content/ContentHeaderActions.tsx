@@ -1,4 +1,4 @@
-import { FilePlus, FolderPlus, Plus, Upload } from "lucide-react";
+import { Camera, FilePlus, FolderPlus, Plus, Upload } from "lucide-react";
 import TrashButton from "@/components/admin/TrashButton";
 import GlassMenu from "@/components/ui/GlassMenu";
 import type { TrashArea } from "@/lib/trash";
@@ -10,6 +10,7 @@ export default function ContentHeaderActions({
   onNewItem,
   onNewFolder,
   onImport,
+  onPhoto,
   onRestored,
 }: {
   area: TrashArea;
@@ -18,6 +19,8 @@ export default function ContentHeaderActions({
   onNewItem: () => void;
   onNewFolder: () => void;
   onImport: () => void;
+  /** Exercices seulement : créer depuis une photo. */
+  onPhoto?: () => void;
   onRestored: () => void;
 }) {
   return (
@@ -28,6 +31,7 @@ export default function ContentHeaderActions({
         button={{ icon: Plus, text: "Nouveau" }}
         items={[
           { label: itemLabel, icon: FilePlus, onSelect: onNewItem },
+          ...(onPhoto ? [{ label: "Exercice depuis une photo", icon: Camera, onSelect: onPhoto }] : []),
           { label: "Dossier", icon: FolderPlus, onSelect: onNewFolder },
           { label: "Importer un fichier JSON", icon: Upload, onSelect: onImport },
         ]}

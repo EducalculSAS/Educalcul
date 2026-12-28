@@ -11,21 +11,16 @@ import { syncPlanToStripe, removePlanFromStripe } from "@/lib/stripeCatalog";
 // the public signup page only needs the plan fields themselves.
 export async function GET(req: Request) {
   try {
+    if (await requireSuperAdmin(req)) return NextResponse.json(await fetchAdminSubscriptionPlans());
+
     const { data: plans, error } = await supabaseAdmin
       .from("subscription_plans")
       .select("*")
       .order("sort_order", { ascending: true }).order("id", { ascending: true });
 
     if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
-
-    const admin = await requireSuperAdmin(req);
-    if (!admin) {
-      // Un plan masqué (is_active=false) ne doit pas fuiter vers le public.
-      return NextResponse.json((plans || []).filter((p) => p.is_active !== false));
-    }
-
-    const plansWithCount = await fetchAdminSubscriptionPlans();
-    return NextResponse.json(plansWithCount);
+    // Un plan masqué (is_active=false) ne doit pas fuiter vers le public.
+    return NextResponse.json((plans || []).filter((p) => p.is_active !== false));
   } catch (err: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(err)) }, { status: 500 });
   }
@@ -133,7 +128,7 @@ export async function DELETE(req: Request) {
 
     const { count } = await supabaseAdmin
       .from("subscriptions")
-      .select("*", { count: "exact", head: true })
+      .select("id", { count: "exact", head: true })
       .eq("plan_id", id)
       .eq("status", "active");
 

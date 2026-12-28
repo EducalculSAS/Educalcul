@@ -4,15 +4,17 @@ import Emblem3D from "@/components/Emblem3D";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import GlassIconButton from "@/components/ui/GlassIconButton";
-import { useToast } from "@/components/Toast";
-import { useConfirm } from "@/components/ConfirmDialog";
 import { getEventTypeMeta } from "@/lib/calendarEventTypes";
 import {
   type CalendarEventItem, DAYS_SHORT, MONTHS, addDaysIso, fromIso, groupByDay, monthCells, relativeDay, toIso, longDate, todayIso,
 } from "./calendarUtils";
 import DayPanel from "./DayPanel";
+import { useEventActions } from "./useEventActions";
 import EventEditor, { type EventDraft } from "./EventEditor";
 import GlassButton from "@/components/ui/GlassButton";
+
+/** Dernière lecture par calendrier : affichée tout de suite au retour sur le tableau de bord. */
+const seen = new Map<number, { events: CalendarEventItem[]; globalEvents: CalendarEventItem[] }>();
 
 /**
  * Mini-calendrier des tableaux de bord : le mois en pastilles et les trois
@@ -28,36 +30,31 @@ export default function MiniCalendarWidget({
   title?: string;
   fullCalendarHref: string;
 }) {
-  const toast = useToast();
-  const confirm = useConfirm();
-  const [events, setEvents] = useState<CalendarEventItem[]>([]);
-  const [globalEvents, setGlobalEvents] = useState<CalendarEventItem[]>([]);
+  const [events, setEvents] = useState<CalendarEventItem[]>(() => seen.get(ownerId)?.events ?? []);
+  const [globalEvents, setGlobalEvents] = useState<CalendarEventItem[]>(() => seen.get(ownerId)?.globalEvents ?? []);
   const [cursor, setCursor] = useState(todayIso());
   const [dayOpen, setDayOpen] = useState<string | null>(null);
   const [editor, setEditor] = useState<{ event: CalendarEventItem | null; date: string } | null>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/calendar/events?ownerId=${ownerId}`);
-    if (!res.ok) return;
-    const d = await res.json();
-    setEvents(d.events ?? []);
-    setGlobalEvents((d.globalEvents ?? []).map((g: CalendarEventItem) => ({ ...g, id: `global-${g.id}`, isVirtual: true })));
+    const d = await fetch(`/api/calendar/events?ownerId=${ownerId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    if (!d) return;
+    const next = {
+      events: (d.events ?? []) as CalendarEventItem[],
+      globalEvents: (d.globalEvents ?? []).map((g: CalendarEventItem) => ({ ...g, id: `global-${g.id}`, isVirtual: true })),
+    };
+    seen.set(ownerId, next);
+    setEvents(next.events);
+    setGlobalEvents(next.globalEvents);
   }, [ownerId]);
 
   useEffect(() => {
-    let alive = true;
-    fetch(`/api/calendar/events?ownerId=${ownerId}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!alive || !d) return;
-        setEvents(d.events ?? []);
-        setGlobalEvents((d.globalEvents ?? []).map((g: CalendarEventItem) => ({ ...g, id: `global-${g.id}`, isVirtual: true })));
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [ownerId]);
+    void load();
+  }, [load]);
+
+  const { save, remove, toggleDone } = useEventActions(setEvents, load);
 
   const byDay = useMemo(() => groupByDay([...events, ...globalEvents]), [events, globalEvents]);
   const today = todayIso();
@@ -73,45 +70,11 @@ export default function MiniCalendarWidget({
     setCursor(toIso(nd.getFullYear(), nd.getMonth(), 1));
   };
 
-  const save = async (draft: EventDraft) => {
-    const editing = editor?.event;
-    const res = await fetch(editing ? `/api/calendar/events/${editing.id}` : "/api/calendar/events", {
-      method: editing ? "PATCH" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...draft, ownerId }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      toast.error(data.error || "Enregistrement impossible");
-      return false;
-    }
-    toast.success(editing ? "Événement modifié." : "Événement ajouté.");
+  const saveEvent = async (draft: EventDraft) => {
+    const editing = editor?.event ?? null;
     setEditor(null);
-    const saved: CalendarEventItem[] = (data.events ?? [data.event]).filter(Boolean);
-    setEvents((l) => [...l.filter((e) => !saved.some((x) => x.id === e.id)), ...saved]);
-    void load();
+    void save(editing, draft, ownerId);
     return true;
-  };
-
-  const remove = async (ev: CalendarEventItem) => {
-    if (!(await confirm(`« ${ev.title} » sera supprimé.`, { title: "Supprimer l'événement ?", confirmLabel: "Supprimer" }))) return;
-    setEvents((l) => l.filter((e) => e.id !== ev.id));
-    const res = await fetch(`/api/calendar/events/${ev.id}`, { method: "DELETE" });
-    if (!res.ok) {
-      setEvents((l) => [...l, ev]);
-      toast.error((await res.json().catch(() => ({}))).error || "Suppression impossible");
-    }
-  };
-
-  const toggleDone = async (ev: CalendarEventItem) => {
-    const completed = !ev.completed_at;
-    setEvents((l) => l.map((e) => (e.id === ev.id ? { ...e, completed_at: completed ? new Date().toISOString() : null } : e)));
-    const res = await fetch(`/api/calendar/events/${ev.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ completed }),
-    });
-    if (!res.ok) load();
   };
 
   return (
@@ -185,7 +148,7 @@ export default function MiniCalendarWidget({
           isParent={isParent}
           defaultOwnerId={ownerId}
           onClose={() => setEditor(null)}
-          onSave={save}
+          onSave={saveEvent}
         />
       )}
     </div>

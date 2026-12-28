@@ -10,7 +10,7 @@ import { getUserFeatures } from "@/lib/checkSubscription";
 import ChildReportTabs from "@/components/parent/ChildReportTabs";
 import GlassButton from "@/components/ui/GlassButton";
 import ChildControls from "@/components/parent/ChildControls";
-import { getChildPrefs, studentSummary } from "@/lib/studentStats";
+import { getChildPrefs, loadActivity, summarize } from "@/lib/studentStats";
 
 interface ActivityItem {
   id: string;
@@ -36,24 +36,28 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
   if (authUser.role !== "parent") redirect("/dashboard");
 
   // Même règle que le contrôle serveur de /api/parent/child-analysis : la formule doit inclure les rapports détaillés.
-  const hasSub = !!(await getUserFeatures(authUser.authId, { id: authUser.id, role: "parent", parent_id: null })).detailed_reports;
+  const [features, { data: child }] = await Promise.all([
+    getUserFeatures(authUser.authId, { id: authUser.id, role: "parent", parent_id: null }),
+    supabaseAdmin
+      .from("users")
+      .select("id, first_name, last_name, grade_level, child_username, avatar, equipped_border, parent_id")
+      .eq("id", childId)
+      .maybeSingle(),
+  ]);
+  const hasSub = !!features.detailed_reports;
 
-  const { data: child } = await supabaseAdmin
-    .from("users")
-    .select("id, first_name, last_name, grade_level, child_username, avatar, equipped_border, parent_id")
-    .eq("id", childId)
-    .maybeSingle();
-
+  // La parenté est vérifiée avant de lire quoi que ce soit sur l'enfant.
   if (!child || child.parent_id !== authUser.id) redirect("/parent/children");
 
-  const [prefs, summary] = await Promise.all([getChildPrefs(Number(childId)), studentSummary(Number(childId))]);
-
-  const [{ data: quizzes }, { data: exercises }, { data: courseProgress }, { data: minigameSessions }] = await Promise.all([
+  const [prefs, activity, { data: quizzes }, { data: exercises }, { data: courseProgress }, { data: minigameSessions }] = await Promise.all([
+    getChildPrefs(Number(childId)),
+    loadActivity(Number(childId)),
     supabaseAdmin.from("user_quiz_attempts").select("id, completed_at, score, total_questions, quizzes(title)").eq("user_id", childId).order("completed_at", { ascending: false }).limit(30),
     supabaseAdmin.from("user_exercise_attempts").select("id, attempted_at, is_correct, exercises(title, difficulty_level, subject)").eq("user_id", childId).order("attempted_at", { ascending: false }).limit(30),
     supabaseAdmin.from("user_course_progress").select("id, created_at, course_id, courses(title, subject)").eq("user_id", childId).order("created_at", { ascending: false }).limit(20),
     supabaseAdmin.from("minigame_sessions").select("id, game_type, score, max_score, completed_at").eq("user_id", childId).eq("status", "completed").order("completed_at", { ascending: false }).limit(30),
   ]);
+  const summary = summarize(activity, prefs);
 
   const allActivities: ActivityItem[] = [];
   let totalScore = 0, scoreCount = 0;

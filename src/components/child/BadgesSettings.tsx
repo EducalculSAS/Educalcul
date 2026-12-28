@@ -6,8 +6,7 @@ import Emblem3D from "@/components/Emblem3D";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/Toast";
 import PageHero from "@/components/PageHero";
-import LoaderDots from "@/components/LoaderDots";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { Lock } from "lucide-react";
 import BadgeEmblem, { badgeTiers } from "@/components/BadgeEmblem";
@@ -37,12 +36,12 @@ export default function BadgesSettings({
 }) {
   const router = useRouter();
   const [user, setUser] = useState(initialUser);
-  const [equipping, setEquipping] = useState(false);
   const [featuredBadges, setFeaturedBadges] = useState<(number | null)[]>(() => {
     const fb = initialUser.featured_badges;
     return fb?.length ? [...fb, null, null, null].slice(0, 3) : [null, null, null];
   });
-  const [savingFeatured, setSavingFeatured] = useState(false);
+  // Dernière sélection enregistrée : on y revient si le serveur refuse.
+  const savedFeatured = useRef(featuredBadges);
   const toast = useToast();
   const earnedSet = new Set(earnedIds);
 
@@ -75,28 +74,27 @@ export default function BadgesSettings({
   };
 
   const saveFeatured = async () => {
+    const previous = savedFeatured.current;
+    savedFeatured.current = featuredBadges;
+    toast.success("Badges mis en avant enregistrés.");
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    setSavingFeatured(true);
-    const res = await fetch("/api/child/featured-badges", {
+    const res = session && await fetch("/api/child/featured-badges", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ authId: session.user.id, badgeIds: featuredBadges }),
     }).catch(() => null);
-    setSavingFeatured(false);
-    if (res?.ok) toast.success("Badges mis en avant enregistrés.");
-    else toast.error("Impossible d'enregistrer tes badges. Réessaie.");
+    if (res?.ok) return;
+    savedFeatured.current = previous;
+    setFeaturedBadges(previous);
+    toast.error("Impossible d'enregistrer tes badges. Réessaie.");
   };
 
   const equip = async (border?: string, color?: string) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    setEquipping(true);
     const patch = { ...(border !== undefined ? { equipped_border: border } : {}), ...(color !== undefined ? { name_color: color } : {}) };
     const previous = user;
     setUser((u) => ({ ...u, ...patch }));
-    const res = await fetch("/api/child/equip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ authId: session.user.id, ...patch }) }).catch(() => null);
-    setEquipping(false);
+    const { data: { session } } = await supabase.auth.getSession();
+    const res = session && await fetch("/api/child/equip", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ authId: session.user.id, ...patch }) }).catch(() => null);
     if (!res?.ok) { setUser(previous); toast.error("Impossible d'équiper ce style. Réessaie."); return; }
     toast.success(border !== undefined ? "Contour équipé." : "Couleur équipée.");
     router.refresh();
@@ -124,7 +122,6 @@ export default function BadgesSettings({
           firstName={user.first_name || "?"}
           equippedBorder={normalizeBorder(user.equipped_border)}
           equippedColor={normalizeColor(user.name_color)}
-          busy={equipping}
           onEquip={equip}
           isAdmin={user.role === "admin"}
         />
@@ -136,8 +133,8 @@ export default function BadgesSettings({
               <Emblem3D kind="star" size={28} float={false} />
               <h2 className="text-xl font-bold text-[var(--greek-blue)]">Badges affichés sur mon profil</h2>
             </div>
-            <GlassButton onClick={saveFeatured} variant="navy" size="sm" disabled={savingFeatured}>
-              {savingFeatured ? <LoaderDots /> : <CheckMark className="w-3 h-3" />}
+            <GlassButton onClick={saveFeatured} variant="navy" size="sm">
+              <CheckMark className="w-3 h-3" />
               Sauvegarder
             </GlassButton>
           </div>

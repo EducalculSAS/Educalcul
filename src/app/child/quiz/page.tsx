@@ -28,7 +28,7 @@ export default async function ChildQuizPage({
   const { course: filterCourseId } = await searchParams;
 
   // Niveau, dossiers et progression sont indépendants : ils partent ensemble.
-  const [{ data: userData }, allFolders, attempts] = await Promise.all([
+  const [{ data: userData }, allFolders, attempts, openCourseIds] = await Promise.all([
     supabaseAdmin.from("users").select("grade_level, extra_levels").eq("id", authUser.id).maybeSingle(),
     loadPublishedFolders("quiz_folders", "*", isFolder, { byDisplayOrder: true }),
     selectAllPages<{ quiz_id: string; attempts_history: unknown[] | null }>((from, to) =>
@@ -39,13 +39,14 @@ export default async function ChildQuizPage({
         .order("id")
         .range(from, to),
     ),
+    // Formule gratuite : cours ouverts (null sinon).
+    freeCourseIds(authUser),
   ]);
   // Classe principale + niveaux en plus (maths expertes, niveau attribué par l'admin).
   const scope = resolveLevelScope(allFolders, visibleLevels(userData?.grade_level, userData?.extra_levels));
 
   // Seul le sous-arbre du niveau de l'élève, paginé (voir childCatalog.ts).
   // Pas de content_json : il n'est chargé qu'à l'ouverture d'un quiz.
-  const openCourseIds = await freeCourseIds(authUser);
   const allQuizzesRaw = await loadPublishedCatalog(
     "quizzes",
     `id, title, description, course_id, folder_id,

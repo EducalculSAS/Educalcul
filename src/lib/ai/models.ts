@@ -2,6 +2,7 @@
  * Modèles d'IA du site, réglés ici et nulle part ailleurs.
  *
  * Conversation (Calia, assistant support, correction des réponses libres, mini-jeux, scanner) : Mistral, serveurs dans l'UE.
+ * Admin, « Exercice depuis une photo » (aucune donnée d'élève) : Anthropic.
  *
  * Chaque réglage peut être changé sans toucher au code via la variable d'environnement indiquée (Vercel).
  * Ce fichier ne dépend d'aucun module de transport (pas d'import circulaire).
@@ -22,4 +23,12 @@ const chat = {
   fallbackModel: process.env.MISTRAL_FALLBACK_MODEL || "",
 } as const;
 
-export const AI = { chat } as const;
+// ── Admin, « Exercice depuis une photo » : Anthropic ──────────
+const photo = {
+  /** Clé : ANTHROPIC_API_KEY. */
+  apiKey: process.env.ANTHROPIC_API_KEY || "",
+  /** Modèle : ANTHROPIC_PHOTO_MODEL. */
+  model: process.env.ANTHROPIC_PHOTO_MODEL || "claude-haiku-5-5",
+} as const;
+
+export const AI = { chat, photo } as const;

@@ -34,7 +34,9 @@ export default function ChildLevelsCard({
     setExtras((l) => (l.includes(level) ? l.filter((x) => x !== level) : [...l, level]));
 
   const save = async () => {
+    const previous = saved;
     setSaving(true);
+    setSaved(extras); // les boutons disparaissent tout de suite
     try {
       const res = await fetch(`/api/admin/user-detail?id=${userId}`, {
         method: "PATCH",
@@ -48,6 +50,7 @@ export default function ChildLevelsCard({
       onDone("success", "Niveaux visibles mis à jour.");
       router.refresh();
     } catch (e) {
+      setSaved(previous);
       onDone("error", (e as Error).message);
     } finally {
       setSaving(false);

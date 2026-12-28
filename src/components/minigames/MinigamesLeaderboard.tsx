@@ -1,7 +1,7 @@
 "use client";
 
 import { COLOR_BY_KEY } from "@/lib/cosmetics/catalog";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Clock } from "lucide-react";
 import PageLoader from "@/components/PageLoader";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
@@ -22,6 +22,8 @@ interface Entry {
   isMe: boolean;
 }
 
+interface Board { leaderboard: Entry[]; me: { total: number; rank: number | null } }
+
 /** Pastille de rang : or, argent, bronze pour le podium. */
 const MEDAL: Record<number, { bg: string; fg: string }> = {
   1: { bg: "linear-gradient(180deg,#f8e3a0,#dcb650)", fg: "#5c4510" },
@@ -36,17 +38,21 @@ const MEDAL: Record<number, { bg: string; fg: string }> = {
 export default function MinigamesLeaderboard({ gameType, selectable = false }: { gameType: GameKey; selectable?: boolean }) {
   const [game, setGame] = useState<GameKey>(gameType);
   const [period, setPeriod] = useState<"week" | "all">("week");
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState<{ leaderboard: Entry[]; me: { total: number; rank: number | null } } | null>(null);
+  // L'ancien classement reste affiché pendant la relecture ; les filtres déjà vus reviennent tout de suite.
+  const cache = useRef(new Map<string, Board | null>());
+  const [data, setData] = useState<Board | null | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    const key = `${game}:${period}`;
+    if (cache.current.has(key)) setData(cache.current.get(key));
     fetch(`/api/child/minigames/leaderboard?gameType=${game}&period=${period}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (!cancelled) setData(d); })
-      .catch(() => { if (!cancelled) setData(null); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .then((r) => (r.ok ? (r.json() as Promise<Board>) : null))
+      .then((d) => {
+        if (d) cache.current.set(key, d);
+        if (!cancelled) setData(d);
+      })
+      .catch(() => { if (!cancelled) setData(null); });
     return () => { cancelled = true; };
   }, [game, period]);
 
@@ -70,7 +76,7 @@ export default function MinigamesLeaderboard({ gameType, selectable = false }: {
         />
       </div>
 
-      {loading ? (
+      {data === undefined ? (
         <PageLoader className="h-32" />
       ) : !data || data.leaderboard.length === 0 ? (
         <div className="text-center py-6">
@@ -109,7 +115,7 @@ export default function MinigamesLeaderboard({ gameType, selectable = false }: {
         </ol>
       )}
 
-      {!loading && data?.me.rank && data.me.rank > data.leaderboard.length && (
+      {data?.me.rank && data.me.rank > data.leaderboard.length && (
         <p className="mt-3 pt-3 border-t border-[rgba(197,161,72,0.2)] text-sm text-center text-gray-600">
           Ta place : <strong className="text-[var(--greek-blue)]">{data.me.rank}<sup>e</sup></strong> avec {data.me.total} pt{data.me.total > 1 ? "s" : ""}
         </p>

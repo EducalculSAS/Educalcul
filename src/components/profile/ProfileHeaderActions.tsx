@@ -32,30 +32,35 @@ export default function ProfileHeaderActions({
   };
 
   const submitReport = async () => {
-    if (!reportReason.trim()) return;
+    const reason = reportReason.trim();
+    if (!reason) return;
+    // Confirmé tout de suite ; la fenêtre se rouvre avec le texte si le serveur refuse.
+    setReportOpen(false);
+    setReportReason("");
+    setReportMessage({ type: "success", text: "Profil signalé. L'administration va le consulter." });
+    const fail = (text: string) => {
+      setReportMessage({ type: "error", text });
+      setReportReason(reason);
+      setReportOpen(true);
+    };
 
     let res: Response;
     try {
       res = await fetch("/api/forum/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "profile", targetId: userId, reason: reportReason.trim() }),
+        body: JSON.stringify({ type: "profile", targetId: userId, reason }),
       });
     } catch (e) {
       console.error("[report] network error", e);
-      setReportMessage({ type: "error", text: "Erreur réseau, réessaie." });
+      fail("Erreur réseau, réessaie.");
       return;
     }
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       console.error("[report] failed", res.status, data);
-      setReportMessage({ type: "error", text: `${data.error || "Impossible d'envoyer le signalement."} (${res.status})` });
-      return;
+      fail(`${data.error || "Impossible d'envoyer le signalement."} (${res.status})`);
     }
-
-    setReportOpen(false);
-    setReportReason("");
-    setReportMessage({ type: "success", text: "Profil signalé. L'administration va le consulter." });
   };
 
   return (

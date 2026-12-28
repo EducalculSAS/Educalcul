@@ -5,6 +5,9 @@ export type ForumAudience = "tous" | "eleves" | "parents";
 export type ForumFilter = "all" | "following" | "mine" | "unanswered" | "solved";
 export type ForumSort = "activity" | "new" | "popular";
 
+/** Longueur maximale d'une réponse (le serveur coupe au même endroit). */
+export const COMMENT_MAX_LENGTH = 3000;
+
 export interface ForumAuthor {
   id: number;
   displayName: string;
@@ -82,3 +85,31 @@ export const AUDIENCE_LABELS: Record<ForumAudience, string> = {
   eleves: "Élèves",
   parents: "Parents",
 };
+
+/**
+ * Auteur tel qu'il s'affiche à un AUTRE utilisateur. Un élève n'apparaît
+ * jamais sous son nom de famille : pseudo, sinon prénom seul. Un adulte :
+ * prénom + initiale.
+ */
+export function publicAuthor(row: Record<string, unknown> | null | undefined): ForumAuthor | null {
+  if (!row) return null;
+  const role = String(row.role || "");
+  const first = String(row.first_name || "").trim();
+  const last = String(row.last_name || "").trim();
+  const username = String(row.child_username || "").trim();
+  const displayName =
+    role === "child"
+      ? username || first || "Élève"
+      : role === "admin"
+        ? username || "Équipe Educalcul"
+        : [first, last ? `${last[0].toUpperCase()}.` : ""].filter(Boolean).join(" ") || "Parent";
+  return {
+    id: Number(row.id),
+    displayName,
+    role: role as ForumAuthor["role"],
+    avatar: (row.avatar as string) || null,
+    equippedBorder: (row.equipped_border as string) || null,
+    nameColor: (row.name_color as string) || null,
+    featuredBadges: Array.isArray(row.featured_badges) ? (row.featured_badges as number[]) : [],
+  };
+}

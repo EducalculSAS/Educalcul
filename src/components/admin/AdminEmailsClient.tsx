@@ -119,20 +119,22 @@ export default function AdminEmailsClient({
 
   const handleSave = async () => {
     if (!editTmpl) return;
-    setSaving(true);
+    const previous = templates;
+    setTemplates((list) => list.map((t) => (t.id === editTmpl.id ? { ...t, ...editForm } : t)));
+    setEditTmpl(null);
     const res = await fetch("/api/admin/email-templates", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: editTmpl.id, ...editForm }),
-    });
-    setSaving(false);
-    if (res.ok) {
+    }).catch(() => null);
+    if (res?.ok) {
       showToast("Template mis à jour");
-      setTemplates((list) => list.map((t) => (t.id === editTmpl.id ? { ...t, ...editForm } : t)));
-      setEditTmpl(null);
       void fetchTemplates();
+    } else {
+      setTemplates(previous);
+      setEditTmpl(editTmpl);
+      showToast("Erreur lors de la sauvegarde", false);
     }
-    else showToast("Erreur lors de la sauvegarde", false);
   };
 
   const handleCreate = async () => {
@@ -186,17 +188,20 @@ export default function AdminEmailsClient({
 
   const handleDelete = async (tmpl: EmailTemplate) => {
     if (!(await confirm(`Supprimer "${tmpl.name}" ?`))) return;
+    const previous = templates;
+    setTemplates((list) => list.filter((t) => t.id !== tmpl.id));
     const res = await fetch("/api/admin/email-templates", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: tmpl.id }),
-    });
-    if (res.ok) {
+    }).catch(() => null);
+    if (res?.ok) {
       showToast("Template supprimé");
-      setTemplates((list) => list.filter((t) => t.id !== tmpl.id));
       void fetchTemplates();
+    } else {
+      setTemplates(previous);
+      showToast("Erreur lors de la suppression", false);
     }
-    else showToast("Erreur lors de la suppression", false);
   };
 
   const handleSend = async () => {

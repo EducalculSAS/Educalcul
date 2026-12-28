@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/AppLink";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/Toast";
 import { Repeat, Target } from "lucide-react";
@@ -27,7 +27,7 @@ export default function GoalCard({ today, dailyGoal, streak, last7, weekTotal, w
   const router = useRouter();
   const toast = useToast();
   const [goal, setGoal] = useState(dailyGoal);
-  const [saving, setSaving] = useState(false);
+  const latest = useRef(0);
   const reached = today >= goal;
   const pct = Math.min(1, today / goal);
   const R = 30;
@@ -35,8 +35,8 @@ export default function GoalCard({ today, dailyGoal, streak, last7, weekTotal, w
 
   const changeGoal = async (next: number) => {
     const previous = goal;
+    const turn = ++latest.current;
     setGoal(next);
-    setSaving(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch("/api/child/goals", {
@@ -47,10 +47,9 @@ export default function GoalCard({ today, dailyGoal, streak, last7, weekTotal, w
       if (!res.ok) throw new Error();
       router.refresh();
     } catch {
-      setGoal(previous);
+      // Un choix plus récent est en cours : on ne revient pas sur lui.
+      if (turn === latest.current) setGoal(previous);
       toast.error("Impossible d'enregistrer l'objectif.");
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -72,7 +71,7 @@ export default function GoalCard({ today, dailyGoal, streak, last7, weekTotal, w
             <p className="text-xs font-semibold text-gray-400 flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Objectif du jour</p>
             <p className="font-bold text-[var(--greek-blue)] text-lg leading-tight">{reached ? "Objectif atteint" : `Encore ${goal - today} activité${goal - today > 1 ? "s" : ""}`}</p>
             <div className="flex items-center gap-2 mt-2" aria-label="Changer l'objectif du jour">
-              <GlassSegmentedControl size="sm" options={GOALS.map((g) => ({ id: String(g), label: String(g) }))} value={String(goal)} onChange={(id) => !saving && changeGoal(Number(id))} />
+              <GlassSegmentedControl size="sm" options={GOALS.map((g) => ({ id: String(g), label: String(g) }))} value={String(goal)} onChange={(id) => changeGoal(Number(id))} />
               <span className="text-[11px] text-gray-400">par jour</span>
             </div>
           </div>

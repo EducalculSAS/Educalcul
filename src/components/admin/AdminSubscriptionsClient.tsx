@@ -422,10 +422,10 @@ export default function AdminSubscriptionsClient({
 
   const deleteCode = async (id: string) => {
     if (!(await confirm("Supprimer ce code de parrainage ?"))) return;
-    const res = await fetch(`/api/admin/referral-codes?id=${id}`, { method: "DELETE" });
-    if (!res.ok) { showToast("error", "Le code n'a pas pu être supprimé."); return; }
-    showToast("success", "Code supprimé");
     setCodes((list) => list.filter((c) => c.id !== id));
+    const res = await fetch(`/api/admin/referral-codes?id=${id}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) { showToast("error", "Le code n'a pas pu être supprimé."); void fetchCodes(); return; }
+    showToast("success", "Code supprimé");
     void fetchCodes();
   };
 

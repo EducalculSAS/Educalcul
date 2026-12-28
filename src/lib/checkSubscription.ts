@@ -120,7 +120,7 @@ export async function checkAIAccess(authId: string): Promise<{ allowed: boolean;
 
   const { count } = await supabaseAdmin
     .from("user_ai_interactions")
-    .select("*", { count: "exact", head: true })
+    .select("id", { count: "exact", head: true })
     .eq("user_id", userRow.id)
     .eq("feature_type", "ai_tutor")
     .gte("created_at", todayStart.toISOString());
@@ -158,7 +158,7 @@ export async function checkMinigamesAccess(authId: string): Promise<{ allowed: b
 
   const { count } = await supabaseAdmin
     .from("minigame_sessions")
-    .select("*", { count: "exact", head: true })
+    .select("id", { count: "exact", head: true })
     .eq("user_id", userRow.id)
     .gte("created_at", todayStart.toISOString());
 

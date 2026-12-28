@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { Download, Plus, Search, Users } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
-import { getAdminCache, setAdminCache, invalidateAdminCache } from "@/lib/adminCache";
+import { filterAdminUsers } from "@/lib/adminUserFilter";
 import { supabase } from "@/lib/supabaseClient";
 import { useVisiblePolling } from "@/lib/useVisiblePolling";
 import BanUserModal from "./users/BanUserModal";
@@ -21,10 +21,8 @@ import type { PlanOption, User } from "./users/types";
 const GradePromotionPanel = dynamic(() => import("@/components/admin/GradePromotionPanel"), { ssr: false });
 const PlacementQuizPanel = dynamic(() => import("@/components/admin/PlacementQuizPanel"), { ssr: false });
 
-/** Gestion des utilisateurs : la liste initiale (non filtrée) arrive déjà
- * chargée du serveur ; changer de filtre rôle/statut, le rafraîchissement
- * silencieux de la présence et toutes les mutations restent des
- * allers-retours client. */
+/** Gestion des utilisateurs : la liste complète arrive chargée du serveur, les
+ * filtres et la recherche se font en mémoire. */
 export default function AdminUsersClient({
   initialUsers,
   plans = [],
@@ -33,27 +31,15 @@ export default function AdminUsersClient({
   plans?: PlanOption[];
 }) {
   const [users, setUsers] = useState<User[]>(initialUsers);
-  const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [currentAuthId, setCurrentAuthId] = useState<string>("");
-  const isFirstRender = useRef(true);
 
   const [exportTarget, setExportTarget] = useState<User[] | null>(null);
   const [showFormModal, setShowFormModal] = useState(false);
   const [banTarget, setBanTarget] = useState<User | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
-
-  // ── Fetch ─────────────────────────────────────────────────────────────────
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-    } else {
-      fetchUsers();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roleFilter, statusFilter]);
 
   // Statut « en ligne » : toutes les 60 s (onglet visible), on ne recharge que
   // les comptes actifs dans les 15 dernières minutes et on les fusionne — avant,
@@ -77,36 +63,14 @@ export default function AdminUsersClient({
     })();
   }, []);
 
-  async function fetchUsers(silent = false) {
-    const cacheKey = `users:${roleFilter}:${statusFilter}`;
-    const cached = getAdminCache<User[]>(cacheKey);
-    if (!silent) {
-      if (cached) { setUsers(cached); setLoading(false); }
-      else setLoading(true);
-    }
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { if (!silent && !cached) setLoading(false); return; }
-    let url = `/api/admin/users?userId=${session.user.id}`;
-    if (roleFilter !== "all") url += `&role=${roleFilter}`;
-    if (statusFilter !== "all") url += `&status=${statusFilter}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const list = Array.isArray(data) ? data : [];
-    setUsers(list);
-    setAdminCache(cacheKey, list);
-    if (!silent) setLoading(false);
-  }
-
-  /** Après une création, un bannissement ou une suppression : la liste en cache est périmée. */
-  const reload = () => {
-    invalidateAdminCache("users:");
-    fetchUsers(true);
+  /** Après une création ou un passage de classe : relecture discrète de toute la liste. */
+  const reload = async () => {
+    const res = await fetch("/api/admin/users").catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    if (Array.isArray(data)) setUsers(data);
   };
 
-  const filteredUsers = users.filter(u => {
-    const s = searchTerm.toLowerCase();
-    return (u.first_name?.toLowerCase() || "").includes(s) || (u.last_name?.toLowerCase() || "").includes(s) || (u.email?.toLowerCase() || "").includes(s);
-  });
+  const filteredUsers = filterAdminUsers(users, { search: searchTerm, role: roleFilter, status: statusFilter });
 
   return (
     <div className="space-y-6">
@@ -161,7 +125,6 @@ export default function AdminUsersClient({
       <UsersTable
         users={users}
         filteredUsers={filteredUsers}
-        loading={loading}
         onExport={(user) => setExportTarget([user])}
         onBan={setBanTarget}
         onDelete={setDeleteTarget}
@@ -191,10 +154,7 @@ export default function AdminUsersClient({
         <BanUserModal
           user={banTarget}
           onClose={() => setBanTarget(null)}
-          onDone={(status) => {
-            setUsers((prev) => prev.map((u) => (u.id === banTarget.id ? { ...u, status } : u)));
-            reload();
-          }}
+          onStatus={(status) => setUsers((prev) => prev.map((u) => (u.id === banTarget.id ? { ...u, status } : u)))}
         />
       )}
       {deleteTarget && (
@@ -202,8 +162,8 @@ export default function AdminUsersClient({
           user={deleteTarget}
           currentAuthId={currentAuthId}
           onClose={() => setDeleteTarget(null)}
-          onDeleted={(id) => setUsers((prev) => prev.filter((u) => u.id !== id))}
-          onDone={() => invalidateAdminCache("users:")}
+          onRemove={() => setUsers((prev) => prev.filter((u) => u.id !== deleteTarget.id))}
+          onRestore={() => setUsers((prev) => [...prev, deleteTarget].sort((a, b) => b.created_at.localeCompare(a.created_at)))}
         />
       )}
     </div>

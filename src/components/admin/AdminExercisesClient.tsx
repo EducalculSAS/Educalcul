@@ -2,7 +2,7 @@
 
 import { compareDisplayOrder } from "@/lib/contentOrder";
 import dynamic from "next/dynamic";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { type ContentFolder } from "@/lib/contentFoldersClient";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { Page } from "@/components/admin/ExerciseBuilder";
@@ -11,14 +11,14 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminBreadcrumbs from "@/components/admin/AdminBreadcrumbs";
 import { GraduationCap } from "lucide-react";
 import { getLevelCycle } from "@/lib/constants";
-import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
+import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED, type ImportedContent } from "@/lib/jsonIO";
 import { EXERCISE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
 import { errMessage } from "@/lib/safeError";
 import ContentHeaderActions from "@/components/admin/content/ContentHeaderActions";
 import FolderCards from "@/components/admin/content/FolderCards";
 import ContentFiltersBar from "@/components/admin/content/ContentFiltersBar";
 import { EXERCISES_KIND } from "@/components/admin/content/contentKinds";
-import { hasNameConflict, nameConflictMessage } from "@/components/admin/content/nameConflict";
+import { freeTitle, hasNameConflict, nameConflictMessage } from "@/components/admin/content/nameConflict";
 import { getStatusBadge } from "@/components/admin/content/statusBadge";
 import { openContentPreview } from "@/components/admin/content/openContentPreview";
 import { useContentFolders } from "@/components/admin/content/useContentFolders";
@@ -30,6 +30,7 @@ import ExerciseGrid from "@/components/admin/ExerciseGrid";
 
 // Fenêtres d'édition chargées à l'ouverture : la liste s'affiche sans attendre leur code.
 const ImportJsonModal = dynamic(() => import("@/components/admin/ImportJsonModal"), { ssr: false });
+const ExercisePhotoDialog = dynamic(() => import("@/components/admin/exercises/ExercisePhotoDialog"), { ssr: false });
 const ExerciseEditorModal = dynamic(() => import("@/components/admin/ExerciseEditorModal"), { ssr: false });
 const ExerciseFolderModal = dynamic(() => import("@/components/admin/ExerciseFolderModal"), { ssr: false });
 
@@ -176,52 +177,68 @@ export default function AdminExercisesClient({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showPhotoDialog, setShowPhotoDialog] = useState(false);
+
+  /** Contenu écrit (fichier JSON ou photo) → contenu du site. Renvoie aussi ce qui est à vérifier. */
+  const compileImported = async (data: ImportedContent) => {
+    const { compileHandAuthoredExercise } = await import("@/lib/ai/handAuthoredContent");
+    const { content, warnings } = compileHandAuthoredExercise(data);
+    if (!content.some((page) => Array.isArray(page?.blocks) && page.blocks.length > 0)) {
+      throw new Error(`${NO_CONTENT_IMPORTED} Chaque page de "content_json" doit avoir une liste "blocks" avec au moins une question (voir le modèle téléchargeable).`);
+    }
+    // Un import CRÉE toujours un nouvel exercice : l'identifiant d'un fichier n'est jamais repris, sinon l'original serait écrasé.
+    return { content, notices: [...importIdNotice(data.id, "exercice"), ...warnings] };
+  };
+
+  const openImported = async (data: ImportedContent) => {
+    const { content, notices } = await compileImported(data);
+    if (notices.length > 0) alert(`Importé, mais à vérifier avant d'enregistrer :\n\n- ${notices.join("\n- ")}`);
+    setOriginalCategory(null);
+    setFormData({
+      category: typeof data.category === "string" ? data.category : null,
+      title: data.title || "",
+      description: data.description || "",
+      course_id: String(data.course_id ?? ""),
+      difficulty_level: (data.difficulty_level || "medium") as "easy" | "medium" | "hard",
+      type: data.type || "standard",
+      level: data.level || "6eme",
+      grading_type: data.grading_type || "auto",
+      status: data.status || "draft",
+      thumbnail_url: data.thumbnail_url || "",
+      folder_id: data.folder_id ?? "",
+      time_limit: data.time_limit || 0,
+      time_limit_minutes: data.time_limit_minutes || 0,
+      min_score_percent: data.min_score_percent || 0,
+      max_attempts: data.max_attempts || 0,
+      content_json: content,
+    });
+    setEditingExercise(null);
+    setIsModalOpen(true);
+  };
 
   const processImportFile = async (file: File) => {
     try {
       const data = await importFromJSONFile(file);
       if (data._type && data._type !== "exercise") { alert("Ce fichier n'est pas un exercice."); return; }
-      let compiledContent = ((data.content_json as Page[] | undefined) || []) as Page[];
-      // Un import CRÉE toujours un nouvel exercice. L'identifiant d'un fichier (copie d'un exercice existant) n'est jamais repris :
-      // avant, il faisait écraser l'exercice d'origine à l'enregistrement.
-      const notices = importIdNotice(data.id, "exercice");
-      try {
-        const { compileHandAuthoredExercise } = await import("@/lib/ai/handAuthoredContent");
-        const result = compileHandAuthoredExercise(data);
-        compiledContent = result.content;
-        notices.push(...result.warnings);
-      } catch (compileErr: unknown) {
-        alert(`Le contenu du fichier n'a pas pu être compilé : ${errMessage(compileErr)}`);
-        return;
-      }
-      const questionCount = compiledContent.reduce((n, page) => n + (Array.isArray(page?.blocks) ? page.blocks.length : 0), 0);
-      if (questionCount === 0) {
-        alert(`${NO_CONTENT_IMPORTED} Chaque page de "content_json" doit avoir une liste "blocks" avec au moins une question (voir le modèle téléchargeable).`);
-        return;
-      }
-      if (notices.length > 0) alert(`Importé, mais à vérifier avant d'enregistrer :\n\n- ${notices.join("\n- ")}`);
-      setOriginalCategory(null);
-      setFormData({
-        category: typeof data.category === "string" ? data.category : null,
-        title: data.title || "",
-        description: data.description || "",
-        course_id: String(data.course_id ?? ""),
-        difficulty_level: (data.difficulty_level || "medium") as "easy" | "medium" | "hard",
-        type: data.type || "standard",
-        level: data.level || "6eme",
-        grading_type: data.grading_type || "auto",
-        status: data.status || "draft",
-        thumbnail_url: data.thumbnail_url || "",
-        folder_id: data.folder_id ?? "",
-        time_limit: data.time_limit || 0,
-        time_limit_minutes: data.time_limit_minutes || 0,
-        min_score_percent: data.min_score_percent || 0,
-        max_attempts: data.max_attempts || 0,
-        content_json: compiledContent,
-      });
-      setEditingExercise(null);
-      setIsModalOpen(true);
+      await openImported(data);
     } catch (err: unknown) { alert(errMessage(err)); }
+  };
+
+  // Un lot de photos dure plusieurs minutes : les titres se comparent à la liste du moment, pas à celle du départ.
+  const latestExercises = useRef(exercises);
+  useEffect(() => { latestExercises.current = exercises; }, [exercises]);
+
+  /** Lot de photos : chaque exercice est enregistré en brouillon dans le dossier ouvert. */
+  const savePhotoDraft = async (data: ImportedContent) => {
+    const { content } = await compileImported(data);
+    const res = await fetch("/api/admin/exercises", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...data, title: freeTitle(data.title || "Exercice", latestExercises.current), status: "draft", folder_id: currentFolderId, content_json: content }),
+    });
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || "Enregistrement impossible.");
+    showSaved(result.exercise);
   };
 
   useEffect(() => {
@@ -273,9 +290,7 @@ export default function AdminExercisesClient({
   // Duplique un exercice (brouillon, titre « … (copie) ») : même contenu, nouveaux identifiants côté base.
   const duplicateExercise = async (exercise: Exercise) => {
     const full = await getFullExercise(exercise);
-    const taken = new Set(exercises.map((e) => e.title.trim().toLowerCase()));
-    let title = `${full.title} (copie)`;
-    for (let n = 2; taken.has(title.trim().toLowerCase()); n++) title = `${full.title} (copie ${n})`;
+    const title = freeTitle(full.title, exercises, true);
     try {
       const res = await fetch("/api/admin/exercises", {
         method: "POST",
@@ -493,6 +508,7 @@ export default function AdminExercisesClient({
             onNewItem={() => { fetchInitialData(); resetForm(); setIsModalOpen(true); }}
             onNewFolder={openNewFolderModal}
             onImport={() => setShowImportModal(true)}
+            onPhoto={() => setShowPhotoDialog(true)}
             onRestored={reload}
           />
         }
@@ -535,6 +551,15 @@ export default function AdminExercisesClient({
       {isModalOpen && <ExamSubjectContext.Provider value={examSubject}><ExerciseEditorModal editingExercise={editingExercise} setIsModalOpen={setIsModalOpen} handleSubmit={handleSubmit} formData={formData} setFormData={setFormData} courses={courses} folders={folders} uploading={uploading} handleFileUpload={handleFileUpload} currentFolderLevel={currentFolderLevel} isSubmitting={isSubmitting} onVersionRestored={handleVersionRestored} /></ExamSubjectContext.Provider>}
 
       {/* Preview Modal removed in favor of tab-based preview */}
+
+      {showPhotoDialog && (
+        <ExercisePhotoDialog
+          defaultLevel={currentFolderLevel}
+          onOpen={(data) => openImported({ ...data, folder_id: currentFolderId ?? undefined })}
+          onSaveDraft={savePhotoDraft}
+          onClose={() => setShowPhotoDialog(false)}
+        />
+      )}
 
       {showImportModal && (
         <ImportJsonModal

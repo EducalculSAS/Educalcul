@@ -15,15 +15,18 @@ export default async function ChildProfilePage() {
   // session sur cette même requête, pas besoin d'un second aller-retour
   // réseau juste pour lire les identités liées (affichage non sensible).
   const supabase = await createSupabaseServerClient();
-  const { data: { session } } = await supabase.auth.getSession();
+  const count = (table: "user_course_progress" | "user_exercise_attempts" | "user_badges" | "minigame_sessions") =>
+    supabaseAdmin.from(table).select("id", { count: "exact", head: true }).eq("user_id", authUser.id);
+  const [{ data: { session } }, { data: userData }, { count: coursesCount }, { count: exercisesCount }, { count: badgesCount }, { count: minigamesCount }] = await Promise.all([
+    supabase.auth.getSession(),
+    supabaseAdmin.from("users").select(USER_SELECT_COLUMNS).eq("id", authUser.id).maybeSingle(),
+    count("user_course_progress"),
+    count("user_exercise_attempts"),
+    count("user_badges"),
+    count("minigame_sessions").eq("status", "completed"),
+  ]);
   const au = session?.user;
   const googleLinked = !!au?.identities?.some((id) => id.provider === "google");
-
-  const { data: userData } = await supabaseAdmin
-    .from("users")
-    .select(USER_SELECT_COLUMNS)
-    .eq("id", authUser.id)
-    .maybeSingle();
   if (!userData) {
     return (
       <StateScreen emblem="profile" title="Profil introuvable" actions={[{ label: "Retour au tableau de bord", href: "/child/dashboard" }]}>
@@ -33,13 +36,6 @@ export default async function ChildProfilePage() {
   }
   // Un enfant sans e-mail a une adresse technique côté Auth : elle ne s'affiche jamais.
   if (!userData.email && realEmail(au?.email)) userData.email = realEmail(au?.email);
-
-  const [{ count: coursesCount }, { count: exercisesCount }, { count: badgesCount }, { count: minigamesCount }] = await Promise.all([
-    supabaseAdmin.from("user_course_progress").select("*", { count: "exact", head: true }).eq("user_id", authUser.id),
-    supabaseAdmin.from("user_exercise_attempts").select("*", { count: "exact", head: true }).eq("user_id", authUser.id),
-    supabaseAdmin.from("user_badges").select("*", { count: "exact", head: true }).eq("user_id", userData.id),
-    supabaseAdmin.from("minigame_sessions").select("*", { count: "exact", head: true }).eq("user_id", authUser.id).eq("status", "completed"),
-  ]);
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)]">

@@ -77,7 +77,8 @@ export default function GlassMenu({
           button ? (
             <GlassButton size="sm" variant="navy" glass={glass} onClick={toggle}>
               <button.icon size={18} aria-hidden="true" />
-              {button.text}
+              {/* Dans une balise : le verre efface le texte avec l'icône à l'ouverture. */}
+              <span>{button.text}</span>
             </GlassButton>
           ) : (
             <GlassIconButton glass={glass} icon={MoreHorizontal} size={size} color="navy" aria-label={label} onClick={toggle} />

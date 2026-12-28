@@ -6,6 +6,9 @@
     "src/app/api/**": {
       "maxDuration": 30
     },
+    "src/app/api/admin/exercise-photo/**": {
+      "maxDuration": 120
+    },
     "src/app/api/cron/**": {
       "maxDuration": 300
     }

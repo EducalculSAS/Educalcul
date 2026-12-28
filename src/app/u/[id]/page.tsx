@@ -38,11 +38,21 @@ export default async function PublicProfilePage({
     );
   }
 
-  const { data: user } = await supabaseAdmin
-    .from("user_public_profiles")
-    .select("id, first_name, last_name, child_username, avatar, equipped_border, name_color, featured_badges, role, grade_level")
-    .eq("id", id)
-    .maybeSingle();
+  // Tout part ensemble (l'identifiant suffit) ; rien n'est affiché si le profil n'existe pas.
+  const count = (table: "user_exercise_attempts" | "user_quiz_attempts" | "user_course_progress") =>
+    supabaseAdmin.from(table).select("id", { count: "exact", head: true }).eq("user_id", Number(id));
+  const [{ data: user }, { data: badgeRows }, { data: earnedRows }, { count: exos }, { count: quiz }, { count: cours }] = await Promise.all([
+    supabaseAdmin
+      .from("user_public_profiles")
+      .select("id, first_name, last_name, child_username, avatar, equipped_border, name_color, featured_badges, role, grade_level")
+      .eq("id", id)
+      .maybeSingle(),
+    supabaseAdmin.from("badges").select("id, name, icon, requirement_type, requirement_value").eq("is_active", true).order("display_order"),
+    supabaseAdmin.from("user_badges").select("badge_id").eq("user_id", Number(id)),
+    count("user_exercise_attempts"),
+    count("user_quiz_attempts"),
+    count("user_course_progress"),
+  ]);
 
   if (!user) {
     return (
@@ -54,14 +64,6 @@ export default async function PublicProfilePage({
       </div>
     );
   }
-
-  const [{ data: badgeRows }, { data: earnedRows }, { count: exos }, { count: quiz }, { count: cours }] = await Promise.all([
-    supabaseAdmin.from("badges").select("id, name, icon, requirement_type, requirement_value").eq("is_active", true).order("display_order"),
-    supabaseAdmin.from("user_badges").select("badge_id").eq("user_id", user.id),
-    supabaseAdmin.from("user_exercise_attempts").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-    supabaseAdmin.from("user_quiz_attempts").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-    supabaseAdmin.from("user_course_progress").select("*", { count: "exact", head: true }).eq("user_id", user.id),
-  ]);
 
   // Mêmes emblèmes que la page « Mes trophées » : la forme vient de la catégorie, le métal du rang dans la catégorie.
   const catalog = badgeRows || [];

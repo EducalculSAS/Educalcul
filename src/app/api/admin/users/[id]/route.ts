@@ -40,23 +40,23 @@ export async function GET(
     ] = await Promise.all([
       supabaseAdmin
         .from("user_exercise_attempts")
-        .select("*", { count: "exact", head: true })
+        .select("id", { count: "exact", head: true })
         .eq("user_id", id),
       supabaseAdmin
         .from("user_quiz_attempts")
-        .select("*", { count: "exact", head: true })
+        .select("id", { count: "exact", head: true })
         .eq("user_id", id),
       supabaseAdmin
         .from("user_course_progress")
-        .select("*", { count: "exact", head: true })
+        .select("id", { count: "exact", head: true })
         .eq("user_id", id),
       supabaseAdmin
         .from("forum_posts")
-        .select("*", { count: "exact", head: true })
+        .select("id", { count: "exact", head: true })
         .eq("author_id", id),
       supabaseAdmin
         .from("forum_comments")
-        .select("*", { count: "exact", head: true })
+        .select("id", { count: "exact", head: true })
         .eq("author_id", id),
       supabaseAdmin
         .from("subscriptions")

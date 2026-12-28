@@ -25,14 +25,12 @@ export async function GET(req: Request) {
   const admin = await requireSuperAdmin(req);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
 
-  const { data: lastRun } = await supabaseAdmin
-    .from("grade_promotion_runs")
-    .select("id, run_at, undone_at")
-    .order("run_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const [{ data: lastRun }, config] = await Promise.all([
+    supabaseAdmin.from("grade_promotion_runs").select("id, run_at, undone_at").order("run_at", { ascending: false }).limit(1).maybeSingle(),
+    getConfig(),
+  ]);
 
-  return NextResponse.json({ ...(await getConfig()), lastRun: lastRun || null });
+  return NextResponse.json({ ...config, lastRun: lastRun || null });
 }
 
 export async function PUT(req: Request) {

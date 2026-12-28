@@ -35,7 +35,6 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editLabel, setEditLabel] = useState("");
   const [editFileName, setEditFileName] = useState("");
-  const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const showNotification = (type: "success" | "error", msg: string) => {
@@ -87,23 +86,21 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
   const cancelEdit = () => setEditingId(null);
 
   const saveEdit = async (id: string) => {
-    setSaving(true);
-    try {
-      const res = await fetch("/api/admin/programmes", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, level_label: editLabel, file_name: editFileName }),
-      });
-      if (!res.ok) throw new Error("Erreur serveur");
+    const previous = pdfs;
+    setPdfs((list) => list.map((p) => (p.id === id ? { ...p, level_label: editLabel, file_name: editFileName } : p)));
+    setEditingId(null);
+    const res = await fetch("/api/admin/programmes", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, level_label: editLabel, file_name: editFileName }),
+    }).catch(() => null);
+    if (res?.ok) {
       showNotification("success", "Programme mis à jour !");
-      setEditingId(null);
-      setPdfs((list) => list.map((p) => (p.id === id ? { ...p, level_label: editLabel, file_name: editFileName } : p)));
       void fetchPdfs();
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur lors de la mise à jour.";
-      showNotification("error", msg);
-    } finally {
-      setSaving(false);
+    } else {
+      setPdfs(previous);
+      setEditingId(id);
+      showNotification("error", "Erreur serveur");
     }
   };
 
@@ -235,10 +232,9 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
                       <GlassButton
                         size="sm"
                         variant="navy"
-                        disabled={saving}
                         onClick={() => saveEdit(pdf.id)}
                       >
-                        {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                        <Save size={14} />
                         Enregistrer
                       </GlassButton>
                     </div>

@@ -3642,11 +3642,13 @@ html[data-theme="dark"] .menu-from-button.glass-panel { background: #111a2e; }
 /* Panneau qui sort de son bouton (GlassPopover) : couleurs lues par le moteur de verre. */
 .glass-popover-root { --glass-card-tint: #fcfaf4; --glass-card-cover: 0.9; }
 .glass-popover-root.on-dark { --glass-control-tint: #ffffff; --glass-control-cover: 0.14; }
-/* Bouton rond « … » posé sur une carte : gris assez marqué pour se voir, le même que sa version CSS. */
-.glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #dcdde3; --glass-control-cover: 1; }
-html[data-theme="dark"] .glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #26334f; }
-.glass-popover-root .liquid-glass-btn.is-navy:not(.glass-icon-btn) { --glass-control-tint: #1d2b46; --glass-control-cover: 1; }
-html[data-theme="dark"] .glass-popover-root .liquid-glass-btn.is-navy:not(.glass-icon-btn) { --glass-control-tint: #254f93; }
+/* Teintes foncées mais transparentes : à l'œil, la couleur de la version CSS, et le verre laisse voir ce qu'il y a dessous comme la cloche. */
+.glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #8a8ea2; --glass-control-cover: 0.3; }
+html[data-theme="dark"] .glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #5b79b5; --glass-control-cover: 0.3; }
+.glass-popover-root .liquid-glass-btn.is-navy:not(.glass-icon-btn) { --glass-control-tint: #05132f; --glass-control-cover: 0.88; }
+html[data-theme="dark"] .glass-popover-root .liquid-glass-btn.is-navy:not(.glass-icon-btn) { --glass-control-tint: #2a5aa6; }
+/* Verre en place : le fond CSS du mode sombre (!important plus haut) s'efface, sinon le bouton reste visible derrière son menu ouvert. */
+html[data-theme="dark"] .glass-popover-root .liquid-glass-btn[data-variant][data-glass-ready]:not([data-custom]) { background-color: transparent !important; border-color: transparent !important; }
 html[data-theme="dark"] .glass-popover-root { --glass-card-tint: #111a2c; --glass-card-cover: 0.92; }
 /* Fond réel d'une fenêtre dessinée par le moteur, pour les boutons posés dessus. */
 [data-glass-surface] { --glass-surface: #fcfaf4; }

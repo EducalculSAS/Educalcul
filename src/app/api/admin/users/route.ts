@@ -21,8 +21,6 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const role = searchParams.get("role");
-    const status = searchParams.get("status");
 
     // Rafraîchissement léger de la présence : comptes actifs depuis 15 min.
     if (searchParams.get("recent") === "1") {
@@ -38,24 +36,18 @@ export async function GET(request: Request) {
       return NextResponse.json(data);
     }
 
-    const validRole = role && role !== "all" && isValidRole(role) ? role : null;
-    const validStatus = status && status !== "all" && ["active", "inactive", "banned"].includes(status) ? status : null;
-
     // Paginé (un simple select s'arrêtait à 1000 comptes) ; mêmes colonnes que
     // la page, sans password_hash ni données inutiles à la liste.
     let data;
     try {
-      data = await selectAllPages((from, to) => {
-        let query = supabaseAdmin
+      data = await selectAllPages((from, to) =>
+        supabaseAdmin
           .from("users")
           .select(ADMIN_USER_LIST_COLUMNS)
           .order("created_at", { ascending: false })
           .order("id")
-          .range(from, to);
-        if (validRole) query = query.eq("role", validRole);
-        if (validStatus) query = query.eq("status", validStatus);
-        return query;
-      });
+          .range(from, to),
+      );
     } catch (error) {
       console.error(`[admin-users-get] Supabase error:`, error);
       return NextResponse.json({ error: "Failed to fetch users" }, { status: 500 });

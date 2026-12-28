@@ -119,15 +119,25 @@ export default function AdminReviewsClient({
         total_reviews: totalReviews,
         display_order: displayOrder,
       };
+      // Modification : affichée tout de suite, retirée si le serveur refuse. Une création attend son identifiant.
+      const previous = reviews;
+      const place = (row: ManualReview) => setReviews((list) => [...list.filter((r) => r.id !== row.id), row].sort((a, b) => a.display_order - b.display_order));
+      if (editing) {
+        place({ ...editing, ...body });
+        setModalOpen(false);
+      }
       const res = await fetch(`/api/admin/reviews`, {
         method: editing ? "PATCH" : "POST",
         headers: await authHeaders(),
         body: JSON.stringify(editing ? { id: editing.id, ...body } : body),
       });
       const row = await res.json().catch(() => ({}));
-      if (!res.ok) return toast.error(row.error || "Enregistrement impossible.");
+      if (!res.ok) {
+        if (editing) { setReviews(previous); setModalOpen(true); }
+        return toast.error(row.error || "Enregistrement impossible.");
+      }
       // La ligne renvoyée par le serveur s'affiche directement, à sa place.
-      setReviews((list) => [...list.filter((r) => r.id !== row.id), row].sort((a, b) => a.display_order - b.display_order));
+      place(row);
       setModalOpen(false);
       router.refresh();
     } finally {

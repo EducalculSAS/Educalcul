@@ -12,27 +12,22 @@ export default async function ParentProfilePage() {
   if (!authUser) redirect("/auth/connexion");
 
   const supabase = await createSupabaseServerClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  const au = session?.user;
-  const googleLinked = !!au?.identities?.some((id) => id.provider === "google");
-
-  const { data: profile } = await supabaseAdmin
-    .from("users")
-    .select("id, first_name, last_name, role, email, avatar, equipped_border, notif_weekly_reports, notif_offers_news")
-    .eq("id", authUser.id)
-    .maybeSingle();
-  if (!profile || profile.role !== "parent") redirect("/dashboard");
-
-  const [sub, { count: childrenCount }] = await Promise.all([
-    au?.id ? getLiveSubscription<{ cancel_at_period_end: boolean | null }>(au.id, "cancel_at_period_end") : Promise.resolve(null),
+  const [{ data: { session } }, { data: profile }, { count: childrenCount }, alertPrefs] = await Promise.all([
+    supabase.auth.getSession(),
     supabaseAdmin
       .from("users")
-      .select("id", { count: "exact", head: true })
-      .eq("parent_id", profile.id)
-      .eq("role", "child"),
+      .select("id, first_name, last_name, role, email, avatar, equipped_border, notif_weekly_reports, notif_offers_news")
+      .eq("id", authUser.id)
+      .maybeSingle(),
+    supabaseAdmin.from("users").select("id", { count: "exact", head: true }).eq("parent_id", authUser.id).eq("role", "child"),
+    getAlertPrefs(authUser.id),
   ]);
+  if (!profile || profile.role !== "parent") redirect("/dashboard");
+
+  const au = session?.user;
+  const googleLinked = !!au?.identities?.some((id) => id.provider === "google");
+  const sub = au?.id ? await getLiveSubscription<{ cancel_at_period_end: boolean | null }>(au.id, "cancel_at_period_end") : null;
   const hasActiveSubscription = !!sub && !sub.cancel_at_period_end;
-  const alertPrefs = await getAlertPrefs(profile.id);
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)]">

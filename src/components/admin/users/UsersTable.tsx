@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { Baby, Ban, Download, Eye, Loader2, MapPin, Shield, Trash2, User as UserIcon, XCircle } from "lucide-react";
 import Link from "@/components/AppLink";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
-import PageLoader from "@/components/PageLoader";
 import CheckMark from "@/components/ui/CheckMark";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { getLevelLabel } from "@/lib/constants";
@@ -23,12 +22,11 @@ const statusBadge = (status: string) => {
 };
 
 export default function UsersTable({
-  users, filteredUsers, loading, onExport, onBan, onDelete,
+  users, filteredUsers, onExport, onBan, onDelete,
 }: {
   /** Liste complète : sert à retrouver les familles même quand la recherche filtre. */
   users: User[];
   filteredUsers: User[];
-  loading: boolean;
   onExport: (user: User) => void;
   onBan: (user: User) => void;
   onDelete: (user: User) => void;
@@ -60,9 +58,7 @@ export default function UsersTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
-            {loading ? (
-              <tr><td colSpan={6} className="py-12"><PageLoader /></td></tr>
-            ) : filteredUsers.length === 0 ? (
+            {filteredUsers.length === 0 ? (
               <tr><td colSpan={6} className="py-12 text-center text-gray-400">Aucun utilisateur trouvé</td></tr>
             ) : filteredUsers.map(user => {
               const online = isOnline(user);

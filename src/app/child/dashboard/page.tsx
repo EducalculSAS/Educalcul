@@ -17,7 +17,7 @@ import { loadActivityCounts } from "@/lib/cosmetics/stats";
 import MiniCalendarWidget from "@/components/calendar/MiniCalendarWidget";
 import GlassButton from "@/components/ui/GlassButton";
 import GoalCard from "@/components/child/GoalCard";
-import { daysBetween, getChildPrefs, parisDay, studentSummary } from "@/lib/studentStats";
+import { daysBetween, getChildPrefs, loadActivity, parisDay, summarize } from "@/lib/studentStats";
 import { dueItems, getSrs } from "@/lib/srs";
 import { learningPath } from "@/lib/learningPath";
 import { freeCourseIds } from "@/lib/freeAccess";
@@ -29,9 +29,6 @@ import { openItems } from "@/lib/reviewSession";
 // résout donc côté serveur — plus de spinner de chargement, plus d'aller-
 // retour client pour la session + les 6 requêtes en Promise.all.
 export default async function ChildDashboard() {
-  // Fonctionnalités coupées par l'admin : leurs tuiles disparaissent au lieu de mener à « indisponible ».
-  const disabledFeatures = await getDisabledFeatures();
-  const on = (key: string, parent?: string) => !disabledFeatures.has(key) && !(parent && disabledFeatures.has(parent));
   const authUser = await getServerUser();
   if (!authUser) redirect("/auth/connexion");
   if (authUser.role !== "child") redirect("/dashboard");
@@ -39,67 +36,87 @@ export default async function ChildDashboard() {
   // USER_SELECT_COLUMNS est une chaîne dynamique (pas un littéral) : comme
   // dans le code client d'origine, supabase-js ne peut pas en inférer les
   // colonnes et retombe sur un type d'erreur générique sans ce `: any`.
-  const [{ data: userData }, open] = await Promise.all([
+  const userQuery = Promise.resolve(
     supabaseAdmin
       .from("users")
       .select(`${USER_SELECT_COLUMNS}, onboarding_quiz_score` as const)
       .eq("id", authUser.id)
       .maybeSingle(),
-    // Formule gratuite : cours ouverts (null sinon). Rien de verrouillé ne doit être proposé sur cette page.
-    freeCourseIds(authUser),
-  ]);
-  if (!userData) redirect("/dashboard");
-
-  const level = userData.grade_level;
+  );
+  // Formule gratuite : cours ouverts (null sinon). Rien de verrouillé ne doit être proposé sur cette page.
+  const openQuery = freeCourseIds(authUser);
 
   // Candidats « à continuer » : les premiers cours du niveau DANS L'ORDRE DE
   // LECTURE, et des exercices du niveau de l'élève (avant : n'importe quel
   // niveau). La progression n'est ensuite lue QUE pour ces candidats — avant,
   // toute la progression de l'élève était téléchargée (plafonnée à 1000 lignes).
-  let courseQuery = supabaseAdmin.from("courses").select("id, title, subject, level").eq("status", "published").eq("level", level);
-  let exerciseQuery = supabaseAdmin.from("exercises").select("id, title, difficulty_level").eq("status", "published").eq("level", level);
-  if (open) {
-    courseQuery = courseQuery.in("id", [...open]);
-    exerciseQuery = exerciseQuery.in("course_id", [...open]);
-  }
-  const [{ data: courses }, { data: exercises }, { data: allBadges }, { data: ubadges }, counts] = await Promise.all([
-    courseQuery
-      .order("chapter_order", { ascending: true, nullsFirst: false })
-      .order("title")
-      .limit(10),
-    exerciseQuery
-      .order("id")
-      .limit(10),
-    supabaseAdmin.from("badges").select("id, name, icon, description, requirement_type, requirement_value").eq("is_active", true).order("display_order"),
-    supabaseAdmin.from("user_badges").select("badge_id").eq("user_id", userData.id).order("earned_at", { ascending: false }),
-    loadActivityCounts(userData.id),
-  ]);
-
-  const courseIds = (courses || []).map((c) => c.id);
-  const exerciseIds = (exercises || []).map((e) => e.id);
-  const [{ data: progress }, { data: attempts }] = await Promise.all([
-    courseIds.length
-      ? supabaseAdmin.from("user_course_progress").select("course_id").eq("user_id", userData.id).in("course_id", courseIds)
-      : Promise.resolve({ data: [] as { course_id: string }[] }),
-    exerciseIds.length
-      ? supabaseAdmin.from("user_exercise_attempts").select("exercise_id").eq("user_id", userData.id).in("exercise_id", exerciseIds)
-      : Promise.resolve({ data: [] as { exercise_id: string }[] }),
-  ]);
-
-  const doneCoursesIds = new Set((progress || []).map((p) => p.course_id));
-  const nextCourse = (courses || []).find((c) => !doneCoursesIds.has(c.id)) || (courses || [])[0] || null;
-
-  const doneExoIds = new Set((attempts || []).map((a) => a.exercise_id));
-  const nextExercise = (exercises || []).find((e) => !doneExoIds.has(e.id)) || (exercises || [])[0] || null;
+  const loadNext = async () => {
+    const [{ data: user }, open] = await Promise.all([userQuery, openQuery]);
+    const level = user?.grade_level ?? "";
+    let courseQuery = supabaseAdmin.from("courses").select("id, title, subject, level").eq("status", "published").eq("level", level);
+    let exerciseQuery = supabaseAdmin.from("exercises").select("id, title, difficulty_level").eq("status", "published").eq("level", level);
+    if (open) {
+      courseQuery = courseQuery.in("id", [...open]);
+      exerciseQuery = exerciseQuery.in("course_id", [...open]);
+    }
+    const [{ data: courses }, { data: exercises }] = await Promise.all([
+      courseQuery
+        .order("chapter_order", { ascending: true, nullsFirst: false })
+        .order("title")
+        .limit(10),
+      exerciseQuery
+        .order("id")
+        .limit(10),
+    ]);
+    const courseIds = (courses || []).map((c) => c.id);
+    const exerciseIds = (exercises || []).map((e) => e.id);
+    const [{ data: progress }, { data: attempts }] = await Promise.all([
+      courseIds.length
+        ? supabaseAdmin.from("user_course_progress").select("course_id").eq("user_id", authUser.id).in("course_id", courseIds)
+        : Promise.resolve({ data: [] as { course_id: string }[] }),
+      exerciseIds.length
+        ? supabaseAdmin.from("user_exercise_attempts").select("exercise_id").eq("user_id", authUser.id).in("exercise_id", exerciseIds)
+        : Promise.resolve({ data: [] as { exercise_id: string }[] }),
+    ]);
+    const doneCoursesIds = new Set((progress || []).map((p) => p.course_id));
+    const doneExoIds = new Set((attempts || []).map((a) => a.exercise_id));
+    return {
+      nextCourse: (courses || []).find((c) => !doneCoursesIds.has(c.id)) || (courses || [])[0] || null,
+      nextExercise: (exercises || []).find((e) => !doneExoIds.has(e.id)) || (exercises || [])[0] || null,
+    };
+  };
 
   // Objectif du jour, série, révisions à faire et parcours recommandé : de quoi savoir quoi faire en arrivant.
-  const [summary, srsState, path] = await Promise.all([
-    studentSummary(userData.id),
-    getSrs(userData.id),
-    learningPath({ id: userData.id, gradeLevel: userData.grade_level || null, placementScore: userData.onboarding_quiz_score ?? null }, 4, open),
+  const loadPath = async () => {
+    const [{ data: user }, open] = await Promise.all([userQuery, openQuery]);
+    return learningPath({ id: authUser.id, gradeLevel: user?.grade_level || null, placementScore: user?.onboarding_quiz_score ?? null }, 4, open);
+  };
+  const loadDueReviews = async () => {
+    const [srsState, open] = await Promise.all([getSrs(authUser.id), openQuery]);
+    return (await openItems(dueItems(srsState, 1000), open)).length;
+  };
+
+  const [
+    // Fonctionnalités coupées par l'admin : leurs tuiles disparaissent au lieu de mener à « indisponible ».
+    disabledFeatures, { data: userData }, open, { nextCourse, nextExercise }, { data: allBadges }, { data: ubadges }, counts, activity, prefs, path, dueReviews,
+  ] = await Promise.all([
+    getDisabledFeatures(),
+    userQuery,
+    openQuery,
+    loadNext(),
+    supabaseAdmin.from("badges").select("id, name, icon, description, requirement_type, requirement_value").eq("is_active", true).order("display_order"),
+    supabaseAdmin.from("user_badges").select("badge_id").eq("user_id", authUser.id).order("earned_at", { ascending: false }),
+    loadActivityCounts(authUser.id),
+    loadActivity(authUser.id),
+    getChildPrefs(authUser.id),
+    loadPath(),
+    loadDueReviews(),
   ]);
-  const dueReviews = (await openItems(dueItems(srsState, 1000), open)).length;
-  const prefs = await getChildPrefs(userData.id);
+  if (!userData) redirect("/dashboard");
+
+  const on = (key: string, parent?: string) => !disabledFeatures.has(key) && !(parent && disabledFeatures.has(parent));
+  const level = userData.grade_level;
+  const summary = summarize(activity, prefs);
   const examDays = prefs.examDate ? daysBetween(parisDay(), prefs.examDate) : null;
 
   // Trophées : les badges réellement obtenus (du plus récent au plus ancien) et, par catégorie, le prochain à viser

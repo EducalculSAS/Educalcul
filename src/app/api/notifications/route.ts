@@ -32,6 +32,7 @@ export async function PATCH(req: NextRequest) {
 
   if (Array.isArray(ids) && ids.length) query = query.in("id", ids);
 
-  await query;
+  const { error } = await query;
+  if (error) return NextResponse.json({ error: "Enregistrement impossible" }, { status: 500 });
   return NextResponse.json({ success: true });
 }

@@ -48,8 +48,7 @@ export default function NotificationBell() {
   /** Clic sur une notif : marquée lue immédiatement (retire le point bleu +
    * décrémente le compteur), puis redirection vers l'endroit concerné. */
   const openNotification = (n: Notification) => {
-    setNotifications(prev => prev.map(x => x.id === n.id ? { ...x, is_read: true } : x));
-    markRead(n.id);
+    void markRead([n.id]);
     setOpen(false);
     if (n.link) router.push(n.link);
   };
@@ -89,26 +88,16 @@ export default function NotificationBell() {
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  const markAllRead = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
-    await fetch("/api/notifications", {
+  /** `ids` null : tout. Affiché tout de suite, remis en non lu si le serveur refuse. */
+  const markRead = async (ids: number[] | null) => {
+    const changed = new Set(notifications.filter((n) => !n.is_read && (!ids || ids.includes(n.id))).map((n) => n.id));
+    setNotifications((prev) => prev.map((n) => (changed.has(n.id) ? { ...n, is_read: true } : n)));
+    const res = await fetch("/api/notifications", {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-      body: JSON.stringify({ ids: null }),
-    });
-  };
-
-  const markRead = async (id: number) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
-    await fetch("/api/notifications", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-      body: JSON.stringify({ ids: [id] }),
-    });
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    }).catch(() => null);
+    if (!res?.ok) setNotifications((prev) => prev.map((n) => (changed.has(n.id) ? { ...n, is_read: false } : n)));
   };
 
   const timeAgo = (date: string) => {
@@ -149,7 +138,7 @@ export default function NotificationBell() {
             <h3 className="font-bold text-[var(--greek-blue)] text-sm">Notifications</h3>
             <div className="flex items-center gap-2">
               {unread > 0 && (
-                <GlassButton onClick={markAllRead} variant="ghost" size="sm">
+                <GlassButton onClick={() => markRead(null)} variant="ghost" size="sm">
                   <CheckMark className="w-3 h-3" /> Tout lire
                 </GlassButton>
               )}
