@@ -2,11 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { compareDisplayOrder } from "@/lib/contentOrder";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { type ContentFolder } from "@/lib/contentFoldersClient";
 import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { QUIZ_JSON_TEMPLATE } from "@/lib/jsonTemplates";
-import { Question } from "@/components/admin/QuizBuilder";
+import type { Question } from "@/components/admin/QuizBuilder";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminBreadcrumbs from "@/components/admin/AdminBreadcrumbs";
 import { FileText } from "lucide-react";
@@ -177,19 +177,14 @@ export default function AdminQuizzesClient({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  useEffect(() => {
-    fetchInitialData();
-  }, []);
-
-
-  async function fetchInitialData() {
+  async function refreshCourses() {
     try {
       const coursesRes = await fetch("/api/admin/courses");
       const coursesData = await coursesRes.json();
 
       if (coursesRes.ok) setCourses(coursesData);
     } catch (error) {
-      console.error("Error loading initial data:", error);
+      console.error("Error loading courses:", error);
     }
   }
 
@@ -366,7 +361,7 @@ export default function AdminQuizzesClient({
         content_json: [],
       });
     }
-    fetchInitialData();
+    refreshCourses();
     setIsModalOpen(true);
   };
 

@@ -9,7 +9,7 @@ import type { Row } from "@/types/db";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { ArrowLeft, Shield, Baby, Ban, MessageCircle, KeyRound, Trash2, AlertTriangle, Send, X, Loader2, Edit, User as UserIcon, ChevronDown, ChevronUp, Save, Eye, EyeOff, ShieldCheck, UserCog } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { SCHOOL_LEVELS, getLevelLabel } from "@/lib/constants";

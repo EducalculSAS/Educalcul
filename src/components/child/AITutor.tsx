@@ -7,7 +7,8 @@ import { useAITutor } from "@/contexts/AITutorContext";
 import { Send, X, Minus, RotateCcw, Lock, Mic, MicOff } from "lucide-react";
 import Image from "next/image";
 import { useSubscription, aiRemaining } from "@/lib/useSubscription";
-import { renderLatexInHTML, renderUserText } from "@/lib/katexLoader";
+import dynamic from "next/dynamic";
+import { preloadWhenIdle } from "@/lib/preloadWhenIdle";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -22,6 +23,9 @@ interface Message {
   local?: boolean;
 }
 
+const loadTutorText = () => import("@/components/child/TutorText");
+const TutorText = dynamic(loadTutorText, { ssr: false });
+
 const WELCOME_DEFAULT: Message = {
   role: "assistant",
   content: "Salut, comment puis-je t'aider ?",
@@ -35,28 +39,6 @@ const WELCOME_SUPPORT: Message = {
 
 const SUPPORT_QUICK_SUGGESTIONS = ["Mot de passe oublié", "Gérer mon abonnement", "Ajouter un enfant", "Signaler un bug"];
 const DEFAULT_QUICK_SUGGESTIONS = ["Je ne comprends pas", "Donne-moi un indice"];
-
-
-function renderContent(text: string) {
-  // 1. Convertir les backticks contenant du LaTeX en délimiteurs $...$
-  //    ex: `\frac{1}{2}` → $\frac{1}{2}$
-  const processed = text.replace(/`(\\[^`]+)`/g, (_, math) => `$${math}$`);
-  // 2. Pré-rendre tout le LaTeX
-  const withLatex = renderLatexInHTML(processed);
-  // 3. Gras markdown
-  // Pas de couleur forcée : la bulle assistante a un fond sombre, et
-  // "--greek-blue" (bleu marine, pensé pour du texte sur fond clair) y devient
-  // quasi illisible. Le gras hérite donc la couleur du message.
-  const withBold = withLatex.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-black">$1</strong>');
-  return <span dangerouslySetInnerHTML={{ __html: withBold }} />;
-}
-
-/** Messages élève : même rendu que le forum (texte échappé, formules $…$
- * rendues) — utile quand l'élève cite un passage du cours qui contient des
- * formules. */
-function renderUserContent(text: string) {
-  return <span dangerouslySetInnerHTML={{ __html: renderUserText(text) }} />;
-}
 
 export default function AITutor() {
   const { pageContext, classeActive } = useAITutor();
@@ -88,6 +70,7 @@ export default function AITutor() {
     setSpeechSupported(!!getSpeechRecognitionCtor());
   }, []);
 
+  useEffect(() => preloadWhenIdle(loadTutorText), []);
   useEffect(() => subscribeMathKeyboardVisibility(setMathKeyboardOpen), []);
 
   // Close when clicking outside
@@ -508,11 +491,7 @@ export default function AITutor() {
                         : msg.role === "assistant"
                         ? { color: "rgba(240,237,232,0.9)", borderBottomLeftRadius: 4 }
                         : { color: "var(--greek-blue)", borderBottomRightRadius: 4 }}>
-                      {/* Un message élève passe par renderUserContent, qui échappe
-                          d'abord le HTML avant de rendre le LaTeX, donc pas de
-                          surface XSS, mais un passage cité en $...$ (ex. via
-                          "sélectionner + expliquer") s'affiche bien en formule. */}
-                      {msg.role === "assistant" ? renderContent(msg.content) : renderUserContent(msg.content)}
+                      <TutorText text={msg.content} fromAssistant={msg.role === "assistant"} />
                     </div>
                   </div>
                 ))}

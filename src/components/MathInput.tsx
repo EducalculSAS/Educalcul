@@ -1,15 +1,18 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import "mathlive";
 import type { MathfieldElement } from "mathlive";
 
 type MathCommand = Parameters<MathfieldElement["executeCommand"]>[0];
-import { incrementMathKeyboardOpen, decrementMathKeyboardOpen, subscribeMathKeyboardVisibility } from "@/lib/mathKeyboardVisibility";
+import { incrementMathKeyboardOpen, decrementMathKeyboardOpen } from "@/lib/mathKeyboardVisibility";
 import CustomMathKeyboard, {
   type MathKeyboardConfig,
   type MathKeyboardKey,
 } from "@/components/CustomMathKeyboard";
+
+// Le champ de formules (mathlive, 230 Ko) est téléchargé au premier champ affiché, pas à l'ouverture du cours.
+let mathliveReady = false;
+const loadMathlive = () => import("mathlive").then(() => { mathliveReady = true; });
 
 // État du bouton matrice : appuis consécutifs -> agrandissement (2×2, 3×3…).
 // On repart d'une 2×2 dès que l'utilisateur sort de la matrice (clic, flèches,
@@ -43,8 +46,6 @@ function mergeTrailingText(current: string, incoming: string): string {
     ? current.slice(0, -trailing[0].length) + `\\text{${trailing[1]}${added[1]}}`
     : current + incoming;
 }
-
-export { subscribeMathKeyboardVisibility };
 
 const DEFAULT_LEVEL = "6eme";
 
@@ -130,6 +131,13 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
   const isFocusedRef = useRef(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const keyboardShownRef = useRef(false);
+  const [ready, setReady] = useState(mathliveReady);
+  useEffect(() => {
+    if (ready) return;
+    let alive = true;
+    loadMathlive().then(() => alive && setReady(true)).catch((error) => console.warn("[formules]", error));
+    return () => { alive = false; };
+  }, [ready]);
   const [keyboardConfig, setKeyboardConfig] = useState<MathKeyboardConfig | null>(null);
 
   // Prévient le bus partagé ci-dessus tant que CE champ a son clavier
@@ -155,7 +163,7 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || !ready) return;
 
     hideNativeToggles();
 
@@ -374,7 +382,7 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
       mfRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ready]);
 
   useEffect(() => {
     const mf = mfRef.current;
@@ -394,7 +402,7 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
     const mf = mfRef.current;
     if (!mf) return;
     mf.readOnly = !!disabled;
-  }, [disabled]);
+  }, [disabled, ready]);
 
   useImperativeHandle(
     ref,
@@ -510,7 +518,7 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
 
   return (
     <div className={`relative ${className || ""}`}>
-      <div ref={containerRef} />
+      <div ref={containerRef} className="min-h-12" />
       {placeholder && (
         <div
           ref={placeholderRef}

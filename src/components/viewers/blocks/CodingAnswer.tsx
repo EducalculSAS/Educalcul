@@ -2,7 +2,7 @@
  
 import type { AnswerValue } from "@/types/answers";
 import { Sparkles } from "lucide-react";
-import { type Page, type Block } from "@/components/admin/ExerciseBuilder";
+import type { Page, Block } from "@/components/admin/ExerciseBuilder";
 import CodeEditor from "@/components/viewers/CodeEditor";
 
 type CodingAnswerProps = {

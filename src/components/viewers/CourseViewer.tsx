@@ -9,18 +9,18 @@ import Image from "next/image";
 import { plural } from "@/lib/plural";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Play, ChevronRight, Menu, X, FileText, Video, ChevronLeft, Sparkles, PencilLine, Image as ImageIcon } from "lucide-react";
-import { Chapter } from "@/components/admin/CourseBuilder";
+import type { Chapter } from "@/components/admin/CourseBuilder";
 import { supabase } from "@/lib/supabaseClient";
 import { useAITutor } from "@/contexts/AITutorContext";
 import { renderLatexInHTML } from "@/lib/katexLoader";
-import { renderMathGraphPlaceholders, enhanceMathGraphs } from "@/lib/mathGraph";
+import { renderMathGraphPlaceholders, enhanceMathGraphs, useMathGraphReady } from "@/lib/lazyMathGraph";
 import { enhanceCourseSteps } from "@/lib/courseSteps";
 import { enhanceTrigCircles } from "@/lib/trigCircleInteractive";
 import { enhanceClocks } from "@/lib/clockInteractive";
 import { enhanceCoinPurses } from "@/lib/coinPurseInteractive";
 import { enhanceNewPlugins } from "@/lib/newPluginsInteractive";
 import { enhanceAlgoSandboxes } from "@/lib/pyodideInteractive";
-import { subscribeMathKeyboardVisibility } from "@/components/MathInput";
+import { subscribeMathKeyboardVisibility } from "@/lib/mathKeyboardVisibility";
 import GlassButton from "@/components/ui/GlassButton";
 import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { LessonMemoryContext, type LessonMemory } from "@/components/viewers/lessonMemory";
@@ -254,6 +254,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
 
   // KaTeX pré-rendu via renderLatexInHTML — pas besoin de useLayoutEffect
 
+  const graphReady = useMathGraphReady();
   // Rend les graphiques interactifs (curseur + coordonnées au survol) et les
   // démonstrations à révélation progressive (étape par étape).
   useEffect(() => {
@@ -269,7 +270,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     }, 120);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé à chaque leçon affichée
-  }, [currentChapterIndex, currentLessonIndex, progressLoaded]);
+  }, [currentChapterIndex, currentLessonIndex, progressLoaded, graphReady]);
 
   // Detect text selection — apply persistent <mark> highlight
   useEffect(() => {

@@ -2,7 +2,7 @@
 
 import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { Cookie } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 

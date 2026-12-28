@@ -3,8 +3,8 @@
 import GlassChoice, { type GlassTone } from "@/components/ui/GlassChoice";
 import type { AnswerValue } from "@/types/answers";
 import { renderLatexInHTML } from "@/lib/katexLoader";
-import { type Block } from "@/components/admin/ExerciseBuilder";
-import { type RevealInfo } from "@/components/viewers/ExerciseViewer";
+import type { Block } from "@/components/admin/ExerciseBuilder";
+import type { RevealInfo } from "@/components/viewers/ExerciseViewer";
 
 type ClickErrorAnswerProps = {
   block: Block;

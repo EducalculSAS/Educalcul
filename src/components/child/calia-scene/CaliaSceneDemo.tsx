@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Lock } from "lucide-react";
 import { useSubscription } from "@/lib/useSubscription";
 import { renderLatexInHTML } from "@/lib/katexLoader";
-import { compileCourseBlock } from "@/lib/ai/compiler";
+import { compileDisplayMath } from "@/lib/ai/displayMath";
 import { useAITutor } from "@/contexts/AITutorContext";
 import { playListeningCue, playModeProfCue } from "@/lib/audioCues";
 import { DEFAULT_CALIA_VOICE, isCaliaVoice, type CaliaVoiceId } from "@/lib/caliaVoices";
@@ -381,7 +381,7 @@ export default function CaliaSceneDemo({
     }
     if (action.kind === "board_write") {
       if (!action.latex) return;
-      const html = renderLatexInHTML(compileCourseBlock({ type: "display_math", latex: action.latex }, [], new Set()));
+      const html = renderLatexInHTML(compileDisplayMath(action.latex));
       setBoardLines((lines) => [...lines, action.label ? `<p class="calia-board-label">${escapeHtmlText(action.label)}</p>${html}` : html]);
       return;
     }
@@ -568,7 +568,7 @@ export default function CaliaSceneDemo({
     if (boardInputMode === "text") {
       const text = boardDraft.trim();
       if (!text) return;
-      const html = renderLatexInHTML(compileCourseBlock({ type: "display_math", latex: text }, [], new Set()));
+      const html = renderLatexInHTML(compileDisplayMath(text));
       setBoardLines((lines) => [...lines, `<p class="calia-board-label calia-board-label-student">Toi</p><div class="calia-board-student">${html}</div>`]);
       setBoardDraft("");
       setBoardWriteOpen(false);

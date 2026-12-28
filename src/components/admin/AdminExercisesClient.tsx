@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useState, useEffect, useRef } from "react";
 import { type ContentFolder } from "@/lib/contentFoldersClient";
 import DifficultyBadge from "@/components/DifficultyBadge";
-import { Page } from "@/components/admin/ExerciseBuilder";
+import type { Page } from "@/components/admin/ExerciseBuilder";
 import { ExamSubjectContext } from "@/components/admin/builder/examSubjectContext";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminBreadcrumbs from "@/components/admin/AdminBreadcrumbs";
@@ -241,19 +241,14 @@ export default function AdminExercisesClient({
     showSaved(result.exercise);
   };
 
-  useEffect(() => {
-    fetchInitialData();
-  }, []);
-
-
-  async function fetchInitialData() {
+  async function refreshCourses() {
     try {
       const coursesRes = await fetch("/api/admin/courses");
       const coursesData = await coursesRes.json();
 
       if (coursesRes.ok) setCourses(coursesData);
     } catch (error) {
-      console.error("Error loading initial data:", error);
+      console.error("Error loading courses:", error);
     }
   }
 
@@ -441,7 +436,7 @@ export default function AdminExercisesClient({
 
 
   const openEditModal = async (exercise: Exercise) => {
-    fetchInitialData();
+    refreshCourses();
     const category = await readCategory(exercise);
     setOriginalCategory(category);
     setEditingExercise(exercise);
@@ -505,7 +500,7 @@ export default function AdminExercisesClient({
           <ContentHeaderActions
             area="exercises"
             itemLabel="Exercice"
-            onNewItem={() => { fetchInitialData(); resetForm(); setIsModalOpen(true); }}
+            onNewItem={() => { refreshCourses(); resetForm(); setIsModalOpen(true); }}
             onNewFolder={openNewFolderModal}
             onImport={() => setShowImportModal(true)}
             onPhoto={() => setShowPhotoDialog(true)}

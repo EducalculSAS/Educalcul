@@ -11,14 +11,14 @@ import { useState, useEffect, useRef } from "react";
 import { XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
-import { Question } from "@/components/admin/QuizBuilder";
+import type { Question } from "@/components/admin/QuizBuilder";
 import { supabase } from "@/lib/supabaseClient";
 import { renderLatexInHTML } from "@/lib/katexLoader";
-import { renderMathGraphPlaceholders, enhanceMathGraphs } from "@/lib/mathGraph";
+import { renderMathGraphPlaceholders, enhanceMathGraphs, useMathGraphReady } from "@/lib/lazyMathGraph";
 import GlassButton from "@/components/ui/GlassButton";
 import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
-import { AdminAttemptControls } from "@/components/viewers/ExerciseViewer";
+import { AdminAttemptControls } from "@/components/viewers/blocks/AdminAttemptControls";
 import { passThreshold } from "@/lib/scorePercent";
 import { fetchMiniComment } from "@/lib/miniComment";
 import ResultScreen from "@/components/viewers/blocks/ResultScreen";
@@ -316,11 +316,12 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     if (String(quiz.id) !== "demo") window.scrollTo({ top: 0, behavior: "auto" });
   }, [currentQuestionIndex, quiz.id]);
 
+  const graphReady = useMathGraphReady();
   // Rend les graphiques interactifs après affichage
   useEffect(() => {
     const t = setTimeout(() => enhanceMathGraphs(document.body), 200);
     return () => clearTimeout(t);
-  }, [currentQuestionIndex]);
+  }, [currentQuestionIndex, graphReady]);
 
   const handleSelectOption = (option: string) => {
     if (isAnswerSubmitted) return;

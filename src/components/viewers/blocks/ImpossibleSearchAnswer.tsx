@@ -2,7 +2,7 @@
  
 import type { AnswerValue } from "@/types/answers";
 import { AlertTriangle, Sparkles } from "lucide-react";
-import { type Page, type Block } from "@/components/admin/ExerciseBuilder";
+import type { Page, Block } from "@/components/admin/ExerciseBuilder";
 
 type ImpossibleSearchAnswerProps = {
   isSubmitted: boolean;

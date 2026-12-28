@@ -1,14 +1,11 @@
 import { eduFigHtml } from "@/lib/figures/render";
 import { legacyToEduFig } from "@/lib/figures/legacy";
-import { isStructuredLatexValid, normalizeStructuredLatex, sanitizeStructuredText, structuredRichTextToPlainText, type StructuredCourseBlock, type StructuredRichText } from "@/lib/ai/structuredContent";
+import { isStructuredLatexValid, normalizeStructuredLatex, structuredRichTextToPlainText, type StructuredCourseBlock, type StructuredRichText } from "@/lib/ai/structuredContent";
 
 import { figText, figOpen, FIGURE_PALETTE, FIG_STROKE, SHAPE_FILL_OPACITY, renderShape, renderLineChart, renderScatterPlot, renderFlowchart, renderSolid, renderLabeledPolygon, renderProbabilityTree, renderVennDiagram } from "./compilerSvg";
 import { escapeHtml } from "@/lib/htmlEscape";
+import { compileDisplayMath, readableMathFallback } from "./displayMath";
 import { escapeAttribute, renderTrigCircle, renderPieChart, renderNumberLine, renderBarChart, renderClock, renderFraction, renderCoinPurse, renderBalanceScale, renderGridPainter, renderPatternMaker, renderRulerMeasurer, renderTapeDiagram, renderBrickPyramid, renderLabeledCircle, renderJsxFigure, renderFillGrid, renderFractionStrips, renderPlaceValueChart, renderRatioMixer, renderNetFolder, renderInteractiveProtractor, renderCompassTool, renderThermometerAxis, renderAreaDecomposer, renderScientificNotationConverter, renderEquationBalancer, renderSlopeTriangle, renderVectorAdditionPad, renderIntervalBuilder, renderTangentScrubber, renderSequenceCobweb, renderIntegralRiemannSlider, renderComplexPlanePolar, renderAlgoSandbox, renderBoxPlot } from "./compilerRender";
-
-function readableMathFallback(latex: string): string {
-  return sanitizeStructuredText(latex.replace(/\\([A-Za-z]+)/g, "$1"));
-}
 
 const GRAPH_VECTOR_PALETTE = {
   navy: "#10213d",
@@ -60,15 +57,6 @@ export function compileStructuredRichText(value: StructuredRichText): string {
         : escapeHtml(readableMathFallback(latex) || "Formule mathématique");
     })
     .join("");
-}
-
-function compileDisplayMath(latex: string, fallbackText?: string): string {
-  const normalized = normalizeStructuredLatex(latex);
-  if (isStructuredLatexValid(normalized)) {
-    return `<p>$$${normalized}$$</p>`;
-  }
-  const fallback = sanitizeStructuredText(fallbackText) || readableMathFallback(normalized);
-  return fallback ? `<p>${escapeHtml(fallback)}</p>` : "";
 }
 
 export function compileCourseBlock(

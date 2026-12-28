@@ -1,7 +1,7 @@
 "use client";
  
 import type { AnswerMap, AnswerValue } from "@/types/answers";
-import { type Block } from "@/components/admin/ExerciseBuilder";
+import type { Block } from "@/components/admin/ExerciseBuilder";
 import { AdminAttemptControls } from "@/components/viewers/blocks/AdminAttemptControls";
 
 type AdminReviewPanelProps = {

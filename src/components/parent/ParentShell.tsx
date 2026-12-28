@@ -8,7 +8,9 @@ import { usePresencePing } from "@/lib/usePresencePing";
 import Navbar from "@/components/Navbar";
 import AdminMessages from "@/components/AdminMessages";
 import ParentOnboarding from "@/components/onboarding/ParentOnboarding";
-import GuidedTour from "@/components/tour/GuidedTour";
+import dynamic from "next/dynamic";
+
+const GuidedTour = dynamic(() => import("@/components/tour/GuidedTour"), { ssr: false });
 
 /**
  * Coquille de l'espace parent. L'identité, le rôle et l'abonnement sont déjà vérifiés par le layout serveur

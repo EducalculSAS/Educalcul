@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import { Eye, Keyboard, PenLine } from "lucide-react";
 import AvatarWithBorder, { type AvatarSize } from "@/components/AvatarWithBorder";
 import BadgeMinis from "@/components/BadgeMinis";

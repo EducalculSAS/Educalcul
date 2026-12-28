@@ -14,14 +14,15 @@ import { extractExerciseContent } from "@/lib/exerciseContextText";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { ArrowRight, ArrowLeft, Loader2, Lock, Lightbulb } from "lucide-react";
-import { Page, type Block } from "@/components/admin/ExerciseBuilder";
+import type { Page, Block } from "@/components/admin/ExerciseBuilder";
 import FigureInputs from "@/components/viewers/FigureInputs";
 import SlotHtml, { tokenizeSlots } from "@/components/viewers/SlotHtml";
 import { supabase } from "@/lib/supabaseClient";
 import { useAITutor } from "@/contexts/AITutorContext";
 import { renderLatexInHTML } from "@/lib/katexLoader";
-import { renderMathGraphPlaceholders, enhanceMathGraphs } from "@/lib/mathGraph";
-import { MathInputHandle, subscribeMathKeyboardVisibility } from "@/components/MathInput";
+import { renderMathGraphPlaceholders, enhanceMathGraphs, useMathGraphReady } from "@/lib/lazyMathGraph";
+import type { MathInputHandle } from "@/components/MathInput";
+import { subscribeMathKeyboardVisibility } from "@/lib/mathKeyboardVisibility";
 import type { GlassTone } from "@/components/ui/GlassChoice";
 import GlassButton from "@/components/ui/GlassButton";
 import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
@@ -33,7 +34,6 @@ import { passThreshold } from "@/lib/scorePercent";
 import { blockMaxPoints, itemTotal } from "@/lib/exerciseScoring";
 import { fetchMiniComment } from "@/lib/miniComment";
 import ReadAloudButton from "@/components/ReadAloudButton";
-import { AdminAttemptControls } from "@/components/viewers/blocks/AdminAttemptControls";
 import { OrderingDragList, MatchingDragList, CategorizeDragList, NumberLinePoint } from "@/components/viewers/ExerciseDragLists";
 
 import AdminReviewPanel from "@/components/viewers/blocks/AdminReviewPanel";
@@ -42,7 +42,6 @@ import CodingAnswer from "@/components/viewers/blocks/CodingAnswer";
 import ClickErrorAnswer from "@/components/viewers/blocks/ClickErrorAnswer";
 import TextInputAnswer from "@/components/viewers/blocks/TextInputAnswer";
 import ExerciseResultScreen from "@/components/viewers/blocks/ExerciseResultScreen";
-export { AdminAttemptControls };
 /** Aperçu admin ou séance « à revoir » : rien n'est enregistré comme tentative de cet exercice. */
 
 /** Ce que le serveur dévoile d'un bloc une fois la réponse soumise (bonne réponse, trous, paires, ordre, catégories). */
@@ -301,11 +300,12 @@ export default function ExerciseViewer({
     if (String(exercise.id) !== "demo") window.scrollTo({ top: 0, behavior: "auto" });
   }, [currentScreenIndex, exercise.id]);
 
+  const graphReady = useMathGraphReady();
   // Rend les graphiques interactifs après affichage de la page
   useEffect(() => {
     const t = setTimeout(() => enhanceMathGraphs(document.body), 200);
     return () => clearTimeout(t);
-  }, [currentScreenIndex, contentVisible]);
+  }, [currentScreenIndex, contentVisible, graphReady]);
 
   const handleBlockAnswerChange = (blockId: string, value: AnswerValue) => {
     if (submittedBlocks.has(blockId)) return;

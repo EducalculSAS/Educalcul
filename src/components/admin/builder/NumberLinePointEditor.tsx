@@ -1,7 +1,7 @@
 "use client";
  
 
-import { type Block, type Page } from "@/components/admin/ExerciseBuilder";
+import type { Block, Page } from "@/components/admin/ExerciseBuilder";
 
 type NumberLinePointEditorProps = {
   block: Block;

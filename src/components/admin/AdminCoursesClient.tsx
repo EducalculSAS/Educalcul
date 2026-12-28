@@ -7,7 +7,7 @@ import { type ContentFolder } from "@/lib/contentFoldersClient";
 import { BookOpen } from "lucide-react";
 import { importFromJSONFile, importIdNotice, NO_CONTENT_IMPORTED } from "@/lib/jsonIO";
 import { COURSE_JSON_TEMPLATE } from "@/lib/jsonTemplates";
-import { Chapter } from "@/components/admin/CourseBuilder";
+import type { Chapter } from "@/components/admin/CourseBuilder";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import SubjectAreasEditor from "@/components/admin/SubjectAreasEditor";
 import { useSubjectAreas } from "@/lib/useSubjectAreas";

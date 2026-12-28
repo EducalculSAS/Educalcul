@@ -14,7 +14,7 @@ import VersionHistoryButton from "@/components/admin/VersionHistoryButton";
 import { openPreviewLoadingWindow } from "@/lib/openPreviewWindow";
 import { type Quiz, type Course, type QuizFolder } from "@/components/admin/AdminQuizzesClient";
 
-import { type Question } from "@/components/admin/QuizBuilder";
+import type { Question } from "@/components/admin/QuizBuilder";
 
 type QuizEditorModalProps = {
   editingQuiz: Quiz | null;

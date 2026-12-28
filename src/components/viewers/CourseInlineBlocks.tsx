@@ -1,9 +1,9 @@
 "use client";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import LoaderDots from "@/components/LoaderDots";
-import { Exercise } from "@/components/admin/CourseBuilder";
+import type { Exercise } from "@/components/admin/CourseBuilder";
 import { renderLatexInHTML } from "@/lib/katexLoader";
-import { renderMathGraphPlaceholders } from "@/lib/mathGraph";
+import { renderMathGraphPlaceholders } from "@/lib/lazyMathGraph";
 import { useState, useEffect, useRef, useContext } from "react";
 import { LessonMemoryContext, type LessonMemory } from "@/components/viewers/lessonMemory";
 import { PencilLine, Lightbulb, Keyboard, Pencil } from "lucide-react";

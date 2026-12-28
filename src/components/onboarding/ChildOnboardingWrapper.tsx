@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { getMyProfile } from "@/lib/updateMyProfile";
-import ChildOnboarding from "./ChildOnboarding";
-import GuidedTour from "@/components/tour/GuidedTour";
+import dynamic from "next/dynamic";
+
+// Vus une seule fois par élève : téléchargés seulement ce jour-là.
+const ChildOnboarding = dynamic(() => import("./ChildOnboarding"), { ssr: false });
+const GuidedTour = dynamic(() => import("@/components/tour/GuidedTour"), { ssr: false });
 
 /** Colonnes du profil lues ici (la route renvoie la ligne utilisateur). */
 interface ChildProfile { first_name?: string | null; auth_id: string; grade_level?: string | null; status?: string; ban_reason?: string | null; onboarding_completed?: boolean | null; tour_completed?: boolean | null; role?: string }

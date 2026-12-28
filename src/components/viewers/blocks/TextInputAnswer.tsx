@@ -11,7 +11,7 @@ import DrawingCanvas from "@/components/DrawingCanvas";
 import MathInput, { type MathInputHandle } from "@/components/MathInput";
 import GlassButton from "@/components/ui/GlassButton";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
-import { type Page, type Block } from "@/components/admin/ExerciseBuilder";
+import type { Page, Block } from "@/components/admin/ExerciseBuilder";
 
 type TextInputAnswerProps = {
   blockModes: Record<string, 'text' | 'draw'>;

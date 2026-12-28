@@ -4,7 +4,7 @@ import GlassRadio from "@/components/ui/GlassRadio";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { Trash2, Plus } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
-import { type Block, type Page } from "@/components/admin/ExerciseBuilder";
+import type { Block, Page } from "@/components/admin/ExerciseBuilder";
 
 type ClickErrorEditorProps = {
   block: Block;

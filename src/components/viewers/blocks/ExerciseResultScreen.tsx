@@ -4,7 +4,7 @@ import CheckMark from "@/components/ui/CheckMark";
 import { Trophy, RotateCcw } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import ResultScreen from "@/components/viewers/blocks/ResultScreen";
-import { type Page } from "@/components/admin/ExerciseBuilder";
+import type { Page } from "@/components/admin/ExerciseBuilder";
 
 type ExerciseResultScreenProps = {
   passed: boolean;

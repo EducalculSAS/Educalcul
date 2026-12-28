@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { Trash2, Image as ImageIcon } from "lucide-react";
-import { type Block, type Page } from "@/components/admin/ExerciseBuilder";
+import type { Block, Page } from "@/components/admin/ExerciseBuilder";
 
 type ImageBlockEditorProps = {
   block: Block;

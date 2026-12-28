@@ -3,7 +3,7 @@
 import { ArrowRightLeft, Trash2, Plus } from "lucide-react";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassButton from "@/components/ui/GlassButton";
-import { type Block, type Page } from "@/components/admin/ExerciseBuilder";
+import type { Block, Page } from "@/components/admin/ExerciseBuilder";
 
 type MatchingEditorProps = {
   block: Block;

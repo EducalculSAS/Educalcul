@@ -28,7 +28,19 @@ export interface AuthenticatedUser {
   adminLevel: string | null;
 }
 
-export async function getAuthenticatedUser(req: Request): Promise<AuthenticatedUser | null> {
+// `/api/user/bootstrap` fait répondre quatre routes à la même requête : le compte n'est vérifié qu'une fois par requête.
+const verified = new WeakMap<Request, Promise<AuthenticatedUser | null>>();
+
+export function getAuthenticatedUser(req: Request): Promise<AuthenticatedUser | null> {
+  let user = verified.get(req);
+  if (!user) {
+    user = authenticate(req);
+    verified.set(req, user);
+  }
+  return user;
+}
+
+async function authenticate(req: Request): Promise<AuthenticatedUser | null> {
   // Signature + expiration vérifiées en local via le JWKS Supabase (voir
   // supabaseJwt.ts) — plus d'appel réseau à GoTrue par requête.
   const identity = await verifySupabaseJwt(req);
