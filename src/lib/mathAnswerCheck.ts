@@ -117,6 +117,12 @@ function parseNumericToken(cleaned: string): ParsedNumber | null {
   return null;
 }
 
+/** « Oui », « non. », « VRAI » : une réponse en un mot se compare sans IA. */
+function yesNoWord(value: string): string | null {
+  const word = value.trim().replace(/[.!]$/, "").toLowerCase();
+  return ["oui", "non", "vrai", "faux"].includes(word) ? word : null;
+}
+
 /**
  * Tente de trancher déterministiquement une réponse élève par rapport à la
  * réponse attendue. `decided:false` signifie "pas de verdict fiable ici,
@@ -134,6 +140,12 @@ export function tryDeterministicMathCheck(
 
   if (hasResidualPlaceholder(studentAnswer)) {
     return { decided: true, isCorrect: false, reason: "incomplete" };
+  }
+
+  const expectedWord = yesNoWord(expected);
+  const studentWord = yesNoWord(studentAnswer);
+  if (expectedWord && studentWord) {
+    return { decided: true, isCorrect: expectedWord === studentWord };
   }
 
   const expectedParsed = parseNumericToken(cleanLatex(expected));

@@ -394,7 +394,14 @@ export function renderSolid(fig: SolidFig): { svg: string; errors: string[] } {
     const dx = len * k * Math.cos(ang), dy = len * k * Math.sin(ang);
     const pts: P2[] = [[0, 0], [a, 0], [a / 2, h], [dx, dy], [a + dx, dy], [a / 2 + dx, h + dy]];
     const s = fit(a + dx, h + dy), ox = (width - (a + dx) * s) / 2, oy = height - (height - (h + dy) * s) / 2;
-    draw(pts, [[0, 3], [3, 4], [3, 5]], [[0, 1], [1, 2], [2, 0], [1, 4], [4, 5], [2, 5]], s, ox, oy);
+    const S = draw(pts, [[0, 3], [3, 4], [3, 5]], [[0, 1], [1, 2], [2, 0], [1, 4], [4, 5], [2, 5]], s, ox, oy);
+    if (fig.showDims) {
+      const A = S(pts[0]), B = S(pts[1]), T = S(pts[2]), F = S(pts[4]);
+      out += line(T[0], T[1], T[0], A[1], "gray", 1.2, true) + `<path d="M ${n(T[0] + 7)} ${n(A[1])} V ${n(A[1] - 7)} H ${n(T[0])}" fill="none" ${stroke("ink", 1)}/>`;
+      out += text((A[0] + B[0]) / 2, A[1] + 15, L(a), { size: 12 });
+      out += text((B[0] + F[0]) / 2 + 12, (B[1] + F[1]) / 2 + 6, L(len), { size: 12, anchor: "start" });
+      out += text((A[0] + T[0]) / 2 - 10, (A[1] + T[1]) / 2, `h = ${L(h)}`, { size: 12, anchor: "end" });
+    }
   } else if (fig.shape === "cylinder" || fig.shape === "cone") {
     const r = d.r ?? 2, h = d.h ?? 4;
     const s = fit(2 * r, h + r * 0.6), cx = width / 2, base = height - (height - (h + r * 0.6) * s) / 2 - r * 0.3 * s;

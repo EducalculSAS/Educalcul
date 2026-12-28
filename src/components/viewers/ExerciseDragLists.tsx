@@ -627,7 +627,8 @@ export function NumberLinePoint({
 
   const clampToStep = (raw: number) => {
     const snapped = Math.round((raw - min) / step) * step + min;
-    return Math.min(max, Math.max(min, snapped));
+    // Sans arrondi, 0,1 × 6 donne 0.6000000000000001 à l'écran.
+    return Math.min(max, Math.max(min, Number(snapped.toFixed(6))));
   };
   const valueFromClientX = (clientX: number): number => {
     const el = trackRef.current;
@@ -683,9 +684,9 @@ export function NumberLinePoint({
         />
       </div>
       <div className="flex justify-between text-xs text-gray-400 mt-4">
-        <span>{min}</span>
-        <span className="font-bold text-[var(--greek-blue)]">{value}</span>
-        <span>{max}</span>
+        <span>{min.toLocaleString("fr-FR")}</span>
+        <span className="font-bold text-[var(--greek-blue)]">{value.toLocaleString("fr-FR")}</span>
+        <span>{max.toLocaleString("fr-FR")}</span>
       </div>
     </div>
   );
