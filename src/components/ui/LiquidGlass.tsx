@@ -21,36 +21,12 @@ let allowed: boolean | null = null;
 function canUseLiquid(): boolean {
   if (allowed !== null) return allowed;
   if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return (allowed = false);
-  if (foundSlowBefore()) return (allowed = false);
   const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   if (!gl) return (allowed = false);
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
   gl.getExtension("WEBGL_lose_context")?.loseContext();
   return (allowed = !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer));
-}
-
-const SLOW_KEY = "educalcul-liquid-slow";
-const SLOW_DAYS = 7;
-function foundSlowBefore(): boolean {
-  try {
-    const at = Number(localStorage.getItem(SLOW_KEY));
-    return at > 0 && Date.now() - at < SLOW_DAYS * 86_400_000;
-  } catch { return false; }
-}
-
-/** Dernier filet : si la page se fige plusieurs fois juste après l'arrivée du verre, cet appareil garde l'apparence CSS pendant une
- * semaine (dès la prochaine page chargée). Safari ne mesure pas les blocages : rien ne change pour lui. */
-function watchSpeed() {
-  if (typeof PerformanceObserver === "undefined" || !PerformanceObserver.supportedEntryTypes?.includes("longtask")) return;
-  let blocked = 0;
-  const observer = new PerformanceObserver((list) => { blocked += list.getEntries().filter((e) => e.duration > 300).length; });
-  observer.observe({ type: "longtask" });
-  setTimeout(() => {
-    observer.disconnect();
-    if (blocked < 3) return;
-    try { localStorage.setItem(SLOW_KEY, String(Date.now())); } catch { /* stockage refusé : on réessaiera */ }
-  }, 6000);
 }
 
 const never = () => () => {};
@@ -76,7 +52,6 @@ function loadKit() {
         // Sans WebGL2, les menus gardent leur version CSS.
         kit = { popup: getGlassEngine() ? popup : null, Layer: layer.GlassLayer, Lens: lens.GlassLens };
         listeners.forEach((l) => l());
-        watchSpeed();
       })
       // Hors ligne ou fichier introuvable : l'apparence CSS reste, on réessaiera au prochain composant affiché.
       .catch(() => { asked = false; });
