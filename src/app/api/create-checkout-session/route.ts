@@ -225,8 +225,11 @@ export async function POST(req: Request) {
         if (runningError) throw new Error(runningError.message);
         if (hasRunningStripeSubscription(running)) {
           const stopped = await stripe.subscriptions.update(running!.stripe_subscription_id!, { cancel_at_period_end: true })
-            .catch((e) => {
+            .catch(async (e) => {
               if ((e as { code?: string })?.code === 'resource_missing') return null; // n'existe plus chez Stripe : rien à arrêter
+              // Déjà résilié (client supprimé, webhook manqué) : Stripe refuse de le modifier.
+              const sub = await stripe.subscriptions.retrieve(running!.stripe_subscription_id!).catch(() => null);
+              if (sub?.status === 'canceled') return null;
               throw e;
             });
           if (stopped) {

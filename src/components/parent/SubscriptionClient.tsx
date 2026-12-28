@@ -411,14 +411,10 @@ function SubscriptionPageContent({
     if (!user) return;
 
     setSubLoading(true);
-    try {
-      if (await openBillingPortal()) portalOpened.current = true;
-    } catch (error) {
-      console.error("Erreur:", error);
-      toastError("Impossible d'accéder au portail de paiement.");
-    } finally {
-      setSubLoading(false);
-    }
+    const { opened, error } = await openBillingPortal();
+    if (opened) portalOpened.current = true;
+    if (error) toastError(error);
+    setSubLoading(false);
   };
 
   // De retour du portail : la page relit l'abonnement sans se recharger.

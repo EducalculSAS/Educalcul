@@ -1,5 +1,6 @@
 import { reconcileCosmeticsForFamily } from "@/lib/cosmeticEntitlements";
 import { NextResponse } from "next/server";
+import { findStripeCustomer } from "@/lib/stripeCustomer";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { stripe, subscriptionPeriodEnd } from "@/lib/stripe";
 import { isValidNumericId, validateString } from "@/lib/validation";
@@ -327,7 +328,7 @@ export async function POST(req: Request) {
       }
 
       // Retrouve le client Stripe : celui déjà connu, sinon par email
-      let stripeCustomerId = existingSub?.stripe_customer_id || null;
+      let stripeCustomerId = (await findStripeCustomer(user.auth_id, existingSub?.stripe_customer_id)).customer?.id ?? null;
       if (!stripeCustomerId && user.email) {
         try {
           const found = await stripe.customers.list({ email: user.email, limit: 1 });
