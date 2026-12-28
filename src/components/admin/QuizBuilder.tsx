@@ -312,7 +312,7 @@ export default function QuizBuilder({
                             e.target.value === "multiple_choice" ? [] : "",
                         })
                       }
-                      className="w-40 border-[rgba(197,161,72,0.25)] rounded-lg text-sm bg-white"
+                      className="w-40 border-[rgba(197,161,72,0.25)] rounded-lg text-sm bg-white px-3 py-2"
                       aria-label="Type de question"
                     >
                       <option value="single_choice">Choix Unique</option>
@@ -458,7 +458,7 @@ export default function QuizBuilder({
                               explanation: e.target.value,
                             })
                           }
-                          className="w-full border-[rgba(197,161,72,0.25)] rounded-lg text-sm min-h-[60px]"
+                          className="w-full border-[rgba(197,161,72,0.25)] rounded-lg text-sm min-h-[60px] px-3 py-2"
                           placeholder="Explication / Solution détaillée (affichée après la réponse)..."
                         />
                       </div>

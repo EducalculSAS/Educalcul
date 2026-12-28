@@ -68,8 +68,6 @@ export default function GlassMenu({
     <div ref={root} className="inline-block" onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()}>
       <GlassPopover
         open={open}
-        // Une grille a des dizaines de « … » : la version CSS suffit, sans moteur par carte.
-        lite={!button}
         className="z-[60] w-60"
         trigger={(glass) =>
           button ? (
@@ -78,7 +76,7 @@ export default function GlassMenu({
               {button.text}
             </GlassButton>
           ) : (
-            <GlassIconButton icon={MoreHorizontal} size="sm" color="navy" aria-label={label} onClick={toggle} />
+            <GlassIconButton glass={glass} icon={MoreHorizontal} size="sm" color="navy" aria-label={label} onClick={toggle} />
           )
         }
       >

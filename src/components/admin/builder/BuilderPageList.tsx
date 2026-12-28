@@ -172,7 +172,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                           title: e.target.value,
                         })
                       }
-                      className="border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
+                      className="border-[rgba(197,161,72,0.25)] rounded-lg text-sm px-3 py-2"
                       placeholder="Titre du bloc"
                     />
                     <select
@@ -185,7 +185,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                           ...defaultBlockFields(newType),
                         });
                       }}
-                      className="border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
+                      className="border-[rgba(197,161,72,0.25)] rounded-lg text-sm px-3 py-2"
                     >
                       {!CREATABLE_BLOCK_TYPES.includes(block.type) && (
                         <option value={block.type}>
@@ -328,7 +328,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                             content: e.target.value,
                           })
                         }
-                        className="w-full h-32 border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
+                        className="w-full h-32 border-[rgba(197,161,72,0.25)] rounded-lg text-sm px-3 py-2"
                         placeholder="Contenu texte (HTML supporté)..."
                       />
                       {(block.content?.includes("$$") ||
@@ -384,7 +384,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                                   });
                                 }
                               }}
-                              className="flex-1 border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
+                              className="flex-1 border-[rgba(197,161,72,0.25)] rounded-lg text-sm px-3 py-2"
                             />
                             <GlassIconButton
                               icon={Trash2}
@@ -453,7 +453,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                             correctAnswer: e.target.value,
                           })
                         }
-                        className="w-full border-[rgba(197,161,72,0.25)] rounded-lg text-sm"
+                        className="w-full border-[rgba(197,161,72,0.25)] rounded-lg text-sm px-3 py-2"
                         placeholder="La réponse exacte attendue..."
                       />
                     </div>

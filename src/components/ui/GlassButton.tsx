@@ -122,6 +122,9 @@ export default function GlassButton({
 
   const glass = ownGlass ?? (variant === "light" ? <LiquidLayer tint={0.16} optics={LIGHT_OPTICS} /> : <LiquidLayer material="tinted" />);
 
+  // Bouton d'un GlassPopover : sans ce repère, le moteur remplace la couleur du bouton par un verre clair (texte blanc sur blanc).
+  const ownFill = ownGlass && variant !== "light" ? "" : undefined;
+
   return (
     <span
       className={`liquid-glass-wrap ${positionClasses}`}
@@ -140,6 +143,7 @@ export default function GlassButton({
           className={combinedClassName}
           style={combinedStyle}
           data-glass-host=""
+          data-glass-fill={ownFill}
           data-variant={variant}
           data-custom={style ? "" : undefined}
         >
@@ -155,6 +159,7 @@ export default function GlassButton({
           className={combinedClassName}
           style={combinedStyle}
           data-glass-host=""
+          data-glass-fill={ownFill}
           data-variant={variant}
           data-custom={style ? "" : undefined}
         >

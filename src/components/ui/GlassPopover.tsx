@@ -12,8 +12,6 @@ interface GlassPopoverProps {
   className?: string;
   /** Bouton posé sur un fond bleu nuit (barre du haut) : verre blanc très clair. */
   onDark?: boolean;
-  /** Toujours l'animation CSS, sans moteur de verre : pour un bouton répété sur chaque carte d'une grille. */
-  lite?: boolean;
 }
 
 /**
@@ -23,7 +21,7 @@ interface GlassPopoverProps {
  */
 export default function GlassPopover(props: GlassPopoverProps) {
   const kit = usePopupKit();
-  return kit && !props.lite ? <LiquidPopover {...props} kit={kit} /> : <PlainPopover {...props} />;
+  return kit ? <LiquidPopover {...props} kit={kit} /> : <PlainPopover {...props} />;
 }
 
 function PlainPopover({ open, trigger, children, className = "" }: GlassPopoverProps) {

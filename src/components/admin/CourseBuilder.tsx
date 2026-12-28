@@ -436,7 +436,6 @@ export default function CourseBuilder({ initialContent, onChange }: CourseBuilde
                               color="red"
                               size="sm"
                               aria-label="Supprimer la leçon"
-                              className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                             />
                           </div>
                         </div>

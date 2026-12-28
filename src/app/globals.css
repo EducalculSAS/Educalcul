@@ -560,8 +560,8 @@ main,
   box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.32), inset 0 0 4px rgba(255, 255, 255, 0.14), 0 4px 6px -2px rgba(15, 30, 58, 0.13);
 }
 /* Menus à fond plein (barre latérale, menu ☰) : verre teinté tout simple, comme le moteur (voir LiquidSleep). */
-[data-glass-solid] .liquid-glass-btn[data-variant="light"]:not([data-glass-ready]) { box-shadow: inset 0 3px 11px rgba(0, 0, 36, 0.15); }
-[data-glass-solid] .liquid-glass-btn[data-variant="light"]::after { background-image: linear-gradient(rgba(0, 0, 36, 0.1), transparent); }
+[data-glass-solid] .liquid-glass-btn[data-variant]:not([data-glass-ready]) { box-shadow: inset 0 3px 11px rgba(0, 0, 36, 0.15); }
+[data-glass-solid] .liquid-glass-btn[data-variant]::after { background-image: linear-gradient(rgba(0, 0, 36, 0.1), transparent); }
 @media (hover: hover) { .liquid-glass-btn:not([data-glass-ready]):hover { scale: 1.035; } }
 .liquid-glass-btn:not([data-glass-ready]):active { scale: 1.06; }
 @media (prefers-reduced-motion: reduce) { .liquid-glass-btn:not([data-glass-ready]) { scale: none !important; transition: none; } }
@@ -3643,6 +3643,9 @@ html[data-theme="dark"] .menu-from-button.glass-panel { background: #111a2e; }
 /* Panneau qui sort de son bouton (GlassPopover) : couleurs lues par le moteur de verre. */
 .glass-popover-root { --glass-card-tint: #fcfaf4; --glass-card-cover: 0.9; }
 .glass-popover-root.on-dark { --glass-control-tint: #ffffff; --glass-control-cover: 0.14; }
+/* Bouton rond « … » posé sur une carte : gris assez marqué pour se voir, le même que sa version CSS. */
+.glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #cfd1d8; --glass-control-cover: 1; }
+html[data-theme="dark"] .glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #26334f; }
 html[data-theme="dark"] .glass-popover-root { --glass-card-tint: #111a2c; --glass-card-cover: 0.92; }
 /* Fond réel d'une fenêtre dessinée par le moteur, pour les boutons posés dessus. */
 [data-glass-surface] { --glass-surface: #fcfaf4; }
