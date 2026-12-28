@@ -143,7 +143,7 @@ export default function CaliaPortal(props: CaliaPortalProps) {
   
       {(boardLines.length > 0 || boardWriteOpen) && (
         <div
-          className="fixed z-[65] top-16 left-2 right-2 md:top-20 md:right-4 md:left-auto md:w-80"
+          className="fixed z-[65] top-[var(--header-h)] left-2 right-2 md:top-[calc(var(--header-h)+1rem)] md:right-4 md:left-auto md:w-80"
           style={{ transform: `translate(${boardOffset.x}px, ${boardOffset.y}px)` }}
         >
         <div className="calia-glass calia-glass-board backdrop-blur-[32px] backdrop-saturate-[1.4] rounded-3xl overflow-hidden">

@@ -474,7 +474,7 @@ function Configurator({ onChoose, processing, ctaLabel, pricing, edit }: {
 
       {/* Résumé */}
       <div className="md:col-span-2">
-        <div className="rounded-2xl p-7 sticky top-24" style={{ background: "var(--greek-blue)" }}>
+        <div className="rounded-2xl p-7 sticky top-[calc(var(--header-h)+2rem)]" style={{ background: "var(--greek-blue)" }}>
           <p className="text-xs font-bold mb-4" style={{ color: "rgba(197,161,72,0.7)" }}>Votre formule</p>
           <div className="flex items-end gap-1 mb-1">
             <span className="font-[family-name:var(--font-display)] text-5xl font-bold text-white">{total.toFixed(2)}€</span>

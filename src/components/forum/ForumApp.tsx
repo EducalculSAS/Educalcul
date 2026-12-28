@@ -131,7 +131,7 @@ export default function ForumApp({ role, initial }: { role: ForumRole; initial: 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
       {/* ── Catégories ── */}
-      <aside className="min-w-0 lg:sticky lg:top-[calc(var(--nav-h)+1rem)]">
+      <aside className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
         <div className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-3">
           <div className="flex items-center justify-between px-2 pt-1 pb-2">
             <p className="text-xs font-bold text-[var(--greek-bronze)]">Catégories</p>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { X, AlertTriangle, Info, MessageCircle, Ban } from "lucide-react";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { getBootstrap } from "@/lib/bootstrap";
+import HeaderStrip from "@/components/HeaderStrip";
 
 interface Notif {
   id: number;
@@ -57,9 +58,10 @@ export default function AdminMessages() {
   if (notifs.length === 0) return null;
 
   return (
-    <div className="fixed top-20 right-4 z-50 space-y-2 max-w-sm w-full">
+    <HeaderStrip>
+      <div className="mx-auto max-w-3xl space-y-2">
       {notifs.map(n => (
-        <div key={n.id} className={`flex items-start gap-3 p-4 rounded-2xl border shadow-lg ${colors[n.type] || colors.message}`}>
+        <div key={n.id} className={`flex items-start gap-3 p-3 rounded-2xl border shadow-md ${colors[n.type] || colors.message}`}>
           <div className="shrink-0 mt-0.5" aria-hidden="true">{icons[n.type] || icons.message}</div>
           <div className="flex-1 min-w-0">
             <p className="font-bold text-sm">{n.title}</p>
@@ -68,6 +70,7 @@ export default function AdminMessages() {
           <GlassIconButton icon={X} onClick={() => dismiss(n.id)} color="gray" size="sm" aria-label="Fermer la notification" className="shrink-0" />
         </div>
       ))}
-    </div>
+      </div>
+    </HeaderStrip>
   );
 }

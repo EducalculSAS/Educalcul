@@ -224,7 +224,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
 
       <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6">
         {/* Liste des niveaux */}
-        <nav aria-label="Niveaux" className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-3 h-fit flex flex-col gap-1.5 md:sticky md:top-[calc(var(--nav-h,64px)+1rem)]">
+        <nav aria-label="Niveaux" className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-3 h-fit flex flex-col gap-1.5 md:sticky md:top-[calc(var(--header-h)+1rem)]">
           {keyboards.map((k) => (
             <GlassButton
               key={k.id}

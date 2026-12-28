@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { hasActiveSubscription } from "@/lib/subscriptionGate";
+import { subscriptionState } from "@/lib/subscriptionGate";
+import { syncEndedSubscriptions } from "@/lib/stripeSync";
 import ParentShell from "@/components/parent/ParentShell";
 import ParentGuest from "@/components/parent/ParentGuest";
 import Navbar from "@/components/Navbar";
@@ -34,11 +35,12 @@ export default async function ParentLayout({ children }: { children: React.React
   }
   if (user.role !== "parent") redirect("/dashboard");
 
-  const [{ data: profile }, subscriptionOk] = await Promise.all([
+  const [{ data: profile }, subscription] = await Promise.all([
     supabaseAdmin.from("users").select("first_name, email, onboarding_completed, tour_completed, email_verified_at").eq("id", user.id).maybeSingle(),
     // Un compte peut exister sans être passé par Stripe (formule gratuite) ; seul un compte « jamais abonné » (plan
     // gratuit) ou à l'abonnement actif passe, comme dans /api/user/subscription-status.
-    hasActiveSubscription(user.authId),
+    // Échéance passée sans nouvelle de Stripe : on lui demande d'abord (rien à faire sinon).
+    syncEndedSubscriptions(user.authId).then(() => subscriptionState(user.authId)),
   ]);
 
   // Adresse e-mail pas encore confirmée : l'espace parent reste fermé (voir src/lib/emailVerification.ts).
@@ -57,7 +59,7 @@ export default async function ParentLayout({ children }: { children: React.React
       firstName={profile?.first_name || ""}
       showOnboarding={!profile?.onboarding_completed}
       showTour={!profile?.tour_completed}
-      subscriptionOk={subscriptionOk}
+      subscription={subscription}
     >
       {children}
     </ParentShell>

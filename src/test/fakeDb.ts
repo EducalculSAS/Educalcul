@@ -61,6 +61,7 @@ export class FakeDb {
       in: (c: string, v: unknown[]) => { filters.push((r) => v.includes(r[c])); return q; },
       is: (c: string, v: unknown) => { filters.push((r) => (r[c] ?? null) === v); return q; },
       lte: (c: string, v: string) => { filters.push((r) => String(r[c]) <= v); return q; },
+      lt: (c: string, v: string) => { filters.push((r) => r[c] != null && String(r[c]) < v); return q; },
       order: () => q,
       limit: (n: number) => { limitN = n; return q; },
       maybeSingle: () => { wantSingle = true; return q; },

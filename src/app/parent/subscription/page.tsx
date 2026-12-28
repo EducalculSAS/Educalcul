@@ -5,8 +5,8 @@ import { getServerUser, createSupabaseServerClient } from "@/lib/supabase/server
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { normalizePricingConfig, DEFAULT_PRICING_CONFIG } from "@/lib/pricingConfig";
 import { fetchParentSubscriptionDetails } from "@/lib/parentSubscriptionDetails";
-import { isSubscriptionLive } from "@/lib/subscriptionLive";
-import type { CurrentSubscription } from "@/components/parent/SubscriptionClient";
+import { currentPlanOf } from "@/lib/currentPlan";
+import { isTrialEligible } from "@/lib/trialEligibility";
 import SubscriptionClient from "@/components/parent/SubscriptionClient";
 
 function generateReferralCode(length = 8) {
@@ -43,7 +43,7 @@ export default async function SubscriptionPage({
   if (!authUser) redirect("/auth/connexion");
 
   const supabase = await createSupabaseServerClient();
-  const [{ data: { session } }, { data: plansData }, { data: pricingRow }, { data: userRow }, subDetails, { data: existing }] = await Promise.all([
+  const [{ data: { session } }, { data: plansData }, { data: pricingRow }, { data: userRow }, subDetails, { data: existing }, trialEligible] = await Promise.all([
     supabase.auth.getSession(),
     supabaseAdmin
       .from("subscription_plans")
@@ -64,6 +64,7 @@ export default async function SubscriptionPage({
       return { subscription: null, invoices: [] as BillingInvoice[] };
     }),
     supabaseAdmin.from("referral_codes").select("*").eq("owner_user_id", authUser.id).eq("is_active", true).maybeSingle(),
+    isTrialEligible(authUser.authId),
   ]);
   const authEmail = session?.user?.email ?? null;
   const plans = (plansData || []).filter((p) => p.is_active);
@@ -98,20 +99,8 @@ export default async function SubscriptionPage({
     }
   }
 
-  // Abonnement échu (période terminée, résilié chez Stripe) : le compte est sur la formule gratuite,
-  // la page doit le montrer comme tel (même règle que l'accès réel, voir isSubscriptionLive).
-  const sub = subDetails.subscription;
-  const live = !!sub && (sub.status === "past_due" || isSubscriptionLive(sub));
-  const freePlan = plans.find((p) => Number(p.price) === 0);
-  const currentPlan: CurrentSubscription = live && sub
-    ? sub
-    : {
-        plan_id: freePlan ? String(freePlan.id) : null,
-        status: "active",
-        stripe_customer_id: sub?.stripe_customer_id ?? null,
-        ended_at: sub?.plan_id ? (sub.current_period_end ?? null) : null,
-        ended_plan_id: sub?.plan_id ?? null,
-      };
+  // Les formules retirées de la vente comptent aussi : on nomme celle qui s'est terminée.
+  const currentPlan = currentPlanOf(subDetails.subscription, plansData || []);
 
   return (
     <SubscriptionClient
@@ -124,6 +113,7 @@ export default async function SubscriptionPage({
       initialReferralFreeDays={userRow?.referral_free_days || 0}
       initialCurrentPlan={currentPlan}
       initialBillingHistory={subDetails.invoices || []}
+      trialEligible={trialEligible}
     />
   );
 }

@@ -15,12 +15,13 @@ export interface ReferralCodeWithUses extends Row<"referral_codes"> {
   uses?: (Row<"referral_uses"> & { users?: { first_name: string | null; last_name: string | null; email: string } | null })[];
 }
 /** Abonnement du parent, ou un abonnement vide « gratuit » quand il n'en a pas. */
-export type CurrentSubscription = Partial<Row<"subscriptions">> & {
+export type CurrentSubscription = Partial<Omit<Row<"subscriptions">, "plan_id">> & {
   plan_id: Row<"subscriptions">["plan_id"] | null;
   status: string;
   /** Abonnement payant terminé : date de fin et formule d'avant (le compte est alors sur la formule gratuite). */
   ended_at?: string | null;
   ended_plan_id?: string | null;
+  ended_plan_name?: string | null;
 };
 import PageHero from "@/components/PageHero";
 import { formatDateFr } from "@/lib/formatDate";
@@ -39,7 +40,6 @@ import GlassButton from "@/components/ui/GlassButton";
 import { getSignupSession, patchSignupSession, clearSignupSession, type SignupData } from "@/lib/signupSession";
 import { periodSuffix } from "@/lib/billingPeriods";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { getBootstrap } from "@/lib/bootstrap";
 
 interface SubscriptionPlan {
   id: number;
@@ -70,6 +70,7 @@ function SubscriptionPageContent({
   initialReferralFreeDays,
   initialCurrentPlan,
   initialBillingHistory,
+  trialEligible = true,
 }: {
   authId: string | null;
   authEmail: string | null;
@@ -81,6 +82,8 @@ function SubscriptionPageContent({
   initialReferralFreeDays?: number;
   initialCurrentPlan: CurrentSubscription | null;
   initialBillingHistory: BillingInvoice[];
+  /** false : essai gratuit déjà utilisé (décidé par le serveur), on ne l'annonce plus. */
+  trialEligible?: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -109,20 +112,6 @@ function SubscriptionPageContent({
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const confirm = useConfirm();
-  // Essai gratuit déjà consommé ? Le serveur décide (lecture groupée déjà faite à l'ouverture de la page) ; en
-  // attendant sa réponse, un abonné Stripe connu n'y a de toute façon plus droit.
-  const [trialEligible, setTrialEligible] = useState(!initialCurrentPlan?.stripe_subscription_id && !initialCurrentPlan?.has_paid);
-
-  useEffect(() => {
-    if (isNewSignup || !authId) return;
-    let alive = true;
-    getBootstrap().then((b) => {
-      const eligible = (b?.subscription as { trialEligible?: boolean } | null | undefined)?.trialEligible;
-      if (alive && typeof eligible === "boolean") setTrialEligible(eligible);
-    });
-    return () => { alive = false; };
-  }, [isNewSignup, authId]);
-
   /** Parent déjà abonné chez Stripe : on le prévient que la nouvelle formule remplace tout de suite l'ancienne. */
   const confirmPlanChange = async (toFree = false) => {
     const running = !!currentPlan?.stripe_subscription_id && ["active", "past_due"].includes(currentPlan.status);
@@ -443,6 +432,13 @@ function SubscriptionPageContent({
     }
   };
 
+  /** Reprendre la formule terminée ; si elle n'est plus vendue, montrer les formules. */
+  const resume = () => {
+    const previous = plans.find((p) => String(p.id) === currentPlan?.ended_plan_id);
+    if (previous) void handleSubscribe(previous.id);
+    else document.getElementById("formules")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   const handleCancel = () => {
     if (isNewSignup) {
       clearSignupSession();
@@ -480,12 +476,16 @@ function SubscriptionPageContent({
             ) : (
               <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                 <div>
-                  <p className="text-gray-600">
-                    Plan actuel :{" "}
-                    <span className="font-bold text-[var(--greek-blue)] text-lg">
-                      {plans.find((p) => String(p.id) === String(currentPlan?.plan_id))?.name || (currentPlan?.plan_id ? "Plan actif" : "Gratuit")}
-                    </span>
-                  </p>
+                  {currentPlan?.ended_at ? (
+                    <p className="font-bold text-[var(--greek-blue)] text-lg">Formule Découverte (gratuite)</p>
+                  ) : (
+                    <p className="text-gray-600">
+                      Plan actuel :{" "}
+                      <span className="font-bold text-[var(--greek-blue)] text-lg">
+                        {plans.find((p) => String(p.id) === String(currentPlan?.plan_id))?.name || (currentPlan?.plan_id ? "Plan actif" : "Gratuit")}
+                      </span>
+                    </p>
+                  )}
                   {currentPlan?.current_period_end && !currentPlan?.cancel_at_period_end && (
                     <p className="text-sm text-gray-500 flex items-center mt-1">
                       <Clock className="w-4 h-4 mr-1" />
@@ -500,7 +500,7 @@ function SubscriptionPageContent({
                   )}
                   {currentPlan?.ended_at && (
                     <p className="text-sm text-gray-500 mt-1">
-                      Votre formule {plans.find((p) => String(p.id) === String(currentPlan.ended_plan_id))?.name ?? "payante"} a pris fin le{" "}
+                      Votre abonnement {currentPlan.ended_plan_name} s&apos;est terminé le{" "}
                       {new Date(currentPlan.ended_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.
                     </p>
                   )}
@@ -511,12 +511,17 @@ function SubscriptionPageContent({
                     </p>
                   )}
                 </div>
-                {currentPlan?.stripe_customer_id && (
-                  <GlassButton onClick={handleManagePayment} variant="navy" size="sm" className="whitespace-nowrap">
-                    <CreditCard className="w-4 h-4" />
-                    {currentPlan?.status === "past_due" ? "Mettre à jour mon paiement" : currentPlan?.ended_at ? "Mes factures" : "Gérer votre abonnement"}
-                  </GlassButton>
-                )}
+                <div className="flex flex-wrap justify-center gap-2">
+                  {currentPlan?.ended_at && (
+                    <GlassButton onClick={resume} variant="navy" size="sm" className="whitespace-nowrap">Reprendre mon abonnement</GlassButton>
+                  )}
+                  {currentPlan?.stripe_customer_id && (
+                    <GlassButton onClick={handleManagePayment} variant={currentPlan.ended_at ? "outline" : "navy"} size="sm" className="whitespace-nowrap">
+                      <CreditCard className="w-4 h-4" />
+                      {currentPlan.status === "past_due" ? "Mettre à jour mon paiement" : currentPlan.ended_at ? "Mes factures" : "Gérer votre abonnement"}
+                    </GlassButton>
+                  )}
+                </div>
               </div>
             )}
             {withdrawal && (
@@ -570,7 +575,7 @@ function SubscriptionPageContent({
             <Gift className="w-6 h-6 text-green-600 flex-shrink-0" />
             <div>
               <p className="font-bold text-green-800">Parrainage : {referralFreeDays} jours offerts</p>
-              <p className="text-sm text-green-700">Ils s&apos;ajouteront à l&apos;essai de votre prochain abonnement.</p>
+              <p className="text-sm text-green-700">Ils s&apos;ajouteront {trialEligible ? <>à l&apos;essai de</> : "à"} votre prochain abonnement.</p>
             </div>
           </div>
         )}
@@ -596,7 +601,7 @@ function SubscriptionPageContent({
                   {selectedPlan.price === 0 ? "Gratuit" : `${selectedPlan.price}€`}
                   {selectedPlan.price > 0 && <span className="text-sm text-gray-500 font-normal"> {periodSuffix(selectedPlan.billing_interval)}</span>}
                 </div>
-                {selectedPlan.trial_days > 0 && (
+                {trialEligible && selectedPlan.trial_days > 0 && (
                   <p className="text-sm text-green-600 font-medium mb-6 bg-green-50 px-4 py-2 rounded-lg">
                     {selectedPlan.trial_days} jours d&apos;essai gratuit
                   </p>
@@ -626,7 +631,7 @@ function SubscriptionPageContent({
             </div>
           )
         ) : (
-          <div className="mb-16">
+          <div id="formules" className="mb-16 scroll-mt-[calc(var(--header-h)+1rem)]">
             <PlanChooser
               plans={toChooserPlans(plans)}
               onChoosePlan={(plan) => handleSubscribe(Number(plan.id))}
@@ -774,6 +779,7 @@ export default function SubscriptionClient(props: {
   initialReferralFreeDays?: number;
   initialCurrentPlan: CurrentSubscription | null;
   initialBillingHistory: BillingInvoice[];
+  trialEligible?: boolean;
 }) {
   return (
     <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><AppLoader /></div>}>

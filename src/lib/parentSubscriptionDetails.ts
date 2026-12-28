@@ -1,11 +1,7 @@
 import type Stripe from "stripe";
 import { stripe, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-
-/** Stripe répond « No such … » quand l'objet n'existe plus (compte de test, abonnement supprimé côté Stripe) : ce n'est pas une panne. */
-function isStripeMissing(err: unknown): boolean {
-  return (err as { code?: string } | null)?.code === "resource_missing";
-}
+import { subscriptionFields } from "@/lib/stripeSync";
 
 /**
  * Formule (`subscription_plans.id`, en texte) d'un abonnement Stripe : d'après le Prix du catalogue (métadonnée
@@ -40,20 +36,15 @@ export interface BillingInvoice {
 
 export async function fetchParentSubscriptionDetails(userId: string) {
   // 1. Get subscription from Supabase to find Stripe Customer ID
-  // "past_due" (echec de paiement) reste inclus : le client garde acces a
-  // cette page pour voir le probleme et mettre a jour son moyen de paiement
-  // (bouton "Gerer votre abonnement" plus bas) -- l'exclure ici le faisait
-  // atterrir sur un "Plan actuel : Gratuit" trompeur, sans aucun moyen d'agir
-  // depuis la page (seule la notification in-app + l'email l'informaient).
+  // Ligne lue quel que soit son statut : un abonnement terminé doit s'afficher avec sa formule et sa date de fin.
   let { data: subscription, error: dbError } = await supabaseAdmin
     .from("subscriptions")
     .select("*")
     .eq("user_id", userId)
-    .in("status", ["active", "past_due"])
     .maybeSingle();
 
   // Auto-Healing: If no subscription in DB, check Stripe by email
-  if (!subscription || !subscription.stripe_customer_id) {
+  if (!["active", "past_due"].includes(subscription?.status) || !subscription.stripe_customer_id) {
     // Réparation « au mieux » : une panne de Stripe ou de l'annuaire d'authentification ne doit pas transformer
     // « pas d'abonnement » en erreur 500 (la page Abonnement resterait inutilisable pour tous les parents sans abonnement).
     try {
@@ -131,38 +122,24 @@ export async function fetchParentSubscriptionDetails(userId: string) {
 
   const customerId = subscription.stripe_customer_id;
 
-  // 2. Fetch subscription details from Stripe to get renewal date + cancellation status
-  let stripeSubscription: Stripe.Subscription | null = null;
+  // 2. La base suit Stripe (renouvellement, résiliation), au cas où le webhook ne serait pas arrivé.
   if (subscription.stripe_subscription_id) {
     try {
-      stripeSubscription = await stripe.subscriptions.retrieve(subscription.stripe_subscription_id);
+      const fields = subscriptionFields(await stripe.subscriptions.retrieve(subscription.stripe_subscription_id));
+      const time = (d?: string | null) => (d ? Date.parse(d) : 0);
+      if (
+        fields.status !== subscription.status ||
+        fields.cancel_at_period_end !== !!subscription.cancel_at_period_end ||
+        (fields.current_period_end && time(fields.current_period_end) !== time(subscription.current_period_end))
+      ) {
+        await supabaseAdmin.from("subscriptions").update(fields).eq("id", subscription.id);
+        subscription = { ...subscription, ...fields };
+      }
     } catch (err) {
-      if (!isStripeMissing(err)) throw err;
-      // L'abonnement n'existe plus chez Stripe : on montre ce que la base sait, sans factures.
+      // Introuvable ou panne : on montre ce que la base sait (la synchronisation des échéances tranche).
+      console.error("[subscription-details] lecture Stripe impossible :", err instanceof Error ? err.message : "erreur");
       return { subscription, invoices: [] as BillingInvoice[] };
     }
-  }
-
-  // Abonnement terminé chez Stripe (résilié, impayé, expiré) alors que la base le croit actif : la base suit Stripe.
-  const ENDED = ["canceled", "incomplete_expired", "unpaid"];
-  if (stripeSubscription && ENDED.includes(stripeSubscription.status) && subscription.status !== stripeSubscription.status) {
-    await supabaseAdmin.from("subscriptions").update({ status: stripeSubscription.status }).eq("id", subscription.id);
-    subscription = { ...subscription, status: stripeSubscription.status };
-  }
-
-  const stripeCancelAtPeriodEnd = stripeSubscription?.cancel_at_period_end ?? false;
-  const stripePeriodEnd = subscriptionPeriodEnd(stripeSubscription) ?? subscription.current_period_end;
-
-  // Synchroniser cancel_at_period_end en DB si Stripe est différent
-  // (l'utilisateur a annulé via le portail Stripe → DB doit refléter ça)
-  if (stripeSubscription && stripeCancelAtPeriodEnd !== subscription.cancel_at_period_end) {
-    await supabaseAdmin
-      .from("subscriptions")
-      .update({
-        cancel_at_period_end: stripeCancelAtPeriodEnd,
-        current_period_end: stripePeriodEnd,
-      })
-      .eq("stripe_subscription_id", subscription.stripe_subscription_id);
   }
 
   // 3. Fetch invoices from Stripe
@@ -174,7 +151,7 @@ export async function fetchParentSubscriptionDetails(userId: string) {
       status: "paid",
     });
   } catch (err) {
-    if (!isStripeMissing(err)) throw err;
+    console.error("[subscription-details] factures indisponibles :", err instanceof Error ? err.message : "erreur");
     return { subscription, invoices: [] as BillingInvoice[] };
   }
 
@@ -188,12 +165,5 @@ export async function fetchParentSubscriptionDetails(userId: string) {
     number: invoice.number,
   }));
 
-  return {
-    subscription: {
-      ...subscription,
-      current_period_end: stripePeriodEnd,
-      cancel_at_period_end: stripeCancelAtPeriodEnd,
-    },
-    invoices: formattedInvoices,
-  };
+  return { subscription, invoices: formattedInvoices };
 }

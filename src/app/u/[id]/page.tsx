@@ -29,7 +29,7 @@ export default async function PublicProfilePage({
   if (!viewer) redirect("/auth/connexion");
   if (!/^\d{1,12}$/.test(id)) {
     return (
-      <div className="min-h-screen bg-[var(--greek-cream)] pt-[64px]">
+      <div className="min-h-screen bg-[var(--greek-cream)] pt-[var(--header-h)]">
         <Navbar />
         <StateScreen title="Profil introuvable" actions={[{ label: "Retour au tableau de bord", href: "/dashboard" }]}>
           Ce profil n&apos;existe pas ou n&apos;est plus visible.
@@ -56,7 +56,7 @@ export default async function PublicProfilePage({
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[var(--greek-cream)] pt-[64px]">
+      <div className="min-h-screen bg-[var(--greek-cream)] pt-[var(--header-h)]">
         <Navbar />
         <StateScreen title="Profil introuvable" actions={[{ label: "Retour au tableau de bord", href: "/dashboard" }]}>
           Ce profil n&apos;existe pas ou n&apos;est plus visible.
@@ -81,7 +81,7 @@ export default async function PublicProfilePage({
   const displayName = publicAuthor(user)?.displayName || "Profil";
 
   return (
-    <div className="min-h-screen bg-[var(--greek-cream)] pt-[64px] pb-12">
+    <div className="min-h-screen bg-[var(--greek-cream)] pt-[var(--header-h)] pb-12">
       <Navbar />
       <div className="bg-[var(--greek-blue)] text-white pt-8 md:pt-12 pb-16 px-4 rounded-b-[40px] shadow-lg mb-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl" />

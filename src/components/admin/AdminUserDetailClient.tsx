@@ -540,7 +540,8 @@ export default function AdminUserDetailClient({
                     {data.subscriptionFromParent ? "Actuel (abonnement du parent)" : "Actuel"} : <span className="font-semibold text-gray-600">
                       {plans.find((p) => p.id.toString() === subscription?.plan_id?.toString())?.name || subscription?.plan_id || "?"}
                     </span>
-                    {subscription.current_period_end && ` · jusqu'au ${new Date(subscription.current_period_end).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`}
+                    {subscription.current_period_end && ` · ${data.subscriptionLive ? "jusqu'au" : "terminé, échéance du"} ${new Date(subscription.current_period_end).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`}
+                    {!data.subscriptionLive && " · accès : formule Découverte"}
                   </p>
                 ) : (
                   <p className="text-xs text-gray-400 text-center italic">Aucun abonnement actif</p>

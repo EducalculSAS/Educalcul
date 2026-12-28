@@ -21,6 +21,8 @@
      Cinzel non auto-hébergé si l'ordre du CSS changeait. */
   --font-body: var(--font-inter, "Inter"), Arial, sans-serif;
   --nav-h: 64px;
+  /* Bas de l'en-tête, bandeau « Connecté en tant que » compris. */
+  --header-h: calc(var(--nav-h) + var(--imp-banner-h, 0px));
 }
 
 /* Titres équilibrés et paragraphes sans mot seul sur la dernière ligne (surtout sur téléphone). */
@@ -133,7 +135,7 @@ select option:focus {
 /* ── Décalage global navbar fixe 64px ───────────── */
 main,
 .page-main {
-  padding-top: var(--nav-h);
+  padding-top: var(--header-h);
 }
 
 /* Pages qui gèrent elles-mêmes leur padding-top (admin, auth) */
@@ -3415,7 +3417,8 @@ html[data-season="halloween"][data-theme="dark"] { --greek-gold: #ff9a4a; }
 html[data-scrolling] .season-particle, [data-anim-off] .season-particle { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .season-decor { display: none; } }
 
-/* Bandeau « abonnement terminé » de l'espace parent, en mode sombre. */
+/* Bandeau d'abonnement de l'espace parent : blanc plein, sans la classe `bg-white` qui le rendrait translucide (cartes verre). */
+.renew-banner { background: #fff; }
 html[data-theme="dark"] .renew-banner { background: rgba(26, 34, 51, 0.96); border-color: rgba(197, 161, 72, 0.3); }
 html[data-theme="dark"] .renew-banner p { color: #e8edf5; }
 

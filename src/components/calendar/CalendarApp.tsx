@@ -275,7 +275,7 @@ export default function CalendarApp({
       </section>
 
       {/* Colonne « à venir » */}
-      <aside className="space-y-4 lg:sticky lg:top-[calc(var(--nav-h)+1rem)]">
+      <aside className="space-y-4 lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
         {nextTest && (
           <div className="rounded-3xl p-5 text-white shadow-md" style={{ background: "linear-gradient(135deg, var(--greek-blue), #1e3a6a)" }}>
             <p className="text-xs font-bold text-[var(--greek-gold)] flex items-center gap-1.5"><AlarmClock className="w-4 h-4" /> Prochain contrôle</p>

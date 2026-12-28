@@ -26,7 +26,7 @@ export default function ParentCalendarClient({
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         const sub = d?.subscription;
-        if (!alive || !sub?.current_period_end) return;
+        if (!alive || sub?.status !== "active" || !sub.current_period_end) return;
         setSubscriptionEvent({
           id: "virtual-subscription",
           title: sub.cancel_at_period_end ? "Fin de l'abonnement" : "Renouvellement de l'abonnement",

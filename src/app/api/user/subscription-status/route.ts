@@ -3,7 +3,6 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getLiveSubscription } from "@/lib/subscriptionLive";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
-import { isTrialEligible } from "@/lib/trialEligibility";
 
 /**
  * État d'abonnement de l'utilisateur connecté (plan, features, conso IA du
@@ -65,7 +64,7 @@ export async function GET(req: Request) {
 
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
-    const [{ data: plan }, { data: anySub }, { count }, trialEligible] = await Promise.all([
+    const [{ data: plan }, { data: anySub }, { count }] = await Promise.all([
       sub?.plan_id
         ? supabaseAdmin.from("subscription_plans").select("id, name, features").eq("id", Number(sub.plan_id)).maybeSingle()
         : { data: null },
@@ -76,8 +75,6 @@ export async function GET(req: Request) {
         .eq("user_id", me.id)
         .eq("feature_type", "ai_tutor")
         .gte("created_at", todayStart.toISOString()),
-      // Pour l'écran Abonnement du parent : ne plus annoncer d'essai à un compte qui en a déjà profité.
-      me.role === "parent" ? isTrialEligible(me.authId) : undefined,
     ]);
 
     const plan_id: number | null = plan?.id ?? null;
@@ -92,7 +89,6 @@ export async function GET(req: Request) {
     const status: string = sub ? "active" : anySub ? "none" : "free";
 
     return NextResponse.json({
-      trialEligible,
       plan_id,
       plan_name,
       status,

@@ -1,4 +1,5 @@
-﻿import { NextResponse } from "next/server";
+﻿import { isSubscriptionLive } from "@/lib/subscriptionLive";
+import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole, requireSuperAdmin } from "@/lib/apiAuth";
@@ -96,7 +97,7 @@ export async function GET(
         forum_posts: fp ?? 0,
         forum_comments: fc ?? 0,
       },
-      subscription: sub ?? null,
+      subscription: isSubscriptionLive(sub) ? sub : null,
       children: children ?? [],
       recent_activity: activity ?? [],
       notifications: notifs ?? [],

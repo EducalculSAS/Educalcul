@@ -1,3 +1,4 @@
+import { isSubscriptionLive } from "@/lib/subscriptionLive";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { one } from "@/lib/relations";
 import { resolveSubscriptionOwner } from "@/lib/adminGrantSubscription";
@@ -8,6 +9,8 @@ type Named<T> = T | null;
 export interface AdminUserDetail {
   user: Row<"users">;
   stats: { exercise_attempts: number; quiz_attempts: number; course_progress: number; minigame_sessions: number };
+  /** L'abonnement donne-t-il accès aujourd'hui ? (isSubscriptionLive) */
+  subscriptionLive?: boolean;
   /** Abonnement qui fait foi : celui du parent pour un élève rattaché (voir `subscriptionFromParent`). */
   subscription: Row<"subscriptions"> | null;
   subscriptionFromParent: boolean;
@@ -86,7 +89,7 @@ export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail 
     user,
     parent: parent ?? null,
     stats: { exercise_attempts: ea ?? 0, quiz_attempts: qa ?? 0, course_progress: cp ?? 0, minigame_sessions: mg ?? 0 },
-    subscription: sub ?? null, subscriptionFromParent: !!owner.parent, children: children ?? [],
+    subscription: sub ?? null, subscriptionLive: isSubscriptionLive(sub), subscriptionFromParent: !!owner.parent, children: children ?? [],
     notifications: notifs ?? [], badges: (bdg ?? []).map((b) => ({ ...b, badge: one(b.badge) ?? null })),
     forum_posts: (posts ?? []).map((p) => ({ ...p, category: one(p.category) ?? null })),
     forum_comments: (comments ?? []).map((c) => ({ ...c, post: one(c.post) ?? null })),

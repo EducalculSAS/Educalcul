@@ -1,6 +1,7 @@
 import { reconcileCosmeticsForFamily } from "@/lib/cosmeticEntitlements";
 import { NextResponse } from "next/server";
 import { stripe, subscriptionPeriodEnd } from "@/lib/stripe";
+import { subscriptionFields } from "@/lib/stripeSync";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sendEmail } from "@/lib/mailer";
 import {
@@ -231,22 +232,9 @@ export async function POST(req: Request) {
         // Depuis l'API Stripe 2025-07-30 ("basil"), current_period_end n'est
         // plus sur l'objet subscription mais sur chaque item de facturation.
         const rawPeriodEnd = (sub as StripeSubscriptionCompat).current_period_end ?? sub.items?.data?.[0]?.current_period_end;
-        // "trialing" est un abonnement legitimement actif (periode d'essai en
-        // cours, deja payante en intention) — normalise en "active" comme le
-        // fait deja checkout.session.completed, sinon le premier evenement
-        // update qui arrive pendant l'essai (ex: on programme une annulation)
-        // ecrit le VRAI statut Stripe et fait perdre l'acces avant l'heure :
-        // partout ailleurs dans l'app, seul status === "active" est reconnu.
-        const isEntitled = sub.status === "active" || sub.status === "trialing";
-        // Une résiliation programmée arrive soit en cancel_at_period_end,
-        // soit en date de fin (cancel_at) selon l'endroit où elle est faite.
-        const scheduled = !!sub.cancel_at_period_end || !!sub.cancel_at;
-        const update: Record<string, unknown> = {
-          status: isEntitled ? "active" : sub.status,
-          cancel_at_period_end: scheduled,
-          updated_at: new Date().toISOString(),
-        };
-        if (rawPeriodEnd) update.current_period_end = new Date(rawPeriodEnd * 1000).toISOString();
+        const update = subscriptionFields(sub);
+        const isEntitled = update.status === "active";
+        const scheduled = update.cancel_at_period_end;
         await supabaseAdmin.from("subscriptions").update(update).eq("stripe_subscription_id", sub.id);
         await syncCosmetics(sub.id);
 

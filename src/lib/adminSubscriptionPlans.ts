@@ -1,7 +1,8 @@
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { selectAllPages } from "@/lib/selectAllPages";
+import { isSubscriptionLive } from "@/lib/subscriptionLive";
 
-type Sub = { user_id: string; plan_id: string; status: string; current_period_end: string | null };
+type Sub = { user_id: string; plan_id: string; status: string; current_period_end: string | null; stripe_subscription_id: string | null };
 type SubUser = { auth_id: string; first_name: string | null; last_name: string | null; email: string | null; avatar: string | null };
 
 /**
@@ -16,7 +17,7 @@ export async function fetchAdminSubscriptionPlans() {
     selectAllPages<Sub>((from, to) =>
       supabaseAdmin
         .from("subscriptions")
-        .select("user_id, plan_id, status, current_period_end")
+        .select("user_id, plan_id, status, current_period_end, stripe_subscription_id")
         .eq("status", "active")
         .order("id")
         .range(from, to),
@@ -34,7 +35,7 @@ export async function fetchAdminSubscriptionPlans() {
 
   return (plans || []).map((plan) => {
     const subscribers = subs
-      .filter((s) => String(s.plan_id) === String(plan.id))
+      .filter((s) => String(s.plan_id) === String(plan.id) && isSubscriptionLive(s))
       .map(({ user_id, status, current_period_end }) => {
         const u = users.get(user_id);
         return {

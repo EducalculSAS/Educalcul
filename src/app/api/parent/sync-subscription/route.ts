@@ -1,56 +1,9 @@
-import { reconcileCosmeticsForFamily } from "@/lib/cosmeticEntitlements";
 import type Stripe from "stripe";
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { stripe, subscriptionIsEntitled, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
-
-// GET — sync current subscription status from Stripe to DB
-export async function GET(req: Request) {
-  try {
-    const me = await getAuthenticatedUser(req);
-    if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const authId = me.authId;
-
-    const { data: sub } = await supabaseAdmin
-      .from("subscriptions")
-      .select("stripe_subscription_id, plan_id")
-      .eq("user_id", authId)
-      .maybeSingle();
-
-    if (!sub?.stripe_subscription_id) return NextResponse.json({ synced: false });
-
-    // Pull live status from Stripe
-    let stripeSub;
-    try {
-      stripeSub = await stripe.subscriptions.retrieve(sub.stripe_subscription_id);
-    } catch (err) {
-      // Abonnement disparu chez Stripe (compte de test, suppression) : rien à synchroniser.
-      if ((err as { code?: string })?.code === "resource_missing") return NextResponse.json({ synced: false, missing: true });
-      throw err;
-    }
-
-    // Un essai gratuit en cours donne accès comme un abonnement payé : partout dans l'app, seul le statut « active »
-    // est reconnu. Écrire « trialing » ici coupait l'accès d'un parent en période d'essai.
-    const newStatus = subscriptionIsEntitled(stripeSub) ? "active"
-      : stripeSub.status === "canceled" ? "cancelled"
-      : stripeSub.status;
-
-    await supabaseAdmin.from("subscriptions").update({
-      status: newStatus,
-      plan_id: sub.plan_id, // keep existing unless you store price→plan mapping
-      current_period_end: subscriptionPeriodEnd(stripeSub),
-      cancel_at_period_end: stripeSub.cancel_at_period_end,
-      updated_at: new Date().toISOString(),
-    }).eq("user_id", authId);
-    await reconcileCosmeticsForFamily(authId).catch((e) => console.error("[sync-subscription] cosmétiques non mis à jour", (e as Error).message));
-
-    return NextResponse.json({ synced: true, status: newStatus, cancel_at_period_end: stripeSub.cancel_at_period_end });
-  } catch (err: unknown) {
-    return NextResponse.json({ error: sanitizeErrorMessage(errMessage(err)) }, { status: 500 });
-  }
-}
 
 // POST — sync after Stripe checkout redirect with session_id
 export async function POST(req: Request) {

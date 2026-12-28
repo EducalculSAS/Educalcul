@@ -180,7 +180,7 @@ export default function ForumThreadView({
         </h2>
         <ol className="space-y-3">
           {thread.comments.map((c) => (
-            <li key={c.id} id={`reponse-${c.id}`} className="scroll-mt-[calc(var(--nav-h)+1rem)]">
+            <li key={c.id} id={`reponse-${c.id}`} className="scroll-mt-[calc(var(--header-h)+1rem)]">
               <CommentCard
                 comment={c}
                 role={role}

@@ -44,8 +44,16 @@ export default async function ParentDashboard() {
       />
 
       <div className="container mx-auto max-w-6xl px-4">
+        {/* Navigation */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-8">
+          <DashboardTile href="/parent/children" emblem="family" label="Mes enfants" desc="Gérez les comptes et suivez la progression." action="Gérer" />
+          {on("forum") && <DashboardTile href="/parent/forum" emblem="chat" label="Le forum" desc="Échangez avec d'autres parents et l'équipe." action="Participer" />}
+          {on("payments") && <DashboardTile href="/parent/subscription" emblem="crown" label="Abonnement" desc="Gérez votre formule et votre parrainage." action="Voir" />}
+          <DashboardTile href="/parent/profile" emblem="profile" label="Mon profil" desc="Modifiez vos informations et votre photo." action="Modifier" />
+        </div>
+
         {/* Section enfants : le suivi d'abord, c'est ce que le parent vient voir. */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-8 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-3">
             <Emblem3D kind="stairs" size={28} float={false} />
             Suivi de mes enfants
@@ -75,14 +83,6 @@ export default async function ParentDashboard() {
             ))}
           </div>
         )}
-
-        {/* Navigation rapide — même style que child */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mt-10 mb-2">
-          <DashboardTile href="/parent/children" emblem="family" label="Mes enfants" desc="Gérez les comptes et suivez la progression." action="Gérer" />
-          {on("forum") && <DashboardTile href="/parent/forum" emblem="chat" label="Le forum" desc="Échangez avec d'autres parents et l'équipe." action="Participer" />}
-          {on("payments") && <DashboardTile href="/parent/subscription" emblem="crown" label="Abonnement" desc="Gérez votre formule et votre parrainage." action="Voir" />}
-          <DashboardTile href="/parent/profile" emblem="profile" label="Mon profil" desc="Modifiez vos informations et votre photo." action="Modifier" />
-        </div>
 
         {/* Calendrier */}
         {on("calendar") && (

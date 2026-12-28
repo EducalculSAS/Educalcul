@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ authAdmin: vi.fn(), customersList: vi.fn(), subscriptionsList: vi.fn(), upsert: vi.fn() }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabaseClient", () => {
   const chain: Record<string, unknown> = {};
   for (const m of ["select", "eq", "in", "update"]) chain[m] = () => chain;

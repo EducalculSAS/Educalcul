@@ -91,9 +91,9 @@ export default function ImpersonationBanner() {
   };
 
   return (
-    <div className="fixed top-0 inset-x-0 z-[9999] h-10 bg-amber-500 text-white text-sm font-semibold px-4 flex items-center justify-center gap-3 shadow-md">
+    <div className="fixed top-0 inset-x-0 z-[9999] h-[40px] bg-amber-500 text-white text-sm font-semibold px-4 flex items-center justify-center gap-3 shadow-md">
       <UserCog className="w-4 h-4 shrink-0" />
-      <span>Connecté en tant que {state.targetName} (mode admin)</span>
+      <span className="min-w-0 truncate">Connecté en tant que {state.targetName}<span className="hidden sm:inline"> (mode admin)</span></span>
       <GlassButton
         onClick={endImpersonation}
         disabled={ending}

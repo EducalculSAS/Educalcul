@@ -7,6 +7,7 @@ import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { usePresencePing } from "@/lib/usePresencePing";
 import Navbar from "@/components/Navbar";
 import AdminMessages from "@/components/AdminMessages";
+import HeaderStrip from "@/components/HeaderStrip";
 import ParentOnboarding from "@/components/onboarding/ParentOnboarding";
 import dynamic from "next/dynamic";
 
@@ -23,7 +24,7 @@ export default function ParentShell({
   firstName,
   showOnboarding: showOnboardingInitial,
   showTour,
-  subscriptionOk,
+  subscription,
 }: {
   children: React.ReactNode;
   authId: string;
@@ -31,7 +32,7 @@ export default function ParentShell({
   showOnboarding: boolean;
   /** Tutoriel guidé pas encore fait : il démarre une fois les conditions d'utilisation acceptées. */
   showTour: boolean;
-  subscriptionOk: boolean;
+  subscription: "ok" | "past_due" | "ended";
 }) {
   const pathname = usePathname();
   const [showOnboarding, setShowOnboarding] = useState(showOnboardingInitial);
@@ -39,7 +40,7 @@ export default function ParentShell({
   // Abonnement terminé ou échu : l'espace parent reste ouvert (le compte repasse simplement aux droits de la formule
   // gratuite, partout contrôlés côté serveur). Avant, chaque page renvoyait vers l'abonnement au bout d'une seconde,
   // y compris en impersonation : un parent ne pouvait plus voir ni ses enfants ni son profil.
-  const showRenewBanner = !subscriptionOk && pathname !== "/parent/subscription";
+  const showRenewBanner = subscription !== "ok" && pathname !== "/parent/subscription";
   // Masqué pour la session une fois fermé (rappel discret, pas un mur).
   const [renewDismissed, setRenewDismissed] = useState(false);
   useEffect(() => { try { if (sessionStorage.getItem("renew-banner-dismissed")) setRenewDismissed(true); } catch {} }, []);
@@ -49,19 +50,18 @@ export default function ParentShell({
   return (
     <div className="min-h-screen bg-[var(--greek-cream)]">
       <Navbar />
-      <AdminMessages />
-      <main className="pt-[64px] relative">
-        {/* Posé SUR le haut de la page (sous la barre de navigation) : il ne décale rien et défile avec la page. */}
+      <main>
+        <AdminMessages />
         {showRenewBanner && !renewDismissed && (
-          <div role="status" className="absolute inset-x-0 top-[calc(var(--nav-h)+10px)] z-30 px-4 pointer-events-none">
-            <div className="pointer-events-auto mx-auto max-w-3xl flex items-center gap-3 renew-banner rounded-2xl sm:rounded-full border border-[rgba(197,161,72,0.35)] bg-white/95 pl-4 pr-1.5 py-1.5 shadow-md">
+          <HeaderStrip>
+            <div role="status" className="mx-auto max-w-3xl flex items-center gap-3 renew-banner rounded-2xl sm:rounded-full border border-[rgba(197,161,72,0.35)] pl-4 pr-1.5 py-1.5 shadow-md">
               <p className="text-xs sm:text-sm text-[var(--greek-blue)] flex-1 min-w-0">
-                <strong>Abonnement terminé.</strong> <span className="hidden sm:inline">Vos enfants ont accès à la formule Découverte en attendant.</span><span className="sm:hidden">Formule Découverte en attendant.</span>
+                <strong>{subscription === "past_due" ? "Paiement à régler." : "Abonnement terminé."}</strong> <span className="hidden sm:inline">Vos enfants ont accès à la formule Découverte en attendant.</span><span className="sm:hidden">Formule Découverte en attendant.</span>
               </p>
-              <GlassButton href="/parent/subscription" variant="navy" size="sm" className="whitespace-nowrap">Renouveler</GlassButton>
+              <GlassButton href="/parent/subscription" variant="navy" size="sm" className="whitespace-nowrap">{subscription === "past_due" ? "Régler" : "Renouveler"}</GlassButton>
               <GlassCloseButton onClick={() => { setRenewDismissed(true); try { sessionStorage.setItem("renew-banner-dismissed", "1"); } catch {} }} aria-label="Masquer" size="sm" />
             </div>
-          </div>
+          </HeaderStrip>
         )}
         {children}
       </main>

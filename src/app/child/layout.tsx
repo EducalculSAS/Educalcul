@@ -49,11 +49,13 @@ export default async function ChildLayout({ children }: { children: ReactNode })
       ) : (
         <>
           <PresenceTracker />
-          <AdminMessages />
           <ChildOnboardingWrapper />
           <ChildGradeChoiceModal />
           <ContentShield />
-          <main className="pt-[64px] min-h-screen bg-[var(--greek-cream)]">{children}</main>
+          <main className="min-h-screen bg-[var(--greek-cream)]">
+            <AdminMessages />
+            {children}
+          </main>
           {caliaOn && <AITutor />}
         </>
       )}
