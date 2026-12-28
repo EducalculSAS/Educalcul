@@ -77,7 +77,7 @@ export interface IpGeo {
  * transfert de données hors UE). En local, ces en-têtes n'existent pas : la
  * localisation est alors « indisponible » plutôt qu'inventée.
  */
-export async function getIpGeo(request: Request): Promise<IpGeo> {
+export function getIpGeo(request: Pick<Request, "headers">): IpGeo {
   const h = request.headers;
   const ip = getClientIp(request);
 
@@ -100,5 +100,19 @@ export async function getIpGeo(request: Request): Promise<IpGeo> {
     longitude: Number.isFinite(lng) ? lng : undefined,
     city,
     country: (COUNTRY_NAMES[countryCode] ?? countryCode) || undefined,
+  };
+}
+
+/**
+ * Colonnes de position du compte (`users`), écrites ensemble : une ville neuve avec d'anciennes coordonnées laissait le
+ * point de la carte admin au mauvais endroit. Position inconnue : rien n'est écrit, la dernière connue reste.
+ */
+export function positionColumns(geo: IpGeo) {
+  if (!geo.available) return {};
+  return {
+    last_login_city: geo.city ?? null,
+    last_login_country: geo.country ?? null,
+    latitude: geo.latitude ?? null,
+    longitude: geo.longitude ?? null,
   };
 }

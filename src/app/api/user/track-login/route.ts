@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
-import { getIpGeo, getClientIp } from "@/lib/ipGeo";
+import { getIpGeo, positionColumns } from "@/lib/ipGeo";
 import {
   DEVICE_ID_COOKIE_NAME,
   DEVICE_ID_COOKIE_MAX_AGE,
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const { data: dbUser } = await supabaseAdmin
       .from("users")
       .select(
-        "id, login_count, login_streak, last_login_date, last_login_ip, status, ban_reason",
+        "id, login_count, login_streak, last_login_date",
       )
       .eq("auth_id", authUser.id)
       .maybeSingle();
@@ -47,25 +47,14 @@ export async function POST(request: Request) {
       .split("T")[0];
     const isNewDay = dbUser.last_login_date !== today;
 
-    // Géolocalisation seulement si l'IP a changé ou au premier passage du jour.
-    // Ce ping part toutes les 2 min par utilisateur connecté : géolocaliser à
-    // chaque fois appelait un service externe (jusqu'à 4 s d'attente, quota
-    // gratuit épuisé en quelques heures à grande échelle).
-    const ipNow = getClientIp(request);
-    const geo = isNewDay || !ipNow || ipNow !== dbUser.last_login_ip
-      ? await getIpGeo(request)
-      : { ip: ipNow, available: false as const };
+    // Lue dans les en-têtes de l'hébergeur, sans appel externe : refaite à chaque signal pour suivre l'utilisateur.
+    const geo = getIpGeo(request);
 
     const updates: Record<string, unknown> = {
       last_active_at: new Date().toISOString(),
+      ...positionColumns(geo),
     };
-
-    // Toujours mettre à jour la localisation à chaque ping (IP peut avoir changé)
     if (geo.ip) updates.last_login_ip = geo.ip;
-    if (geo.city) updates.last_login_city = geo.city;
-    if (geo.country) updates.last_login_country = geo.country;
-    if (geo.latitude !== undefined) updates.latitude = geo.latitude;
-    if (geo.longitude !== undefined) updates.longitude = geo.longitude;
     if (device_type) updates.device_type = device_type;
     if (user_agent) updates.user_agent = user_agent;
 
@@ -88,8 +77,8 @@ export async function POST(request: Request) {
           ip: geo.ip || null,
           city: geo.city || null,
           country: geo.country || null,
-          latitude: geo.available ? geo.latitude : null,
-          longitude: geo.available ? geo.longitude : null,
+          latitude: geo.latitude ?? null,
+          longitude: geo.longitude ?? null,
           device_type: device_type || null,
           user_agent: user_agent || null,
         }),

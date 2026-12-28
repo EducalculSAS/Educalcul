@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import AdminSidebar from "@/components/AdminSidebar";
 import AdminTotpSetupModal from "@/components/admin/AdminTotpSetupModal";
-import PresenceTracker from "@/components/child/PresenceTracker";
+import PresenceTracker from "@/components/PresenceTracker";
 import { ContentGenerationsProvider } from "@/contexts/ContentGenerationsContext";
 import ContentGenerationsWidget from "@/components/admin/ContentGenerationsWidget";
 import ExerciseBatchWidget from "@/components/admin/ExerciseBatchWidget";

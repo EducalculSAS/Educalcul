@@ -32,6 +32,15 @@
 - Toute suppression de cours, exercice, quiz ou dossier passe par la corbeille (table `trash_items`, 30 jours, remplie par le déclencheur `trash_capture` de la base) : ne jamais la contourner (pas de `TRUNCATE`, pas de désactivation du déclencheur). L'interface est `TrashButton` dans chaque page admin (cours, exercices, quiz).
 - En cas de doute, vérifier en lecture seule et poser la question avant d'agir.
 
+## Code simple et facile à reprendre (demandé par Ruben, vaut aussi pour les sous-agents)
+- But : une personne ou une IA trouve et corrige un problème en quelques minutes.
+- Un fichier = un rôle, nom clair, dans le dossier de sa rubrique (`components/admin/users/…`). Viser moins de 300 lignes ; un gros fichier que l'on modifie est découpé au passage, sans changer son comportement.
+- Une règle ou un calcul à un seul endroit (`src/lib`), réutilisé partout. Chercher l'existant avant d'écrire ; retirer le code mort que l'on rencontre.
+- La solution la plus courte qui marche : pas de couche, d'option ou de dépendance « au cas où ».
+- Commentaire seulement pour expliquer un « pourquoi » qui ne se voit pas, en une ou deux lignes.
+- Corriger la cause, pas le symptôme ; un petit test pour chaque règle importante.
+- Recopier cette section dans les consignes de chaque sous-agent.
+
 ## Façon de travailler (demandée par Ruben)
 - Répondre à Ruben en français simple. Tout va dans `main`, sans PR. Rien ne se publie sans son accord.
 - Le modèle principal (Opus) découpe, lance des sous-agents Sonnet ou Haiku selon la difficulté (fichiers séparés, consignes précises, rapport court), puis relit leur code et lance les contrôles. Objectif : économiser les tokens.
@@ -50,6 +59,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 - Pages publiques en ISR (6 h) : `lib/revalidatePublic.ts` les rafraîchit.
 
 **Comptes** : `app/auth/*`, `app/api/auth/*` (inscription, Google, clés d'accès, 2FA), `lib/emailVerification.ts`, `lib/signupSession.ts`.
+**Présence et position** : `lib/usePresencePing.ts` (signal toutes les 2 min) → `api/user/track-login` → `lib/ipGeo.ts` (position estimée par l'IP, imprécise) → carte de `admin/users` (`components/admin/users/`).
 
 **Abonnements**
 - Paiement : `api/create-checkout-session`, `api/webhooks/stripe` ; prix : `lib/stripeCatalog.ts` (retrouvés par clé, `stripe_price_id` vide en base = normal) ; durées : `lib/billingPeriods.ts`.

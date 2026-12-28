@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
-import { getIpGeo } from "@/lib/ipGeo";
+import { getIpGeo, positionColumns } from "@/lib/ipGeo";
 import { hashTwoFactorValue } from "@/lib/twoFactor";
 import {
   getTwoFactorCookieFromRequest,
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     if (!authUser)
       return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
-    const geo = await getIpGeo(request);
+    const geo = getIpGeo(request);
 
     const { data: dbUser } = await supabaseAdmin
       .from("users")
@@ -53,8 +53,7 @@ export async function POST(request: Request) {
           last_logout_ip: geo.ip || null,
           last_logout_city: geo.city || null,
           last_logout_country: geo.country || null,
-          latitude: geo.latitude !== undefined ? geo.latitude : null,
-          longitude: geo.longitude !== undefined ? geo.longitude : null,
+          ...positionColumns(geo),
         })
         .eq("auth_id", authUser.id),
       // Complete the most recent open session row
@@ -65,8 +64,8 @@ export async function POST(request: Request) {
           logout_ip: geo.ip || null,
           logout_city: geo.city || null,
           logout_country: geo.country || null,
-          logout_latitude: geo.latitude !== undefined ? geo.latitude : null,
-          logout_longitude: geo.longitude !== undefined ? geo.longitude : null,
+          logout_latitude: geo.latitude ?? null,
+          logout_longitude: geo.longitude ?? null,
         })
         .eq("user_id", dbUser.id)
         .is("logged_out_at", null),

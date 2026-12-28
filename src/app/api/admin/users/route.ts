@@ -30,7 +30,7 @@ export async function GET(request: Request) {
       const data = await selectAllPages((from, to) =>
         supabaseAdmin
           .from("users")
-          .select("id, last_active_at, last_login_city, last_login_country, last_login_ip")
+          .select("id, last_active_at, last_login_city, last_login_country, last_login_ip, latitude, longitude")
           .gte("last_active_at", since)
           .order("id")
           .range(from, to),

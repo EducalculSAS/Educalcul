@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
-import { supabase } from "@/lib/supabaseClient";
+import { usePresencePing } from "@/lib/usePresencePing";
 import Navbar from "@/components/Navbar";
 import AdminMessages from "@/components/AdminMessages";
 import ParentOnboarding from "@/components/onboarding/ParentOnboarding";
@@ -42,37 +42,7 @@ export default function ParentShell({
   const [renewDismissed, setRenewDismissed] = useState(false);
   useEffect(() => { try { if (sessionStorage.getItem("renew-banner-dismissed")) setRenewDismissed(true); } catch {} }, []);
 
-  // Présence + géolocalisation : track-login à l'arrivée, au retour sur l'onglet (throttle 25 s) et en filet toutes
-  // les 2 min — la position suit même sans recharger l'app.
-  useEffect(() => {
-    let lastPing = 0;
-    const ping = async (force = false) => {
-      if (!force && Date.now() - lastPing < 25000) return;
-      lastPing = Date.now();
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
-      const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-      const device_type = /Mobi|Android|iPhone|iPad/i.test(ua) ? "mobile" : "desktop";
-      fetch("/api/user/track-login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ device_type, user_agent: ua }),
-      }).catch(() => {});
-    };
-
-    void ping(true);
-    const onVisible = () => { if (document.visibilityState === "visible") void ping(); };
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("focus", onVisible);
-    // Un onglet oublié n'est pas « en ligne » et n'a pas à solliciter le serveur.
-    const interval = setInterval(() => { if (document.visibilityState === "visible") void ping(true); }, 120000);
-
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("focus", onVisible);
-    };
-  }, []);
+  usePresencePing();
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)]">
