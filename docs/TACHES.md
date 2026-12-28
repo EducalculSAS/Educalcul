@@ -17,7 +17,6 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - `educalcul.vercel.app` suit la vieille branche `claude/project-thread-0w0m24` : à rattacher à `main` dans Vercel (Domains).
 
 ## Contenus
-- Fusion « Puissances » de 3ème faite dans le cours 1656 : à mettre à la corbeille après accord, cours 1661 « ES », dossiers d'exercices vides 786 et 802, quiz 1571, 1578, 1594 (brouillons).
 - Cours de 3ème sans étapes `.course-steps` : 1662, 1664, 1667, 1673, 1674, 1678, 1680, 1697.
 - Quiz sans cours, 3ème : bilans 1488, 1494, 1506, 1512, 1517 ; notions absentes des cours 1492 (inéquations), 1505, 1515, 1516, 1520 ; 1565 est un quiz de test publié.
 - Quiz sans cours, 4ème : bilans 802, 1528, 1533, 1538, 1543, 1548, 1553 ; notions absentes ou à vérifier 801, 1524, 1534, 1537, 1542, 1545 (réciproque de Pythagore), 1546, 1547.
@@ -26,5 +25,5 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 
 ## À tester en réel
 - « Exercice depuis une photo » : une vraie photo, jamais essayée avec la vraie IA.
-- **Stripe** : l'abonnement du site venait d'un autre compte Stripe que le webhook. Ruben doit mettre dans Vercel la `STRIPE_SECRET_KEY` et le `STRIPE_WEBHOOK_SECRET` du même compte, puis refaire un abonnement de test ; vérifier qu'une ligne arrive dans `stripe_processed_events`. Pour ouvrir : clés réelles et webhook créé en mode réel.
-- Paiement complet, essai, changement de formule et passage à la gratuite (Stripe en mode test) ; arrivée des e-mails ; connexion Google.
+- **Stripe (mode test)** : achat, e-mail de paiement déclenché, changement de formule, résiliation et fin de période vérifiés. Reste : un RENOUVELLEMENT simulé sans résiliation, une carte refusée, un essai de 7 jours. Le site et le webhook doivent utiliser le même compte Stripe. Pour ouvrir : clés réelles et webhook créé en mode réel.
+- Arrivée des e-mails sur une vraie boîte ; connexion Google.
