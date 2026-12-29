@@ -11,7 +11,7 @@
 2. Les règles de niveau (`generation/niveau.md`) sont données dès le départ : une seule passe.
 3. **Rédaction par Haiku**, 4 chapitres par agent, un fichier par chapitre écrit en une fois. Rapport d'une ligne.
 4. **Relecture et vérification par Sonnet** (réponses recalculées par script, niveau contre `generation/niveau.md`), par petites corrections, jamais de réécriture complète. Pilote : si Sonnet doit refaire plus d'un tiers, le dire à Ruben (Haiku seul avait donné 4/10 en 2nde et 1ère).
-5. **Enregistrement par script** (une commande, environ 60 tokens) avec une clé de base rangée dans les secrets de l'environnement, jamais dans le chat ni le dépôt ; tout en brouillon. Sans la clé : Haiku avec `execute_sql`, une seule fois, à la fin.
+5. **Enregistrement par script** : `pret1.py <ids>` puis `importer.py <ids>` (essai à blanc), et `--ecrire` (brouillons existants seulement ; les lignes à créer se font avant) avec une clé de base rangée dans les secrets de l'environnement, jamais dans le chat ni le dépôt ; tout en brouillon. Sans la clé : Haiku avec `execute_sql`, une seule fois, à la fin.
 6. Grosse série : commencer une **nouvelle conversation**.
 
 ## Outils (`docs/generation/`, à copier dans le dossier temporaire)
