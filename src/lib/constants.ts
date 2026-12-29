@@ -14,7 +14,7 @@ export const SCHOOL_LEVELS = [
   { value: "4eme", label: "4ème" },
   { value: "3eme", label: "3ème" },
   { value: "2nde", label: "Seconde (Générale & Techno)" },
-  { value: "1ere-generale", label: "1ère enseignement scientifique" },
+  { value: "1ere-generale", label: "Première enseignement scientifique" },
   { value: "1ere-generale-maths", label: "Première Générale (spé maths)" },
   { value: "terminale-generale-maths", label: "Terminale Générale (spé maths)" },
   { value: "terminale-generale-expertes", label: "Terminale Générale (maths expertes)" },

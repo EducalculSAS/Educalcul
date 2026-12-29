@@ -237,7 +237,7 @@ export const PROGRAMMES_NATIONAUX: ProgrammeEntry[] = [
   },
   {
     level: "1ere-generale",
-    label: "Première Générale (sans spé maths)",
+    label: "Première enseignement scientifique",
     themes: [
       {
         titre: "Mathématiques : Tronc commun",
