@@ -11,6 +11,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Le dépôt GitHub est PUBLIC : tout le code est visible. Le passer en privé (Settings > General) ; ne jamais y mettre de contenus ni de réponses.
 - Publier les cours de 5ème et de 6ème (46 cours, tous en brouillon, relus).
 - Publier les cours de 2nde (20 cours, 100 exercices, 40 quiz, ids de cours 1749 à 1768, tous en brouillon, relus), puis décider des 46 anciens quiz de 2nde (dossiers « Ancien - … », le 1502 est publié).
+- Publier les cours de 1ère spé (20 cours, 100 exercices, 40 quiz, ids de cours 1769 à 1788, tous en brouillon, relus ; publier aussi leurs dossiers : cours 252 à 256, exercices 840 à 844, quiz 811 à 815), puis décider des 46 anciens quiz de 1ère spé (dossiers « Ancien - … », brouillons).
 - CGV : nommer le médiateur de la consommation (nom, adresse, site ; obligatoire pour vendre), dire que le rappel de reconduction vaut dès le trimestre, puis relecture par un juriste (accès immédiat demandé par une phrase et non une case ; résiliation derrière « Gérer votre abonnement », choix de Ruben).
 - Changement de formule : garder « sans remboursement » ou faire un vrai prorata.
 - À retirer après accord : quiz 1565 (test, publié), 1492 (inéquations), 1487 (radicaux, publié), exercice 20505 (doublon de 20504), 12334 ; 89 anciens quiz de 5ème et 6ème (id <= 1640, brouillons), gardés pour l'instant à sa demande.

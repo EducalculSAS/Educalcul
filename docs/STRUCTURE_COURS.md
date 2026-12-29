@@ -1,6 +1,6 @@
 # Structure des contenus
 
-À suivre pour tout nouveau cours, exercice ou quiz, de la 6ème à la 2nde. Référence : cours 1704 « Équations ».
+À suivre pour tout nouveau cours, exercice ou quiz, de la 6ème à la 1ère spé. Référence : cours 1704 « Équations ».
 
 ## Le cours
 - **3 à 5 leçons, récapitulatif compris.** Au-delà, faire deux cours. Un cours = un seul chapitre (`content_json[0].lessons`).
