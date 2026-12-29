@@ -53,6 +53,7 @@
 - Répartition des rôles : le modèle principal s'occupe du général (plan, décisions, intégration, contrôles) ; **Haiku écrit le contenu** (cours, exercices, quiz), **Sonnet le relit** et corrige ; **Sonnet écrit tout le code**. Le principal n'écrit ni code ni contenu : il donne les consignes, contrôle le résultat et met en ligne.
 - Peu de tokens : un script avant un agent ; peu d'agents, consignes dans un fichier, rapport de quelques lignes ; exporter la base en un seul `execute_sql` (le gros résultat s'enregistre sur le disque) puis analyser par script ; corriger par petits `replace` SQL, jamais en renvoyant un cours entier.
 - Mémoire : ce qui reste à faire est dans `docs/TACHES.md` (importé ci-dessous). Tâche finie = on RETIRE sa ligne. Nouveau problème = on ajoute une ligne. Si l'architecture change, corriger la carte ci-dessous dans le même commit.
+- Avant de générer des cours, exercices ou quiz : lire et suivre `docs/GENERATION.md` (peu de tokens, un pilote validé d'abord), à recopier aux agents.
 - L'auto mode peut bloquer une écriture : ne pas contourner, demander à Ruben.
 
 @docs/TACHES.md

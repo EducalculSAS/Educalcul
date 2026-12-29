@@ -1,0 +1,227 @@
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import katex from "katex";
+import { compileHandAuthoredCourse, compileHandAuthoredExercise, compileHandAuthoredQuiz } from "@/lib/ai/handAuthoredContent";
+import { tryDeterministicMathCheck } from "@/lib/mathAnswerCheck";
+import { normalizeEduFig } from "@/lib/figures/normalize";
+import { renderEduFig, findEduFigs } from "@/lib/figures/render";
+import { checkFigureAgainstText } from "@/lib/figures/check";
+import { EDUFIG_GUIDE } from "@/lib/figureCatalog";
+const G = "/tmp/claude-0/s/182609298333/scratchpad/gen/";
+type Any = any;
+const [cmd, id] = process.argv.slice(2);
+// Chapitres Python (2nde 2e1/2e2, 1ère 1d4 et 1e1) : moins de figures exigées.
+const python = /^(2e|1e|1d4)/.test(id ?? "");
+if (cmd === "figures") {
+  const skip = new Set(["trigcircle"]);
+  for (const [fam, v] of Object.entries(EDUFIG_GUIDE as Any)) {
+    if (fam.startsWith("_") || !v || typeof v !== "object") { if (typeof v === "string") console.log(`# ${v}`); continue; }
+    for (const [k, e] of Object.entries(v as Any)) { const x = e as Any; if (k.startsWith("_")) { console.log(`# ${fam}: ${JSON.stringify(x)}`); continue; } if (!skip.has(x?.fig?.kind)) console.log(`${fam}.${k}: ${JSON.stringify(x)}`); }
+  }
+  process.exit(0);
+}
+// Compléments : plus/<id du cours>.json = {"exercises":[…],"questions":[…]}
+const P = cmd === "plus";
+const prog = JSON.parse(readFileSync(P ? `${G}db/c${id}.json` : `${G}prog/${id}.json`, "utf8"));
+let src: Any;
+try { src = JSON.parse(readFileSync(`${G}${P ? "plus" : "src"}/${id}.json`, "utf8")); if (P) src.quizzes = src.questions?.length ? [{ title: "plus", questions: src.questions }] : []; } catch (e) { console.log("JSON illisible :", (e as Error).message); process.exit(1); }
+const pb: string[] = [];
+const bad = (w: string, m: string) => pb.push(`${w} : ${m}`);
+
+/* Calculs : chaque « a = b = c » entièrement numérique est recalculé. */
+function value(tex: string): number | null {
+  let s = tex.replace(/\{,\}/g, ".").replace(/(\d),(\d)/g, "$1.$2").replace(/\\[,;: ]|\\quad|~/g, "").replace(/(\d)\s+(?=\d{3}(\D|$))/g, "$1")
+    .replace(/\\left|\\right/g, "").replace(/\\times|\\cdot/g, "*").replace(/\\div/g, "/").replace(/\\text\{\s*(cm|m|dm|mm|km|g|kg|L|h|min|s|€|°)?\^?[23]?\s*\}/g, "").replace(/−/g, "-");
+  for (let i = 0; i < 6; i++) s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "(($1)/($2))");
+  for (let i = 0; i < 3; i++) s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, "(($1)**0.5)").replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "(($1)/($2))");
+  s = s.replace(/\^\{(-?\d+)\}/g, "**($1)").replace(/\^(\d)/g, "**$1").replace(/(\d)\s*\\?\(\(/g, "$1*((").replace(/\\%|%/g, "/100").replace(/\)\s*\(/g, ")*(").replace(/(\d)\s*\(/g, "$1*(").replace(/\s+/g, "");
+  if (!s || !/^[\d.+\-*/()]+$/.test(s) || !/\d/.test(s)) return null;
+  if (/(^|[^*\d.)])-?\d+(\.\d+)?\*\*/.test(s) && s.startsWith("-")) return null;
+  try { const v = Function(`return (${s.replace(/--/g, "+").replace(/\+-/g, "-")})`)(); return typeof v === "number" && isFinite(v) ? v : null; } catch { return null; }
+}
+function checkText(w: string, t0: unknown) {
+  if (typeof t0 !== "string") return;
+  let t: string = t0;
+  if (/[\u0000-\u0008\u000b-\u001f]/.test(t)) bad(w, `antislash LaTeX non doublé dans le JSON (\\f, \\t, \\b…) : ${JSON.stringify(t).slice(0, 90)}`);
+  if (/\t/.test(t)) bad(w, `tabulation : sûrement « \\times » écrit sans double antislash : ${JSON.stringify(t).slice(0, 90)}`);
+  if ((t.match(/```/g) ?? []).length % 2) bad(w, "bloc ``` non refermé");
+  t = t.replace(/```[\s\S]*?```|`[^`\n]+`/g, " code ") as string;
+  if (/\*\*|^#|__|\$\$/.test(t as string)) bad(w, `Markdown ou $$ interdit : ${t.slice(0, 80)}`);
+  if (/<\/?[a-z]+[ >]/i.test(t)) bad(w, `HTML interdit : ${t.slice(0, 80)}`);
+  if (/—|–/.test(t)) bad(w, `tiret long interdit : ${t.slice(0, 80)}`);
+  const parts = (t as string).split("$");
+  if (parts.length % 2 === 0) { bad(w, `nombre impair de $ : ${t.slice(0, 90)}`); return; }
+  parts.forEach((p, i) => {
+    if (i % 2 === 0) {
+      if (/\\[a-z]/i.test(p)) bad(w, `LaTeX hors des $ : ${p.slice(0, 80)}`);
+      if (/\d\.\d/.test(p)) bad(w, `point décimal au lieu de la virgule : ${p.slice(0, 80)}`);
+      if (/[×÷√]/.test(p)) bad(w, `symbole × ÷ √ hors formule (écrire $\\times$, $\\div$) : ${p.slice(0, 80)}`);
+      if (/\d\/\d/.test(p)) bad(w, `fraction écrite avec / hors formule : ${p.slice(0, 80)}`);
+    } else {
+      if (/\d\.\d/.test(p)) bad(w, `point décimal dans la formule $${p}$ (écrire 5{,}3)`);
+      if (/\d,\d/.test(p)) bad(w, `virgule sans accolades dans $${p}$ (écrire 5{,}3)`);
+      if (/[×÷²³]/.test(p)) bad(w, `symbole × ÷ ² ³ dans $${p}$ (écrire \\times, \\div, ^2)`);
+      try { katex.renderToString(p, { throwOnError: true, strict: false }); } catch (e) { bad(w, `formule invalide $${p}$ : ${(e as Error).message.slice(0, 80)}`); }
+      if (p.includes("=") && !/\\(approx|neq|ne|leq|geq|le|ge)\b|[<>?]|\\dots|\\ldots/.test(p)) {
+        const vs = p.split(/=/).map(value);
+        for (let k = 1; k < vs.length; k++) { const a = vs[k - 1], b = vs[k]; if (a !== null && b !== null && Math.abs(a - b) > 1e-9 * Math.max(1, Math.abs(a))) bad(w, `CALCUL FAUX dans $${p}$ : ${a} ≠ ${b}`); }
+      }
+    }
+  });
+}
+const SKIP = new Set(["type", "variant", "id", "fig", "figure", "correctAnswer", "exercise_index", "level", "difficulty_level"]);
+function walk(w: string, v: Any) {
+  if (typeof v === "string") checkText(w, v);
+  else if (Array.isArray(v)) v.forEach((x, i) => walk(`${w}[${i + 1}]`, x));
+  else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (!SKIP.has(k) && !k.startsWith("_")) walk(`${w}.${k}`, x);
+}
+let nfig = 0;
+function fig(w: string, f: Any, statement: string) {
+  nfig++;
+  const n = normalizeEduFig(f);
+  n.errors.forEach((e: string) => bad(w, `figure : ${e}`));
+  if (!n.fig) return bad(w, "figure illisible");
+  renderEduFig(n.fig).errors.forEach((e: string) => bad(w, `figure : ${e}`));
+  checkFigureAgainstText(n.fig, statement).forEach((e: string) => bad(w, `figure : ${e}`));
+  if ((n.fig as Any).caption) checkText(w + ".légende", (n.fig as Any).caption);
+}
+const T = (v: Any): string => typeof v === "string" ? v : Array.isArray(v) ? v.map(T).join(" ") : v && typeof v === "object" ? Object.entries(v).filter(([k]) => k !== "fig" && k !== "type").map(([, x]) => T(x)).join(" ") : "";
+
+/* ── Cours ── */
+const lessons: Any[] = src.course?.lessons ?? [];
+if (!P && (lessons.length < 4 || lessons.length > 5)) bad("cours", `${lessons.length} leçons (il en faut 4 ou 5, récapitulatif compris)`);
+if (!P && !src.course?.description) bad("cours", "description manquante");
+if (!P && !["easy", "medium", "hard"].includes(src.course?.difficulty_level)) bad("cours", "difficulté du cours : easy, medium, hard");
+let cfig = 0; const libres: string[] = [];
+lessons.forEach((l, i) => {
+  const w = `cours L${i + 1}`, last = i === lessons.length - 1, bl: Any[] = l.blocks ?? [], ex: Any[] = l.exercises ?? [];
+  if (!String(l.title ?? "").startsWith(`${i + 1}. `)) bad(w, `le titre doit commencer par « ${i + 1}. »`);
+  walk(w, { title: l.title, blocks: bl, exercises: ex });
+  const figs = bl.filter((b) => b.type === "edufig"); cfig += figs.length;
+  figs.forEach((b) => { const k = bl.indexOf(b); fig(`${w} bloc ${k + 1}`, b.fig, T(bl[k - 1] ?? "")); if (!b.fig?.caption) bad(`${w} bloc ${k + 1}`, "figure sans légende (caption)"); });
+  const ok = new Set(["paragraph", "callout", "steps", "list", "edufig", "exercise", "heading", "table", "display_math", "checklist", "algo_sandbox", "variation_table"]);
+  bl.forEach((b, k) => { if (!ok.has(b.type)) bad(`${w} bloc ${k + 1}`, `type « ${b.type} » non autorisé`); if (b.type === "callout" && !["note", "warning"].includes(b.variant)) bad(`${w} bloc ${k + 1}`, "variant : note ou warning"); if (b.type === "callout" && !b.title) bad(`${w} bloc ${k + 1}`, "encadré sans titre"); });
+  if (last) {
+    if (!/Récapitulatif/.test(l.title)) bad(w, "la dernière leçon doit s'appeler « N. Récapitulatif »");
+    const c = bl.find((b) => b.type === "checklist"); if (!c || (c.items ?? []).length < 4) bad(w, "check-list de 4 à 6 points manquante");
+    if (bl.filter((b) => b.type === "heading").length < 3) bad(w, "au moins 3 sous-titres (heading) dans le récapitulatif");
+    if (ex.length) bad(w, "pas d'exercice dans le récapitulatif");
+  } else {
+    if (ex.length < 2 || ex.length > 5) bad(w, `${ex.length} mini-exercices (2 à 5)`);
+    if (!bl.some((b) => b.type === "steps" && (b.steps ?? []).length >= 3)) bad(w, "il faut un exemple résolu en étapes (bloc steps, 3 étapes ou plus)");
+    if (!bl.some((b) => b.type === "callout" && b.variant === "note")) bad(w, "encadré note (définition, propriété, méthode) manquant");
+    if (T(bl).length < 900) bad(w, `leçon trop courte (${T(bl).length} caractères de texte, 900 au moins)`);
+  }
+  ex.forEach((e, k) => { const x = String(e.answer ?? "").replace(/\$/g, "").replace("{,}", ",").trim(); if (!/^(-?[\d \u202f\u00a0]+(,\d+)?\s*%?|-?\\frac\{\d+\}\{\d+\}|-?\d*\\sqrt\{\d+\}|oui|non|vrai|faux)$/i.test(x)) libres.push(x); });
+  ex.forEach((e, k) => { for (const f of ["question", "answer", "hint", "explanation"]) if (!String(e[f] ?? "").trim()) bad(`${w} mini-ex ${k + 1}`, `${f} vide`); if (String(e.answer ?? "").length > 60) bad(`${w} mini-ex ${k + 1}`, "réponse trop longue (60 caractères au plus)"); if (/^(place|trace|construis|dessine)/i.test(String(e.question))) bad(`${w} mini-ex ${k + 1}`, "l'élève répond au clavier : pas de « place / trace / construis »"); });
+});
+if (libres.length > (id === "2a4" ? 8 : 3)) bad("cours", `${libres.length} mini-exercices à réponse en texte, 2 au plus (l'IA de correction est coupée) : mets un nombre, une fraction, ou « oui/non » avec « Réponds par oui ou non ». À changer : ${libres.join(" | ")}`);
+if (!P && cfig + lessons.flatMap((l) => l.blocks ?? []).filter((b: Any) => ["algo_sandbox", "variation_table"].includes(b.type)).length < 4) bad("cours", `${cfig} figures (4 au moins)`);
+
+/* ── Exercices et quiz ── */
+const seen = new Map<string, string>();
+const uniq = (w: string, t: string) => { const k = t.replace(/\s+/g, " ").trim().toLowerCase(); if (seen.has(k)) bad(w, `énoncé déjà utilisé (${seen.get(k)})`); seen.set(k, w); };
+function shuffle<X>(a: X[], seed: string): X[] { return a.map((x, i) => [createHash("md5").update(seed + i).digest("hex"), x] as const).sort((p, q) => (p[0] < q[0] ? -1 : 1)).map((p) => p[1]); }
+function question(w: string, q: Any, stem: string, ctx: string) {
+  if (!stem?.trim()) bad(w, "énoncé vide");
+  uniq(w, ctx + stem + JSON.stringify(q.figure ?? ""));
+  if (!String(q.explanation ?? "").trim()) bad(w, "explication vide");
+  if (q.figure) { if (q.figure.type === "edufig") fig(w, q.figure.fig, ctx + " " + stem); }
+  const o: string[] = q.options ?? [];
+  if (q.type === "single_choice" || q.type === "qcm" || q.type === "multiple_choice") {
+    if (o.length !== 4) bad(w, `${o.length} choix (exactement 4)`);
+    if (new Set(o.map((x) => x.replace(/[\s$]/g, ""))).size !== o.length) bad(w, "deux choix identiques");
+    if (o.some((x) => /aucune? (de ces|des)|toutes les r/i.test(x))) bad(w, "pas de « aucune / toutes les réponses »");
+    const vals = o.map((x) => value(x.replace(/\$/g, "")));
+    vals.forEach((a, i) => vals.forEach((b, j) => { if (q.type === "single_choice" && i < j && a !== null && b !== null && Math.abs(a - b) < 1e-9 && !/forme|écriture|simplifi|irréductible|décimale|égale/i.test(stem)) bad(w, `deux choix égaux en valeur : ${o[i]} et ${o[j]}`); }));
+    const ca = Array.isArray(q.correctAnswer) ? q.correctAnswer : [q.correctAnswer];
+    if (q.type === "single_choice" && Array.isArray(q.correctAnswer)) bad(w, "single_choice : correctAnswer est un texte");
+    if (q.type !== "single_choice" && !Array.isArray(q.correctAnswer)) bad(w, `${q.type} : correctAnswer est un tableau`);
+    ca.forEach((c: string) => { if (!o.includes(c)) bad(w, `correctAnswer « ${c} » absent des choix`); });
+    if (!o.every((x) => x.length === 1)) q.options = shuffle(o, id + w + stem);
+  } else if (q.type === "true_false") { if (!["Vrai", "Faux"].includes(q.correctAnswer)) bad(w, "correctAnswer : Vrai ou Faux"); q.options = ["Vrai", "Faux"]; }
+  else if (q.type === "text_input") {
+    const a = String(q.correctAnswer ?? ""); checkText(w + ".correctAnswer", a.includes("$") ? a : a.replace(/\//g, " "));
+    const r = tryDeterministicMathCheck(a, a.replace(/\$/g, "")) as Any;
+    if (!r.decided || !r.isCorrect) bad(w, `text_input : la réponse « ${a} » n'est pas un simple nombre (nombre, fraction ou décimal seul, sans unité). Mets l'unité dans l'énoncé, ou utilise single_choice / fill_in_the_blank`);
+  } else if (q.type === "number_line_point") { const k = (Number(q.correctAnswer) - q.numberLineMin) / q.numberLineStep; if (!(q.numberLineMax > q.numberLineMin) || Math.abs(k - Math.round(k)) > 1e-6 || k < 0 || Number(q.correctAnswer) > q.numberLineMax) bad(w, "la réponse doit tomber sur une graduation"); if ((q.numberLineMax - q.numberLineMin) / q.numberLineStep > 40) bad(w, "plus de 40 graduations"); }
+  else if (q.type === "fill_in_the_blank") { const n = (stem.match(/\[\.\.\.\]/g) ?? []).length; if (n !== (q.blanks ?? []).length || !n) bad(w, `${n} trous [...] pour ${(q.blanks ?? []).length} réponses`); if (/\$[^$]*\[\.\.\.\][^$]*\$/.test(stem.replace(/\$[^$\[]*\$/g, ""))) bad(w, "pas de trou [...] à l'intérieur de $…$"); }
+  else if (q.type === "matching") { const r = (q.pairs ?? []).map((p: Any) => p.right); if (r.length < 3) bad(w, "3 paires au moins"); if (new Set(r).size !== r.length) bad(w, "deux réponses de droite identiques"); }
+  else if (q.type === "categorize") { if ((q.categories ?? []).length < 2 || (q.categoryItems ?? []).length < 4) bad(w, "2 catégories et 4 éléments au moins"); }
+  else if (q.type === "ordering") { if ((q.items ?? []).length < 3) bad(w, "3 éléments au moins"); }
+  else if (q.type === "click_error") { if (!(Number(q.correctAnswer) < (q.steps ?? []).length)) bad(w, "index de l'étape fausse"); }
+  else bad(w, `type « ${q.type} » non autorisé`);
+}
+const exs: Any[] = src.exercises ?? [], qzs: Any[] = src.quizzes ?? [];
+if (!P && exs.length !== 5) bad("exercices", `${exs.length} exercices (5 attendus)`);
+if (!P && qzs.length !== 2) bad("quiz", `${qzs.length} quiz (2 attendus)`);
+const kinds = new Set<string>(); let efig = 0;
+exs.forEach((e, i) => {
+  const w = `ex${i + 1}`; const bl: Any[] = e.blocks ?? [];
+  if (!e.title || !e.description) bad(w, "title ou description manquant");
+  if (!["easy", "medium", "hard"].includes(e.difficulty_level)) bad(w, "difficulty_level : easy, medium, hard");
+  walk(w, { title: e.title, description: e.description });
+  const qs = bl.filter((b) => b.type !== "text"); if (qs.length < 4 || qs.length > 12) bad(w, `${qs.length} questions (4 à 12)`);
+  let ctx = "";
+  bl.forEach((b, k) => { const p = `${w} bloc ${k + 1}`; walk(p, b); if (b.figure) efig++; if (b.type === "text") { ctx = String(b.content ?? ""); if (b.figure?.type === "edufig") fig(p, b.figure.fig, ctx); } else { kinds.add(b.type); question(p, b, String(b.content ?? ""), ctx); } });
+});
+if (!P && exs.length && kinds.size < 5) bad("exercices", `seulement ${kinds.size} types de questions (5 au moins)`);
+if (!P && exs.length && efig < (python ? 1 : 3)) bad("exercices", `${efig} figures (3 au moins)`);
+qzs.forEach((q, i) => {
+  const w = `quiz${i + 1}`; const qs: Any[] = q.questions ?? [];
+  if (!P && qs.length !== 10) bad(w, `${qs.length} questions (10 attendues)`);
+  if (!q.title) bad(w, "title manquant");
+  const tf = qs.filter((x) => x.type === "true_false"); if (tf.length > 4) bad(w, "4 vrai/faux au plus"); if (tf.length > 1 && new Set(tf.map((x) => x.correctAnswer)).size < 2) bad(w, "les vrai/faux ont tous la même réponse");
+  if (!P && !python && !qs.some((x) => x.figure)) bad(w, "au moins une question avec figure");
+  qs.forEach((x, k) => { const p = `${w} Q${k + 1}`; if (!["single_choice", "true_false", "multiple_choice", "text_input"].includes(x.type)) bad(p, `type « ${x.type} » non autorisé dans un quiz`); walk(p, x); question(p, x, String(x.text ?? ""), ""); });
+});
+
+/* ── Compilation avec le code du site ── */
+const space = (s: string) => s.split(/(<textarea[\s\S]*?<\/textarea>|```[\s\S]*?```|`[^`\n]+`|<[^>]*>|\$[^$]*\$)/).map((x, i, a) => i % 2 ? (x.startsWith("$") ? x.replace(/\s*&lt;\s*/g, " \\lt ").replace(/\s*&gt;\s*/g, " \\gt ") : x) : (i && a[i - 1].startsWith("$") ? x.replace(/^([:;?!])(?=\s|$)/, " $1") : x).replace(/(?<=[\p{L}\p{N})»%€²³°'’\]])(?<!&[a-z#0-9]{1,6})([:;?!])(?=\s|$)/gu, " $1")).join("");
+const lean = (s: string) => space(s.replace(/<tr><td>Dérivée<\/td>[\s\S]*?<\/tr>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/&#39;/g, "'"));
+const clean = (v: Any): Any => typeof v === "string" ? lean(v) : Array.isArray(v) ? v.map(clean) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
+const F = { _format: "source" };
+const course = P ? { warnings: [] as string[], content: [] as Any[] } : compileHandAuthoredCourse({ ...F, content_json: [{ title: prog.title, lessons }] } as Any); course.warnings.forEach((m: string) => bad("cours", m));
+const TAB = "@@T@@";
+const tabs = (t: string) => t.replace(/```[\s\S]*?```/g, (c) => c.replace(/^( {4})+/gm, (e) => TAB.repeat(e.length / 4)));
+const paraFig = (b0: Any) => paraFig0({ ...b0, content: tabs(String(b0.content ?? "")) }).replaceAll(TAB, "    ");
+const paraFig0 = (b: Any): string => (compileHandAuthoredCourse({ ...F, content_json: [{ title: "t", lessons: [{ title: "t", blocks: [...String(b.content ?? "").split(/\n+(?=(?:[^`]*```[^`]*```)*[^`]*$)/).map((p: string) => ({ type: "paragraph", content: p })), ...(b.figure ? [b.figure] : [])], exercises: [] }] }] } as Any).content[0] as Any).lessons[0].content;
+const exOut = exs.map((e, i) => { const r = compileHandAuthoredExercise({ ...F, content_json: [{ id: "page-1", title: "Questions", blocks: (e.blocks ?? []).map((b: Any, k: number) => b.type === "text" ? { ...b, type: "text_input", correctAnswer: "0", id: `block-${k + 1}` } : { ...b, id: `block-${k + 1}` }) }] } as Any); r.warnings.forEach((m: string) => bad(`ex${i + 1}`, m)); const pages = r.content as Any[]; let n = 0; pages[0].blocks = pages[0].blocks.map((b: Any, k: number) => { const s = e.blocks[k]; if (s.type === "text") return { id: b.id, type: "text", title: s.title ?? "Situation", content: paraFig(s) }; n++; return { ...b, title: `Question ${n}` }; }); return pages; });
+const qzOut = qzs.map((q, i) => { const r = compileHandAuthoredQuiz({ ...F, content_json: (q.questions ?? []).map((x: Any, k: number) => ({ points: 1, ...x, id: `q-${k + 1}` })) } as Any); r.warnings.forEach((m: string) => bad(`quiz${i + 1}`, m)); return r.content; });
+
+if (pb.length) { console.log(`${id} : ${pb.length} problème(s)`); pb.slice(0, 60).forEach((p) => console.log("- " + p)); if (cmd !== "html" && cmd !== "force") process.exit(1); }
+else console.log(`${id} OK : ${lessons.length} leçons, ${nfig} figures, ${exs.length} exercices, ${qzs.length} quiz, types ${[...kinds].join(" ")}`);
+
+if (cmd === "html") {
+  const draw = (h: string) => { let o = h; for (const f of findEduFigs(h)) o = o.replace(f.html, `<figure>${renderEduFig(f.fig).svg}<figcaption>${f.fig.caption ?? ""}</figcaption></figure>`); return o.replace(/\$([^$]+)\$/g, (_, m) => katex.renderToString(m, { throwOnError: false })); };
+  const c = clean(course.content)[0].lessons.map((l: Any) => `<h2>${l.title}</h2>${draw(l.content)}${l.exercises.map((e: Any) => `<p class=e>${draw(e.id + " " + e.question + " → " + e.answer)}</p>`).join("")}`).join("");
+  const e = clean(exOut).map((p: Any, i: number) => `<h2>${exs[i].title}</h2>${p[0].blocks.map((b: Any) => `<div class=q>${draw(b.content)}${draw(JSON.stringify(b.options ?? b.pairs ?? b.items ?? b.categoryItems ?? b.steps ?? "").replaceAll("\\\\","\\"))} → ${draw(JSON.stringify(b.correctAnswer ?? b.blanks ?? "").replaceAll("\\\\","\\"))}</div>`).join("")}`).join("");
+  const z = clean(qzOut).map((p: Any, i: number) => `<h2>${qzs[i].title}</h2>${(p.questions ?? p[0]?.questions ?? p).map((b: Any) => `<div class=q>${draw(b.text ?? b.content ?? "")}${draw(JSON.stringify(b.options ?? "").replaceAll("\\\\","\\"))} → ${draw(JSON.stringify(b.correctAnswer ?? "").replaceAll("\\\\","\\"))} <i>${draw(b.explanation ?? "")}</i></div>`).join("")}`).join("");
+  writeFileSync(`${G}html/${id}.html`, `<meta charset=utf8><link rel=stylesheet href=/home/user/Educalcul/node_modules/katex/dist/katex.min.css><style>body{font:14px sans-serif;max-width:760px;margin:20px;--ef:1}figure{max-width:420px;margin:8px auto;text-align:center}svg{max-width:100%}blockquote{background:#eef;padding:8px}.e{color:#060}.q{border-bottom:1px solid #ccc}</style><h1>${prog.title}</h1>${c}${e}${z}`);
+}
+if (cmd === "sql" || cmd === "force" || P) {
+  const ids = P ? ({} as Any) : JSON.parse(readFileSync(`${G}ids.json`, "utf8"))[id];
+  const R: [string, string][] = [["‹n›", `<blockquote class=\\"course-callout course-callout-note\\"><strong>`], ["‹w›", `<blockquote class=\\"course-callout course-callout-warning\\"><strong>`], ["‹q›", "</strong><p>"], ["‹z›", "</p></blockquote>"], ["‹s›", `<div class=\\"course-step\\"><p>`], ["‹y›", "</p></div>"], ["‹x›", `<div class=\\"lesson-exercise\\" data-exercise-id=\\"`], ["‹f›", `<figure class=\\"edu-fig\\" data-size=\\"m\\" data-kind=\\"`], ["¤", "&quot;"], ["§", "\\\\"]];
+  const pack = (v: Any) => { let t = JSON.stringify(v); if (/[¤§‹›]|\$edu\$/.test(t)) throw new Error("caractère réservé"); for (const [k, x] of R) t = t.split(x).join(k); return t; };
+  const un = [...R].reverse().reduce((a, [k, x]) => `replace(${a},'${k}','${x}')`, "p.t");
+  if (P) {
+    const str = (x: string) => `'${String(x).replace(/'/g, "''")}'`, mn: Any = { easy: 10, medium: 15, hard: 20 };
+    const v = exs.map((e, i) => `(${id},${str(e.title)},${str(e.description)},${str(e.difficulty_level)},${mn[e.difficulty_level]},$edu$${pack(clean(exOut[i]))}$edu$)`);
+    let sql = "";
+    if (v.length) sql += `insert into exercises(type,level,title,question,description,course_id,folder_id,status,is_published,grading_type,max_attempts,points_reward,estimated_time,time_limit,difficulty_level,ai_generated,display_order,content_json) select 'standard',c.level,p.ti,p.d,p.d,c.id,(select max(folder_id) from exercises x where x.course_id=c.id and x.id>20800),'draft',false,'auto',3,10,p.m,p.m,p.df,false,70,(${un})::jsonb from (values\n${v.join(",\n")}) p(cid,ti,d,df,m,t) join courses c on c.id=p.cid where not exists(select 1 from exercises x where x.course_id=c.id and x.title=p.ti);\n`;
+    if (qzs.length) {
+      const z = clean(qzOut[0]) as Any;
+      sql += `update quizzes q set content_json=q.content_json||(select jsonb_agg(e||jsonb_build_object('id','q-'||(jsonb_array_length(q.content_json)+n)) order by n) from jsonb_array_elements((select (${un})::jsonb from (select $edu$${pack(z.questions ?? z)}$edu$::text t) p)) with ordinality w(e,n)) where q.id=(select min(id) from quizzes where course_id=${id} and id>1640) and jsonb_array_length(q.content_json)<10;\n`;
+    }
+    writeFileSync(`${G}plus/${id}.sql`, sql);
+    process.exit(0);
+  }
+  const md5 = (t: string) => createHash("md5").update(t).digest("hex");
+  rmSync(`${G}sql/${id}`, { recursive: true, force: true }); mkdirSync(`${G}sql/${id}`, { recursive: true });
+  const put = (n: string, t: string, f: (w: string, j: string) => string, extra = "") => writeFileSync(`${G}sql/${id}/${n}.sql`, f(`with p as (select $edu$${t}$edu$::text t)`, `(${un})::jsonb`) + ` where md5(p.t)='${md5(t)}'${extra} returning ${n.startsWith("c") ? "c.id" : "id"}`);
+  const q = (s: string) => `'${String(s).replace(/'/g, "''")}'`;
+  (clean(course.content)[0].lessons as Any[]).forEach((l, i) => put(`c${i + 1}`, pack(l), (w, j) => `${w} update courses c set content_json=jsonb_set(c.content_json,'{0,lessons,${i}}',${j}) from p`, ` and c.id=${ids.course} and c.status='draft' and jsonb_array_length(c.content_json#>'{0,lessons}')=${lessons.length}`));
+  const mins: Any = { easy: 10, medium: 15, hard: 20 };
+  exs.forEach((e, i) => put(`e${i + 1}`, pack(clean(exOut[i])), (w, j) => `${w} insert into exercises(type,level,title,question,description,course_id,folder_id,status,is_published,grading_type,max_attempts,points_reward,estimated_time,time_limit,difficulty_level,ai_generated,display_order,content_json) select 'standard',${q(prog.level)},${q(e.title)},${q(e.description)},${q(e.description)},${ids.course},${ids.ex},'draft',false,'auto',3,10,${mins[e.difficulty_level]},${mins[e.difficulty_level]},${q(e.difficulty_level)},false,${(i + 1) * 10},${j} from p`, ` and not exists(select 1 from exercises where course_id=${ids.course} and title=${q(e.title)})`));
+  qzs.forEach((e, i) => put(`q${i + 1}`, pack(clean(qzOut[i])), (w, j) => `${w} insert into quizzes(type,level,title,description,course_id,folder_id,status,grading_type,max_attempts,estimated_time,time_limit_minutes,difficulty_level,ai_generated,display_order,content_json) select 'standard',${q(prog.level)},${q(e.title)},${q(e.description || e.title)},${ids.course},${ids.qz},'draft','auto',3,10,10,'medium',false,${(i + 1) * 10},${j} from p`, ` and not exists(select 1 from quizzes where course_id=${ids.course} and title=${q(e.title)})`));
+}
