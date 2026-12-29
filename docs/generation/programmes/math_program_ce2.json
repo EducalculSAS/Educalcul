@@ -1,0 +1,143 @@
+{
+  "Thèmes": {
+    "Nombres et calculs": {
+      "Chapitres": {
+        "Les nombres jusqu'à 10 000": {
+          "Objectifs d'apprentissage": [
+            "milliers",
+            "lire, écrire, décomposer",
+            "valeur de position"
+          ]
+        },
+        "Comparer et repérer les nombres": {
+          "Objectifs d'apprentissage": [
+            "ranger, encadrer, intercaler",
+            "droite graduée",
+            "arrondir"
+          ]
+        },
+        "Les fractions": {
+          "Objectifs d'apprentissage": [
+            "fraction d'un tout et de l'unité",
+            "inférieures, égales, supérieures à 1",
+            "droite graduée"
+          ]
+        },
+        "Fractions égales et décimales": {
+          "Objectifs d'apprentissage": [
+            "fractions équivalentes",
+            "comparer",
+            "fractions décimales",
+            "écriture à virgule en monnaie"
+          ]
+        },
+        "Addition et soustraction posées": {
+          "Objectifs d'apprentissage": [
+            "jusqu'à 10 000",
+            "échanges",
+            "ordre de grandeur"
+          ]
+        },
+        "La multiplication": {
+          "Objectifs d'apprentissage": [
+            "tables",
+            "multiplier par 10 et 100",
+            "multiplier par un nombre à un chiffre"
+          ]
+        },
+        "La division": {
+          "Objectifs d'apprentissage": [
+            "partage et groupement",
+            "quotient et reste",
+            "choisir l'opération"
+          ]
+        },
+        "Le calcul mental": {
+          "Objectifs d'apprentissage": [
+            "compléments à 100 et 1 000",
+            "multiples de 25",
+            "compensation",
+            "décomposition"
+          ]
+        }
+      }
+    },
+    "Résolution de problèmes": {
+      "Chapitres": {
+        "Problèmes additifs et multiplicatifs": {
+          "Objectifs d'apprentissage": [
+            "schéma",
+            "choisir l'opération",
+            "division"
+          ]
+        },
+        "Problèmes à plusieurs étapes": {
+          "Objectifs d'apprentissage": [
+            "monnaie et mesures",
+            "problèmes ouverts courts"
+          ]
+        }
+      }
+    },
+    "Grandeurs et mesures": {
+      "Chapitres": {
+        "Longueurs et périmètres": {
+          "Objectifs d'apprentissage": [
+            "mm, cm, m, km",
+            "périmètre d'une figure"
+          ]
+        },
+        "Masses, contenances et monnaie": {
+          "Objectifs d'apprentissage": [
+            "g et kg",
+            "L et cL",
+            "prix à virgule"
+          ]
+        },
+        "Heures et durées": {
+          "Objectifs d'apprentissage": [
+            "heures et minutes",
+            "calculer une durée"
+          ]
+        }
+      }
+    },
+    "Espace et géométrie": {
+      "Chapitres": {
+        "Figures et droites": {
+          "Objectifs d'apprentissage": [
+            "carré, rectangle, losange, triangles",
+            "parallèles et perpendiculaires",
+            "angles"
+          ]
+        },
+        "Cercle, symétrie et constructions": {
+          "Objectifs d'apprentissage": [
+            "centre, rayon, diamètre",
+            "symétrie axiale",
+            "programmes de construction"
+          ]
+        },
+        "Les solides": {
+          "Objectifs d'apprentissage": [
+            "solides usuels",
+            "patrons"
+          ]
+        }
+      }
+    },
+    "Données": {
+      "Chapitres": {
+        "Tableaux et graphiques": {
+          "Objectifs d'apprentissage": [
+            "effectifs",
+            "diagrammes",
+            "évolution",
+            "double entrée",
+            "choisir une représentation"
+          ]
+        }
+      }
+    }
+  }
+}

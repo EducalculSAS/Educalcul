@@ -1,0 +1,135 @@
+{
+  "Thèmes": {
+    "Nombres et calculs": {
+      "Chapitres": {
+        "Les nombres jusqu'à 10": {
+          "Objectifs d'apprentissage": [
+            "dénombrer, lire et écrire",
+            "le zéro",
+            "comparer",
+            "compléments à 5 et à 10"
+          ]
+        },
+        "Les nombres jusqu'à 59": {
+          "Objectifs d'apprentissage": [
+            "dizaines et unités",
+            "lire et écrire en chiffres et en lettres (jusqu'à 50)",
+            "droite graduée"
+          ]
+        },
+        "Les nombres jusqu'à 100": {
+          "Objectifs d'apprentissage": [
+            "de 60 à 100",
+            "comparer, ranger, encadrer",
+            "compter de 2 en 2, 5 en 5, 10 en 10"
+          ]
+        },
+        "L'addition": {
+          "Objectifs d'apprentissage": [
+            "réunir et ajouter",
+            "petites sommes mémorisées",
+            "doubles"
+          ]
+        },
+        "La soustraction": {
+          "Objectifs d'apprentissage": [
+            "retirer et chercher un écart",
+            "lien avec l'addition",
+            "moitiés"
+          ]
+        },
+        "Poser et calculer": {
+          "Objectifs d'apprentissage": [
+            "addition posée avec ou sans retenue",
+            "ajouter ou retirer 10",
+            "passer par 10"
+          ]
+        },
+        "Groupes et partages": {
+          "Objectifs d'apprentissage": [
+            "additions répétées",
+            "groupements",
+            "partage équitable"
+          ]
+        }
+      }
+    },
+    "Résolution de problèmes": {
+      "Chapitres": {
+        "Problèmes d'ajout et de retrait": {
+          "Objectifs d'apprentissage": [
+            "comprendre la question",
+            "faire un schéma",
+            "parties et tout"
+          ]
+        },
+        "Problèmes de comparaison et à deux étapes": {
+          "Objectifs d'apprentissage": [
+            "écart entre deux quantités",
+            "deux étapes simples",
+            "problèmes de groupement et de partage"
+          ]
+        }
+      }
+    },
+    "Grandeurs et mesures": {
+      "Chapitres": {
+        "Longueurs et masses": {
+          "Objectifs d'apprentissage": [
+            "comparer",
+            "mesurer en cm",
+            "découvrir le mètre",
+            "comparer des masses"
+          ]
+        },
+        "La monnaie": {
+          "Objectifs d'apprentissage": [
+            "pièces et billets",
+            "payer une somme exacte"
+          ]
+        },
+        "Le temps": {
+          "Objectifs d'apprentissage": [
+            "heures entières",
+            "jours et semaines",
+            "comparer des durées"
+          ]
+        }
+      }
+    },
+    "Espace et géométrie": {
+      "Chapitres": {
+        "Les solides": {
+          "Objectifs d'apprentissage": [
+            "cube, pavé, boule, cylindre",
+            "décrire un solide"
+          ]
+        },
+        "Les figures planes": {
+          "Objectifs d'apprentissage": [
+            "carré, rectangle, triangle, cercle",
+            "points, segments, alignement",
+            "reproduire sur quadrillage"
+          ]
+        },
+        "Se repérer": {
+          "Objectifs d'apprentissage": [
+            "gauche, droite, dessus, dessous",
+            "lire un plan simple"
+          ]
+        }
+      }
+    },
+    "Données": {
+      "Chapitres": {
+        "Tableaux et diagrammes": {
+          "Objectifs d'apprentissage": [
+            "recueillir des données",
+            "diagramme en bâtons",
+            "tableau à double entrée"
+          ]
+        }
+      }
+    }
+  }
+}

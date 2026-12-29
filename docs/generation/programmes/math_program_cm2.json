@@ -1,0 +1,149 @@
+{
+  "Thèmes": {
+    "Nombres et calculs": {
+      "Chapitres": {
+        "Les grands nombres": {
+          "Objectifs d'apprentissage": [
+            "jusqu'au milliard",
+            "valeur de position",
+            "comparer"
+          ]
+        },
+        "Les nombres décimaux": {
+          "Objectifs d'apprentissage": [
+            "dixièmes, centièmes, millièmes",
+            "comparer",
+            "arrondir",
+            "droite graduée"
+          ]
+        },
+        "Les fractions": {
+          "Objectifs d'apprentissage": [
+            "quotient",
+            "équivalentes",
+            "comparer",
+            "lien avec les décimaux"
+          ]
+        },
+        "Calculer avec les fractions": {
+          "Objectifs d'apprentissage": [
+            "additionner et soustraire",
+            "fraction d'une quantité"
+          ]
+        },
+        "Additionner, soustraire et multiplier les décimaux": {
+          "Objectifs d'apprentissage": [
+            "calcul posé",
+            "multiplication par un entier",
+            "ordre de grandeur"
+          ]
+        },
+        "La division": {
+          "Objectifs d'apprentissage": [
+            "euclidienne",
+            "quotient décimal"
+          ]
+        },
+        "Le calcul mental": {
+          "Objectifs d'apprentissage": [
+            "stratégies",
+            "priorités simples",
+            "multiplier et diviser par 10, 100, 1 000"
+          ]
+        }
+      }
+    },
+    "Résolution de problèmes et algèbre": {
+      "Chapitres": {
+        "Problèmes à plusieurs étapes": {
+          "Objectifs d'apprentissage": [
+            "choisir une stratégie",
+            "schémas"
+          ]
+        },
+        "Vers l'algèbre": {
+          "Objectifs d'apprentissage": [
+            "égalités et inconnues",
+            "suites et motifs"
+          ]
+        },
+        "La proportionnalité": {
+          "Objectifs d'apprentissage": [
+            "linéarité",
+            "pourcentages usuels",
+            "échelles"
+          ]
+        }
+      }
+    },
+    "Grandeurs et mesures": {
+      "Chapitres": {
+        "Conversions et durées": {
+          "Objectifs d'apprentissage": [
+            "longueurs, masses, contenances",
+            "horaires"
+          ]
+        },
+        "Périmètres, aires et volumes": {
+          "Objectifs d'apprentissage": [
+            "périmètres",
+            "carré, rectangle, triangle",
+            "volumes par pavage"
+          ]
+        }
+      }
+    },
+    "Espace et géométrie": {
+      "Chapitres": {
+        "Angles, triangles et quadrilatères": {
+          "Objectifs d'apprentissage": [
+            "angles",
+            "propriétés des figures"
+          ]
+        },
+        "Cercle, symétrie et constructions": {
+          "Objectifs d'apprentissage": [
+            "cercle",
+            "symétrie axiale",
+            "programmes de construction"
+          ]
+        },
+        "Solides et repérage": {
+          "Objectifs d'apprentissage": [
+            "patrons et vues",
+            "repérage dans le plan"
+          ]
+        }
+      }
+    },
+    "Données et hasard": {
+      "Chapitres": {
+        "Données et moyenne": {
+          "Objectifs d'apprentissage": [
+            "tableaux, diagrammes, courbes",
+            "moyenne"
+          ]
+        },
+        "Les probabilités": {
+          "Objectifs d'apprentissage": [
+            "expériences aléatoires",
+            "probabilité en fraction",
+            "fréquences"
+          ]
+        }
+      }
+    },
+    "Pensée informatique": {
+      "Chapitres": {
+        "Programmer des déplacements": {
+          "Objectifs d'apprentissage": [
+            "variables",
+            "boucles",
+            "conditions",
+            "déboguer"
+          ]
+        }
+      }
+    }
+  }
+}

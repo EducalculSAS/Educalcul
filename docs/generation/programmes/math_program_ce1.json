@@ -1,0 +1,135 @@
+{
+  "Thèmes": {
+    "Nombres et calculs": {
+      "Chapitres": {
+        "Les nombres jusqu'à 1 000": {
+          "Objectifs d'apprentissage": [
+            "centaines, dizaines, unités",
+            "lire, écrire, décomposer"
+          ]
+        },
+        "Comparer et repérer les nombres": {
+          "Objectifs d'apprentissage": [
+            "comparer, ranger, encadrer",
+            "droite graduée",
+            "suites"
+          ]
+        },
+        "Les fractions": {
+          "Objectifs d'apprentissage": [
+            "parts égales",
+            "fractions unitaires",
+            "numérateur et dénominateur"
+          ]
+        },
+        "Comparer et calculer des fractions": {
+          "Objectifs d'apprentissage": [
+            "comparer des fractions simples",
+            "ajouter et retirer à même dénominateur"
+          ]
+        },
+        "L'addition": {
+          "Objectifs d'apprentissage": [
+            "addition posée avec retenues"
+          ]
+        },
+        "La soustraction": {
+          "Objectifs d'apprentissage": [
+            "écart et retrait",
+            "soustraction posée avec et sans échange"
+          ]
+        },
+        "La multiplication": {
+          "Objectifs d'apprentissage": [
+            "sens",
+            "commutativité",
+            "tables de 2, 3, 4, 5, 10"
+          ]
+        },
+        "Partager et grouper": {
+          "Objectifs d'apprentissage": [
+            "division par partage et groupement",
+            "choisir l'opération"
+          ]
+        },
+        "Le calcul mental": {
+          "Objectifs d'apprentissage": [
+            "compléments",
+            "doubles et moitiés",
+            "ajouter 9, 19, 29",
+            "calculer avec 25 et 50"
+          ]
+        }
+      }
+    },
+    "Résolution de problèmes": {
+      "Chapitres": {
+        "Problèmes additifs": {
+          "Objectifs d'apprentissage": [
+            "composition",
+            "transformation",
+            "comparaison"
+          ]
+        },
+        "Problèmes multiplicatifs et à deux étapes": {
+          "Objectifs d'apprentissage": [
+            "multiplication, partage, groupement",
+            "deux étapes"
+          ]
+        }
+      }
+    },
+    "Grandeurs et mesures": {
+      "Chapitres": {
+        "Longueurs, masses et contenances": {
+          "Objectifs d'apprentissage": [
+            "cm et m",
+            "g et kg",
+            "comparer des contenances"
+          ]
+        },
+        "La monnaie": {
+          "Objectifs d'apprentissage": [
+            "euros et centimes",
+            "rendre la monnaie"
+          ]
+        },
+        "Heures et durées": {
+          "Objectifs d'apprentissage": [
+            "heure et demi-heure",
+            "petites durées"
+          ]
+        }
+      }
+    },
+    "Espace et géométrie": {
+      "Chapitres": {
+        "Figures planes": {
+          "Objectifs d'apprentissage": [
+            "polygones, carré, rectangle, triangles",
+            "angle droit",
+            "milieu",
+            "cercle et compas"
+          ]
+        },
+        "Solides, symétrie et repérage": {
+          "Objectifs d'apprentissage": [
+            "cube et pavé",
+            "symétrie sur quadrillage",
+            "plans et déplacements"
+          ]
+        }
+      }
+    },
+    "Données": {
+      "Chapitres": {
+        "Tableaux et diagrammes": {
+          "Objectifs d'apprentissage": [
+            "tableau simple et à double entrée",
+            "diagramme en bâtons"
+          ]
+        }
+      }
+    }
+  }
+}

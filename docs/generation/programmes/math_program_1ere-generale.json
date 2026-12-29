@@ -1,0 +1,96 @@
+{
+  "Thèmes": {
+    "Automatismes": {
+      "Chapitres": {
+        "Calcul numérique et algébrique": {
+          "Objectifs d'apprentissage": [
+            "fractions, puissances, racines",
+            "développer, factoriser",
+            "équations et inéquations simples"
+          ]
+        },
+        "Proportions, pourcentages et évolutions": {
+          "Objectifs d'apprentissage": [
+            "proportion",
+            "taux d'évolution",
+            "évolutions successives et réciproque",
+            "indices"
+          ]
+        },
+        "Lire des graphiques": {
+          "Objectifs d'apprentissage": [
+            "lecture d'images et antécédents",
+            "signe et variations",
+            "critiquer un graphique"
+          ]
+        }
+      }
+    },
+    "Phénomènes d'évolution": {
+      "Chapitres": {
+        "Fonctions affines": {
+          "Objectifs d'apprentissage": [
+            "taux de variation constant",
+            "coefficient directeur",
+            "modélisation linéaire"
+          ]
+        },
+        "Suites arithmétiques": {
+          "Objectifs d'apprentissage": [
+            "terme général",
+            "sens de variation",
+            "lien avec les fonctions affines"
+          ]
+        },
+        "Suites géométriques": {
+          "Objectifs d'apprentissage": [
+            "termes positifs",
+            "raison et taux",
+            "sens de variation",
+            "seuil"
+          ]
+        },
+        "Fonctions exponentielles": {
+          "Objectifs d'apprentissage": [
+            "prolongement des suites géométriques",
+            "croissance et décroissance",
+            "propriétés des puissances",
+            "taux moyen"
+          ]
+        },
+        "Second degré": {
+          "Objectifs d'apprentissage": [
+            "parabole",
+            "formes factorisée et développée",
+            "lecture graphique",
+            "optimisation simple"
+          ]
+        }
+      }
+    },
+    "Phénomènes aléatoires": {
+      "Chapitres": {
+        "Statistiques": {
+          "Objectifs d'apprentissage": [
+            "tableaux croisés",
+            "fréquences marginales et conditionnelles",
+            "synthétiser des données"
+          ]
+        },
+        "Probabilités conditionnelles": {
+          "Objectifs d'apprentissage": [
+            "tableau croisé et arbre pondéré",
+            "probabilités totales"
+          ]
+        },
+        "Indépendance et répétition": {
+          "Objectifs d'apprentissage": [
+            "événements indépendants",
+            "épreuves répétées",
+            "simulation"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "Thèmes": {
+    "Nombres et calculs": {
+      "Chapitres": {
+        "Les grands nombres": {
+          "Objectifs d'apprentissage": [
+            "lire et écrire",
+            "valeur de position",
+            "comparer et encadrer"
+          ]
+        },
+        "Les fractions": {
+          "Objectifs d'apprentissage": [
+            "fraction comme nombre",
+            "supérieures à 1",
+            "équivalentes",
+            "comparer"
+          ]
+        },
+        "Fraction d'une quantité et calculs": {
+          "Objectifs d'apprentissage": [
+            "fraction d'une quantité",
+            "additionner à même dénominateur"
+          ]
+        },
+        "Les nombres décimaux": {
+          "Objectifs d'apprentissage": [
+            "fractions décimales",
+            "écriture à virgule",
+            "comparer",
+            "droite graduée"
+          ]
+        },
+        "Additionner et soustraire": {
+          "Objectifs d'apprentissage": [
+            "entiers et décimaux",
+            "ordre de grandeur"
+          ]
+        },
+        "La multiplication": {
+          "Objectifs d'apprentissage": [
+            "par un nombre à plusieurs chiffres",
+            "par 10, 100, 1 000"
+          ]
+        },
+        "La division": {
+          "Objectifs d'apprentissage": [
+            "division euclidienne",
+            "multiples et diviseurs"
+          ]
+        }
+      }
+    },
+    "Résolution de problèmes et algèbre": {
+      "Chapitres": {
+        "Problèmes à plusieurs étapes": {
+          "Objectifs d'apprentissage": [
+            "schémas en barres",
+            "problèmes multiplicatifs"
+          ]
+        },
+        "Vers l'algèbre": {
+          "Objectifs d'apprentissage": [
+            "égalités à trou",
+            "première inconnue",
+            "suites et motifs"
+          ]
+        },
+        "La proportionnalité": {
+          "Objectifs d'apprentissage": [
+            "reconnaître une situation",
+            "linéarité sans tableau ni produit en croix"
+          ]
+        }
+      }
+    },
+    "Grandeurs et mesures": {
+      "Chapitres": {
+        "Longueurs, masses, contenances et durées": {
+          "Objectifs d'apprentissage": [
+            "conversions",
+            "calculer des durées"
+          ]
+        },
+        "Périmètres et aires": {
+          "Objectifs d'apprentissage": [
+            "périmètre",
+            "aire par pavage",
+            "carré et rectangle"
+          ]
+        }
+      }
+    },
+    "Espace et géométrie": {
+      "Chapitres": {
+        "Droites et angles": {
+          "Objectifs d'apprentissage": [
+            "parallèles et perpendiculaires",
+            "comparer et reproduire des angles"
+          ]
+        },
+        "Triangles, quadrilatères et cercle": {
+          "Objectifs d'apprentissage": [
+            "triangles",
+            "quadrilatères",
+            "cercle"
+          ]
+        },
+        "Symétrie et solides": {
+          "Objectifs d'apprentissage": [
+            "symétrie axiale",
+            "solides et patrons"
+          ]
+        }
+      }
+    },
+    "Données et hasard": {
+      "Chapitres": {
+        "Tableaux et graphiques": {
+          "Objectifs d'apprentissage": [
+            "lire et construire",
+            "courbe d'évolution"
+          ]
+        },
+        "Les probabilités": {
+          "Objectifs d'apprentissage": [
+            "impossible, possible, certain",
+            "comparer des chances",
+            "fréquence observée"
+          ]
+        }
+      }
+    },
+    "Pensée informatique": {
+      "Chapitres": {
+        "Instructions et boucles": {
+          "Objectifs d'apprentissage": [
+            "séquences",
+            "boucles",
+            "tester et corriger"
+          ]
+        }
+      }
+    }
+  }
+}
