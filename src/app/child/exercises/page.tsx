@@ -8,6 +8,7 @@ import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import ExercisesCatalog from "@/components/child/ExercisesCatalog";
 import { resolveLevelScope } from "@/lib/childCatalog";
+import { groupByCourse } from "@/lib/courseFolders";
 import { loadPublishedCatalog, loadPublishedFolders } from "@/lib/childCatalogLoaders";
 import { rowGuard } from "@/lib/validate";
 
@@ -55,7 +56,7 @@ export default async function ChildExercisesPage({
   // Pas de content_json : il n'est chargé qu'à l'ouverture d'un exercice.
   const allExercisesRaw = await loadPublishedCatalog(
     "exercises",
-    `id, title, description, question, difficulty_level, thumbnail_url, folder_id, course_id, display_order, courses (title)`,
+    `id, title, description, question, difficulty_level, thumbnail_url, folder_id, course_id, display_order, courses (title, chapter_order)`,
     {
       courseId: filterCourseId ?? null,
       folderIds: scope.folderIds,
@@ -64,6 +65,8 @@ export default async function ChildExercisesPage({
   );
   // Formule gratuite : les exercices des cours verrouillés, et ceux sans cours, ne sont pas listés.
   const allExercises = openCourseIds ? allExercisesRaw.filter((e) => isContentOpen(openCourseIds, e.course_id)) : allExercisesRaw;
+
+  const catalog = groupByCourse(allFolders, allExercises);
 
   const initialProgress: Record<string, { status: string; score: number; attempts: number }> = {};
   for (const a of attempts || []) {
@@ -80,8 +83,8 @@ export default async function ChildExercisesPage({
       <PageHero back={{ href: "/child/dashboard", label: "Tableau de bord" }} emblem="pencil" title="Exercices" badge="Entraînement" subtitle="Des exercices corrigés pas à pas, classés par chapitre." />
       <div className="container mx-auto px-4 pb-12 max-w-6xl" data-tour="catalog">
         <ExercisesCatalog
-          allFolders={allFolders || []}
-          allExercises={(allExercises || [])}
+          allFolders={catalog.folders}
+          allExercises={catalog.items}
           levelFolderId={scope.levelFolderId}
           rootFolderIds={scope.rootFolderIds}
           initialProgress={initialProgress}

@@ -8,6 +8,7 @@ import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import QuizCatalog from "@/components/child/QuizCatalog";
 import { resolveLevelScope } from "@/lib/childCatalog";
+import { groupByCourse } from "@/lib/courseFolders";
 import { loadPublishedCatalog, loadPublishedFolders } from "@/lib/childCatalogLoaders";
 import { rowGuard } from "@/lib/validate";
 
@@ -53,7 +54,7 @@ export default async function ChildQuizPage({
       time_limit_minutes, min_score_percent, status, type,
       difficulty_level, level, max_attempts, grading_type,
       estimated_time, created_at, updated_at, display_order,
-      courses (title)`,
+      courses (title, chapter_order)`,
     {
       courseId: filterCourseId ?? null,
       folderIds: scope.folderIds,
@@ -62,6 +63,8 @@ export default async function ChildQuizPage({
   );
   // Formule gratuite : les quiz des cours verrouillés, et ceux sans cours, ne sont pas listés.
   const allQuizzes = openCourseIds ? allQuizzesRaw.filter((q) => isContentOpen(openCourseIds, q.course_id)) : allQuizzesRaw;
+
+  const catalog = groupByCourse(allFolders, allQuizzes);
 
   const initialProgress: Record<string, { status: string; score: number; attempts: number }> = {};
   for (const a of attempts || []) {
@@ -78,8 +81,8 @@ export default async function ChildQuizPage({
       <PageHero back={{ href: "/child/dashboard", label: "Tableau de bord" }} emblem="quiz" title="Quiz" badge="Défi" subtitle="Vérifie ce que tu as retenu, chapitre par chapitre." />
       <div className="container mx-auto px-4 pb-12 max-w-6xl" data-tour="catalog">
         <QuizCatalog
-          allFolders={allFolders}
-          allQuizzes={allQuizzes}
+          allFolders={catalog.folders}
+          allQuizzes={catalog.items}
           levelFolderId={scope.levelFolderId}
           rootFolderIds={scope.rootFolderIds}
           initialProgress={initialProgress}
