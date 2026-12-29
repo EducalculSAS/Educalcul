@@ -35,3 +35,9 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Cours jugés longs (6ème, 5ème à 7 leçons, 1ère 1770, 1772, 1778, 1781) : raccourcir ou scinder si Ruben le veut.
 - Réciproque de Pythagore (quiz 1545) absente du cours de 4ème.
 - Rendu à l'écran non vérifié (figures, textes à trous, saisie de « < » dans l'exercice 21345).
+
+## Maths complémentaires et Première enseignement scientifique (brouillons, testés)
+- Publier après un coup d'œil de Ruben (cours 1820 à 1843) ; anciens quiz de ces deux niveaux encore là, à trier après liste et accord.
+- Vérifier sur le BO n° 14 de 2026 que le second degré (cours 1840) est au programme de Première.
+- Textes à trous : « 4,5 » et « 4.5 » ne sont pas traités comme égaux (`lib/exerciseScoring.ts`, `structuredGrading.ts`).
+- Cours 1831, leçon 4 : programme « somme d'uniformes » mal placé sous la loi exponentielle.

@@ -19,3 +19,5 @@
 - 2nde : grouper le total dans les pourcentages (jamais « parmi 40 % de filles »).
 - 1ère : 6 questions environ par exercice ; « on admet que… » pour débloquer.
 - Terminale : textes à trous avec toutes les écritures (`>=|≥`) ; en Python, écrire des boucles ; en expertes, plus de justification et de calculs en deux étapes, intervalle donné pour un argument.
+- Maths complémentaires : au moins un exercice sur chaque limite enseignée ; réponse décimale d'un trou avec `4,5|4.5`.
+- Première enseignement scientifique : très concret ; éviter « <b » collé dans le texte (avalé à l'affichage) ; un seul ordre possible dans une remise en ordre.
