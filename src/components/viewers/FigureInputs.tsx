@@ -1,6 +1,7 @@
 "use client";
 
 import type { FigureSpec } from "@/components/admin/ExerciseBuilder";
+import { blankMatches } from "@/lib/blankAnswer";
 
 interface FigureInputsProps {
   spec: FigureSpec;
@@ -60,8 +61,7 @@ export default function FigureInputs({ spec, values, disabled, expected, submitt
     const value = values[idx] ?? "";
     let state: "idle" | "ok" | "ko" = "idle";
     if (submitted && expected && expected[idx] !== undefined) {
-      const alts = String(expected[idx]).split("|").map((s) => s.trim().toLowerCase());
-      state = alts.includes(value.trim().toLowerCase()) ? "ok" : "ko";
+      state = blankMatches(expected[idx], value) ? "ok" : "ko";
     }
     return (
       <input

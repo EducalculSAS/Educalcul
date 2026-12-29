@@ -1,5 +1,6 @@
 import type { Block } from "@/components/admin/ExerciseBuilder";
 import { itemsCorrect } from "@/lib/exerciseScoring";
+import { blankMatches } from "@/lib/blankAnswer";
 
 /** Vrai/faux : certaines réponses sont enregistrées « true » / « false », les boutons disent « Vrai » / « Faux ». */
 export function truthLabel(value: unknown): string {
@@ -20,10 +21,7 @@ export function gradeStructured(block: Block, answer: unknown): boolean {
   if (type === "fill_in_the_blank") {
     const given: string[] = Array.isArray(answer) ? answer : [];
     const expected: string[] = block.blanks || [];
-    return expected.length > 0 && expected.every((exp: string, i: number) => {
-      const alts = exp.split("|").map((s) => s.trim().toLowerCase());
-      return alts.includes(String(given[i] ?? "").trim().toLowerCase());
-    });
+    return expected.length > 0 && expected.every((exp: string, i: number) => blankMatches(exp, given[i]));
   }
   if (type === "matching") {
     const given: string[] = Array.isArray(answer) ? answer : [];

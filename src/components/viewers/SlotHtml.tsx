@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { blankMatches } from "@/lib/blankAnswer";
 
 interface SlotBox {
   n: number;
@@ -105,8 +106,7 @@ export default function SlotHtml({ html, values, disabled, expected, submitted, 
         let state: "idle" | "ok" | "ko" = "idle";
         const wanted = expected?.[b.n - 1];
         if (submitted && wanted !== undefined) {
-          const alts = String(wanted).split("|").map((s) => s.trim().toLowerCase());
-          state = alts.includes(value.trim().toLowerCase()) ? "ok" : "ko";
+          state = blankMatches(wanted, value) ? "ok" : "ko";
         }
         return (
           <input

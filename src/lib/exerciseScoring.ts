@@ -7,6 +7,7 @@
  */
 
 import type { Block } from "@/components/admin/ExerciseBuilder";
+import { blankMatches } from "@/lib/blankAnswer";
 
 /** Nombre d'éléments à placer dans le bloc, ou 0 si le bloc se corrige d'un seul tenant. */
 export function itemTotal(block: Block): number {
@@ -40,8 +41,7 @@ export function itemsCorrect(block: Block, answer: unknown): { correct: number; 
     });
   } else if (block.type === "fill_in_the_blank") {
     (block.blanks ?? []).forEach((expected, i) => {
-      const alternatives = String(expected).split("|").map((s) => s.trim().toLowerCase());
-      if (alternatives.includes(String(given[i] ?? "").trim().toLowerCase())) correct++;
+      if (blankMatches(expected, given[i])) correct++;
     });
   }
   return { correct, total };

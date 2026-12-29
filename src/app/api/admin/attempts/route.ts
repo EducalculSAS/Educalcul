@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole } from "@/lib/apiAuth";
+import { blankMatches, sameAnswer } from "@/lib/blankAnswer";
 import { blockMaxPoints } from "@/lib/exerciseScoring";
 import { passThreshold } from "@/lib/scorePercent";
 import { auditLog, AuditAction } from "@/lib/auditLog";
@@ -43,10 +44,7 @@ function gradeExerciseBlock(block: Block, answer: unknown): boolean {
   if (type === "fill_in_the_blank") {
     const given: string[] = Array.isArray(answer) ? answer : [];
     const expected: string[] = block.blanks || [];
-    return expected.length > 0 && expected.every((exp: string, i: number) => {
-      const alts = exp.split("|").map((s: string) => s.trim().toLowerCase());
-      return alts.includes(String(given[i] ?? "").trim().toLowerCase());
-    });
+    return expected.length > 0 && expected.every((exp: string, i: number) => blankMatches(exp, given[i]));
   }
   if (type === "matching") {
     const given: string[] = Array.isArray(answer) ? answer : [];
@@ -64,7 +62,7 @@ function gradeExerciseBlock(block: Block, answer: unknown): boolean {
     return expected.every((e: unknown) => ansArr.includes(e)) && ansArr.length === expected.length;
   }
   if (typeof expected === "string" && typeof answer === "string") {
-    return answer.trim().toLowerCase() === expected.trim().toLowerCase();
+    return sameAnswer(expected, answer);
   }
   return answer === expected;
 }
@@ -78,7 +76,7 @@ function gradeQuizQuestion(question: Question | null | undefined, answer: unknow
   if (question?.type === "text_input") {
     const expected = typeof question.correctAnswer === "string" ? question.correctAnswer : JSON.stringify(question.correctAnswer);
     const actual = typeof answer === "string" ? answer : JSON.stringify(answer);
-    return actual.trim().toLowerCase() === expected.trim().toLowerCase();
+    return sameAnswer(expected, actual);
   }
   return String(answer) === String(question?.correctAnswer);
 }
