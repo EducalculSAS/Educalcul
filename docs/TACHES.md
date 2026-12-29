@@ -40,6 +40,6 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Publier après un coup d'œil de Ruben (cours 1820 à 1843) ; anciens quiz de ces deux niveaux encore là, à trier après liste et accord.
 
 ## Après le passage à 8 exercices et 2 quiz par cours (tout est fait, sauf le 1701)
-- Surplus à trier après liste et accord : 83 quiz au-delà de 2 (3ème, 4ème, 5ème, 1ère spé).
+- Surplus à trier après liste et accord : quiz au-delà de 2 (3ème, 4ème, 5ème, 1ère spé). Les 37 quiz sans cours restants sont publiés ou retouchés à la main : gardés (Ruben).
 - Quiz de 5ème encore hors cours (brouillons) : ceux des cours 1706, 1707, 1729, 1736, 1738, à revoir.
 - Exercices ajoutés non relus par un second agent, rendu à l'écran non vérifié.
