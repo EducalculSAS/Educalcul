@@ -13,6 +13,7 @@ import GlassIconButton from "@/components/ui/GlassIconButton";
 import ContentInsertToolbar from "./ContentInsertToolbar";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { QuickEntryModal, CheckPanel } from "./ExerciseAuthoringTools";
+import { answerForType, answerWithout, MULTIPLE_HINT } from "@/lib/multipleChoice";
 import { blockToQuestion, duplicateQuestion, questionToBlock, type AuthoringBlock } from "@/lib/contentAuthoring";
 
 export interface Question {
@@ -172,7 +173,7 @@ export default function QuizBuilder({
       questions.map((q) => {
         if (q.id === questionId && q.options) {
           const newOptions = q.options.filter((_, i) => i !== index);
-          return { ...q, options: newOptions };
+          return { ...q, options: newOptions, correctAnswer: answerWithout(q.correctAnswer, q.options[index]) };
         }
         return q;
       })
@@ -308,8 +309,7 @@ export default function QuizBuilder({
                               : question.options?.length
                               ? question.options
                               : ["Option 1", "Option 2"],
-                          correctAnswer:
-                            e.target.value === "multiple_choice" ? [] : "",
+                          correctAnswer: answerForType(question.type, e.target.value, question.correctAnswer),
                         })
                       }
                       className="w-40 border-[rgba(197,161,72,0.25)] rounded-lg text-sm bg-white px-3 py-2"
@@ -339,6 +339,10 @@ export default function QuizBuilder({
                       />
                     </div>
                   </div>
+
+                  {question.type === "multiple_choice" && (
+                    <p className="pl-2 text-xs text-gray-500">Cochez toutes les bonnes réponses. L&apos;élève voit « {MULTIPLE_HINT} ».</p>
+                  )}
 
                   {/* Options Editor */}
                   {question.type !== "text_input" && question.type !== "impossible_search" && (

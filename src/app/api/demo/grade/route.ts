@@ -1,3 +1,4 @@
+import { sameSelection } from "@/lib/multipleChoice";
 import { NextResponse } from "next/server";
 import { getClientIp } from "@/lib/apiAuth";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
@@ -34,11 +35,7 @@ export async function POST(req: Request) {
     const q = DEMO_QUIZ.content_json.find((x) => x.id === String(body.question_id ?? ""));
     if (!q) return NextResponse.json({ error: "Question inconnue" }, { status: 404 });
     const answer = body.answer;
-    const correct = Array.isArray(q.correctAnswer) ? q.correctAnswer : [q.correctAnswer];
-    const selected = (Array.isArray(answer) ? answer : [answer]).map(String);
-    const ok = q.type === "multiple_choice"
-      ? correct.length === selected.length && correct.every((a) => selected.includes(String(a)))
-      : String(answer) === String(q.correctAnswer);
+    const ok = q.type === "multiple_choice" ? sameSelection(q.correctAnswer, answer) : String(answer) === String(q.correctAnswer);
     const pts = q.points || 1;
     return NextResponse.json({ score: ok ? pts : 0, max_score: pts, is_correct: ok, feedback: ok ? "Bonne réponse !" : "Ce n'est pas la bonne réponse.", reveal: { correctAnswer: q.correctAnswer, explanation: q.explanation } });
   }

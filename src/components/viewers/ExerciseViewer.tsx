@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import { MULTIPLE_HINT } from "@/lib/multipleChoice";
 import { plainMath } from "@/lib/plainMath";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
@@ -577,6 +578,9 @@ export default function ExerciseViewer({
 
                   {(block.type === "multiple_choice" || block.type === "qcm") && (
                     <div className="space-y-2">
+                      {block.type === "multiple_choice" && (
+                        <p className="text-sm font-semibold text-[var(--greek-bronze)]">{MULTIPLE_HINT}</p>
+                      )}
                       {block.options?.map((option, idx) => {
                         const currentSelected = Array.isArray(answer)
                           ? answer

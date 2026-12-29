@@ -1,4 +1,5 @@
 import { parseList } from "@/lib/validate";
+import { sameSelection } from "@/lib/multipleChoice";
 import { mayOpenCourse } from "@/lib/freeAccess";
 import { questionSchema } from "@/lib/schemas";
 import { NextResponse } from "next/server";
@@ -98,11 +99,7 @@ export async function POST(
       feedback = r.feedback;
       commentToken = r.comment_token;
     } else if (targetQuestion.type === "multiple_choice") {
-      const correct = Array.isArray(targetQuestion.correctAnswer)
-        ? targetQuestion.correctAnswer
-        : [targetQuestion.correctAnswer];
-      const selected = Array.isArray(answer) ? answer : [answer];
-      isCorrect = correct.length === selected.length && correct.every((a: unknown) => selected.includes(String(a)));
+      isCorrect = sameSelection(targetQuestion.correctAnswer, answer);
       score = isCorrect ? maxPoints : 0;
       feedback = isCorrect ? "Bonne réponse !" : "Ce n'est pas la bonne réponse.";
     } else {

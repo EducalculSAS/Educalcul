@@ -11,6 +11,7 @@ import { useState, useEffect, useRef } from "react";
 import { XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
+import { MULTIPLE_HINT } from "@/lib/multipleChoice";
 import type { Question } from "@/components/admin/QuizBuilder";
 import { supabase } from "@/lib/supabaseClient";
 import { renderLatexInHTML } from "@/lib/katexLoader";
@@ -606,7 +607,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
 
           <div className="mb-4">
             <ReadAloudButton
-              text={`${currentQuestion.group_intro && (currentQuestionIndex === 0 || questions[currentQuestionIndex - 1]?.group_id !== currentQuestion.group_id) ? `${currentQuestion.group_intro}. ` : ""}${currentQuestion.text || ""}. ${(currentQuestion.options ?? []).map((o, i) => `Choix ${i + 1} : ${o}`).join(". ")}`}
+              text={`${currentQuestion.group_intro && (currentQuestionIndex === 0 || questions[currentQuestionIndex - 1]?.group_id !== currentQuestion.group_id) ? `${currentQuestion.group_intro}. ` : ""}${currentQuestion.text || ""}. ${currentQuestion.type === "multiple_choice" ? `${MULTIPLE_HINT}. ` : ""}${(currentQuestion.options ?? []).map((o, i) => `Choix ${i + 1} : ${o}`).join(". ")}`}
             />
           </div>
 
@@ -756,6 +757,9 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
               </div>
             ) : (
               <div className="space-y-3">
+                {currentQuestion.type === "multiple_choice" && (
+                  <p className="text-sm font-semibold text-[var(--greek-bronze)]">{MULTIPLE_HINT}</p>
+                )}
                 {(currentQuestion.options || []).map((option, index) => {
                   const currentAns = answers[currentQuestionIndex];
                   const isSelected = Array.isArray(currentAns)
@@ -764,6 +768,8 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
 
                   let tone: GlassTone = isSelected ? "on" : "idle";
                   let icon = <CheckMark checked={isSelected} className="w-5 h-5" />;
+                  // Une bonne case non cochée doit se distinguer des bonnes cases trouvées.
+                  let missed = false;
 
                   if (isAnswerSubmitted) {
                     const revealedAnswer = revealed[currentQuestionIndex]?.correctAnswer;
@@ -777,6 +783,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                     if (isCorrectOption) {
                       tone = "right";
                       icon = <CheckMark tone="success" className="w-5 h-5" />;
+                      missed = currentQuestion.type === "multiple_choice" && !isSelected;
                     } else if (isSelected && !isCorrectOption) {
                       tone = "wrong";
                       icon = <XCircle className="w-5 h-5 text-red-500" />;
@@ -794,9 +801,13 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                       <div className="font-medium text-lg prose prose-sm max-w-none">
                         <div dangerouslySetInnerHTML={{ __html: renderLatexInHTML(option || "") }} />
                       </div>
+                      {missed && <span className="ml-auto shrink-0 text-xs font-bold text-[var(--greek-bronze)]">Oubliée</span>}
                     </GlassChoice>
                   );
                 })}
+                {isAnswerSubmitted && currentQuestion.type === "multiple_choice" && (
+                  <AnswerFeedback kind={questionResults[currentQuestionIndex] ? "correct" : "wrong"} />
+                )}
               </div>
             )}
           </div>

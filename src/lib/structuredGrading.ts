@@ -1,6 +1,7 @@
 import type { Block } from "@/components/admin/ExerciseBuilder";
 import { itemsCorrect } from "@/lib/exerciseScoring";
 import { blankMatches } from "@/lib/blankAnswer";
+import { sameSelection } from "@/lib/multipleChoice";
 
 /** Vrai/faux : certaines réponses sont enregistrées « true » / « false », les boutons disent « Vrai » / « Faux ». */
 export function truthLabel(value: unknown): string {
@@ -11,11 +12,7 @@ export function truthLabel(value: unknown): string {
 /** Correction exacte des blocs à choix / à manipuler (pas d'IA). */
 export function gradeStructured(block: Block, answer: unknown): boolean {
   const type = block.type;
-  if (type === "multiple_choice" || type === "qcm") {
-    const correct = Array.isArray(block.correctAnswer) ? block.correctAnswer : [block.correctAnswer];
-    const selected = Array.isArray(answer) ? answer : [answer];
-    return correct.length === selected.length && correct.every((a: unknown) => selected.includes(a));
-  }
+  if (type === "multiple_choice" || type === "qcm") return sameSelection(block.correctAnswer, answer);
   if (type === "single_choice") return answer === block.correctAnswer;
   if (type === "true_false") return truthLabel(answer) === truthLabel(block.correctAnswer);
   if (type === "fill_in_the_blank") {

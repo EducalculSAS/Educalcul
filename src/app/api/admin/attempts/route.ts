@@ -7,6 +7,7 @@ import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole } from "@/lib/apiAuth";
 import { blankMatches, sameAnswer } from "@/lib/blankAnswer";
+import { sameSelection } from "@/lib/multipleChoice";
 import { blockMaxPoints } from "@/lib/exerciseScoring";
 import { passThreshold } from "@/lib/scorePercent";
 import { auditLog, AuditAction } from "@/lib/auditLog";
@@ -33,11 +34,7 @@ const CONTENT_TABLE: Record<Kind, string> = {
  * même filet de secours que la route de correction en cas d'échec IA. */
 function gradeExerciseBlock(block: Block, answer: unknown): boolean {
   const type = block?.type;
-  if (type === "multiple_choice" || type === "qcm") {
-    const correct = Array.isArray(block.correctAnswer) ? block.correctAnswer : [block.correctAnswer];
-    const selected = Array.isArray(answer) ? answer : [answer];
-    return correct.length === selected.length && correct.every((a: unknown) => selected.includes(a));
-  }
+  if (type === "multiple_choice" || type === "qcm") return sameSelection(block.correctAnswer, answer);
   if (type === "single_choice" || type === "true_false") {
     return answer === block.correctAnswer;
   }
@@ -68,11 +65,7 @@ function gradeExerciseBlock(block: Block, answer: unknown): boolean {
 }
 
 function gradeQuizQuestion(question: Question | null | undefined, answer: unknown): boolean {
-  if (question?.type === "multiple_choice") {
-    const correct = Array.isArray(question.correctAnswer) ? question.correctAnswer : [question.correctAnswer];
-    const selected = Array.isArray(answer) ? answer : [answer];
-    return correct.length === selected.length && correct.every((a) => selected.includes(String(a)));
-  }
+  if (question?.type === "multiple_choice") return sameSelection(question.correctAnswer, answer);
   if (question?.type === "text_input") {
     const expected = typeof question.correctAnswer === "string" ? question.correctAnswer : JSON.stringify(question.correctAnswer);
     const actual = typeof answer === "string" ? answer : JSON.stringify(answer);

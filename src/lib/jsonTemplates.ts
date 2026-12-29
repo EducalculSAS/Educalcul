@@ -419,7 +419,7 @@ export const QUIZ_JSON_TEMPLATE = {
     {
       id: "q-5",
       type: "multiple_choice",
-      text: "Quels nombres sont premiers ? (plusieurs réponses)",
+      text: "Quels nombres sont premiers ?",
       options: ["$2$", "$9$", "$11$", "$15$"],
       correctAnswer: ["$2$", "$11$"],
       explanation: "$2$ et $11$ n'ont que deux diviseurs. $9 = 3 \\times 3$ et $15 = 3 \\times 5$.",

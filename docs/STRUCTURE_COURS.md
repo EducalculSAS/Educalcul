@@ -24,7 +24,7 @@ Exercices repris d'une source : méthode ChingMath, sous-titre = lien source.
 Une vraie situation, puis 4 à 6 questions qui progressent, 3 types de questions au moins. Du facile au difficile. `text_input` = un nombre seul, l'unité est dans la question. L'énoncé et la figure ne donnent jamais la réponse.
 
 ## Les quiz : 1 ou 2 par cours, 10 questions environ
-Surtout `single_choice` à 4 choix (les faux sont des erreurs classiques), 2 ou 3 vrai/faux, 2 figures au moins. `correctAnswer` est identique, au caractère près, à l'une des `options`.
+Surtout `single_choice` à 4 choix (les faux sont des erreurs classiques), 2 ou 3 vrai/faux, 2 figures au moins. `correctAnswer` est identique, au caractère près, à l'une des `options`. Plusieurs bonnes réponses : `multiple_choice`, `correctAnswer` = tableau d'options ; « Plusieurs réponses possibles » s'affiche tout seul, ne pas l'écrire dans l'énoncé.
 
 ## L'écriture
 - Français simple, tutoiement, phrases courtes, pas de tiret long. Pas de Markdown ; vraies listes HTML.
