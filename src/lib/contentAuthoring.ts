@@ -1,4 +1,5 @@
 import katex from "katex";
+import { tokenizeSlots } from "@/lib/blankSlots";
 import { escapeHtml } from "@/lib/htmlEscape";
 import type { BlockType, FigureSpec } from "@/components/admin/ExerciseBuilder";
 import { evaluateExpression, formatFrac, fracEquals, parseNumericAnswer, type Frac } from "@/lib/exprEval";
@@ -530,7 +531,7 @@ export function checkExercise(pages: AuthoringPage[]): AuthoringIssue[] {
         case "fill_in_the_blank": {
           const blanks = block.blanks ?? [];
           if (!block.figureSpec) {
-            const tokens = (block.content ?? "").match(/\{\{\d+\}\}/g) ?? [];
+            const tokens = tokenizeSlots(block.content ?? "").match(/⟦\d+⟧/g) ?? [];
             if (tokens.length === 0) add("error", "aucun trou {{1}} dans le texte");
             else if (tokens.length !== blanks.length) add("error", `${tokens.length} trou(s) dans le texte mais ${blanks.length} réponse(s)`);
           }
@@ -593,7 +594,7 @@ export function blockToQuestion(block: AuthoringBlock): AuthoringQuestion {
   }
   if (block.type === "true_false") return { ...base, text: block.content ?? "", type: "true_false", correctAnswer: String(block.correctAnswer ?? "") };
   if (block.type === "fill_in_the_blank") {
-    return { ...base, text: (block.content ?? "").replace(/\{\{\d+\}\}/g, "…"), type: "text_input", correctAnswer: (block.blanks ?? []).join(" ; ") };
+    return { ...base, text: tokenizeSlots(block.content ?? "").replace(/⟦\d+⟧/g, "…"), type: "text_input", correctAnswer: (block.blanks ?? []).join(" ; ") };
   }
   return { ...base, text: block.content ?? "", type: "text_input", correctAnswer: String(block.correctAnswer ?? "") };
 }

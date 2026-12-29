@@ -2,9 +2,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-/** Marqueur de trou dans un texte, protégé du rendu LaTeX : « {{2}} » devient « ⟦2⟧ ». */
-export const tokenizeSlots = (html: string): string => html.replace(/\{\{(\d+)\}\}/g, "⟦$1⟧");
-
 interface SlotBox {
   n: number;
   left: number;
