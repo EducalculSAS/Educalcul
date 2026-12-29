@@ -5,7 +5,7 @@ def run(*a):
     return r.returncode,(r.stdout+r.stderr).strip()
 ids=sys.argv[1:];ko=[];avis=[]
 for i in ids:
-    code,o=run('python3',f'ch{"T" if i[0]=="t" else i[0]}_{i}.py')
+    code,o=run('python3','ch'+{'t':'T','x':'X'}.get(i[0],i[0])+'_'+i+'.py')
     if code: ko.append(f'{i} script : {o.splitlines()[-1][:150]}');continue
     code,o=run('node','outil.mjs','sql',i)
     if code: l=o.splitlines();ko.append(f'{i} : {l[0]} {" ".join(l[1:3])[:160]}');continue
