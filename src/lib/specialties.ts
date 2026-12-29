@@ -20,7 +20,7 @@ export interface TrackOption {
 
 export const PREMIERE_TRACKS: TrackOption[] = [
   { level: "1ere-generale-maths", label: "Spécialité mathématiques", detail: "Le programme complet de maths de Première." },
-  { level: "1ere-generale", label: "Première enseignement scientifique", detail: "Sans la spécialité maths : les maths du tronc commun." },
+  { level: "1ere-generale", label: "Première Générale (enseignement scientifique)", detail: "Sans la spécialité maths : les maths du tronc commun." },
 ];
 
 export const TERMINALE_TRACKS: TrackOption[] = [
