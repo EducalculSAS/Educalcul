@@ -10,6 +10,13 @@ const partsFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Paris", day: "numeric", month: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23",
 });
 
+/** Jour AAAA-MM-JJ décalé de `n` jours. */
+export function addDays(day: string, n: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
 function parisParts(date: Date) {
   const get = (type: string) => Number(partsFormatter.formatToParts(date).find((p) => p.type === type)?.value ?? NaN);
   return { day: get("day"), month: get("month"), hour: get("hour"), minute: get("minute") };

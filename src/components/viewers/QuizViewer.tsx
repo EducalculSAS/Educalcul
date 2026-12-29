@@ -24,6 +24,7 @@ import { fetchMiniComment } from "@/lib/miniComment";
 import ResultScreen from "@/components/viewers/blocks/ResultScreen";
 import { settledVerdicts, useInlineVerify } from "@/components/viewers/useInlineVerify";
 import { postJson, useLeaveSave } from "@/components/viewers/useLeaveSave";
+import { useStudyTime } from "@/components/viewers/useStudyTime";
 import ReadAloudButton from "@/components/ReadAloudButton";
 
 
@@ -138,6 +139,8 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     Record<number, { correctAnswer?: string | string[]; explanation?: string }>
   >(() => (reviewMode ? initialProgress?.revealed : undefined) || {});
   const mainScrollRef = useRef<HTMLDivElement>(null);
+
+  useStudyTime("quiz", quiz.id);
 
   // Timer
   const timeLimitSeconds = quiz.time_limit_minutes ? quiz.time_limit_minutes * 60 : null;

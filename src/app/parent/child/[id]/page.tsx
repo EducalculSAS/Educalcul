@@ -11,7 +11,9 @@ import { getUserFeatures } from "@/lib/checkSubscription";
 import ChildReportTabs from "@/components/parent/ChildReportTabs";
 import GlassButton from "@/components/ui/GlassButton";
 import ChildControls from "@/components/parent/ChildControls";
-import { getChildPrefs, loadActivity, summarize } from "@/lib/studentStats";
+import ChildStudyTime from "@/components/parent/ChildStudyTime";
+import { loadStudyRows, loadStudyTitles } from "@/lib/studyTimeStore";
+import { getChildPrefs, loadActivity, parisDay, summarize } from "@/lib/studentStats";
 
 interface ActivityItem {
   id: string;
@@ -50,14 +52,16 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
   // La parenté est vérifiée avant de lire quoi que ce soit sur l'enfant.
   if (!child || child.parent_id !== authUser.id) redirect("/parent/children");
 
-  const [prefs, activity, { data: quizzes }, { data: exercises }, { data: courseProgress }, { data: minigameSessions }] = await Promise.all([
+  const [prefs, activity, { data: quizzes }, { data: exercises }, { data: courseProgress }, { data: minigameSessions }, studyRows] = await Promise.all([
     getChildPrefs(Number(childId)),
     loadActivity(Number(childId)),
     supabaseAdmin.from("user_quiz_attempts").select("id, completed_at, score, total_points, score_percent, passed, quizzes(title)").eq("user_id", childId).order("completed_at", { ascending: false }).limit(30),
     supabaseAdmin.from("user_exercise_attempts").select("id, attempted_at, passed, exercises(title, difficulty_level, subject)").eq("user_id", childId).order("attempted_at", { ascending: false }).limit(30),
     supabaseAdmin.from("user_course_progress").select("id, created_at, course_id, courses(title, subject)").eq("user_id", childId).order("created_at", { ascending: false }).limit(20),
     supabaseAdmin.from("minigame_sessions").select("id, game_type, score, max_score, completed_at").eq("user_id", childId).eq("status", "completed").order("completed_at", { ascending: false }).limit(30),
+    loadStudyRows([Number(childId)]),
   ]);
+  const studyTitles = await loadStudyTitles(studyRows ?? []);
   const summary = summarize(activity, prefs);
 
   const allActivities: ActivityItem[] = [];
@@ -161,6 +165,8 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
           initialPrefs={prefs}
           summary={{ today: summary.today, dailyGoal: summary.dailyGoal, streak: summary.streak, weekTotal: summary.weekTotal, weeklyTarget: summary.weeklyTarget, daysSinceActive: summary.daysSinceActive }}
         />
+
+        {studyRows && <ChildStudyTime rows={studyRows} titles={studyTitles} today={parisDay()} />}
 
         <ChildReportTabs
           childId={childId}

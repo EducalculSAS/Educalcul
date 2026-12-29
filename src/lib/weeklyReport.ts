@@ -3,6 +3,9 @@ import { selectAllPages } from "@/lib/selectAllPages";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sendInBatches } from "@/lib/emailCampaign";
 import { weeklyReportEmail, type WeeklyChildStats } from "@/lib/emailTemplates";
+import { loadStudyRows } from "@/lib/studyTimeStore";
+import { periodBounds, summarizeStudyTime } from "@/lib/studyTime";
+import { parisDay } from "@/lib/studentStats";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -27,7 +30,7 @@ const avg = (values: (number | null)[]) => {
 /**
  * Rapport hebdomadaire envoyé aux parents qui l'ont activé (Profil > Notifications) :
  * pour chaque enfant, exercices et quiz terminés depuis 7 jours, score moyen,
- * cours terminés et badges gagnés (jamais le temps passé, réservé à l'admin). Un parent dont
+ * cours terminés, badges gagnés et temps passé au total. Un parent dont
  * les enfants n'ont rien fait cette semaine ne reçoit rien (pas de courrier
  * à vide).
  */
@@ -52,7 +55,9 @@ export async function sendWeeklyReports(now = new Date(), opts: { onlyEmails?: s
   const childIds = children.map((c) => c.id);
   if (!childIds.length) return { parents: parents.length, sent: 0, failed: 0, skipped: parents.length };
 
-  const [exos, quizzes, courses, badges] = await Promise.all([
+  const week = periodBounds("7", parisDay(now));
+  const [study, exos, quizzes, courses, badges] = await Promise.all([
+    loadStudyRows(childIds, week.from),
     selectAllPages<{ user_id: number; score_percent: number | null; passed: boolean | null }>((from, to) =>
       supabaseAdmin.from("user_exercise_attempts").select("user_id, score_percent, passed")
         .in("user_id", childIds).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
@@ -74,6 +79,7 @@ export async function sendWeeklyReports(now = new Date(), opts: { onlyEmails?: s
       name: c.first_name || c.child_username || "Votre enfant",
       exercises: e.length,
       quizzes: q.length,
+      seconds: summarizeStudyTime((study ?? []).filter((x) => x.userId === c.id), week).total,
       averageScore: avg([...e, ...q].map((x) => x.score_percent)),
       courses: courses.filter((x) => x.user_id === c.id).length,
       badges: badges
@@ -87,7 +93,7 @@ export async function sendWeeklyReports(now = new Date(), opts: { onlyEmails?: s
   let skipped = 0;
   const result = await sendInBatches(parents, (p) => {
     const kids = children.filter((c) => c.parent_id === p.id).map(statsFor);
-    const active = kids.filter((k) => k.exercises + k.quizzes + k.courses + k.badges.length > 0);
+    const active = kids.filter((k) => k.exercises + k.quizzes + k.courses + k.badges.length + k.seconds > 0);
     if (!active.length) { skipped++; return null; }
     return weeklyReportEmail(p.first_name || "", active, period);
   });

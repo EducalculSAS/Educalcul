@@ -25,7 +25,7 @@ const samples: Record<string, { subject: string; textPart: string; htmlPart: str
   subscriptionEnded: T.subscriptionEndedEmail(NAME, "Famille"),
   withdrawal: T.withdrawalConfirmedEmail(NAME, "Famille", "2 novembre 2026", "9,90 €"),
   withdrawalNoRefund: T.withdrawalConfirmedEmail(NAME, "Famille", "2 novembre 2026", null),
-  weekly: T.weeklyReportEmail(NAME, [{ name: "Tom", exercises: 4, quizzes: 2, averageScore: 80, courses: 1, badges: ["Série de 3"] }, { name: "Mia", exercises: 0, quizzes: 0, averageScore: null, courses: 0, badges: [] }], "du 26 octobre au 1er novembre"),
+  weekly: T.weeklyReportEmail(NAME, [{ name: "Tom", exercises: 4, quizzes: 2, averageScore: 80, seconds: 2100, courses: 1, badges: ["Série de 3"] }, { name: "Mia", exercises: 0, quizzes: 0, averageScore: null, seconds: 0, courses: 0, badges: [] }], "du 26 octobre au 1er novembre"),
   renewal: T.renewalReminderEmail(NAME, "Famille", "12 décembre 2026", "3 mois"),
   inactivity: T.inactivityWarningEmail(NAME, "12 décembre 2026"),
   childInactive: T.childInactiveEmail(NAME, "Tom", 5),

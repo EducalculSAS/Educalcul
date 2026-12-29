@@ -27,6 +27,7 @@ import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { LessonMemoryContext, type LessonMemory } from "@/components/viewers/lessonMemory";
 import AppLoader from "@/components/AppLoader";
 import { postJson, useLeaveSave } from "@/components/viewers/useLeaveSave";
+import { useStudyTime } from "@/components/viewers/useStudyTime";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -105,6 +106,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     [course.content_json]
   );
   const courseId = course.id;
+  useStudyTime("course", courseId);
   const isPreviewCourse = !courseId || courseId === "preview" || courseId === "demo";
 
   // Position/progression : plus de repli localStorage — la position exacte

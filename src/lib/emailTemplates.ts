@@ -1,3 +1,4 @@
+import { formatDuration } from "@/lib/studyTime";
 import { escapeHtml } from "@/lib/validation";
 
 // URL de base — utilisée pour les liens et le logo dans les emails envoyés
@@ -561,6 +562,8 @@ export interface WeeklyChildStats {
   /** Moyenne des scores (%) des exercices et quiz terminés, null si aucun. */
   averageScore: number | null;
   courses: number;
+  /** Temps actif sur les cours, exercices et quiz ; 0 si rien n'est mesuré. */
+  seconds: number;
   badges: string[];
 }
 
@@ -573,12 +576,13 @@ export function weeklyReportEmail(firstName: string, children: WeeklyChildStats[
     if (c.quizzes) rows.push(["Quiz terminés", String(c.quizzes)]);
     if (c.averageScore !== null) rows.push(["Score moyen", `${c.averageScore} %`]);
     if (c.courses) rows.push(["Cours terminés", String(c.courses)]);
+    if (c.seconds) rows.push(["Temps passé", formatDuration(c.seconds)]);
     return `<p style="margin:22px 0 0;font-family:${SERIF};font-size:17px;font-weight:700;color:${NAVY};">${escapeHtml(c.name)}</p>
       ${rows.length ? emailDetails(rows) : ""}
       ${c.badges.length ? emailCallout(`<strong>${plural(c.badges.length, "badge gagné", "badges gagnés")} :</strong> ${c.badges.map(escapeHtml).join(", ")}`, "success") : ""}`;
   }).join("");
   const text = children.map((c) =>
-    `${c.name} : ${plural(c.exercises, "exercice", "exercices")}, ${plural(c.quizzes, "quiz", "quiz")}${c.averageScore !== null ? `, score moyen ${c.averageScore} %` : ""}${c.courses ? `, ${plural(c.courses, "cours terminé", "cours terminés")}` : ""}${c.badges.length ? `, badges : ${c.badges.join(", ")}` : ""}.`).join("\n");
+    `${c.name} : ${plural(c.exercises, "exercice", "exercices")}, ${plural(c.quizzes, "quiz", "quiz")}${c.averageScore !== null ? `, score moyen ${c.averageScore} %` : ""}${c.courses ? `, ${plural(c.courses, "cours terminé", "cours terminés")}` : ""}${c.seconds ? `, temps passé ${formatDuration(c.seconds)}` : ""}${c.badges.length ? `, badges : ${c.badges.join(", ")}` : ""}.`).join("\n");
   return {
     subject: "Le rapport de la semaine sur vos enfants",
     textPart: `Bonjour ${firstName},

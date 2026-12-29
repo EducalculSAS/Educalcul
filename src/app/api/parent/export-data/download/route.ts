@@ -1,3 +1,4 @@
+import { loadStudyRows } from "@/lib/studyTimeStore";
 import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -59,7 +60,7 @@ export async function GET(req: Request) {
           .select("mastered_notions, weak_notions, preferred_method, behavior_notes, last_summary, updated_at")
           .eq("user_id", id)
           .maybeSingle();
-        return { ...child, calia_learning_profile: profile || null, objectifs_revisions_et_alertes: await exportStudentData(id) };
+        return { ...child, calia_learning_profile: profile || null, objectifs_revisions_et_alertes: await exportStudentData(id), temps_passe: await loadStudyRows([id]) };
       }),
     );
 

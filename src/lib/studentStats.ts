@@ -1,4 +1,5 @@
 import "server-only";
+import { addDays } from "@/lib/parisDate";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { DEFAULT_CHILD_PREFS, getChildPrefs, getChildPrefsMany, getReviewDays, type ChildPrefs } from "@/lib/studentStore";
 
@@ -8,6 +9,7 @@ import { DEFAULT_CHILD_PREFS, getChildPrefs, getChildPrefsMany, getReviewDays, t
  * séries, aux alertes des parents et au bulletin.
  */
 
+export { addDays };
 export { getChildPrefs, getChildPrefsMany, type ChildPrefs } from "@/lib/studentStore";
 
 /* ------------------------------------------------------------------ */
@@ -21,12 +23,6 @@ export const parisDay = (d: Date | string | number = new Date()): string => dayF
 
 /** « HH:MM » à Paris. */
 const parisTime = (d: Date | string | number = new Date()): string => hourFormatter.format(new Date(d)).replace(/^24:/, "00:");
-
-export function addDays(day: string, n: number): string {
-  const d = new Date(`${day}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
 
 /** Lundi de la semaine du jour donné. */
 export function mondayOf(day: string): string {

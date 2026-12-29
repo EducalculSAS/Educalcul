@@ -5,6 +5,7 @@ import type { AnswerMap } from "@/types/answers";
 import type { InlineTextState } from "@/components/viewers/blocks/inlineText";
 import { settledVerdicts } from "@/components/viewers/useInlineVerify";
 import { postJson, useLeaveSave } from "@/components/viewers/useLeaveSave";
+import { useStudyTime } from "@/components/viewers/useStudyTime";
 
 /** Aperçu admin, relecture ou démonstration publique : rien n'est enregistré ni chargé pour ces exercices. */
 export const isVirtualExercise = (id?: string | null) => !id || id === "preview" || id === "review" || id === "demo";
@@ -57,6 +58,7 @@ export function useExerciseProgress({ exerciseId, reviewMode, forceNewAttempt, o
   const { setAnswers, setSubmittedBlocks, setResults, setAiFeedback, setRevealed, setScore, setExerciseCompleted, setBlockModes, setCurrentScreenIndex, setShowReview, setHintsShown, setInlineText } = restore;
   // Rempli par l'effet de chargement serveur ci-dessous.
   const accumulatedSecondsRef = useRef(0);
+  useStudyTime("exercise", exerciseId);
 
   // Charge la progression depuis la base de données (survit à une déconnexion / changement d'appareil)
   const userIdRef = useRef<string | null>(null);

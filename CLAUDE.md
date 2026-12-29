@@ -92,6 +92,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 - Figures : moteur `lib/figures` (redessine aussi les figures déjà enregistrées). Couleurs dans `svg.ts` ET `--ef-*` de `globals.css` ; `fitFrame` agrandit le cadre pour qu'aucun texte ne soit coupé (test `figureFrame`). Tableaux : `.math-table` dans `globals.css`, centrés.
 
 **Élève** : `app/child/*` ; parcours `lib/learningPath.ts`, révisions `srs.ts` et `reviewSession.ts`, statistiques `studentStats.ts`.
+**Temps passé** : signal des lecteurs (`viewers/useStudyTime`) → `api/child/study-time` → table `study_time` ; calculs `lib/studyTime.ts`, lecture `studyTimeStore.ts`.
 **Parent** : `app/parent/*`, bulletin `lib/bulletin.ts`, lien de suivi `app/suivi/[token]`, alertes `parentAlerts.ts`.
 **Mini-jeux** : `lib/minigames/*`, `api/child/minigames`, `components/minigames`. Fiches du jour créées par l'IA, sauf Mathador (calculé).
 **Forum** : `api/forum`, `components/forum`, filtre `lib/forumFilter.ts`.
