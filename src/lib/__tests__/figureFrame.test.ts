@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { renderEduFig } from "@/lib/figures/render";
-import { textSize } from "@/lib/figures/svg";
+import { italicVariables, textSize } from "@/lib/figures/svg";
 import { EDUFIG_PRESETS } from "@/lib/figures/presets";
 import type { EduFig } from "@/lib/figures/types";
 
@@ -8,9 +8,9 @@ import type { EduFig } from "@/lib/figures/types";
 function cutTexts(fig: EduFig): string[] {
   const { svg } = renderEduFig(fig);
   const [x, y, w, h] = svg.match(/viewBox="([^"]*)"/)![1].split(" ").map(Number);
-  return [...svg.matchAll(/<text x="([^"]*)" y="([^"]*)"[^>]*font-size="([^"]*)"[^>]*text-anchor="(\w+)"[^>]*>([^<]*)</g)]
+  return [...svg.matchAll(/<text x="([^"]*)" y="([^"]*)"[^>]*font-size="([^"]*)"[^>]*text-anchor="(\w+)"[^>]*>([\s\S]*?)<\/text>/g)]
     .filter(([, tx, ty, size, anchor, t]) => {
-      const { w: tw } = textSize(t.replace(/&\w+;/g, "&"), Number(size));
+      const { w: tw } = textSize(t.replace(/<[^>]+>/g, "").replace(/&\w+;/g, "&"), Number(size));
       const left = Number(tx) - (anchor === "end" ? tw : anchor === "middle" ? tw / 2 : 0);
       return left < x || left + tw > x + w || Number(ty) < y || Number(ty) > y + h;
     })
@@ -39,4 +39,12 @@ it("aucun texte ne sort du cadre dans les modèles de l'atelier", () => {
 it("les graduations serrées ne s'écrivent pas l'une sur l'autre", () => {
   const { svg } = renderEduFig({ v: 1, kind: "numberline", min: 0, max: 100, step: 1 });
   expect((svg.match(/<text/g) ?? []).length).toBeLessThan(25);
+});
+
+it("met en italique les variables, pas les mots ni les unités", () => {
+  const italic = (label: string) => [...italicVariables(label).matchAll(/ef-var">([^<]+)</g)].map((m) => m[1]);
+  expect(italic("AB = 2x + 5 m")).toEqual(["AB", "x"]);
+  expect(italic("Il y a 3 boules dans l'urne A")).toEqual(["A"]);
+  expect(italic("f(x) = sin(θ) en cm")).toEqual(["f", "x", "θ"]);
+  expect(italic("t (s), 20 °C")).toEqual(["t"]);
 });

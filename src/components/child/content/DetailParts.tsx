@@ -20,7 +20,8 @@ export function useReaderOpen(): [boolean, (open: boolean) => void] {
     const url = new URL(window.location.href);
     if (value) url.searchParams.set("lire", "1");
     else url.searchParams.delete("lire");
-    window.history.replaceState(window.history.state, "", url);
+    // `null` : avec l'état de Next, son routeur ignorerait la nouvelle adresse et l'effacerait ensuite.
+    window.history.replaceState(null, "", url);
   };
   return [open, set];
 }

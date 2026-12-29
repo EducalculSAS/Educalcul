@@ -2372,6 +2372,20 @@ html[data-theme="dark"] .course-step {
   margin-top: 0.4em;
   margin-bottom: 0.4em;
 }
+/* Encadré « Méthode » (voir lib/methodSteps) : violet, pour ne pas le confondre avec la définition ou l'attention. */
+.course-callout.course-callout-method { border-color: #7c3aed; background: #f5f3ff; color: #334155; }
+.course-callout.course-callout-method strong { color: #5b21b6; }
+.course-callout.course-callout-method p { color: inherit; }
+.method-step { display: block; margin-top: 0.45em; }
+html[data-theme="dark"] .course-callout.course-callout-method { background: #221a3d; color: #e2e8f0; border-color: #a78bfa; }
+html[data-theme="dark"] .course-callout.course-callout-method strong { color: #c4b5fd; }
+
+/* Figures et schémas : les polices des formules (déclarées par la feuille de KaTeX). Variables en italique : .ef-var. */
+.edu-fig .ef-text, .course-figure svg text, .course-figure .JXGtext {
+  font-family: KaTeX_Main, "Times New Roman", serif !important;
+}
+.edu-fig .ef-text { font-weight: 400; }
+.edu-fig .ef-var { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; }
 
 /* ── Animations d'apparition ─────────────────────────────────────────────────
  * Animations ponctuelles de composants (jamais appliquées à une page entière au chargement). La position finale est transform: none, pour

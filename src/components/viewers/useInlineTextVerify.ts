@@ -5,7 +5,7 @@ import { useInlineVerify } from "@/components/viewers/useInlineVerify";
 
 /** Correction immédiate des blocs « réponse libre » d'un exercice (logique commune : useInlineVerify). */
 export function useInlineTextVerify(exercise: ExerciseViewerProps["exercise"], answers: AnswerMap) {
-  const { inlineText, verify } = useInlineVerify<string>();
+  const { inlineText, setInlineText, verify } = useInlineVerify<string>();
 
   const verifyTextBlock = (block: Block) => {
     const studentAnswer = answers[block.id];
@@ -36,5 +36,5 @@ export function useInlineTextVerify(exercise: ExerciseViewerProps["exercise"], a
     });
   };
 
-  return { inlineText, verifyTextBlock };
+  return { inlineText, setInlineText, verifyTextBlock };
 }

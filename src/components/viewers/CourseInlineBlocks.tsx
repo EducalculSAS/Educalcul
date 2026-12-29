@@ -9,6 +9,7 @@ import { LessonMemoryContext, type LessonMemory } from "@/components/viewers/les
 import { PencilLine, Lightbulb, Keyboard, Pencil } from "lucide-react";
 import { fetchMiniComment } from "@/lib/miniComment";
 import GlassButton from "@/components/ui/GlassButton";
+import { formatMethodBlocks } from "@/lib/methodSteps";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
@@ -45,6 +46,7 @@ export function renderLessonContentWithInlineExercises(
   level?: string,
   onChecklistStatusChange?: (complete: boolean) => void
 ) {
+  content = formatMethodBlocks(content);
   const regex = /<div[^>]*class="[^"]*lesson-exercise[^"]*"[^>]*data-exercise-id="([^"]*)"[^>]*>\s*<\/div>|<ul[^>]*class="[^"]*course-checklist[^"]*"[^>]*>([\s\S]*?)<\/ul>|<figure[^>]*class="[^"]*course-figure-algo-sandbox[^"]*"[^>]*>([\s\S]*?)<\/figure>/g;
   const parts: { html?: string; exerciseId?: string; checklistHtml?: string; sandboxHtml?: string }[] = [];
   let lastIndex = 0;

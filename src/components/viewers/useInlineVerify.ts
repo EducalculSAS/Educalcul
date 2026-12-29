@@ -11,6 +11,11 @@ import { fetchMiniComment } from "@/lib/miniComment";
  * `key` identifie le bloc (exercice) ou la question (quiz) ; `send` envoie la
  * requête de correction propre à chaque lecteur.
  */
+/** Verdicts à garder d'une visite à l'autre : ni correction en cours, ni panne. */
+export function settledVerdicts<K extends string | number>(all: Record<K, InlineTextState>) {
+  return Object.fromEntries(Object.entries<InlineTextState>(all).filter(([, s]) => s.status !== "grading" && s.status !== "unavailable")) as Record<K, InlineTextState>;
+}
+
 export function useInlineVerify<K extends string | number>() {
   const [inlineText, setInlineText] = useState<Record<K, InlineTextState>>({} as Record<K, InlineTextState>);
 
@@ -76,5 +81,5 @@ export function useInlineVerify<K extends string | number>() {
     }
   };
 
-  return { inlineText, verify };
+  return { inlineText, setInlineText, verify };
 }

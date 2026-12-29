@@ -22,7 +22,8 @@ import { AdminAttemptControls } from "@/components/viewers/blocks/AdminAttemptCo
 import { passThreshold } from "@/lib/scorePercent";
 import { fetchMiniComment } from "@/lib/miniComment";
 import ResultScreen from "@/components/viewers/blocks/ResultScreen";
-import { useInlineVerify } from "@/components/viewers/useInlineVerify";
+import { settledVerdicts, useInlineVerify } from "@/components/viewers/useInlineVerify";
+import { postJson, useLeaveSave } from "@/components/viewers/useLeaveSave";
 import ReadAloudButton from "@/components/ReadAloudButton";
 
 
@@ -103,7 +104,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   // proposer la réponse après 2 échecs plutôt que de laisser retenter à
   // l'infini. Une fois résolu, la validation finale réutilise ce verdict
   // au lieu de rappeler l'IA.
-  const { inlineText, verify } = useInlineVerify<number>();
+  const { inlineText, setInlineText, verify } = useInlineVerify<number>();
 
   const verifyTextQuestion = (idx: number) => {
     const q = questions[idx];
@@ -143,6 +144,8 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   const [elapsed, setElapsed] = useState(0); // seconds elapsed
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(0);
+  const timeUpRef = useRef<() => void>(() => {});
+  useEffect(() => { timeUpRef.current = validateAllAnswers; });
   // Le chrono démarre au montage ; cet effet précède celui du minuteur, qui lit startTimeRef.
   useEffect(() => { startTimeRef.current = Date.now(); }, []);
 
@@ -157,7 +160,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
       // Auto-submit when countdown hits 0
       if (timeLimitSeconds && secs >= timeLimitSeconds) {
         if (timerRef.current) clearInterval(timerRef.current);
-        validateAllAnswers();
+        timeUpRef.current();
       }
     }, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
@@ -208,25 +211,17 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     }
   };
 
-  // Track initial start
-  useEffect(() => {
-    if (reviewMode) return;
-    saveProgress('in_progress', 0);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances volontairement limitées : l'effet ne doit se relancer que sur son déclencheur
-  }, []);
-
+  const userIdRef = useRef<string | null>(null);
   // Sauvegarde la progression détaillée (réponses, résultats, feedback) en base
   const saveDetailedProgress = async (status: 'in_progress' | 'completed', extra?: { results?: Record<number, boolean>; feedbacks?: Record<number, string>; revealed?: Record<number, { correctAnswer?: string | string[]; explanation?: string }>; finalScore?: number }) => {
     const isPreview = quiz.id === undefined || quiz.id === "preview" || quiz.id === "demo";
     if (isPreview || reviewMode) return;
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user) return;
+    // Identifiant gardé : au rechargement, l'envoi doit partir sans attendre.
+    userIdRef.current ??= (await supabase.auth.getSession()).data.session?.user.id ?? null;
+    if (!userIdRef.current) return;
     try {
-      await fetch(`/api/child/quizzes/${quiz.id}/progress`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: session.user.id,
+      await postJson(`/api/child/quizzes/${quiz.id}/progress`, {
+          userId: userIdRef.current,
           progress: {
             answers,
             currentQuestionIndex,
@@ -235,8 +230,9 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
             revealed: extra?.revealed ?? revealed,
             score: extra?.finalScore ?? score,
             status,
+            inlineText: settledVerdicts(inlineText),
+            timeSpent: Math.floor((Date.now() - startTimeRef.current) / 1000),
           },
-        }),
       });
     } catch (e) {
       console.error("Failed to save quiz progress", e);
@@ -251,11 +247,15 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) return;
+      userIdRef.current = session.user.id;
       try {
         const res = await fetch(`/api/child/quizzes/${quiz.id}/progress?userId=${session.user.id}`);
         const data = await res.json();
+        // Essai commencé ou continué (jamais en revoyant un quiz terminé, ce qui effacerait sa note).
+        if (forceNewAttempt || data?.status !== "completed") saveProgress('in_progress', 0);
         if (forceNewAttempt) {
-          // Nouvelle tentative : on ne restaure pas l'état d'une session précédente
+          // Nouvel essai : les réponses enregistrées du précédent sont remplacées par une page vierge.
+          saveDetailedProgress('in_progress');
         } else if (data?.status === "completed") {
           const p = data?.progress;
           if (p?.answers) setAnswers(p.answers);
@@ -274,6 +274,8 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
           }
         } else if (data?.status === "in_progress" && data?.progress?.answers) {
           setAnswers(data.progress.answers);
+          setInlineText(data.progress.inlineText || {});
+          if (typeof data.progress.timeSpent === "number") startTimeRef.current = Date.now() - data.progress.timeSpent * 1000;
           const at = data.progress.currentQuestionIndex;
           if (typeof at === "number") setCurrentQuestionIndex(Math.min(at, Math.max(0, questions.length - 1)));
         }
@@ -284,11 +286,13 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const inProgress = !reviewMode && !quizCompleted && !showReview && Object.keys(answers).length > 0;
+  useLeaveSave(() => { if (inProgress) saveDetailedProgress('in_progress'); }, () => {});
+
   // Sauvegarde la progression à chaque réponse (debounced)
   const saveQuizProgressTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (reviewMode) return;
-    if (Object.keys(answers).length === 0) return;
+    if (!inProgress) return;
     if (saveQuizProgressTimeoutRef.current) clearTimeout(saveQuizProgressTimeoutRef.current);
     saveQuizProgressTimeoutRef.current = setTimeout(() => {
       saveDetailedProgress('in_progress');
@@ -297,7 +301,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
       if (saveQuizProgressTimeoutRef.current) clearTimeout(saveQuizProgressTimeoutRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answers, currentQuestionIndex]);
+  }, [answers, currentQuestionIndex, inlineText]);
 
 
 
@@ -880,10 +884,6 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                     : () => {
                         setShowReview(false);
                         setQuizCompleted(true);
-                        const tp = questions.reduce((acc, q) => acc + (q.points || 1), 0);
-                        const pct = tp > 0 ? Math.round((score / tp) * 100) : 100;
-                        const didPass = pct >= passThreshold(quiz.min_score_percent);
-                        saveProgress('completed', score, pct, didPass);
                       }
                   : currentQuestionIndex < questions.length - 1
                   ? handleNextQuestion

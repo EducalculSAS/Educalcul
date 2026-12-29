@@ -36,6 +36,19 @@ export function pretty(text: string): string {
     .replace(/\b([A-Z][0-9]?)('{1,3})(?![a-zà-ÿ])/g, (_m, l: string, q: string) => l + "′".repeat(q.length));
 }
 
+const VARIABLE = /(?<!\p{L})(?:[A-Za-zα-ω]|[A-Z]{2,3})(?![\p{L}'’])/gu;
+
+/** Écrit les variables comme en LaTeX (italique) ; les mots, les unités et les nombres restent droits. */
+export function italicVariables(label: string): string {
+  const hasWords = /\p{Ll}{2}|\p{Lu}\p{Ll}/u.test(label);
+  return label.replace(VARIABLE, (name, at: number) => {
+    const before = label.slice(0, at);
+    const unit = /^[mghlLs]$/.test(name) && (/\d\s?$/.test(before) || (/(^|\s)\($/.test(before) && label[at + 1] === ")"));
+    const word = hasWords && (name.length > 1 || name === "a" || name === "y");
+    return unit || word || before.endsWith("°") || before.endsWith("&") ? name : `<tspan class="ef-var">${name}</tspan>`;
+  });
+}
+
 /** Encombrement approximatif d'un texte (police du site, chiffres et capitales). */
 export function textSize(t: string, size: number): { w: number; h: number } {
   const chars = [...t].length;
@@ -59,8 +72,8 @@ export function fitFrame(svg: string): string {
   const [x, y, w, h] = box.slice(1).map(Number);
   let left = x, top = y, right = x + w, bottom = y + h;
   const margin = 10;
-  for (const [, tx, ty, size, anchor, content] of svg.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"[^>]*?font-size="([\d.]+)"[^>]*?text-anchor="(\w+)"[^>]*>([^<]*)</g)) {
-    const t = textSize(content.replace(/&\w+;/g, "&"), Number(size));
+  for (const [, tx, ty, size, anchor, content] of svg.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"[^>]*?font-size="([\d.]+)"[^>]*?text-anchor="(\w+)"[^>]*>([\s\S]*?)<\/text>/g)) {
+    const t = textSize(content.replace(/<[^>]+>/g, "").replace(/&\w+;/g, "&"), Number(size));
     const x0 = Number(tx) - (anchor === "end" ? t.w : anchor === "middle" ? t.w / 2 : 0);
     // Seul un texte qui sort du cadre l'agrandit : les autres figures ne changent pas.
     if (x0 < x + 2) left = Math.min(left, x0 - margin);
@@ -85,7 +98,7 @@ export const DASH = `stroke-dasharray="6 5"`;
 
 export function text(x: number, y: number, content: string, opts: { tone?: FigTone; size?: number; anchor?: "start" | "middle" | "end"; weight?: number; italic?: boolean; halo?: boolean } = {}): string {
   const tone = opts.tone ?? "ink";
-  return `<text x="${n(x)}" y="${n(y)}" class="ef-text ef-t-${tone}${opts.halo === false ? "" : " ef-halo"}" fill="${PALETTE[tone]}" font-size="${opts.size ?? 13}" font-weight="${opts.weight ?? 600}" text-anchor="${opts.anchor ?? "middle"}" dominant-baseline="central"${opts.italic ? ' font-style="italic"' : ""}>${esc(pretty(content))}</text>`;
+  return `<text x="${n(x)}" y="${n(y)}" class="ef-text ef-t-${tone}${opts.halo === false ? "" : " ef-halo"}" fill="${PALETTE[tone]}" font-size="${opts.size ?? 13}" font-weight="${opts.weight ?? 600}" text-anchor="${opts.anchor ?? "middle"}" dominant-baseline="central"${opts.italic ? ' font-style="italic"' : ""}>${italicVariables(esc(pretty(content)))}</text>`;
 }
 
 export function line(x1: number, y1: number, x2: number, y2: number, tone: FigTone = "ink", width = 1.8, dashed = false): string {

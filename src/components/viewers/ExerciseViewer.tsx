@@ -162,7 +162,7 @@ export default function ExerciseViewer({
   const [gradingError, setGradingError] = useState<string | null>(null);
 
 
-  const { inlineText, verifyTextBlock } = useInlineTextVerify(exercise, answers);
+  const { inlineText, setInlineText, verifyTextBlock } = useInlineTextVerify(exercise, answers);
   const [blockModes, setBlockModes] = useState<Record<string, "text" | "draw">>(() => (reviewMode ? initialProgress?.blockModes : undefined) || {});
 
   // Nouvelle tentative : rien à effacer localement (plus de localStorage) —
@@ -184,8 +184,9 @@ export default function ExerciseViewer({
   const [adminEditedAnswers] = useState<AnswerMap>(() => initialProgress?.adminEditedAnswers || {});
   const { saveTimeSpent, timeTotal } = useExerciseProgress({
     exerciseId: exercise.id, reviewMode, forceNewAttempt, openCorrection, screenCount: screens.length,
-    state: { answers, submittedBlocks, results, aiFeedback, revealed, score, exerciseCompleted, blockModes, currentScreenIndex },
-    restore: { setAnswers, setSubmittedBlocks, setResults, setAiFeedback, setRevealed, setScore, setExerciseCompleted, setBlockModes, setCurrentScreenIndex, setShowReview },
+    state: { answers, submittedBlocks, results, aiFeedback, revealed, score, exerciseCompleted, blockModes, currentScreenIndex, hintsShown, inlineText },
+    restore: { setAnswers, setSubmittedBlocks, setResults, setAiFeedback, setRevealed, setScore, setExerciseCompleted, setBlockModes, setCurrentScreenIndex, setShowReview, setHintsShown, setInlineText },
+    onStart: () => saveProgress('in_progress', 0),
   });
 
   const currentScreen = screens[currentScreenIndex];
@@ -271,12 +272,6 @@ export default function ExerciseViewer({
       console.error("Failed to save progress", e);
     }
   };
-
-  // Track initial start
-  useEffect(() => {
-    saveProgress('in_progress', 0);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances volontairement limitées : l'effet ne doit se relancer que sur son déclencheur
-  }, []);
 
 
 

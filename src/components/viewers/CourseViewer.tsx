@@ -26,6 +26,7 @@ import GlassButton from "@/components/ui/GlassButton";
 import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { LessonMemoryContext, type LessonMemory } from "@/components/viewers/lessonMemory";
 import AppLoader from "@/components/AppLoader";
+import { postJson, useLeaveSave } from "@/components/viewers/useLeaveSave";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -153,11 +154,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     return total;
   };
 
-  useEffect(() => {
-    sessionStartRef.current = Date.now();
-    return () => { saveTimeSpent(); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances volontairement limitées : l'effet ne doit se relancer que sur son déclencheur
-  }, []);
+  useEffect(() => { sessionStartRef.current = Date.now(); }, []);
   // Durée affichée sur l'écran de fin : figée au moment où le cours se termine (l'affichage ne lit pas de ref).
   const [timeTotal, setTimeTotal] = useState(0);
   useEffect(() => {
@@ -208,6 +205,11 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   // Un cours déjà terminé le reste quand on le relit : seule la position change.
   const wasCompletedRef = useRef(false);
   const canSaveRef = useRef(false);
+  const userIdRef = useRef<string | null>(null);
+  // Défilement à retrouver dans la leçon reprise.
+  const resumeScrollRef = useRef<{ lesson: string; y: number } | undefined>(undefined);
+  // Le temps passé onglet caché ne compte pas.
+  useLeaveSave(() => saveRef.current(), () => { sessionStartRef.current = Date.now(); });
   // Aperçu admin : rien n'est envoyé au serveur, la position reste dans ce navigateur.
   const previewKey = courseId === "preview" ? `apercu-cours:${course.title}` : null;
   const currentStatus = () => (wasCompletedRef.current || reviewMode ? "completed" : "in_progress") as "completed" | "in_progress";
@@ -342,18 +344,14 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
       } catch { /* stockage plein ou bloqué : l'aperçu repart du début */ }
     }
     if (isPreviewCourse || !canSaveRef.current) return;
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.user) return;
+    userIdRef.current ??= (await supabase.auth.getSession()).data.session?.user.id ?? null;
+    if (!userIdRef.current) return;
     const timeSpent = saveTimeSpent() ?? getAccumulatedSeconds();
     const totalLessonsCount = chapters.reduce((a, c) => a + c.lessons.length, 0);
     try {
-      await fetch("/api/child/activities", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        keepalive: true,
-        body: JSON.stringify({
+      await postJson("/api/child/activities", {
           type: "course",
-          userId: session.user.id,
+          userId: userIdRef.current,
           itemId: courseId,
           chapterIndex,
           status,
@@ -364,7 +362,6 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
           lastChapterIndex: currentChapterIndex,
           lastLessonIndex: currentLessonIndex,
           lessonState: memoryRef.current,
-        })
       });
     } catch (e) {
       console.error("Failed to save progress", e);
@@ -377,6 +374,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   useEffect(() => {
     const restore = (p: SavedProgress["progress"] | undefined) => {
       if (p?.lessonState) memoryRef.current = p.lessonState;
+      resumeScrollRef.current = p?.lessonState?.scroll as typeof resumeScrollRef.current;
       if (p?.lessonsCompleted?.length) setCompletedLessons(new Set(p.lessonsCompleted));
       const ci = Math.min(p?.lastChapterIndex ?? 0, Math.max(0, chapters.length - 1));
       setCurrentChapterIndex(ci);
@@ -419,6 +417,15 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const at = resumeScrollRef.current;
+    if (!progressLoaded || !at || at.lesson !== currentLesson?.id) return;
+    // Après les formules et les étapes découvertes, qui changent la hauteur.
+    const t = setTimeout(() => mainScrollRef.current?.scrollTo({ top: at.y }), 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à la reprise
+  }, [progressLoaded]);
 
   // Position enregistrée à l'ouverture puis à chaque changement de leçon ou de chapitre (jamais avant que la position
   // déjà enregistrée soit relue, sinon elle serait écrasée par la leçon 1).
@@ -733,7 +740,10 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
         </div>
 
         {/* Content Viewer */}
-        <div ref={mainScrollRef} className={`flex-1 overflow-y-auto overscroll-contain bg-white scroll-smooth transition-opacity duration-300 ${isRendering ? 'opacity-0' : 'opacity-100'}`}>
+        <div ref={mainScrollRef} onScroll={(e) => {
+          // Noté sans envoi : il part avec le prochain enregistrement (leçon suivante, départ de la page).
+          if (progressLoaded && currentLesson) memoryRef.current.scroll = { lesson: currentLesson.id, y: Math.round(e.currentTarget.scrollTop) };
+        }} className={`flex-1 overflow-y-auto overscroll-contain bg-white scroll-smooth transition-opacity duration-300 ${isRendering ? 'opacity-0' : 'opacity-100'}`}>
           <div
             className="max-w-5xl mx-auto px-4 pt-3 pb-28 md:px-8 md:py-10 transition-[padding-bottom] duration-200"
             style={mathKeyboardOpen ? { paddingBottom: "380px" } : undefined}

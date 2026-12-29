@@ -6,6 +6,6 @@ describe("prisme à base triangulaire", () => {
   it("écrit ses trois mesures, comme les autres solides", () => {
     const { fig } = normalizeEduFig({ kind: "solid", shape: "prism", dims: { a: 4, h: 3, b: 5 } });
     const { svg } = renderEduFig(fig!);
-    for (const label of ["4 cm", "h = 3 cm", "5 cm"]) expect(svg).toContain(label);
+    for (const label of ["4 cm", "h = 3 cm", "5 cm"]) expect(svg.replace(/<\/?tspan[^>]*>/g, "")).toContain(label);
   });
 });
