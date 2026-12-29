@@ -84,6 +84,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 **Contenus** (cours, exercices, quiz)
 - Catalogue élève : `lib/childCatalog*.ts`, `levelAccess.ts`. Niveaux : valeurs de `lib/constants.ts` (`3eme`, jamais « 3ème ») ; toute écriture passe par `normalizeLevelValue`. Seul `status` compte (`is_published` n'est pas lu).
 - Cours supprimé : ses dossiers d'exercices et de quiz restent, marqués `deleted_course_id` (« Cours supprimé ») ; restaurer le cours relie tout (déclencheurs `keep_folders_on_delete`, `relink_folders_on_restore`).
+- Côté élève seulement, les exercices et quiz d’un cours sont regroupés dans un dossier au nom du cours, à l’affichage (rien en base) : `lib/courseFolders.ts`.
 - Ordre : `display_order` du dossier, puis `chapter_order` (repart à 10 dans chaque dossier).
 - Lecteurs : `components/viewers/{CourseViewer,CourseInlineBlocks,ExerciseViewer,QuizViewer,CodeEditor}.tsx`. Code : `lib/runCode.ts`, `pyodideInteractive.ts`, `judgeCode.ts`.
 - Correction par le serveur : `api/child/{exercises,quizzes}/[id]/grade`, `lib/structuredGrading.ts`, `mathAnswerCheck.ts` (exact, sans IA), `gradeFreeAnswer.ts` (IA en dernier recours).
