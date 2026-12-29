@@ -29,3 +29,8 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - « Exercice depuis une photo » : une vraie photo, jamais essayée avec la vraie IA.
 - **Stripe (mode test)** : achat, changement de formule, résiliation, fin de période, renouvellement et rétractation vérifiés. Reste : carte refusée, essai de 7 jours, inscription Google payante. Le site et le webhook doivent utiliser le même compte Stripe. Pour ouvrir : clés réelles et webhook créé en mode réel.
 - Arrivée des e-mails sur une vraie boîte ; connexion Google.
+
+## Test « élève » (6ème à Terminale) : à traiter avec Ruben
+- Publié, non modifié : quiz 1519 et 1510, exercices 20678 et 20568 (3ème) ; corrections proposées aussi en 4ème.
+- Anciens quiz de 5ème : doublons et hors programme, à retirer après liste et accord.
+- Figures non vues à l'écran ; dossiers vides des anciens niveaux à ranger.
