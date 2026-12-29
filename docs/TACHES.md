@@ -8,7 +8,6 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben
-- Temps passé (espace parent, e-mail hebdo) : appliquer `supabase/migrations/20261229_study_time.sql` ; rien n'est compté avant.
 - Le dépôt GitHub est PUBLIC : tout le code est visible. Le passer en privé (Settings > General) ; ne jamais y mettre de contenus ni de réponses.
 - Publier les cours de 5ème et de 6ème (46 cours, tous en brouillon, relus).
 - Publier les cours de 2nde (20 cours, 100 exercices, 40 quiz, ids de cours 1749 à 1768, tous en brouillon, relus), puis décider des 46 anciens quiz de 2nde (dossiers « Ancien - … », le 1502 est publié).
