@@ -38,6 +38,3 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 
 ## Maths complémentaires et Première enseignement scientifique (brouillons, testés)
 - Publier après un coup d'œil de Ruben (cours 1820 à 1843) ; anciens quiz de ces deux niveaux encore là, à trier après liste et accord.
-- Vérifier sur le BO n° 14 de 2026 que le second degré (cours 1840) est au programme de Première.
-- Textes à trous : « 4,5 » et « 4.5 » ne sont pas traités comme égaux (`lib/exerciseScoring.ts`, `structuredGrading.ts`).
-- Cours 1831, leçon 4 : programme « somme d'uniformes » mal placé sous la loi exponentielle.
