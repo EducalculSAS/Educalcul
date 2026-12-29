@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
-import { usePresencePing } from "@/lib/usePresencePing";
 import Navbar from "@/components/Navbar";
 import AdminMessages from "@/components/AdminMessages";
 import HeaderStrip from "@/components/HeaderStrip";
@@ -44,8 +43,6 @@ export default function ParentShell({
   // Masqué pour la session une fois fermé (rappel discret, pas un mur).
   const [renewDismissed, setRenewDismissed] = useState(false);
   useEffect(() => { try { if (sessionStorage.getItem("renew-banner-dismissed")) setRenewDismissed(true); } catch {} }, []);
-
-  usePresencePing();
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)]">

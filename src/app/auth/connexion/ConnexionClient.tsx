@@ -45,6 +45,7 @@ export default function ConnexionClient() {
     const e = searchParams.get("error");
     if (e === "no_account") return "Aucun compte trouvé avec ce compte Google. Veuillez vous inscrire d'abord.";
     if (e === "oauth") return searchParams.get("message") || "Erreur de connexion Google. Réessayez ou créez un compte.";
+    if (searchParams.get("reason") === "timeout") return "Vous avez été déconnecté après une période d'inactivité. Reconnectez-vous.";
     // Retour du lien de vérification d'adresse (/api/auth/verify-email).
     const v = searchParams.get("email");
     if (v === "lien-expire") return "Ce lien de confirmation a expiré. Connectez-vous : vous pourrez en recevoir un nouveau.";

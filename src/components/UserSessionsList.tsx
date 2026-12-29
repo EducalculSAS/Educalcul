@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { Smartphone, X } from "lucide-react";
 import GlassIconButton from "@/components/ui/GlassIconButton";
+import { groupDevices } from "@/lib/groupDevices";
 
 interface Session {
   id: string;
@@ -36,14 +37,7 @@ export default function UserSessionsList() {
 
   useEffect(() => { load(); }, []);
 
-  // Un même appareil peut avoir laissé plusieurs lignes (navigation privée, cookies effacés, application installée) :
-  // on n'en montre qu'une, la plus récente, et la retirer retire toutes ses lignes.
-  const groups = new Map<string, Session[]>();
-  for (const s of sessions) {
-    const key = `${s.label || ""}|${s.user_agent || ""}`;
-    groups.set(key, [...(groups.get(key) || []), s]);
-  }
-  const devices = [...groups.values()].map((list) => ({ ...list[0], is_current: list.some((x) => x.is_current), ids: list.map((x) => x.id) }));
+  const devices = groupDevices(sessions);
 
   const revoke = async (ids: string[]) => {
     setRevoking(ids[0]);
@@ -76,11 +70,12 @@ export default function UserSessionsList() {
                   </span>
                   <span className="block text-xs text-gray-400">
                     Actif le {new Date(s.updated_at || s.created_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                    {s.ids.length > 1 && `, ${s.ids.length} connexions`}
                   </span>
                 </span>
               </span>
-              {!s.is_current && (
-                <GlassIconButton icon={X} color="red" size="sm" onClick={() => revoke(s.ids)} disabled={revoking === s.id} loading={revoking === s.id} aria-label="Déconnecter cet appareil" />
+              {s.otherIds.length > 0 && (
+                <GlassIconButton icon={X} color="red" size="sm" onClick={() => revoke(s.otherIds)} disabled={revoking === s.otherIds[0]} loading={revoking === s.otherIds[0]} aria-label={s.is_current ? "Déconnecter les autres connexions de ce type d'appareil" : "Déconnecter cet appareil"} />
               )}
             </div>
           ))}

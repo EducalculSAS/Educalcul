@@ -15,6 +15,7 @@ export async function updateSession(
   /** À lire en dernier : la réponse est recréée quand la session change. */
   response: () => NextResponse;
   authId: string | null;
+  sessionId: string | null;
   /** Toujours vrai hors `strict`. À attendre avant d'ouvrir la page : lancé sans bloquer, pour que l'appelant lise le compte en même temps. */
   confirmed: Promise<boolean>;
 }> {
@@ -52,5 +53,5 @@ export async function updateSession(
   const confirmed = options.strict && authId
     ? supabase.auth.getUser().then((r) => r.data.user?.id === authId, () => false)
     : Promise.resolve(!options.strict || !!authId);
-  return { response: () => supabaseResponse, authId, confirmed };
+  return { response: () => supabaseResponse, authId, sessionId: (data?.claims?.session_id as string | undefined) ?? null, confirmed };
 }

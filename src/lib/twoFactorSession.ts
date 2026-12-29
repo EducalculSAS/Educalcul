@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { generateTwoFactorSessionToken, hashTwoFactorValue, TWO_FACTOR_SESSION_TTL_MS } from "@/lib/twoFactor";
+import { generateTwoFactorSessionToken, hashTwoFactorValue } from "@/lib/twoFactor";
+import { TWO_FACTOR_SESSION_TTL_MS } from "@/lib/sessionDurations";
 import { setTwoFactorCookie } from "@/lib/twoFactorCookie";
 
 /**

@@ -1,6 +1,7 @@
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sanitizeErrorMessage } from "@/lib/safeError";
+import { decodeSessionIdFromAuthHeader } from "@/lib/deviceIdentity";
 
 /** Déconnecte un appareil à distance (ex: téléphone perdu, ordinateur d'un
  * associé) — l'utilisateur ne peut révoquer que ses propres appareils
@@ -25,7 +26,8 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (fetchError) return Response.json({ error: sanitizeErrorMessage(fetchError.message) }, { status: 500 });
   if (!device) return Response.json({ error: "Appareil introuvable" }, { status: 404 });
 
-  if (device.session_id) {
+  // Une ancienne ligne de ce navigateur peut porter la session en cours : on ne se déconnecte pas soi-même.
+  if (device.session_id && device.session_id !== decodeSessionIdFromAuthHeader(req)) {
     // Best-effort : une session déjà expirée ne renvoie pas d'erreur
     // bloquante, l'important est de retirer l'appareil de la liste.
     await supabaseAdmin.rpc("revoke_auth_session", {

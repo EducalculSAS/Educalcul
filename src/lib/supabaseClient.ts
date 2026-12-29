@@ -108,12 +108,15 @@ if (typeof window !== "undefined" && !globalStore.__api_fetch_patched__) {
     // renvoyer vers une page de re-vérification 2FA en pleine action (vécu
     // comme un blocage confus), on déconnecte proprement et on renvoie vers
     // la connexion : l'admin se reconnecte une fois, normalement.
-    if (
-      response.status === 401 &&
-      url.startsWith("/api/admin/") &&
-      window.location.pathname.startsWith("/admin") &&
-      !url.includes("/api/auth/2fa/")
-    ) {
+    // Session révoquée au serveur (inactivité, voir sessionExpiry.ts) : le rafraîchissement est refusé. On repart
+    // de la page de connexion plutôt que de laisser une page à moitié connectée.
+    if (response.status !== 401 || isRetry || url.includes("/api/auth/2fa/")) return response;
+    const hadSession = cachedToken !== null;
+    const { data, error } = await getPublicClient().auth.refreshSession().catch(() => ({ data: null, error: null }));
+    if (hadSession && error?.status && error.status < 500) {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- session morte : rechargement complet
+      window.location.href = "/auth/connexion?reason=timeout";
+    } else if (url.startsWith("/api/admin/") && window.location.pathname.startsWith("/admin")) {
       // Le flux 2FA admin est parfois temporairement invalide pendant la
       // vérification du cookie httpOnly ou la configuration : on ne doit pas
       // déconnecter immédiatement l'utilisateur et le renvoyer vers la page de
@@ -124,27 +127,12 @@ if (typeof window !== "undefined" && !globalStore.__api_fetch_patched__) {
       );
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 2FA requise : rechargement complet vers la vérification
       window.location.href = `/auth/2fa-verify?redirect=${redirect}`;
-    } else if (
-      response.status === 401 &&
-      url.startsWith("/api/") &&
-      !url.startsWith("/api/admin/") &&
-      !window.location.pathname.startsWith("/admin") &&
-      !isRetry
-    ) {
-      // Espace élève/parent : ne jamais déconnecter de force sur une simple
-      // session vieillissante. Cas fréquent juste après une connexion
-      // fraîche — le token vient d'être émis pendant qu'un refresh
-      // s'enclenche déjà en arrière-plan côté client Supabase, et cette
-      // requête peut partir avec un jeton pas encore à jour : on rafraîchit
-      // puis on retente UNE fois avec le nouveau jeton avant d'abandonner
-      // (la déconnexion sur inactivité réelle reste gérée par
-      // SessionStillHereModal, pas ici).
-      const { data } = await getPublicClient().auth.refreshSession().catch(() => ({ data: null }));
-      if (data?.session?.access_token) {
-        cachedToken = { value: data.session.access_token, expiresAt: (data.session.expires_at ?? 0) * 1000 };
-        const retryInit = await withAuthHeader(input, init);
-        return apiFetch(input, retryInit, url, true);
-      }
+    } else if (!url.startsWith("/api/admin/") && !window.location.pathname.startsWith("/admin") && data?.session?.access_token) {
+      // Espace élève/parent : ne jamais déconnecter de force sur une simple session vieillissante. Cas fréquent juste
+      // après une connexion fraîche : la requête part avec un jeton pas encore à jour, on retente UNE fois.
+      cachedToken = { value: data.session.access_token, expiresAt: (data.session.expires_at ?? 0) * 1000 };
+      const retryInit = await withAuthHeader(input, init);
+      return apiFetch(input, retryInit, url, true);
     }
     return response;
   };

@@ -3,70 +3,84 @@
 import { LiquidPane } from "@/components/ui/LiquidGlass";
 import Emblem3D from "@/components/Emblem3D";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
-
-import { loadSupabase } from "@/lib/supabaseLazy";
+import { loadSupabase, mayHaveSession } from "@/lib/supabaseLazy";
+import { usePresencePing } from "@/lib/usePresencePing";
+import { IDLE_LOGOUT_MS, IDLE_WARN_MS, isIdle } from "@/lib/sessionDurations";
 import { trackLogout } from "@/lib/trackLogout";
 import GlassButton from "@/components/ui/GlassButton";
 
 /**
- * Déconnexion sur inactivité (espace élève/parent).
- *  - < IDLE_WARN_MS d'inactivité réelle (souris / clavier / scroll / tactile) :
- *    rien.
- *  - IDLE_WARN_MS : une modale de prévenance s'ouvre, avec un compte à rebours.
- *  - IDLE_LOGOUT_MS : déconnexion + retour à la page de connexion.
- * Toute interaction avant la déconnexion réarme le minuteur et ferme la modale.
+ * Déconnexion sur inactivité (tout compte connecté). L'inactivité se mesure à l'horloge : les minuteurs s'arrêtent
+ * pendant la veille, et le premier geste au réveil ne doit pas relancer une session expirée. Dernière activité
+ * partagée entre les onglets. Le serveur applique la même règle (lib/sessionExpiry.ts).
  */
-const IDLE_WARN_MS = 14 * 60 * 1000; // 14 min → prévenance
-const IDLE_LOGOUT_MS = 15 * 60 * 1000; // 15 min → déconnexion
+const KEY = "edu_last_activity";
 
 export default function SessionStillHereModal() {
-  const router = useRouter();
+  usePresencePing();
   const [open, setOpen] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(60);
-  const warnTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const logoutTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const countdownTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const lastRef = useRef(0);
+  const armRef = useRef(() => {});
 
   const doLogout = useCallback(async () => {
+    if (!mayHaveSession()) return;
     try {
       await trackLogout();
-      await (await loadSupabase()).auth.signOut();
+      // "local" : les autres appareils du compte restent connectés.
+      await (await loadSupabase()).auth.signOut({ scope: "local" });
     } catch {
       /* on redirige quoi qu'il arrive */
     }
-    router.replace("/auth/connexion?reason=timeout");
-  }, [router]);
-
-  const armTimers = useCallback(() => {
-    clearTimeout(warnTimer.current);
-    clearTimeout(logoutTimer.current);
-    clearInterval(countdownTimer.current);
-    setOpen(false);
-
-    warnTimer.current = setTimeout(() => {
-      setSecondsLeft(Math.round((IDLE_LOGOUT_MS - IDLE_WARN_MS) / 1000));
-      setOpen(true);
-      countdownTimer.current = setInterval(() => {
-        setSecondsLeft((s) => (s > 1 ? s - 1 : 0));
-      }, 1000);
-    }, IDLE_WARN_MS);
-
-    logoutTimer.current = setTimeout(doLogout, IDLE_LOGOUT_MS);
-  }, [doLogout]);
+    window.location.replace("/auth/connexion?reason=timeout");
+  }, []);
 
   useEffect(() => {
-    armTimers();
-    const reset = () => armTimers();
-    const events = ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "visibilitychange"];
-    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
-    return () => {
-      events.forEach((e) => window.removeEventListener(e, reset));
-      clearTimeout(warnTimer.current);
-      clearTimeout(logoutTimer.current);
-      clearInterval(countdownTimer.current);
+    let warn: ReturnType<typeof setTimeout> | undefined;
+    let logout: ReturnType<typeof setTimeout> | undefined;
+    let countdown: ReturnType<typeof setInterval> | undefined;
+    const lastActivity = () => Math.max(lastRef.current, Number(localStorage.getItem(KEY)) || 0);
+    const clear = () => {
+      clearTimeout(warn);
+      clearTimeout(logout);
+      clearInterval(countdown);
     };
-  }, [armTimers]);
+    const schedule = () => {
+      clear();
+      setOpen(false);
+      const elapsed = Date.now() - lastActivity();
+      warn = setTimeout(() => {
+        // Un autre onglet a été actif entre-temps, ou personne n'est connecté.
+        if (!mayHaveSession() || !isIdle(lastActivity(), IDLE_WARN_MS)) return;
+        setSecondsLeft(Math.max(0, Math.round((IDLE_LOGOUT_MS - (Date.now() - lastActivity())) / 1000)));
+        setOpen(true);
+        countdown = setInterval(() => setSecondsLeft((n) => (n > 1 ? n - 1 : 0)), 1000);
+      }, Math.max(0, IDLE_WARN_MS - elapsed));
+      logout = setTimeout(() => {
+        if (!isIdle(lastActivity(), IDLE_LOGOUT_MS)) return schedule();
+        void doLogout();
+      }, Math.max(0, IDLE_LOGOUT_MS - elapsed));
+    };
+    const touch = () => {
+      lastRef.current = Date.now();
+      localStorage.setItem(KEY, String(lastRef.current));
+      schedule();
+    };
+    const onActivity = () => {
+      if (mayHaveSession() && isIdle(lastActivity(), IDLE_LOGOUT_MS)) void doLogout();
+      else touch();
+    };
+
+    // Au chargement, c'est le serveur qui a jugé la session : on repart de maintenant.
+    armRef.current = touch;
+    touch();
+    const events = ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "focus", "visibilitychange"];
+    events.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, onActivity));
+      clear();
+    };
+  }, [doLogout]);
 
   if (!open) return null;
 
@@ -81,7 +95,7 @@ export default function SessionStillHereModal() {
             Tu seras déconnecté dans <span className="font-bold text-[var(--greek-blue)]">{secondsLeft}s</span> par
             inactivité. Bouge la souris ou clique pour rester connecté.
           </p>
-          <GlassButton onClick={armTimers} variant="navy" fullWidth className="mt-2">
+          <GlassButton onClick={() => armRef.current()} variant="navy" fullWidth className="mt-2">
             Je suis toujours là
           </GlassButton>
         </div>

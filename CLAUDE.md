@@ -68,7 +68,8 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 - Pages publiques en ISR (6 h) : `lib/revalidatePublic.ts` les rafraîchit.
 
 **Comptes** : `app/auth/*`, `app/api/auth/*` (inscription, Google, clés d'accès, 2FA), `lib/emailVerification.ts`, `lib/signupSession.ts`.
-**Présence et position** : `lib/usePresencePing.ts` (signal toutes les 2 min) → `api/user/track-login` → `lib/ipGeo.ts` (position estimée par l'IP, imprécise) → carte de `admin/users` (`components/admin/users/`).
+**Sessions** : durées dans `lib/sessionDurations.ts` ; sans signal de présence depuis 17 min, le serveur révoque la session (`lib/sessionExpiry.ts`, `proxySession.ts`, lectures du proxy dans `proxyChecks.ts`).
+**Présence et position** : `lib/usePresencePing.ts` (monté par `SessionStillHereModal`, signal toutes les 2 min) → `api/user/track-login` → `lib/ipGeo.ts` (position estimée par l'IP, imprécise) → carte de `admin/users` (`components/admin/users/`).
 
 **Abonnements**
 - Paiement : `api/create-checkout-session`, `api/webhooks/stripe` ; prix : `lib/stripeCatalog.ts` (retrouvés par clé, `stripe_price_id` vide en base = normal) ; durées : `lib/billingPeriods.ts`.

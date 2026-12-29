@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { usePathname } from "next/navigation";
+import { loadSupabase, mayHaveSession } from "@/lib/supabaseLazy";
+import { PING_EVERY_MS } from "@/lib/sessionDurations";
 
-const PING_EVERY_MS = 2 * 60 * 1000;
 const MIN_GAP_MS = 25 * 1000;
+let last = 0;
 
 async function sendPing() {
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: { session } } = await (await loadSupabase()).auth.getSession();
   if (!session) return;
   const user_agent = navigator.userAgent;
   const device_type = /Mobi|Android|iPhone|iPad/i.test(user_agent) ? "mobile" : "desktop";
@@ -19,15 +21,16 @@ async function sendPing() {
 }
 
 /**
- * Présence et position de l'utilisateur connecté (admin, parent, élève) : un signal à l'arrivée, au retour sur l'onglet
- * (il a pu se déplacer) et toutes les 2 min tant que l'onglet est visible.
+ * Présence et position de l'utilisateur connecté : un signal à l'arrivée sur une page, au retour sur l'onglet (il a pu
+ * se déplacer) et toutes les 2 min tant que l'onglet est visible. Monté une seule fois, sur TOUT le site : c'est aussi
+ * lui qui garde la session en vie côté serveur (voir lib/sessionExpiry.ts).
  */
-export function usePresencePing(enabled = true) {
+export function usePresencePing() {
+  const pathname = usePathname();
   useEffect(() => {
-    if (!enabled) return;
-    let last = 0;
     const ping = () => {
-      if (document.visibilityState !== "visible" || Date.now() - last < MIN_GAP_MS) return;
+      // Pas pendant une connexion en cours (/auth) : le compte n'est pas encore validé.
+      if (pathname.startsWith("/auth/") || !mayHaveSession() || document.visibilityState !== "visible" || Date.now() - last < MIN_GAP_MS) return;
       last = Date.now();
       sendPing().catch(() => {});
     };
@@ -41,5 +44,5 @@ export function usePresencePing(enabled = true) {
       document.removeEventListener("visibilitychange", ping);
       window.removeEventListener("focus", ping);
     };
-  }, [enabled]);
+  }, [pathname]);
 }

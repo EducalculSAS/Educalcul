@@ -100,9 +100,10 @@ export async function POST(request: Request) {
     // session_id stocké reste quasi toujours frais pour la révocation.
     let deviceId = getDeviceIdFromRequest(request);
     const isNewDeviceCookie = !deviceId;
-    if (!deviceId) deviceId = crypto.randomUUID();
-
     const sessionId = decodeSessionIdFromAuthHeader(request);
+    // Sans cookie, l'id de session : deux signaux simultanés d'un même navigateur donnent ainsi une seule ligne.
+    if (!deviceId) deviceId = sessionId ?? crypto.randomUUID();
+
     await supabaseAdmin.from("user_devices").upsert(
       {
         auth_id: authUser.id,

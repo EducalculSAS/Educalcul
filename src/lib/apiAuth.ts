@@ -1,6 +1,8 @@
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { hashTwoFactorValue } from "@/lib/twoFactor";
 import { getTwoFactorCookieFromRequest } from "@/lib/twoFactorCookie";
+import { expireIfIdle } from "@/lib/sessionExpiry";
+import { decodeSessionIdFromAuthHeader } from "@/lib/deviceIdentity";
 import { verifySupabaseJwt } from "@/lib/supabaseJwt";
 import { getClientIp as getClientIpOrNull } from "@/lib/ipGeo";
 
@@ -48,7 +50,7 @@ async function authenticate(req: Request): Promise<AuthenticatedUser | null> {
 
   // Session 2FA lue en même temps que le compte (son propriétaire est comparé plus bas) : un aller-retour de moins par appel.
   const twoFAToken = getTwoFactorCookieFromRequest(req);
-  const [{ data: row }, { data: session }] = await Promise.all([
+  const [{ data: row }, { data: session }, expired] = await Promise.all([
     supabaseAdmin
       .from("users")
       .select("id, role, parent_id, status, ban_reason, two_factor_enabled, has_passkey, admin_level, admin_allowed_ips")
@@ -57,9 +59,10 @@ async function authenticate(req: Request): Promise<AuthenticatedUser | null> {
     twoFAToken
       ? supabaseAdmin.from("two_factor_sessions").select("user_id, expires_at").eq("token_hash", hashTwoFactorValue(twoFAToken)).maybeSingle()
       : { data: null },
+    expireIfIdle(identity.authId, decodeSessionIdFromAuthHeader(req), twoFAToken),
   ]);
 
-  if (!row) return null;
+  if (!row || expired) return null;
 
   // Un compte banni garde un JWT Supabase valide jusqu'à expiration : le
   // blocage ne peut pas reposer uniquement sur un redirect côté client

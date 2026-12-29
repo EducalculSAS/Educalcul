@@ -1,34 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { updateSession } from "@/lib/supabase/middleware";
-import { ipMatchesCidr } from "@/lib/adminIpAllowlist";
-import { getClientIp } from "@/lib/ipGeo";
+import { getAuthUserId, getRole, isIpAllowed, twoFactorUserId } from "@/lib/proxyChecks";
+import { decodeSessionIdFromAuthHeader } from "@/lib/deviceIdentity";
+import { expireIfIdle } from "@/lib/sessionExpiry";
+import { dashboardFor, idleSignOut, redirectWithSession } from "@/lib/proxySession";
+import { getDashboardPath } from "@/lib/authRedirect";
 import { verifySupabaseJwt } from "@/lib/supabaseJwt";
 import { getDisabledFeatures } from "@/lib/featureFlags";
 import { isStrictCspPath, makeNonce, standardCsp, strictCsp } from "@/lib/csp";
 import { FEATURE_BY_KEY, MAINTENANCE_KEY, blockingFeature, exemptFromMaintenance } from "@/lib/featureCatalog";
 
-function dashboardPathForRole(role: string): string {
-  if (role === "parent") return "/parent/dashboard";
-  if (role === "child") return "/child/dashboard";
-  if (role === "admin") return "/admin/dashboard";
-  return "/dashboard";
-}
-
-// Middleware tourne en runtime Edge : pas d'accès au module Node "crypto",
-// on utilise donc SubtleCrypto (identique en résultat à
-// src/lib/twoFactor.ts#hashTwoFactorValue qui utilise createHash côté Node).
-async function sha256Hex(value: string): Promise<string> {
-  const data = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
-// ✓ SECURITY: Note - SERVICE_KEY is only used here for role checking
-// Consider creating a restricted role in Supabase with only SELECT on users.role
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE!;
 
 // Plus aucune route /api/admin/* n'est lisible par un simple utilisateur
 // connecté. Les lectures de /api/admin/{courses,exercises,quizzes} l'étaient :
@@ -54,87 +38,12 @@ function isPublic(pathname: string, method: string) {
   return false;
 }
 
-async function getAuthUserId(token: string): Promise<string | null> {
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      headers: { apikey: ANON_KEY, Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) return null;
-    const user = await res.json();
-    return user?.id || null;
-  } catch {
-    return null;
-  }
-}
-
-// ✓ SECURITY IMPROVEMENT: Reduced scope - only fetch role, no other sensitive data
 // Un admin « support » (accès restreint) ne voit que ces pages et ces API.
 // Le menu les masquait déjà, mais une URL tapée à la main passait : la
 // restriction est donc appliquée ici, au même endroit que le reste de la garde.
 const SUPPORT_PAGES = ["/admin/dashboard", "/admin/support", "/admin/forum", "/admin/profile"];
 const SUPPORT_APIS = ["/api/admin/stats", "/api/admin/support", "/api/admin/profile", "/api/admin/notifications"];
 const within = (pathname: string, prefixes: string[]) => prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-
-async function getRole(authId: string): Promise<{ role: string; id: number; adminLevel: string | null } | null> {
-  try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/users?auth_id=eq.${encodeURIComponent(authId)}&select=id,role,status,ban_reason,admin_level`,
-      { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } }
-    );
-    if (!res.ok) return null;
-    const rows = await res.json();
-    const row = rows?.[0];
-    if (!row) return null;
-    // Même garde qu'apiAuth.ts : un JWT valide ne suffit pas si le compte a
-    // été banni depuis son émission.
-    if (row.status === "inactive" || row.ban_reason) return null;
-    return row.role ? { role: row.role, id: row.id, adminLevel: row.admin_level ?? null } : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Compte à qui appartient la session 2FA valide de ce navigateur (à comparer au compte connecté), ou null. */
-async function twoFactorUserId(req: NextRequest): Promise<number | null> {
-  // Cookie httpOnly (voir src/lib/twoFactorCookie.ts) — nom en dur ici plutôt
-  // qu'importé pour ne pas tirer next/headers dans ce fichier Edge Middleware.
-  const token = req.cookies.get("edu_2fa")?.value;
-  if (!token) return null;
-  try {
-    const tokenHash = await sha256Hex(token);
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/two_factor_sessions?token_hash=eq.${tokenHash}&select=user_id,expires_at`,
-      { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } }
-    );
-    if (!res.ok) return null;
-    const rows = await res.json();
-    const row = rows?.[0];
-    return row && new Date(row.expires_at) > new Date() ? row.user_id : null;
-  } catch {
-    return null;
-  }
-}
-
-// Liste blanche IP admin — désactivée tant que la table est vide (pas de
-// risque de se bloquer soi-même). Requête REST directe comme le reste de ce
-// fichier (runtime Edge, pas le client supabaseAdmin habituel).
-async function isIpAllowed(req: NextRequest): Promise<boolean> {
-  try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/admin_ip_allowlist?select=cidr`,
-      { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } }
-    );
-    if (!res.ok) return true; // panne de lecture → ne bloque pas tous les admins
-    const rows: { cidr: string }[] = await res.json();
-    if (!rows || rows.length === 0) return true; // liste vide = désactivée
-
-    const ip = getClientIp(req);
-    if (!ip) return false;
-    return rows.some((row) => ipMatchesCidr(ip, row.cidr));
-  } catch {
-    return true;
-  }
-}
 
 /** L'appelant est-il un admin ? (jeton en en-tête pour les API, cookie de
  * session pour les pages). Appelé seulement quand une fonctionnalité est
@@ -231,10 +140,11 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     // session confirmée par le serveur Auth, compte, 2FA et liste d'IP. Toutes doivent passer.
     const claims = await verifySupabaseJwt(req);
     if (!claims) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const [authId, user, twoFactorId, ipOk] = await Promise.all([
+    const [authId, user, twoFactorId, ipOk, expired] = await Promise.all([
       getAuthUserId(token), getRole(claims.authId), twoFactorUserId(req), isIpAllowed(req),
+      expireIfIdle(claims.authId, decodeSessionIdFromAuthHeader(req), req.cookies.get("edu_2fa")?.value),
     ]);
-    if (authId !== claims.authId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (authId !== claims.authId || expired) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     // getRole() renvoie null aussi bien pour "profil introuvable" que pour
     // "compte banni" : dans les deux cas l'accès doit être refusé, y compris
@@ -271,31 +181,6 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     return NextResponse.next();
   }
 
-  // Page d'accueil : un utilisateur déjà connecté (cookie de session valide)
-  // qui la rouvre (nouvel onglet, navigateur relancé) est envoyé directement
-  // sur son tableau de bord plutôt que sur la vitrine publique — sinon rien
-  // ne distingue visuellement un compte connecté d'un visiteur anonyme sur
-  // cette page, ce qui donne l'impression trompeuse d'avoir été déconnecté.
-  if (pathname === "/" && req.method === "GET") {
-    const supabase = createServerClient(SUPABASE_URL, ANON_KEY, {
-      cookies: {
-        getAll: () => req.cookies.getAll(),
-        setAll: () => {},
-      },
-    });
-    const { data: claimsData } = await supabase.auth.getClaims();
-    const userId = claimsData?.claims?.sub;
-    if (userId) {
-      const roleInfo = await getRole(userId);
-      // Les admins ne sont jamais auto-redirigés : l'accès à /admin/dashboard
-      // passe toujours par une navigation explicite (+ re-vérification 2FA),
-      // pas par un simple cookie de session retrouvé sur la page d'accueil.
-      if (roleInfo && roleInfo.role !== "admin") {
-        return NextResponse.redirect(new URL(dashboardPathForRole(roleInfo.role), req.url));
-      }
-    }
-  }
-
   // Pages : rafraîchit le cookie de session pour que createSupabaseServerClient()
   // voie une identité à jour dans les Server Components. Le chemin est aussi
   // exposé en header (illisible autrement dans un layout serveur) — utilisé
@@ -314,7 +199,13 @@ async function handle(req: NextRequest): Promise<NextResponse> {
 
   const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
   const session = await updateSession(req, { strict: isAdminPage });
-  return isAdminPage ? guardAdminPage(req, session) : session.response();
+  const signedOut = await idleSignOut(req, session);
+  if (signedOut) return signedOut;
+  if (isAdminPage) return guardAdminPage(req, session);
+
+  // Accueil et connexion avec une session valide : droit au tableau de bord (nouvel onglet, navigateur relancé).
+  const home = method === "GET" && (pathname === "/" || pathname === "/auth/connexion") ? await dashboardFor(req, session.authId) : null;
+  return home ? redirectWithSession(req, session, home) : session.response();
 }
 
 /**
@@ -353,13 +244,7 @@ export async function proxy(req: NextRequest) {
  * passe d'abord par le code e-mail), liste d'IP.
  */
 async function guardAdminPage(req: NextRequest, session: Awaited<ReturnType<typeof updateSession>>): Promise<NextResponse> {
-  // La redirection doit emporter les cookies de session éventuellement
-  // rafraîchis par updateSession, sinon la page suivante verrait un jeton périmé.
-  const redirectTo = (path: string) => {
-    const res = NextResponse.redirect(new URL(path, req.url));
-    session.response().cookies.getAll().forEach((c) => res.cookies.set(c));
-    return res;
-  };
+  const redirectTo = (path: string) => redirectWithSession(req, session, path);
 
   if (!session.authId) return redirectTo("/auth/connexion");
   // Toutes les vérifications partent ensemble ; toutes doivent passer.
@@ -367,7 +252,7 @@ async function guardAdminPage(req: NextRequest, session: Awaited<ReturnType<type
     session.confirmed, getRole(session.authId), twoFactorUserId(req), isIpAllowed(req),
   ]);
   if (!confirmed || !user) return redirectTo("/auth/connexion");
-  if (user.role !== "admin") return redirectTo(dashboardPathForRole(user.role));
+  if (user.role !== "admin") return redirectTo(getDashboardPath(user.role));
 
   if (!ipOk) return new NextResponse("Accès admin refusé depuis cette adresse IP.", { status: 403 });
   if (twoFactorId !== user.id) {

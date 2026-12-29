@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { auditLog, AuditAction } from "@/lib/auditLog";
+import { decodeSessionIdFromAuthHeader } from "@/lib/deviceIdentity";
 import { IMPERSONATION_COOKIE_NAME, IMPERSONATION_MARKER } from "@/lib/impersonationCookie";
 
 /** Termine l'impersonation : le cookie httpOnly `edu_impersonation` (posé au
@@ -54,6 +55,10 @@ export async function POST(req: Request) {
     if (!tokenRes.ok || !refreshedSession?.access_token || !refreshedSession?.refresh_token) {
       return Response.json({ error: "Impossible de restaurer la session admin" }, { status: 500 });
     }
+
+    // La session admin n'a pas donné signe de vie pendant l'impersonation : sans cela elle serait jugée inactive.
+    const sessionId = decodeSessionIdFromAuthHeader(new Request(req.url, { headers: { authorization: `Bearer ${refreshedSession.access_token}` } }));
+    if (sessionId) await supabaseAdmin.from("user_devices").update({ last_active_at: new Date().toISOString() }).eq("session_id", sessionId);
 
     // Le journal d'audit s'écrit après l'envoi de la réponse (after) : il ne retarde plus le retour à la session admin.
     after(() => auditLog(
