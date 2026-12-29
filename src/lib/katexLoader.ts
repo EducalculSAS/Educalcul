@@ -65,6 +65,16 @@ function safeRenderMath(source: string, displayMode: boolean): string {
   }
 }
 
+// Sautés tels quels : code, SVG, balises et attributs, formules mises de côté, entités, adresses. Sinon : un nombre
+// qui n'est pas collé à une lettre (« 5e », « 3ème », « CO2 » restent intacts).
+const SKIP_OR_NUMBER =
+  /<(code|pre|svg|textarea|style|script|option|math)\b[\s\S]*?<\/\1>|<\/?[a-zA-Z!](?:"[^"]*"|'[^']*'|[^'">])*>|@@EDUCALCUL_KATEX_\d+@@|&#?\w+;|(?:https?:\/\/|www\.)[^\s<]+|(?<![\p{L}\d_])\d+(?:[.,\u00a0\u202f ]\d+)*(?![\p{L}\d_])/gu;
+
+/** Donne aux chiffres d'un contenu la police de KaTeX, sans appeler KaTeX (classe `.ef-num` de globals.css). */
+export function styleNumbers(html: string): string {
+  return html.replace(SKIP_OR_NUMBER, (match) => (/^\d/.test(match) ? `<span class="ef-num">${match}</span>` : match));
+}
+
 /**
  * Rend les délimiteurs produits par le compilateur déterministe. Les
  * placeholders empêchent les expressions régulières suivantes de retraverser
@@ -105,7 +115,7 @@ export function renderLatexInHTML(html: string): string {
 
   // Un délimiteur isolé ne doit jamais être visible, même après une édition
   // manuelle. On ne tente pas de le réparer : on le supprime simplement.
-  result = result.replace(/\$\$?|\\\[|\\\]|\\\(|\\\)/g, "");
+  result = styleNumbers(result.replace(/\$\$?|\\\[|\\\]|\\\(|\\\)/g, ""));
 
   rendered.forEach((value, index) => {
     result = result.split(`@@EDUCALCUL_KATEX_${index}@@`).join(value);
@@ -121,16 +131,19 @@ export function renderLatexInHTML(html: string): string {
  * casserait celles qui contiennent « < » ou « > » (ex. $a<0$).
  * Afficher le résultat dans un conteneur `white-space: pre-wrap`.
  */
-export function renderUserText(text: string): string {
+export function renderUserText(text: string, onText: (html: string) => string = (html) => html): string {
   return String(text || "")
     .split(/(\$\$[\s\S]*?\$\$|\$[^$\r\n]+?\$)/g)
     .map((part) =>
       /^\$/.test(part)
         ? renderLatexInHTML(part)
-        : escapeHtmlText(part).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>"),
+        : onText(escapeHtmlText(part).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")),
     )
     .join("");
 }
+
+/** Comme `renderUserText`, pour un texte du site (titre, question) : les chiffres y sont stylés, pas ceux des élèves. */
+export const renderContentText = (text: string): string => renderUserText(text, styleNumbers);
 
 let autoRenderPromise: Promise<void> | null = null;
 

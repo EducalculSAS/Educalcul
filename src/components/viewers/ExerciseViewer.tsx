@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import { plainMath } from "@/lib/plainMath";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
@@ -464,7 +465,7 @@ export default function ExerciseViewer({
                 <div key={block.id} className="rounded-2xl border border-dashed border-[var(--greek-gold)] bg-[var(--greek-cream)]/30 px-5 py-4 flex items-center gap-3 text-sm text-gray-500">
                   <Lock className="w-4 h-4 text-[var(--greek-gold)] shrink-0" />
                   <span>
-                    <span className="font-semibold text-[var(--greek-blue)]">{block.title || "Question suivante"}</span> : réponds d&apos;abord à la question précédente.
+                    <span className="font-semibold text-[var(--greek-blue)]"><MathText text={block.title || "Question suivante"} /></span> : réponds d&apos;abord à la question précédente.
                   </span>
                 </div>
               );
@@ -484,7 +485,7 @@ export default function ExerciseViewer({
               >
                 <div className="flex justify-between items-start mb-4">
                   <h4 className="font-bold text-lg text-[var(--greek-blue)] font-[family-name:var(--font-display)]">
-                    {block.title}
+                    <MathText text={block.title} />
                   </h4>
                   <div className="flex items-center gap-2 shrink-0">
                     {block.type !== "image" && (block.content || block.title) && (
@@ -507,7 +508,7 @@ export default function ExerciseViewer({
                     ) : block.mediaType === "audio" ? (
                       <audio src={block.content} controls className="w-full max-w-md" />
                     ) : (
-                      <img src={block.content} alt={block.title || ""} className="max-h-96 object-contain rounded-lg border bg-gray-50" />
+                      <img src={block.content} alt={plainMath(block.title)} className="max-h-96 object-contain rounded-lg border bg-gray-50" />
                     )}
                   </div>
                 )}

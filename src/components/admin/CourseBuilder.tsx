@@ -1,6 +1,7 @@
 ﻿"use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import { plainMath } from "@/lib/plainMath";
 import { useState, useEffect } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
@@ -420,7 +421,7 @@ export default function CourseBuilder({ initialContent, onChange }: CourseBuilde
                                   >
                                     {chapters.map((c, i) => (
                                       <option key={c.id} value={c.id}>
-                                        {`Ch. ${i + 1}${c.title ? ` : ${c.title}` : ""}`}
+                                        {plainMath(`Ch. ${i + 1}${c.title ? ` : ${c.title}` : ""}`)}
                                       </option>
                                     ))}
                                   </select>

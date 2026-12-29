@@ -1,3 +1,4 @@
+import { plainMath } from "@/lib/plainMath";
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -241,7 +242,7 @@ Réponds UNIQUEMENT par un JSON valide :
         start_time: start,
         end_time: end,
         duration_min: duration,
-        title: String(s.title || `Révision : ${candidates.get(courseId)}`).slice(0, 120),
+        title: plainMath(String(s.title || `Révision : ${candidates.get(courseId)}`)).slice(0, 120),
         description: String(s.description || "").slice(0, 1000),
         reason: String(s.reason || "").slice(0, 300),
         course_id: courseId,

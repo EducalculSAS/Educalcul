@@ -1,5 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import { plainMath } from "@/lib/plainMath";
+import MathText from "@/components/MathText";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import Emblem3D from "@/components/Emblem3D";
 import PageLoader from "@/components/PageLoader";
@@ -68,7 +70,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
               {exercise.thumbnail_url ? (
                 <img
                   src={exercise.thumbnail_url}
-                  alt={exercise.title}
+                  alt={plainMath(exercise.title)}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
@@ -89,7 +91,7 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
               <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
                 <span className="flex items-center gap-1">
                   <BookOpen size={12} />
-                  {exercise.courses?.title || "Sans cours"}
+                  <MathText text={exercise.courses?.title || "Sans cours"} />
                 </span>
                 {getDifficultyBadge(exercise.difficulty_level)}
                 {exercise.category === "examen" && (
@@ -99,9 +101,9 @@ export default function ExerciseGrid(props: ExerciseGridProps) {
   
               <h3
                 className="font-semibold text-gray-900 mb-1 line-clamp-1"
-                title={exercise.title}
+                title={plainMath(exercise.title)}
               >
-                {exercise.title}
+                <MathText text={exercise.title} />
               </h3>
               <p className="text-sm text-gray-500 line-clamp-2 mb-4 h-10">
                 {exercise.question || "Aucune description"}

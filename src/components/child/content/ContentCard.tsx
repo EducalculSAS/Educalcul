@@ -1,4 +1,5 @@
 import CheckMark from "@/components/ui/CheckMark";
+import { plainMath } from "@/lib/plainMath";
 import Image from "next/image";
 import { Play, Lock, XCircle } from "lucide-react";
 import MathText from "@/components/MathText";
@@ -40,7 +41,7 @@ export default function ContentCard({
     >
       <div className={`relative overflow-hidden flex items-center justify-center ${thumbnailSrc ? `h-40 ${thumbnailBgClass}` : "h-14"}`}>
         {thumbnailSrc ? (
-          <Image src={thumbnailSrc} alt={title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-110 transition-transform duration-500" />
+          <Image src={thumbnailSrc} alt={plainMath(title)} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-110 transition-transform duration-500" />
         ) : null}
         {isDone && progress && (
           <div className={`absolute top-4 left-4 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${isPassed ? "bg-green-500 text-white" : "bg-red-500 text-white"}`}>
@@ -58,7 +59,7 @@ export default function ContentCard({
 
       <div className={`px-6 pb-6 flex flex-col flex-grow ${thumbnailSrc ? "pt-6" : "pt-1"}`}>
         {courseTitle && (
-          <p className="mb-2 text-xs font-bold text-[var(--greek-gold)] line-clamp-1">{courseTitle}</p>
+          <p className="mb-2 text-xs font-bold text-[var(--greek-gold)] line-clamp-1"><MathText text={courseTitle} /></p>
         )}
         <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2 line-clamp-2"><MathText text={title} /></h3>
         <p className="text-gray-600 text-sm mb-6 line-clamp-3 flex-grow">

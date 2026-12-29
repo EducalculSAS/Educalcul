@@ -1,4 +1,5 @@
 import Emblem3D from "@/components/Emblem3D";
+import MathText from "@/components/MathText";
 import { DIFFICULTY_LABELS, normalizeDifficulty } from "@/lib/difficultyLevels";
 import { redirect } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -196,7 +197,7 @@ export default async function ChildDashboard() {
                 <li key={step.courseId} className="flex items-center gap-3 sm:gap-4 rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 p-3 sm:p-4">
                   <span className="w-9 h-9 rounded-full bg-[var(--greek-blue)] text-white font-bold flex items-center justify-center shrink-0">{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-gray-800 text-sm line-clamp-2">{step.title}</p>
+                    <p className="font-bold text-gray-800 text-sm line-clamp-2"><MathText text={step.title} /></p>
                     <p className="text-xs text-gray-500">{step.reason}</p>
                   </div>
                   <GlassButton href={`/child/cours/${step.courseId}`} variant="navy" size="sm" className="whitespace-nowrap">
@@ -222,7 +223,7 @@ export default async function ChildDashboard() {
                   <span className="shrink-0"><Emblem3D kind="book" size={52} float={false} /></span>
                   <div>
                     <p className="text-xs text-gray-500 font-semibold mb-0.5">Cours</p>
-                    <h4 className="font-bold text-gray-800 text-sm line-clamp-2">{nextCourse.title}</h4>
+                    <h4 className="font-bold text-gray-800 text-sm line-clamp-2"><MathText text={nextCourse.title} /></h4>
                     {nextCourse.subject && nextCourse.subject !== "Mathématiques" && <p className="text-xs text-gray-500">{nextCourse.subject}</p>}
                   </div>
                 </div>
@@ -244,7 +245,7 @@ export default async function ChildDashboard() {
                   <span className="shrink-0"><Emblem3D kind="pencil" size={52} float={false} /></span>
                   <div>
                     <p className="text-xs text-gray-500 font-semibold mb-0.5">Exercice</p>
-                    <h4 className="font-bold text-gray-800 text-sm line-clamp-2">{nextExercise.title}</h4>
+                    <h4 className="font-bold text-gray-800 text-sm line-clamp-2"><MathText text={nextExercise.title} /></h4>
                     <p className="text-xs text-gray-500">{DIFFICULTY_LABELS[normalizeDifficulty(nextExercise.difficulty_level)]}</p>
                   </div>
                 </div>

@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import { plainMath } from "@/lib/plainMath";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
@@ -539,7 +540,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
             {/* Thumbnail header — same as preview */}
             <div className="relative h-64 md:h-80 bg-gray-100">
               {course.thumbnail_url ? (
-                <img src={course.thumbnail_url} alt={course.title} className="w-full h-full object-cover" />
+                <img src={course.thumbnail_url} alt={plainMath(course.title)} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-[var(--greek-blue)]/10">
                   <Image src="/logo.png" alt="Educalcul" width={96} height={96} className="w-24 h-24 object-contain opacity-20" />
@@ -623,7 +624,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
       >
         <div className="p-5 border-b border-[var(--greek-gold)] bg-[var(--greek-cream)] flex justify-between items-center shadow-sm z-10">
           <div className="min-w-0 flex-1 pr-2">
-             <h3 className="font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)] leading-snug line-clamp-2" title={course.title}>
+             <h3 className="font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)] leading-snug line-clamp-2" title={plainMath(course.title)}>
                <MathText text={course.title} />
              </h3>
              <p className="text-xs text-[var(--greek-bronze)] mt-1">
@@ -767,7 +768,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                          <iframe 
                            className="w-full h-full"
                            src={`https://www.youtube.com/embed/${getYouTubeId(currentLesson.content)}`}
-                           title={currentLesson.title}
+                           title={plainMath(currentLesson.title)}
                            frameBorder="0"
                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                            allowFullScreen
@@ -800,7 +801,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                    ) : currentLesson.type === 'pdf' ? (
                      currentLesson.content ? (
                        <div className="w-full rounded-2xl overflow-hidden shadow-xl border border-[rgba(197,161,72,0.25)]" style={{ height: "80vh" }}>
-                         <iframe src={currentLesson.content} title={currentLesson.title} className="w-full h-full" />
+                         <iframe src={currentLesson.content} title={plainMath(currentLesson.title)} className="w-full h-full" />
                        </div>
                      ) : (
                        <div className="text-center text-gray-400 py-12">
@@ -816,7 +817,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                      )
                    ) : currentLesson.type === 'image' ? (
                      currentLesson.image_url ? (
-                       <img src={currentLesson.image_url} alt={currentLesson.title} className="max-w-full rounded-xl border border-[rgba(197,161,72,0.25)]" />
+                       <img src={currentLesson.image_url} alt={plainMath(currentLesson.title)} className="max-w-full rounded-xl border border-[rgba(197,161,72,0.25)]" />
                      ) : (
                        <p className="text-gray-400 italic">Image non disponible.</p>
                      )

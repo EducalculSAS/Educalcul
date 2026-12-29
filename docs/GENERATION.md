@@ -16,3 +16,6 @@
 
 ## Outils (`docs/generation/`, à copier dans le dossier temporaire)
 `guide1.md` / `guide2.md` (format et écriture, 1ère / 2nde), `l2.py` (raccourcis du script de chapitre), `outil.ts.txt` (contrôle et SQL ; à renommer `outil.ts`), `pret1.py` (contrôle et génère), `maj.py` (transforme les ajouts en mises à jour). Les chemins écrits dedans sont à adapter. Aucun contenu ni réponse dans le dépôt (public).
+
+## Écriture des formules
+Formules des titres et descriptions entre `$…$` ; les chiffres sont stylés à l'affichage (rien à écrire autour).

@@ -1,4 +1,5 @@
 import CheckMark from "@/components/ui/CheckMark";
+import MathText from "@/components/MathText";
 import { redirect } from "next/navigation";
 import { one } from "@/lib/relations";
 import { ArrowLeft, XCircle, Clock, Eye } from "lucide-react";
@@ -58,7 +59,7 @@ export default async function ExerciseHistoryPage() {
                   )}
                   <div className="min-w-0">
                     <div className="font-bold text-[var(--text-dark)] truncate">
-                      {one(a.exercises)?.title || "Exercice"}
+                      <MathText text={one(a.exercises)?.title || "Exercice"} />
                     </div>
                     <div className="text-sm text-[var(--text-muted)] flex items-center gap-2">
                       <Clock className="w-3.5 h-3.5" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { plainMath } from "@/lib/plainMath";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { getCatalogLevelLabel } from "@/lib/constants";
@@ -29,7 +30,7 @@ export default function CourseSelect({ value, onChange, courses, noneLabel = "Au
 
   const options = useMemo(() => {
     const q = norm(query.trim());
-    const label = (c: CourseOption) => (c.level ? `${c.title} · ${getCatalogLevelLabel(c.level)}` : c.title);
+    const label = (c: CourseOption) => plainMath(c.level ? `${c.title} · ${getCatalogLevelLabel(c.level)}` : c.title);
     const all = [...courses]
       .map((c) => ({ id: String(c.id), label: label(c) }))
       .sort((a, b) => a.label.localeCompare(b.label, "fr"));

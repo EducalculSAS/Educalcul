@@ -1,5 +1,6 @@
 "use client";
 
+import MathText from "@/components/MathText";
 import GlassMenu from "@/components/ui/GlassMenu";
 import GlassRadio from "@/components/ui/GlassRadio";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
@@ -650,7 +651,7 @@ export default function AdminUserDetailClient({
                         {exercise_attempts.map((a) => (
                           <div key={a.id} className="flex items-center justify-between gap-2 p-2.5 bg-gray-50 rounded-xl border border-[rgba(197,161,72,0.25)] text-sm">
                             <div className="min-w-0">
-                              <p className="font-semibold text-gray-700 truncate">{a.exercises?.title || "Exercice supprimé"}</p>
+                              <p className="font-semibold text-gray-700 truncate"><MathText text={a.exercises?.title || "Exercice supprimé"} /></p>
                               <p className="text-xs text-gray-400">{dateTimeFr(a.completed_at || a.attempted_at)}</p>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
@@ -679,7 +680,7 @@ export default function AdminUserDetailClient({
                         {quiz_attempts.map((a) => (
                           <div key={a.id} className="flex items-center justify-between gap-2 p-2.5 bg-gray-50 rounded-xl border border-[rgba(197,161,72,0.25)] text-sm">
                             <div className="min-w-0">
-                              <p className="font-semibold text-gray-700 truncate">{a.quizzes?.title || "Quiz supprimé"}</p>
+                              <p className="font-semibold text-gray-700 truncate"><MathText text={a.quizzes?.title || "Quiz supprimé"} /></p>
                               <p className="text-xs text-gray-400">{new Date(a.completed_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" })}</p>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
@@ -708,7 +709,7 @@ export default function AdminUserDetailClient({
                         {course_progress.map((c) => (
                           <div key={c.id} className="flex items-center justify-between gap-2 p-2.5 bg-gray-50 rounded-xl border border-[rgba(197,161,72,0.25)] text-sm">
                             <div className="min-w-0">
-                              <p className="font-semibold text-gray-700 truncate">{c.courses?.title || "Cours supprimé"}</p>
+                              <p className="font-semibold text-gray-700 truncate"><MathText text={c.courses?.title || "Cours supprimé"} /></p>
                               <p className="text-xs text-gray-400">Chapitre {c.chapter_index + 1} · {c.completed_at ? new Date(c.completed_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "en cours"}</p>
                             </div>
                             <span className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${c.status === "completed" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}>

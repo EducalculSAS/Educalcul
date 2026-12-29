@@ -1,5 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import { plainMath } from "@/lib/plainMath";
+import MathText from "@/components/MathText";
 import GlassButton from "@/components/ui/GlassButton";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
@@ -91,7 +93,7 @@ export default function CourseGrid(props: CourseGridProps) {
             {course.thumbnail_url ? (
               <img
                 src={course.thumbnail_url}
-                alt={course.title}
+                alt={plainMath(course.title)}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -117,12 +119,12 @@ export default function CourseGrid(props: CourseGridProps) {
             </div>
             <h3
               className="font-bold text-lg text-[var(--greek-blue)] mb-2 line-clamp-1"
-              title={course.title}
+              title={plainMath(course.title)}
             >
-              {course.title}
+              <MathText text={course.title} />
             </h3>
             <p className="text-gray-500 text-sm line-clamp-2 mb-4 flex-1">
-              {course.description || "Aucune description"}
+              <MathText text={course.description || "Aucune description"} />
             </p>
   
             <div className="flex items-center justify-between pt-4 border-t border-[rgba(197,161,72,0.25)] mt-auto">

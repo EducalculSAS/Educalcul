@@ -1,5 +1,6 @@
 "use client";
 
+import MathText from "@/components/MathText";
 import { getLevelLabel } from "@/lib/constants";
 import Emblem3D, { type EmblemKind } from "@/components/Emblem3D";
 import type { fetchAdminStats } from "@/lib/adminStats";
@@ -155,7 +156,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
               <div key={c.id} className="flex items-center gap-3 px-6 py-3 hover:bg-gray-50 transition-colors">
                 <Emblem3D kind="book" size={34} float={false} className="shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-800 truncate">{c.title}</p>
+                  <p className="text-sm font-semibold text-gray-800 truncate"><MathText text={c.title} /></p>
                   <p className="text-xs text-gray-400">{c.subject} · {c.level ? getLevelLabel(c.level) : "niveau non précisé"}</p>
                 </div>
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_COLOR[c.status] ?? "bg-gray-100 text-gray-500"}`}>
@@ -185,7 +186,7 @@ export default function AdminDashboardClient({ initialData }: { initialData: Adm
               <div key={p.id} className="flex items-center gap-3 px-6 py-3 hover:bg-gray-50 transition-colors">
                 <Emblem3D kind="chat" size={34} float={false} className="shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-800 truncate">{p.title}</p>
+                  <p className="text-sm font-semibold text-gray-800 truncate"><MathText text={p.title} /></p>
                   <p className="text-xs text-gray-400">
                     {p.author?.first_name ?? "?"} {p.author?.last_name ?? ""} ·{" "}
                     {formatParisDayMonth(p.created_at)}

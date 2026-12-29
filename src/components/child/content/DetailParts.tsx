@@ -93,7 +93,7 @@ export function ContentHero({ emblem, image, badge, title }: { emblem: EmblemKin
       )}
       <div className={`relative p-6 md:p-8 ${image ? "pt-24" : "pt-3 md:pt-3"}`}>
         <div className="inline-block px-3 py-1 bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold rounded-full mb-3 shadow-md">
-          {badge}
+          <MathText text={badge} />
         </div>
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] text-shadow-sm text-balance">
           <MathText text={title.replace(/ ([:?!;])/g, "\u00a0$1")} />

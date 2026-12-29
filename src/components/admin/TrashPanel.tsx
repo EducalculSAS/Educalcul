@@ -1,5 +1,7 @@
 "use client";
 
+import { plainMath } from "@/lib/plainMath";
+import MathText from "@/components/MathText";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RotateCcw, Search, Trash2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -74,7 +76,7 @@ export default function TrashPanel({ area, onClose, onRestored, onCountChange }:
       if (!res.ok) throw new Error(body.error || "Restauration impossible");
       const reset = body.restored?.links_reset ?? [];
       setMessage(
-        `« ${item.title ?? "Sans titre"} » est restauré.` +
+        `« ${plainMath(item.title ?? "Sans titre")} » est restauré.` +
           (reset.length ? " Son dossier ou son cours n'existe plus : il est remis à la racine." : ""),
       );
       setItems((list) => (list ?? []).filter((x) => x.id !== item.id));
@@ -89,7 +91,7 @@ export default function TrashPanel({ area, onClose, onRestored, onCountChange }:
 
   const purgeOne = async (item: TrashItem) => {
     const ok = await confirm(
-      `« ${item.title ?? "Sans titre"} » sera supprimé pour toujours. Il ne sera plus possible de le récupérer.`,
+      `« ${plainMath(item.title ?? "Sans titre")} » sera supprimé pour toujours. Il ne sera plus possible de le récupérer.`,
       { title: "Supprimer définitivement ?", confirmLabel: "Supprimer définitivement", danger: true },
     );
     if (!ok) return;
@@ -219,8 +221,8 @@ export default function TrashPanel({ area, onClose, onRestored, onCountChange }:
                     className="bg-white rounded-xl border border-[rgba(197,161,72,0.25)] p-3 flex flex-col sm:flex-row sm:items-center gap-3"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-[var(--greek-blue)] truncate" title={item.title ?? ""}>
-                        {item.title || "Sans titre"}
+                      <p className="font-semibold text-[var(--greek-blue)] truncate" title={plainMath(item.title)}>
+                        <MathText text={item.title || "Sans titre"} />
                       </p>
                       <p className="text-xs text-gray-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className={`rounded-full px-2 py-0.5 font-bold ${folder ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"}`}>
@@ -245,7 +247,7 @@ export default function TrashPanel({ area, onClose, onRestored, onCountChange }:
                         loading={busy === item.id}
                         disabled={busy !== null}
                         onClick={() => void purgeOne(item)}
-                        aria-label={`Supprimer définitivement « ${item.title ?? "Sans titre"} »`}
+                        aria-label={`Supprimer définitivement « ${plainMath(item.title ?? "Sans titre")} »`}
                       />
                     </div>
                   </li>

@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { plainMath } from "@/lib/plainMath";
 import { SCHOOL_CYCLES } from "@/lib/constants";
 
 /** Barre de recherche + filtres d'une page admin de contenu. Ordre des listes :
@@ -58,7 +59,7 @@ export default function ContentFiltersBar({
           {course && (
             <select value={course.value} onChange={(e) => course.onChange(e.target.value)} className="min-w-0 sm:w-48">
               <option value="all">Tous les cours</option>
-              {course.courses.map((c) => (<option key={c.id} value={c.id}>{c.title}</option>))}
+              {course.courses.map((c) => (<option key={c.id} value={c.id}>{plainMath(c.title)}</option>))}
             </select>
           )}
         </div>

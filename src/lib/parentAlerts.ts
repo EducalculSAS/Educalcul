@@ -1,3 +1,4 @@
+import { plainMath } from "@/lib/plainMath";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { notify } from "@/lib/notify";
@@ -67,7 +68,7 @@ export async function afterActivity(childId: number, event: { courseCompleted?: 
     const alertPrefs = await getAlertPrefs(parent.id);
     const name = child.first_name || "Votre enfant";
     if (event.courseCompleted && alertPrefs.chapter) {
-      await notify({ userId: parent.auth_id, type: "child_chapter", title: `${name} a terminé un cours`, body: event.courseCompleted.title, link: `/parent/child/${child.id}` });
+      await notify({ userId: parent.auth_id, type: "child_chapter", title: `${name} a terminé un cours`, body: plainMath(event.courseCompleted.title), link: `/parent/child/${child.id}` });
     }
     if (alertPrefs.goals) {
       const monday = mondayOf(today);

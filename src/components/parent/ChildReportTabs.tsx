@@ -1,5 +1,6 @@
 "use client";
 
+import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import { useState, type ReactNode } from "react";
 import { Award, BookOpen, Activity, Sparkles, RotateCcw, Lock, CalendarClock, Gamepad2 } from "lucide-react";
@@ -162,7 +163,7 @@ export default function ChildReportTabs({
                     {a.type === "Quiz" ? <Award className="w-4 h-4" /> : a.type === "Exercice" ? <BookOpen className="w-4 h-4" /> : a.type === "Mini-jeu" ? <Gamepad2 className="w-4 h-4" /> : <Activity className="w-4 h-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-gray-800 text-sm truncate">{a.title}</p>
+                    <p className="font-semibold text-gray-800 text-sm truncate"><MathText text={a.title} /></p>
                     <p className="text-xs text-gray-400">{a.title && a.title !== a.type ? `${a.type} · ` : ""}{formatDate(a.date)}</p>
                   </div>
                   {a.score && (

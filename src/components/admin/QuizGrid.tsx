@@ -1,5 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import { plainMath } from "@/lib/plainMath";
+import MathText from "@/components/MathText";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { quizThumbnailSrc } from "@/lib/quizThumbnail";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
@@ -73,7 +75,7 @@ export default function QuizGrid(props: QuizGridProps) {
               {quiz.thumbnail_filename ? (
                 <img
                   src={quizThumbnailSrc(quiz.thumbnail_filename)}
-                  alt={quiz.title}
+                  alt={plainMath(quiz.title)}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
@@ -96,7 +98,7 @@ export default function QuizGrid(props: QuizGridProps) {
               <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
                 <span className="flex items-center gap-1">
                   <BookOpen size={12} />
-                  {quiz.courses?.title || "Sans cours"}
+                  <MathText text={quiz.courses?.title || "Sans cours"} />
                 </span>
                 <DifficultyBadge level={quiz.difficulty_level} />
                 {quiz.time_limit_minutes && (
@@ -109,12 +111,12 @@ export default function QuizGrid(props: QuizGridProps) {
   
               <h3
                 className="font-semibold text-gray-900 mb-1 line-clamp-1"
-                title={quiz.title}
+                title={plainMath(quiz.title)}
               >
-                {quiz.title}
+                <MathText text={quiz.title} />
               </h3>
               <p className="text-sm text-gray-500 line-clamp-2 mb-4 h-10">
-                {quiz.description || "Aucune description"}
+                <MathText text={quiz.description || "Aucune description"} />
               </p>
   
               <div className="flex justify-between items-center pt-2 border-t border-[rgba(197,161,72,0.25)]">

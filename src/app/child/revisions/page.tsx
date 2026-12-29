@@ -1,4 +1,5 @@
 import PageHero from "@/components/PageHero";
+import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import { redirect } from "next/navigation";
 import { BookOpen, BrainCircuit } from "lucide-react";
@@ -97,9 +98,9 @@ export default async function RevisionsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-gray-400 flex items-center gap-1.5">
                       {item.kind === "quiz" ? <BrainCircuit className="w-3.5 h-3.5" /> : <BookOpen className="w-3.5 h-3.5" />}
-                      {source!.title}
+                      <MathText text={source!.title} />
                     </p>
-                    <p className="text-sm text-gray-800 mt-0.5 line-clamp-2">{snippet(source!.block.content) || "Question"}</p>
+                    <p className="text-sm text-gray-800 mt-0.5 line-clamp-2"><MathText text={snippet(source!.block.content) || "Question"} /></p>
                     <div className="flex items-center gap-2 mt-2">
                       <span className="flex gap-1" aria-label={`Palier ${item.box + 1} sur ${SRS_INTERVALS.length}`}>
                         {SRS_INTERVALS.map((_, i) => (

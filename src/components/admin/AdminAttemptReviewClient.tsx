@@ -1,5 +1,6 @@
 "use client";
 
+import MathText from "@/components/MathText";
 import GlassChoice from "@/components/ui/GlassChoice";
 import type { AnswerValue } from "@/types/answers";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -94,7 +95,7 @@ export default function AdminAttemptReviewClient(props: ReviewProps) {
             aria-label="Retour à la fiche"
           />
         <h1 className="text-lg font-bold truncate flex-1">
-          Correction : {item.title} · {childName}
+          Correction : <MathText text={item.title} /> · {childName}
         </h1>
       </div>
 

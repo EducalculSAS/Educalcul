@@ -1,4 +1,5 @@
 import { CheckMarkIcon } from "@/components/ui/CheckMark";
+import MathText from "@/components/MathText";
 import { Award, BookOpen, Brain, TrendingUp } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
 import type { Bulletin } from "@/lib/bulletin";
@@ -82,7 +83,7 @@ export default function BulletinView({ bulletin: b, shared = false }: { bulletin
             {b.chapters.map((c) => (
               <li key={c.name} className="break-inside-avoid">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="font-semibold text-gray-800 truncate">{c.name}</span>
+                  <span className="font-semibold text-gray-800 truncate"><MathText text={c.name} /></span>
                   <span className="text-xs text-gray-500 whitespace-nowrap">{c.done}/{c.courses} cours{c.avgScore !== null ? ` · ${c.avgScore} % aux exercices` : ""}</span>
                 </div>
                 <div className="h-2 rounded-full bg-gray-100 mt-1 overflow-hidden">

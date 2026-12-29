@@ -1,3 +1,4 @@
+import { plainMath } from "@/lib/plainMath";
 import { ArrowDown, ArrowUp, Copy, Edit, Eye, Trash2 } from "lucide-react";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassMenu from "@/components/ui/GlassMenu";
@@ -21,11 +22,11 @@ export default function ContentCardMenu({
   return (
     // Le clic sur la carte ouvre l'éditeur : ces boutons ne doivent pas le déclencher en plus.
     <div className="ml-auto flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-      <GlassIconButton icon={Eye} color="navy" onClick={onPreview} aria-label={`Voir ${title} comme un élève`} />
-      <GlassIconButton icon={Edit} color="navy" onClick={onEdit} aria-label={`Modifier ${title}`} />
+      <GlassIconButton icon={Eye} color="navy" onClick={onPreview} aria-label={`Voir ${plainMath(title)} comme un élève`} />
+      <GlassIconButton icon={Edit} color="navy" onClick={onEdit} aria-label={`Modifier ${plainMath(title)}`} />
       <GlassMenu
         size="md"
-        label={`Actions de ${title}`}
+        label={`Actions de ${plainMath(title)}`}
         items={[
           onDuplicate && { label: "Dupliquer", icon: Copy, onSelect: onDuplicate },
           order && { label: "Monter dans l'ordre", icon: ArrowUp, onSelect: () => order.move(-1), disabled: order.isFirst, keepOpen: true },

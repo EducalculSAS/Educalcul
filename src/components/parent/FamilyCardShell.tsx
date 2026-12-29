@@ -1,4 +1,5 @@
 import CheckMark from "@/components/ui/CheckMark";
+import MathText from "@/components/MathText";
 import type { ReactNode } from "react";
 import { BookOpen, Bell, Target, TrendingUp } from "lucide-react";
 import StreakFlame from "@/components/StreakFlame";
@@ -136,7 +137,7 @@ export default function FamilyCardShell({ d }: { d: FamilyCardData }) {
               {d.lastActivity.type === "Quiz" ? <CheckMark className="w-3.5 h-3.5" /> : <BookOpen className="w-3.5 h-3.5" />}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-800 truncate">{d.lastActivity.title}</p>
+              <p className="text-sm font-medium text-gray-800 truncate"><MathText text={d.lastActivity.title} /></p>
               <p className="text-xs text-gray-400">{d.lastActivity.relativeTime}</p>
             </div>
           </div>

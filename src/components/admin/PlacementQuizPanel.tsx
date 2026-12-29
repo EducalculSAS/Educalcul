@@ -2,7 +2,7 @@
 
 import GlassRadio from "@/components/ui/GlassRadio";
 import CheckMark from "@/components/ui/CheckMark";
-import { renderUserText } from "@/lib/katexLoader";
+import { renderContentText } from "@/lib/katexLoader";
 import { useEffect, useState } from "react";
 import { authHeaders } from "@/lib/authHeaders";
 import { ChevronDown, ChevronUp, Brain, Loader2, Plus, Trash2, Save, AlertCircle } from "lucide-react";
@@ -155,7 +155,7 @@ export default function PlacementQuizPanel() {
                   {/* Aperçu tel que l'élève le verra (formules rendues). */}
                   <p
                     className="text-sm text-[var(--greek-blue)] bg-[var(--greek-cream)]/60 rounded-lg px-3 py-2 mb-3"
-                    dangerouslySetInnerHTML={{ __html: renderUserText(q.question) + " — " + q.options.map((o) => renderUserText(o)).join(" · ") }}
+                    dangerouslySetInnerHTML={{ __html: renderContentText(q.question) + " — " + q.options.map((o) => renderContentText(o)).join(" · ") }}
                   />
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     {q.options.map((opt, i) => (

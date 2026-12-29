@@ -1,5 +1,6 @@
 "use client";
 
+import MathText from "@/components/MathText";
 import { SuccessMarkIcon } from "@/components/ui/CheckMark";
 import { AlertCircle, Eye, XCircle } from "lucide-react";
 import { renderLatexInHTML } from "@/lib/katexLoader";
@@ -61,7 +62,7 @@ export default function AnswerFeedback({
       <s.Icon className="w-5 h-5 shrink-0 mt-0.5" style={{ color: s.border }} aria-hidden />
       <div className="flex-1 min-w-0 text-sm leading-relaxed" style={{ color: "var(--greek-blue)" }}>
         <p className="font-bold flex items-center gap-2 flex-wrap" style={{ color: s.accent }}>
-          {s.title}
+          <MathText text={s.title} />
           {kind === "correct" && points ? (
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[rgba(22,163,74,0.12)] text-green-700">+{points} pt{points > 1 ? "s" : ""}</span>
           ) : null}
