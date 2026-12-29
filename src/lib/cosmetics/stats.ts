@@ -17,17 +17,15 @@ export interface ActivityCounts {
 export async function loadActivityCounts(userId: number): Promise<ActivityCounts> {
   const [
     { count: exoCount }, { count: correctCount }, { count: quizCount }, { count: courseCount }, { count: minigamesCount },
-    quizScores, mathadorScores,
+    { count: perfectQuizzes }, mathadorScores,
   ] = await Promise.all([
     // Réussis (ou terminés quand aucun seuil n'était défini : passed IS NULL)
     supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).or("passed.eq.true,passed.is.null"),
-    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_correct", true),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("passed", true),
     supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).or("passed.eq.true,passed.is.null"),
     supabaseAdmin.from("user_course_progress").select("id", { count: "exact", head: true }).eq("user_id", userId),
     supabaseAdmin.from("minigame_sessions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "completed"),
-    selectAllPages<{ score: number; total_questions: number }>((from, to) =>
-      supabaseAdmin.from("user_quiz_attempts").select("score, total_questions").eq("user_id", userId).order("id").range(from, to),
-    ),
+    supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("score_percent", 100),
     // Somme cumulée des scores Mathador (max 13 pts par partie).
     selectAllPages<{ score: number | null }>((from, to) =>
       supabaseAdmin.from("minigame_sessions").select("score").eq("user_id", userId).eq("game_type", "mathador").eq("status", "completed").order("id").range(from, to),
@@ -39,7 +37,7 @@ export async function loadActivityCounts(userId: number): Promise<ActivityCounts
     quizCount: quizCount ?? 0,
     courseCount: courseCount ?? 0,
     minigamesCount: minigamesCount ?? 0,
-    perfectQuizzes: quizScores.filter((q) => q.total_questions > 0 && q.score === q.total_questions).length,
+    perfectQuizzes: perfectQuizzes ?? 0,
     mathadorPoints: mathadorScores.reduce((sum, s) => sum + (s.score || 0), 0),
   };
 }

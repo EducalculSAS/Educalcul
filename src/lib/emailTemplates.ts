@@ -560,8 +560,6 @@ export interface WeeklyChildStats {
   quizzes: number;
   /** Moyenne des scores (%) des exercices et quiz terminés, null si aucun. */
   averageScore: number | null;
-  /** Temps passé sur les quiz, en minutes. */
-  minutes: number;
   courses: number;
   badges: string[];
 }
@@ -574,7 +572,6 @@ export function weeklyReportEmail(firstName: string, children: WeeklyChildStats[
     if (c.exercises) rows.push(["Exercices terminés", String(c.exercises)]);
     if (c.quizzes) rows.push(["Quiz terminés", String(c.quizzes)]);
     if (c.averageScore !== null) rows.push(["Score moyen", `${c.averageScore} %`]);
-    if (c.minutes) rows.push(["Temps sur les quiz", `${c.minutes} min`]);
     if (c.courses) rows.push(["Cours terminés", String(c.courses)]);
     return `<p style="margin:22px 0 0;font-family:${SERIF};font-size:17px;font-weight:700;color:${NAVY};">${escapeHtml(c.name)}</p>
       ${rows.length ? emailDetails(rows) : ""}

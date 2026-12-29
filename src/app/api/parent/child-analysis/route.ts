@@ -1,6 +1,7 @@
 import { relationOne } from "@/lib/validate";
 import { courseRefSchema } from "@/lib/schemas";
 import { NextResponse } from "next/server";
+import { successRate, averagePercent } from "@/lib/scorePercent";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { chatWithAIPlain } from "@/lib/llm";
@@ -60,16 +61,18 @@ export async function GET(req: Request) {
     // Fetch exercises (last 30)
     const { data: exercises } = await supabaseAdmin
       .from("user_exercise_attempts")
-      .select("is_correct, attempted_at, exercises(title, difficulty_level, type)")
+      .select("passed, attempted_at, exercises(title, difficulty_level, type)")
       .eq("user_id", childId)
+      .not("passed", "is", null)
       .order("attempted_at", { ascending: false })
       .limit(30);
 
     // Fetch quizzes (last 20)
     const { data: quizzes } = await supabaseAdmin
       .from("user_quiz_attempts")
-      .select("score, total_questions, completed_at, quizzes(title)")
+      .select("score_percent, completed_at, quizzes(title)")
       .eq("user_id", childId)
+      .not("score_percent", "is", null)
       .order("completed_at", { ascending: false })
       .limit(20);
 
@@ -83,24 +86,21 @@ export async function GET(req: Request) {
 
     // Compute stats
     const totalEx = exercises?.length || 0;
-    const correctEx = exercises?.filter(e => e.is_correct).length || 0;
-    const successRate = totalEx > 0 ? Math.round((correctEx / totalEx) * 100) : 0;
-
-    const avgQuizScore = quizzes && quizzes.length > 0
-      ? Math.round(quizzes.reduce((a, q) => a + (q.total_questions > 0 ? (q.score / q.total_questions) * 100 : 0), 0) / quizzes.length)
-      : null;
+    const correctEx = exercises?.filter(e => e.passed).length || 0;
+    const exRate = successRate(exercises ?? []) ?? 0;
+    const avgQuizScore = averagePercent(quizzes ?? []);
 
     // Build data summary for AI
     const exSummary = exercises?.slice(0, 15).map(e => ({
       titre: (e.exercises as { title?: string; difficulty_level?: string } | null)?.title || "?",
       difficulte: (e.exercises as { difficulty_level?: string } | null)?.difficulty_level,
-      correct: e.is_correct,
+      correct: e.passed,
       date: new Date(e.attempted_at).toLocaleDateString("fr-FR"),
     })) || [];
 
     const quizSummary = quizzes?.slice(0, 10).map(q => ({
       titre: (q.quizzes as { title?: string } | null)?.title || "?",
-      score: `${q.score}/${q.total_questions}`,
+      score: `${q.score_percent}%`,
       date: new Date(q.completed_at).toLocaleDateString("fr-FR"),
     })) || [];
 
@@ -111,7 +111,7 @@ export async function GET(req: Request) {
 
     const prompt = `Tu es un assistant pédagogique expert. Voici les données de progression de ${child?.first_name || "l'enfant"} (${child?.grade_level || "niveau non défini"}).
 
-EXERCICES (${totalEx} au total, ${correctEx} corrects = ${successRate}% de réussite) :
+EXERCICES (${totalEx} au total, ${correctEx} corrects = ${exRate}% de réussite) :
 ${JSON.stringify(exSummary, null, 2)}
 
 QUIZ (${quizzes?.length || 0} quiz${avgQuizScore !== null ? `, score moyen ${avgQuizScore}%` : ""}) :
@@ -136,7 +136,7 @@ Sois précis, bienveillant et basé uniquement sur les données réelles. Si les
       1_600
     );
 
-    const stats = { totalEx, correctEx, successRate, avgQuizScore, totalQuiz: quizzes?.length || 0, totalCourses: courseProgress?.length || 0 };
+    const stats = { totalEx, correctEx, successRate: exRate, avgQuizScore, totalQuiz: quizzes?.length || 0, totalCourses: courseProgress?.length || 0 };
     const generatedAt = new Date().toISOString();
 
     await supabaseAdmin

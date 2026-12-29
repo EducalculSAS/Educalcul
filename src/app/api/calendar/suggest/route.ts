@@ -84,10 +84,10 @@ export async function POST(req: Request) {
       { data: upcoming }, { data: holidays }, { data: sessions }, { data: levelCourses },
     ] = await Promise.all([
       supabaseAdmin.from("user_exercise_attempts")
-        .select("score_percent, is_correct, attempted_at, completed_at, exercise:exercises(course_id, course:courses(id, title))")
+        .select("score_percent, attempted_at, completed_at, exercise:exercises(course_id, course:courses(id, title))")
         .eq("user_id", studentId).gte("created_at", since60).order("created_at", { ascending: false }).limit(400),
       supabaseAdmin.from("user_quiz_attempts")
-        .select("score, total_questions, score_percent, completed_at, quiz:quizzes(course_id, course:courses(id, title))")
+        .select("score_percent, completed_at, quiz:quizzes(course_id, course:courses(id, title))")
         .eq("user_id", studentId).gte("created_at", since60).order("created_at", { ascending: false }).limit(200),
       supabaseAdmin.from("user_course_progress")
         .select("status, completed_at, created_at, course:courses(id, title)")
@@ -118,13 +118,11 @@ export async function POST(req: Request) {
     };
     for (const a of exAttempts ?? []) {
       const ex = one(a.exercise);
-      const pct = a.score_percent ?? (a.is_correct === true ? 100 : a.is_correct === false ? 0 : null);
-      touch(one(ex?.course), pct, a.completed_at ?? a.attempted_at);
+      touch(one(ex?.course), a.score_percent, a.completed_at ?? a.attempted_at);
     }
     for (const q of quizAttempts ?? []) {
       const qz = one(q.quiz);
-      const pct = q.score_percent ?? (q.total_questions ? Math.round(((q.score ?? 0) / q.total_questions) * 100) : null);
-      touch(one(qz?.course), pct, q.completed_at);
+      touch(one(qz?.course), q.score_percent, q.completed_at);
     }
     for (const p of progress ?? []) {
       const c = one(p.course) as { id: number; title: string } | null;

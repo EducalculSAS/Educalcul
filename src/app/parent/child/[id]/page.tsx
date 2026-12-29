@@ -1,3 +1,4 @@
+import { successRate, averagePercent } from "@/lib/scorePercent";
 import CheckMark from "@/components/ui/CheckMark";
 import { redirect } from "next/navigation";
 import { getLevelLabel } from "@/lib/constants";
@@ -52,29 +53,28 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
   const [prefs, activity, { data: quizzes }, { data: exercises }, { data: courseProgress }, { data: minigameSessions }] = await Promise.all([
     getChildPrefs(Number(childId)),
     loadActivity(Number(childId)),
-    supabaseAdmin.from("user_quiz_attempts").select("id, completed_at, score, total_questions, quizzes(title)").eq("user_id", childId).order("completed_at", { ascending: false }).limit(30),
-    supabaseAdmin.from("user_exercise_attempts").select("id, attempted_at, is_correct, exercises(title, difficulty_level, subject)").eq("user_id", childId).order("attempted_at", { ascending: false }).limit(30),
+    supabaseAdmin.from("user_quiz_attempts").select("id, completed_at, score, total_points, score_percent, passed, quizzes(title)").eq("user_id", childId).order("completed_at", { ascending: false }).limit(30),
+    supabaseAdmin.from("user_exercise_attempts").select("id, attempted_at, passed, exercises(title, difficulty_level, subject)").eq("user_id", childId).order("attempted_at", { ascending: false }).limit(30),
     supabaseAdmin.from("user_course_progress").select("id, created_at, course_id, courses(title, subject)").eq("user_id", childId).order("created_at", { ascending: false }).limit(20),
     supabaseAdmin.from("minigame_sessions").select("id, game_type, score, max_score, completed_at").eq("user_id", childId).eq("status", "completed").order("completed_at", { ascending: false }).limit(30),
   ]);
   const summary = summarize(activity, prefs);
 
   const allActivities: ActivityItem[] = [];
-  let totalScore = 0, scoreCount = 0;
+  const outcome = (passed: boolean | null) => (passed === null ? "completed" : passed ? "success" : "failure");
 
   (quizzes || []).forEach((q) => {
-    const pct = q.total_questions > 0 ? (q.score / q.total_questions) * 100 : 0;
-    totalScore += pct; scoreCount++;
-    allActivities.push({ id: q.id, type: "Quiz", title: one(q.quizzes)?.title || "Quiz", date: q.completed_at, score: `${q.score}/${q.total_questions}`, status: pct >= 50 ? "success" : "failure" });
+    allActivities.push({ id: q.id, type: "Quiz", title: one(q.quizzes)?.title || "Quiz", date: q.completed_at, score: q.passed === null ? undefined : `${q.score}/${q.total_points}`, status: outcome(q.passed) });
   });
 
   const subjectMap: Record<string, { correct: number; total: number }> = {};
   (exercises || []).forEach((e) => {
-    allActivities.push({ id: e.id, type: "Exercice", title: one(e.exercises)?.title || "Exercice", date: e.attempted_at, score: e.is_correct ? "Correct" : "Incorrect", status: e.is_correct ? "success" : "failure" });
+    allActivities.push({ id: e.id, type: "Exercice", title: one(e.exercises)?.title || "Exercice", date: e.attempted_at, score: e.passed === null ? undefined : e.passed ? "Correct" : "Incorrect", status: outcome(e.passed) });
     const subj = one(e.exercises)?.subject || "Mathématiques";
     if (!subjectMap[subj]) subjectMap[subj] = { correct: 0, total: 0 };
+    if (e.passed === null) return;
     subjectMap[subj].total++;
-    if (e.is_correct) subjectMap[subj].correct++;
+    if (e.passed) subjectMap[subj].correct++;
   });
 
   (courseProgress || []).forEach((c) => {
@@ -94,16 +94,12 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
 
   allActivities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  const correctEx = (exercises || []).filter((e) => e.is_correct).length;
-  const totalEx = exercises?.length || 0;
-
   const stats = {
-    totalTime: 0,
-    avgScore: scoreCount > 0 ? Math.round(totalScore / scoreCount) : 0,
+    avgScore: averagePercent(quizzes ?? []) ?? 0,
     totalActivities: allActivities.length,
     quizzesTaken: quizzes?.length || 0,
-    exercisesDone: totalEx,
-    successRate: totalEx > 0 ? Math.round((correctEx / totalEx) * 100) : 0,
+    exercisesDone: exercises?.length || 0,
+    successRate: successRate(exercises ?? []) ?? 0,
     minigamesPlayed: minigameSessions?.length || 0,
   };
 

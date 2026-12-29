@@ -23,9 +23,9 @@ export interface AdminUserDetail {
   forum_comments: (Pick<Row<"forum_comments">, "id" | "content" | "created_at"> & { post: Named<{ title: string }> })[];
   reports: (Row<"forum_reports"> & { reporter: Named<{ first_name: string | null; last_name: string | null }>; post: Named<{ title: string }>; comment: Named<{ content: string }> })[];
   login_history: Row<"user_login_history">[];
-  exercise_attempts: (Pick<Row<"user_exercise_attempts">, "id" | "exercise_id" | "score" | "total_points" | "score_percent" | "passed" | "status" | "completed_at" | "attempted_at"> & { exercises: Named<{ title: string }> })[];
+  exercise_attempts: (Pick<Row<"user_exercise_attempts">, "id" | "exercise_id" | "score" | "total_points" | "score_percent" | "passed" | "status" | "completed_at" | "attempted_at"> & { time_spent: number | null; exercises: Named<{ title: string }> })[];
   quiz_attempts: (Pick<Row<"user_quiz_attempts">, "id" | "quiz_id" | "score" | "total_points" | "score_percent" | "passed" | "status" | "completed_at" | "time_spent_seconds"> & { quizzes: Named<{ title: string }> })[];
-  course_progress: (Pick<Row<"user_course_progress">, "id" | "course_id" | "chapter_index" | "status" | "completed_at"> & { courses: Named<{ title: string }> })[];
+  course_progress: (Pick<Row<"user_course_progress">, "id" | "course_id" | "chapter_index" | "status" | "completed_at"> & { time_spent: number | null; courses: Named<{ title: string }> })[];
   support_tickets: Pick<Row<"support_tickets">, "id" | "subject" | "status" | "priority" | "created_at" | "updated_at">[];
   minigame_sessions: Pick<Row<"minigame_sessions">, "id" | "game_type" | "score" | "max_score" | "duration_seconds" | "status" | "created_at" | "completed_at">[];
 }
@@ -61,13 +61,13 @@ export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail 
     supabaseAdmin.from("forum_reports").select("*, reporter:users!reporter_id(first_name, last_name), post:forum_posts!post_id(title), comment:forum_comments!comment_id(content)").eq("reported_user_id", id).order("created_at", { ascending: false }).limit(200),
     supabaseAdmin.from("user_login_history").select("*").eq("user_id", id).order("logged_at", { ascending: false }).limit(200),
     supabaseAdmin.from("user_exercise_attempts")
-      .select("id, exercise_id, score, total_points, score_percent, passed, status, completed_at, attempted_at, exercises(title)")
+      .select("id, exercise_id, score, total_points, score_percent, passed, status, completed_at, attempted_at, time_spent:progress_json->timeSpent, exercises(title)")
       .eq("user_id", id).order("attempted_at", { ascending: false }).limit(20),
     supabaseAdmin.from("user_quiz_attempts")
       .select("id, quiz_id, score, total_points, score_percent, passed, status, completed_at, time_spent_seconds, quizzes(title)")
       .eq("user_id", id).order("completed_at", { ascending: false }).limit(20),
     supabaseAdmin.from("user_course_progress")
-      .select("id, course_id, chapter_index, status, completed_at, courses(title)")
+      .select("id, course_id, chapter_index, status, completed_at, time_spent:progress_json->timeSpent, courses(title)")
       .eq("user_id", id).order("completed_at", { ascending: false }).limit(20),
     supabaseAdmin.from("support_tickets")
       .select("id, subject, status, priority, created_at, updated_at")
@@ -95,9 +95,9 @@ export async function fetchAdminUserDetail(id: string): Promise<AdminUserDetail 
     forum_comments: (comments ?? []).map((c) => ({ ...c, post: one(c.post) ?? null })),
     reports: (reports ?? []).map((r) => ({ ...r, reporter: one(r.reporter) ?? null, post: one(r.post) ?? null, comment: one(r.comment) ?? null })),
     login_history: loginHistory ?? [],
-    exercise_attempts: (exerciseAttempts ?? []).map((a) => ({ ...a, exercises: one(a.exercises) ?? null })),
+    exercise_attempts: (exerciseAttempts ?? []).map((a) => ({ ...a, time_spent: a.time_spent as number | null, exercises: one(a.exercises) ?? null })),
     quiz_attempts: (quizAttempts ?? []).map((a) => ({ ...a, quizzes: one(a.quizzes) ?? null })),
-    course_progress: (courseProgress ?? []).map((c) => ({ ...c, courses: one(c.courses) ?? null })),
+    course_progress: (courseProgress ?? []).map((c) => ({ ...c, time_spent: c.time_spent as number | null, courses: one(c.courses) ?? null })),
     support_tickets: tickets ?? [],
     minigame_sessions: minigameSessions ?? [],
   };

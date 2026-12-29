@@ -21,3 +21,17 @@ const DEFAULT_PASS_PERCENT = 50;
  * l'enfant voit « raté » alors que la base enregistre « réussi ».
  */
 export const passThreshold = (min: number | null | undefined) => (min && min > 0 ? min : DEFAULT_PASS_PERCENT);
+
+/**
+ * Réussite d'un élève : seules `passed` et `score_percent` sont remplies par la sauvegarde (null = pas encore notée).
+ * Les anciennes colonnes `is_correct` et `total_questions` restent à leur défaut : ne pas les lire.
+ */
+export function successRate(rows: { passed: boolean | null }[]): number | null {
+  const graded = rows.filter((r) => r.passed !== null);
+  return graded.length ? Math.round((graded.filter((r) => r.passed).length / graded.length) * 100) : null;
+}
+
+export function averagePercent(rows: { score_percent: number | null }[]): number | null {
+  const scores = rows.map((r) => r.score_percent).filter((s): s is number => s !== null);
+  return scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+}

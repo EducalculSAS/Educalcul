@@ -1,3 +1,4 @@
+import { successRate } from "@/lib/scorePercent";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 
 const MAX_NOTIONS_STORED = 15;
@@ -33,21 +34,21 @@ export async function getCaliaStudentContext(userId: number): Promise<string> {
     supabaseAdmin.from("calia_student_profile").select("*").eq("user_id", userId).maybeSingle(),
     supabaseAdmin
       .from("user_exercise_attempts")
-      .select("is_correct", { count: "exact" })
+      .select("passed")
       .eq("user_id", userId)
+      .not("passed", "is", null)
       .order("attempted_at", { ascending: false })
       .limit(30),
   ]);
 
   const totalEx = exercises?.length || 0;
-  const correctEx = exercises?.filter((e: { is_correct: boolean }) => e.is_correct).length || 0;
-  const successRate = totalEx > 0 ? Math.round((correctEx / totalEx) * 100) : null;
+  const rate = successRate(exercises ?? []);
 
   const lines: string[] = [];
   lines.push(`Prenom : ${user?.first_name || "eleve"}`);
   lines.push(
     totalEx > 0
-      ? `Exercices recents : ${totalEx}, taux de reussite : ${successRate}%`
+      ? `Exercices recents : ${totalEx}, taux de reussite : ${rate}%`
       : "Pas encore d'exercice fait sur la plateforme."
   );
 

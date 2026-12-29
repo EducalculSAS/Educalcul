@@ -32,15 +32,16 @@ export interface FamilyEntry {
 }
 
 async function fetchChildStats(childId: number): Promise<ChildStats> {
-  const [{ count: totalEx }, { count: totalQuiz }, { count: correctCount }, { data: lastQuiz }, { data: lastEx }] = await Promise.all([
+  const [{ count: totalEx }, { count: totalQuiz }, { count: correctCount }, { count: gradedCount }, { data: lastQuiz }, { data: lastEx }] = await Promise.all([
     supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId),
     supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId),
-    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).eq("is_correct", true),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).eq("passed", true),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).not("passed", "is", null),
     supabaseAdmin.from("user_quiz_attempts").select("completed_at, quizzes(title)").eq("user_id", childId).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
     supabaseAdmin.from("user_exercise_attempts").select("attempted_at, exercises(title)").eq("user_id", childId).order("attempted_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
-  const successRate = (totalEx || 0) > 0 ? Math.round(((correctCount || 0) / (totalEx || 1)) * 100) : 0;
+  const successRate = gradedCount ? Math.round(((correctCount || 0) / gradedCount) * 100) : 0;
   const activities: { type: string; title: string; date: string }[] = [];
   if (lastQuiz) activities.push({ type: "Quiz", title: one(lastQuiz.quizzes)?.title || "Quiz", date: lastQuiz.completed_at });
   if (lastEx) activities.push({ type: "Exercice", title: one(lastEx.exercises)?.title || "Exercice", date: lastEx.attempted_at });

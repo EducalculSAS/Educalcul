@@ -29,7 +29,3 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - « Exercice depuis une photo » : une vraie photo, jamais essayée avec la vraie IA.
 - **Stripe (mode test)** : achat, changement de formule, résiliation, fin de période, renouvellement et rétractation vérifiés. Reste : carte refusée, essai de 7 jours, inscription Google payante. Le site et le webhook doivent utiliser le même compte Stripe. Pour ouvrir : clés réelles et webhook créé en mode réel.
 - Arrivée des e-mails sur une vraie boîte ; connexion Google.
-
-## Suivi des élèves
-- L'analyse parent et Calia lisent `is_correct` / `total_questions`, que la sauvegarde d'activité ne remplit pas : réussite probablement fausse.
-- Le temps passé sur les cours et exercices n'est affiché à aucun parent.

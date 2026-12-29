@@ -27,7 +27,7 @@ const avg = (values: (number | null)[]) => {
 /**
  * Rapport hebdomadaire envoyé aux parents qui l'ont activé (Profil > Notifications) :
  * pour chaque enfant, exercices et quiz terminés depuis 7 jours, score moyen,
- * temps passé sur les quiz, cours terminés et badges gagnés. Un parent dont
+ * cours terminés et badges gagnés (jamais le temps passé, réservé à l'admin). Un parent dont
  * les enfants n'ont rien fait cette semaine ne reçoit rien (pas de courrier
  * à vide).
  */
@@ -56,8 +56,8 @@ export async function sendWeeklyReports(now = new Date(), opts: { onlyEmails?: s
     selectAllPages<{ user_id: number; score_percent: number | null; passed: boolean | null }>((from, to) =>
       supabaseAdmin.from("user_exercise_attempts").select("user_id, score_percent, passed")
         .in("user_id", childIds).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
-    selectAllPages<{ user_id: number; score_percent: number | null; time_spent_seconds: number | null }>((from, to) =>
-      supabaseAdmin.from("user_quiz_attempts").select("user_id, score_percent, time_spent_seconds")
+    selectAllPages<{ user_id: number; score_percent: number | null }>((from, to) =>
+      supabaseAdmin.from("user_quiz_attempts").select("user_id, score_percent")
         .in("user_id", childIds).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
     selectAllPages<{ user_id: number }>((from, to) =>
       supabaseAdmin.from("user_course_progress").select("user_id")
@@ -75,7 +75,6 @@ export async function sendWeeklyReports(now = new Date(), opts: { onlyEmails?: s
       exercises: e.length,
       quizzes: q.length,
       averageScore: avg([...e, ...q].map((x) => x.score_percent)),
-      minutes: Math.round(q.reduce((s, x) => s + (x.time_spent_seconds || 0), 0) / 60),
       courses: courses.filter((x) => x.user_id === c.id).length,
       badges: badges
         .filter((x) => x.user_id === c.id)
