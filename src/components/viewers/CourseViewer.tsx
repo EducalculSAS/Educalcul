@@ -30,6 +30,7 @@ import { postJson, useLeaveSave } from "@/components/viewers/useLeaveSave";
 import { useStudyTime } from "@/components/viewers/useStudyTime";
 import { useHideOnScroll } from "@/lib/useHideOnScroll";
 import { useCaliaFloor } from "@/lib/caliaFloor";
+import { coursePreviewKey } from "@/lib/coursePreviewKey";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import CaliaSceneDemo from "@/components/child/calia-scene/CaliaSceneDemo";
 import ReadAloudButton from "@/components/ReadAloudButton";
@@ -212,8 +213,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   const resumeScrollRef = useRef<{ lesson: string; y: number } | undefined>(undefined);
   // Le temps passé onglet caché ne compte pas.
   useLeaveSave(() => saveRef.current(), () => { sessionStartRef.current = Date.now(); });
-  // Aperçu admin : rien n'est envoyé au serveur, la position reste dans ce navigateur.
-  const previewKey = courseId === "preview" ? `apercu-cours:${course.title}` : null;
+  const previewKey = coursePreviewKey(courseId, course.title);
   const currentStatus = () => (wasCompletedRef.current || reviewMode ? "completed" : "in_progress") as "completed" | "in_progress";
 
 
@@ -338,6 +338,8 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
 
   // Dynamic progress tracking
   const saveProgress = async (status: 'in_progress' | 'completed', chapterIndex: number, extraCompletedLessons?: Set<string>) => {
+    // Jamais avant que la position enregistrée soit affichée : la leçon 1 l'écraserait (fermeture pendant la reprise).
+    if (!progressLoaded) return;
     const done = extraCompletedLessons ?? completedLessons;
     if (status === "completed") wasCompletedRef.current = true;
     if (previewKey) {
