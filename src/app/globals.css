@@ -3531,7 +3531,8 @@ html[data-theme="dark"] [data-code-editor] {
 .edu-code { margin: 0.6rem 0; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #0f1a30; color: #e8eefb; font-size: 0.9rem; line-height: 1.5; text-align: left; white-space: pre; overflow-x: auto; overflow-y: hidden; font-weight: 400; }
 .edu-code code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; color: inherit; background: none; padding: 0; }
 .edu-code-inline { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 0.9em; padding: 0.05em 0.35em; border-radius: 0.35rem; background: rgba(197, 161, 72, 0.16); white-space: pre-wrap; }
-.edu-code code::before, .edu-code code::after, .edu-code-inline::before, .edu-code-inline::after { content: none !important; }
+/* La typographie Tailwind entoure tout <code> d'accents graves : jamais chez nous. */
+.prose code::before, .prose code::after, .edu-code code::before, .edu-code code::after, .edu-code-inline::before, .edu-code-inline::after { content: none !important; }
 
 /* Contenus de cours en sombre : les textes écrits en bleu marine (--greek-blue reste foncé) et les cartes de figures,
    restées en verre clair, devenaient illisibles. Les dessins gardent leur feuille claire, la carte autour s'assombrit. */

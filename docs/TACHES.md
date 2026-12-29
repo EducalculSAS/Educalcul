@@ -19,7 +19,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - `educalcul.vercel.app` suit la vieille branche `claude/project-thread-0w0m24` : à rattacher à `main` dans Vercel (Domains).
 
 ## Contenus
-- Cours de 3ème sans étapes `.course-steps` : 1662, 1664, 1667, 1673, 1674, 1678, 1680, 1697.
+- Cours de 3ème sans étapes `.course-steps` : 1662, 1664, 1667, 1674, 1678, 1680, 1697.
 - Quiz sans cours, 3ème : bilans 1488, 1494, 1506, 1512, 1517 ; notions absentes des cours 1492 (inéquations), 1505, 1515, 1516, 1520 ; 1565 est un quiz de test publié.
 - Quiz sans cours, 4ème : bilans 802, 1528, 1533, 1538, 1543, 1548, 1553 ; notions absentes ou à vérifier 801, 1524, 1534, 1537, 1542, 1545 (réciproque de Pythagore), 1546, 1547.
 - Exercices de 4ème sans cours : 28, dont 26 publiés (bilans, relatifs, puissances, simulation, réciproque de Pythagore).
