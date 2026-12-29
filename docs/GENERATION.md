@@ -9,9 +9,9 @@
 ## Méthode
 1. **Un chapitre pilote**, que Ruben essaie. Rien d'autre avant son « oui ».
 2. Les règles de niveau (`generation/niveau.md`) sont données dès le départ : une seule passe.
-3. Rédaction (Sonnet) : **4 chapitres par agent**, un fichier par chapitre écrit en une fois ; l'agent vérifie ses réponses par script **avant de rendre**. Aucun message de relance. Rapport d'une ligne.
-4. Au plus 4 ou 5 agents à la fois. Le principal répond aux rapports en une ligne, sans relire les contenus.
-5. Enregistrement (Haiku, modèle le moins cher) : **une seule fois**, à la fin, environ 40 fichiers par agent, seulement les fichiers qui changent. Vérifier ensuite par empreintes (une requête), pas en relisant.
+3. **Rédaction par Haiku**, 4 chapitres par agent, un fichier par chapitre écrit en une fois. Rapport d'une ligne.
+4. **Relecture et vérification par Sonnet** (réponses recalculées par script, niveau contre `generation/niveau.md`), par petites corrections, jamais de réécriture complète. Pilote : si Sonnet doit refaire plus d'un tiers, le dire à Ruben (Haiku seul avait donné 4/10 en 2nde et 1ère).
+5. **Enregistrement par script** (une commande, environ 60 tokens) avec une clé de base rangée dans les secrets de l'environnement, jamais dans le chat ni le dépôt ; tout en brouillon. Sans la clé : Haiku avec `execute_sql`, une seule fois, à la fin.
 6. Grosse série : commencer une **nouvelle conversation**.
 
 ## Outils (`docs/generation/`, à copier dans le dossier temporaire)
