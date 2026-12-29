@@ -21,3 +21,4 @@
 - Terminale : textes à trous avec toutes les écritures (`>=|≥`) ; en Python, écrire des boucles ; en expertes, plus de justification et de calculs en deux étapes, intervalle donné pour un argument.
 - Maths complémentaires : au moins un exercice sur chaque limite enseignée ; réponse décimale d'un trou avec `4,5|4.5`.
 - Première enseignement scientifique : très concret ; éviter « <b » collé dans le texte (avalé à l'affichage) ; un seul ordre possible dans une remise en ordre.
+- Cours 1701 « Déroulement de l’épreuve » : cas particulier (demandé par Ruben), texte et encadrés seulement ; ni mini-exercice, ni figure, ni exercice ou quiz à générer.
