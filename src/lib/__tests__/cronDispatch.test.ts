@@ -36,7 +36,7 @@ describe("tâches quotidiennes groupées", () => {
     const boom = { name: "boom", run: async () => { throw new Error("panne"); } };
     const res = await runCronJobs(req("Bearer s3cret"), [boom, ok("b", log)]);
     const body = await res.json();
-    expect(res.status).toBe(207);
+    expect(res.status).toBe(500);
     expect(body.ok).toBe(false);
     expect(body.jobs.map((j: { status: unknown }) => j.status)).toEqual(["erreur", 200]);
     expect(log).toEqual(["b"]);

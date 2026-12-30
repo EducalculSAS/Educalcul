@@ -88,7 +88,13 @@ export async function POST(
         maxPoints,
         mode: targetQuestion.type === "impossible_search" ? "justification" : "numeric",
       });
-      if (r.unavailable) return NextResponse.json({ unavailable: true, feedback: r.feedback });
+      if (r.unavailable) {
+        // Non notée : barème 0, retirée de la note de la tentative.
+        if (id !== "preview" && question_id !== undefined && question_id !== null) {
+          await recordGrades(me.id, "quiz", id, [{ blockId: String(question_id), score: 0, maxScore: 0, isCorrect: false }]);
+        }
+        return NextResponse.json({ unavailable: true, feedback: r.feedback });
+      }
       isCorrect = r.is_correct;
       score = r.score;
       feedback = r.feedback;

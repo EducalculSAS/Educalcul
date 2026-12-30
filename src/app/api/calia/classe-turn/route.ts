@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { caliaError } from "@/lib/calia/routeError";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { getAccount } from "@/lib/access/account";
-import { consumeDaily } from "@/lib/access/quota";
+import { consumeDaily, refundDaily } from "@/lib/access/quota";
 import { generateStructuredContentWithSchema, runInteractive } from "@/lib/llm";
 import { caliaClasseTurnSchema } from "@/lib/ai/schemas";
 import { SCHOOL_LEVEL_GROUPS } from "@/lib/constants";
@@ -185,7 +186,7 @@ function buildCourseOutlineText(courseContext: unknown): string {
     })
     .join("\n");
 
-  return `Cours "${ctx.courseTitle}" :\n${lessonsText}`;
+  return `Cours "${ctx.courseTitle}" :\n${lessonsText.slice(0, 6_000)}`;
 }
 
 const KIND_FR: Record<OutlineItem["kind"], string> = {
@@ -201,8 +202,10 @@ const KIND_FR: Record<OutlineItem["kind"], string> = {
 /** Le fil de la leçon, dans l'ordre de lecture, avec l'étape à expliquer maintenant bien en évidence. */
 function buildScriptText(script: ScriptUnit[], cursor: number): string {
   if (!script.length) return "(la leçon affichée est vide ou pas encore chargée)";
+  // Fenêtre autour de l'étape en cours : toute la leçon dépasserait la limite de jetons par minute de Mistral.
   return script
     .map((u, i) => {
+      if (i < cursor - 10 || i > cursor + 15) return "";
       const ref = `[${u.kind}#${u.index}]`;
       const where = u.visible === true ? " (à l'écran)" : u.visible === false ? " (hors écran)" : "";
       const label = KIND_FR[u.kind] ?? u.kind;
@@ -210,6 +213,7 @@ function buildScriptText(script: ScriptUnit[], cursor: number): string {
       if (i === cursor) return `  ${i + 1}. >>> À EXPLIQUER MAINTENANT ${ref}${where} ${label} : ${u.text}`;
       return `  ${i + 1}. à venir ${ref}${where} ${label} : ${u.text.slice(0, 320)}`;
     })
+    .filter(Boolean)
     .join("\n");
 }
 
@@ -306,8 +310,8 @@ export async function POST(req: Request) {
     const cursor = Number.isFinite(rawCursor) ? Math.max(0, Math.min(Math.floor(rawCursor), script.length)) : 0;
 
     const outlineText = (lessonOutline as OutlineItem[])
-      .slice(0, 120)
-      .map((o) => `[${o.kind}#${o.index}]${o.visible === true ? " (à l'écran)" : o.visible === false ? " (hors écran)" : ""} ${String(o.preview).slice(0, 160)}`)
+      .slice(0, 50)
+      .map((o) => `[${o.kind}#${o.index}]${o.visible === true ? " (à l'écran)" : o.visible === false ? " (hors écran)" : ""} ${String(o.preview).slice(0, 100)}`)
       .join("\n");
 
     // Où elle en est : ce qu'elle pointait au dernier tour, et si c'est encore visible
@@ -341,8 +345,8 @@ export async function POST(req: Request) {
 
     const historyText = Array.isArray(history)
       ? (history as { role: string; content: string }[])
-          .slice(-12)
-          .map((h) => `${h.role === "user" ? "Élève" : "Calia"}: ${String(h.content).slice(0, 500)}`)
+          .slice(-8)
+          .map((h) => `${h.role === "user" ? "Élève" : "Calia"}: ${String(h.content).slice(0, 300)}`)
           .join("\n")
       : "";
 
@@ -358,13 +362,18 @@ export async function POST(req: Request) {
     // ajoutait plusieurs secondes de latence. Température basse : Calia suit le cours au lieu d'improviser.
     // Un tour vocal ne doit jamais bloquer l'élève : au-delà de 15 s (modèle saturé), on répond tout de suite
     // qu'il faut redire la question.
+    // Une panne de l'IA ne consomme pas d'échange.
     const result = await Promise.race([
       runInteractive(() =>
         generateStructuredContentWithSchema<TurnResult>(prompt, systemPrompt, caliaClasseTurnSchema(), 0.35, 1100, false),
       ),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), 15_000)),
-    ]);
+    ]).catch(async (err) => {
+      await refundDaily("classe", me.id);
+      throw err;
+    });
     if (!result || typeof (result as TurnResult).say !== "string") {
+      await refundDaily("classe", me.id);
       return NextResponse.json({ error: "Calia n'a pas entendu, redis-moi ta question." }, { status: 503 });
     }
 
@@ -378,7 +387,6 @@ export async function POST(req: Request) {
     );
     return NextResponse.json({ ...result, say, actions });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return caliaError("classe-turn", err);
   }
 }

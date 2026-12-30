@@ -8,21 +8,35 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 
 const TWO_DAYS = 2 * 24 * 3600 * 1000;
 
+type QuotaKind = "calia" | "classe" | "correction" | "review" | "minigame";
+
+// La clé porte le jour : le compteur repart à zéro à minuit, sans blocage qui déborde.
+const quotaKey = (kind: QuotaKind, userId: number | string) => `quota:${kind}:${userId}:${parisDay()}`;
+
 /** Compte une utilisation ; faux si le quota du jour est épuisé. Atomique (fonction SQL des débits). */
-export async function consumeDaily(kind: "calia" | "classe" | "correction" | "review" | "minigame", userId: number | string, limit: number): Promise<boolean> {
+export async function consumeDaily(kind: QuotaKind, userId: number | string, limit: number): Promise<boolean> {
   if (limit < 0) return true;
   if (limit === 0) return false;
-  // La clé porte le jour : le compteur repart à zéro à minuit, sans blocage qui déborde.
-  const { allowed } = await rateLimitWithBackoff(`quota:${kind}:${userId}:${parisDay()}`, limit, TWO_DAYS, 1_000_000);
+  const { allowed } = await rateLimitWithBackoff(quotaKey(kind, userId), limit, TWO_DAYS, 1_000_000);
   return allowed;
 }
 
-export async function consumeCalia(authId: string): Promise<{ allowed: boolean; reason?: string }> {
+/** Rend une utilisation quand l'IA n'a rien répondu. Sans effet si rien n'a été compté (illimité). */
+export async function refundDaily(kind: QuotaKind, userId: number | string): Promise<void> {
+  const key = quotaKey(kind, userId);
+  const { data } = await supabaseAdmin.from("rate_limits").select("count").eq("key", key).maybeSingle();
+  if (!data || data.count <= 0) return;
+  // « count » inchangé exigé : en cas d'envois simultanés on rend au pire une fois de moins, jamais de trop.
+  const { error } = await supabaseAdmin.from("rate_limits").update({ count: data.count - 1 }).eq("key", key).eq("count", data.count);
+  if (error) console.error("[quota] remise échouée :", error.message);
+}
+
+export async function consumeCalia(authId: string): Promise<{ allowed: boolean; reason?: string; refund?: () => Promise<void> }> {
   const { id, rules } = await getAccount(authId);
   const limit = rules.calia_messages_per_day;
   if (id === null) return { allowed: false, reason: "Utilisateur introuvable" };
   if (limit === 0) return { allowed: false, reason: "Calia n'est pas incluse dans ta formule." };
-  if (await consumeDaily("calia", id, limit)) return { allowed: true };
+  if (await consumeDaily("calia", id, limit)) return { allowed: true, refund: () => refundDaily("calia", id) };
   return { allowed: false, reason: `Tu as utilisé tes ${limit} messages d'aujourd'hui. Calia revient demain.` };
 }
 

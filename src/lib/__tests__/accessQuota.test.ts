@@ -3,10 +3,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const rateLimit = vi.hoisted(() => vi.fn());
 const account = vi.hoisted(() => vi.fn());
 const sessions = vi.hoisted(() => ({ rows: [] as { game_type: string; created_at: string }[] }));
+const counter = vi.hoisted(() => ({ update: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/rateLimitAdvanced", () => ({ rateLimitWithBackoff: rateLimit }));
 vi.mock("@/lib/access/account", () => ({ getAccount: account }));
-vi.mock("@/lib/supabaseClient", () => ({ supabaseAdmin: { from: () => ({ select: () => ({ eq: () => ({ gte: async () => ({ data: sessions.rows }) }) }) }) } }));
+vi.mock("@/lib/supabaseClient", () => ({
+  supabaseAdmin: {
+    from: () => ({
+      select: () => ({ eq: () => ({ gte: async () => ({ data: sessions.rows }), maybeSingle: async () => ({ data: { count: 3 } }) }) }),
+      update: (values: unknown) => ({ eq: () => ({ eq: async () => (counter.update(values), { error: null }) }) }),
+    }),
+  },
+}));
 
 import { checkMinigames, consumeCalia, consumeDaily } from "@/lib/access/quota";
 import { FREE_RULES } from "@/lib/access/rules";
@@ -29,6 +37,14 @@ describe("quotas du jour", () => {
     expect(rateLimit.mock.calls[0].slice(0, 2)).toEqual([expect.stringMatching(/^quota:calia:1:\d{4}-\d{2}-\d{2}$/), 5]);
     rateLimit.mockResolvedValue({ allowed: false });
     expect((await consumeCalia("a")).reason).toContain("5 messages");
+  });
+
+  it("Calia en panne : la question est rendue ; rien à rendre en illimité", async () => {
+    await (await consumeCalia("a")).refund?.();
+    expect(counter.update).toHaveBeenCalledWith({ count: 2 });
+    account.mockResolvedValue({ id: 1, rules: { ...FREE_RULES, calia_messages_per_day: -1 } });
+    expect(await consumeCalia("a")).toMatchObject({ allowed: true });
+    expect(rateLimit).toHaveBeenCalledTimes(1);
   });
 
   it("mini-jeux : relancer le même jeu ne coûte rien, un autre est refusé", async () => {

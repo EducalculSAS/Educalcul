@@ -44,11 +44,12 @@ import ImpossibleSearchAnswer from "@/components/viewers/blocks/ImpossibleSearch
 import CodingAnswer from "@/components/viewers/blocks/CodingAnswer";
 import ClickErrorAnswer from "@/components/viewers/blocks/ClickErrorAnswer";
 import TextInputAnswer from "@/components/viewers/blocks/TextInputAnswer";
+import { gradedTotal, ungradedCount } from "@/lib/ungraded";
 import ExerciseResultScreen from "@/components/viewers/blocks/ExerciseResultScreen";
 /** Aperçu admin ou séance « à revoir » : rien n'est enregistré comme tentative de cet exercice. */
 
 /** Ce que le serveur dévoile d'un bloc une fois la réponse soumise (bonne réponse, trous, paires, ordre, catégories). */
-export type RevealInfo = Pick<Block, "correctAnswer" | "blanks" | "pairs" | "items" | "categoryItems">;
+export type RevealInfo = Pick<Block, "correctAnswer" | "blanks" | "pairs" | "items" | "categoryItems"> & { ungraded?: boolean };
 
 export interface ExerciseViewerProps {
   exercise: {
@@ -244,15 +245,17 @@ export default function ExerciseViewer({
   }, [answers, setPageContext]);
 
   // Dynamic progress tracking
-  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean) => {
+  /** Barème de la copie, sans les questions non notées. */
+  const notedTotal = (rev = revealed) => gradedTotal(pages.flatMap((p) => p.blocks).map((b) => ({ key: b.id, points: b.points || 0 })), rev);
+
+  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints = notedTotal()) => {
     const isPreview = isVirtualExercise(exercise.id);
     if (isPreview) return;
 
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
 
-    let totalPoints = 0;
-    pages.forEach((p) => p.blocks.forEach((b) => (totalPoints += b.points || 0)));
+    const totalPoints = gradedPoints;
 
     try {
       await fetch("/api/child/activities", {
@@ -338,7 +341,7 @@ export default function ExerciseViewer({
     setExerciseCompleted(true);
     
     // Save completed progress dynamically (pass threshold computed post-state-set)
-    const tp = (() => { let t = 0; pages.forEach(p => p.blocks.forEach(b => (t += b.points || 0))); return t; })();
+    const tp = notedTotal(newRevealed);
     let pct: number;
     if (tp > 0) {
       pct = Math.round((totalScore / tp) * 100);
@@ -350,16 +353,11 @@ export default function ExerciseViewer({
       pct = gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 100;
     }
     const didPass = pct >= passThreshold(exercise.min_score_percent);
-    saveProgress('completed', totalScore, pct, didPass);
+    saveProgress('completed', totalScore, pct, didPass, tp);
     
     // Legacy onComplete for the parent
     if (onComplete) {
-      // Calculate total points
-      let totalPoints = 0;
-      pages.forEach((p) =>
-        p.blocks.forEach((b) => (totalPoints += b.points || 0))
-      );
-      onComplete(totalScore, totalPoints);
+      onComplete(totalScore, tp);
     }
   };
 
@@ -388,8 +386,7 @@ export default function ExerciseViewer({
   }
 
   if (exerciseCompleted && !reviewMode) {
-    let totalPoints = 0;
-    pages.forEach((p) => p.blocks.forEach((b) => (totalPoints += b.points || 0)));
+    const totalPoints = notedTotal();
     const gradable = Object.keys(results).length;
     const percentage = totalPoints > 0
       ? Math.round((score / totalPoints) * 100)
@@ -402,7 +399,7 @@ export default function ExerciseViewer({
     const answeredCount = submittedBlocks.size || Object.keys(results).length;
 
     return (
-      <ExerciseResultScreen passed={passed} manual={manual} exercise={exercise} onRestart={onRestart} restartBlocked={restartBlocked} answeredCount={answeredCount} mins={mins} score={score} totalPoints={totalPoints} percentage={percentage} bestScorePercent={bestScorePercent} threshold={threshold} setExerciseCompleted={setExerciseCompleted} setShowReview={setShowReview} setCurrentScreenIndex={setCurrentScreenIndex} isPreview={isPreview} />
+      <ExerciseResultScreen passed={passed} manual={manual} exercise={exercise} onRestart={onRestart} restartBlocked={restartBlocked} answeredCount={answeredCount} ungraded={ungradedCount(revealed)} mins={mins} score={score} totalPoints={totalPoints} percentage={percentage} bestScorePercent={bestScorePercent} threshold={threshold} setExerciseCompleted={setExerciseCompleted} setShowReview={setShowReview} setCurrentScreenIndex={setCurrentScreenIndex} isPreview={isPreview} />
     );
   }
 
@@ -473,6 +470,8 @@ export default function ExerciseViewer({
 
             // Determine correctness for feedback
             const isCorrect = isSubmitted ? results[block.id] ?? false : false;
+            const ungraded = !!revealed[block.id]?.ungraded;
+            const shownCorrect = ungraded ? undefined : isCorrect;
 
             return (
               <div
@@ -539,7 +538,7 @@ export default function ExerciseViewer({
 
                 {/* Interactive Elements */}
                 <div className="mt-4">
-                  {block.type === "text_input" && <TextInputAnswer blockModes={blockModes} block={block} setBlockModes={setBlockModes} isSubmitted={isSubmitted} inlineResolved={inlineResolved} answer={answer} handleBlockAnswerChange={handleBlockAnswerChange} answers={answers} mathfieldRefs={mathfieldRefs} isCorrect={isCorrect} inline={inline} exercise={exercise} verifyTextBlock={verifyTextBlock} />}
+                  {block.type === "text_input" && <TextInputAnswer blockModes={blockModes} block={block} setBlockModes={setBlockModes} isSubmitted={isSubmitted} inlineResolved={inlineResolved} answer={answer} handleBlockAnswerChange={handleBlockAnswerChange} answers={answers} mathfieldRefs={mathfieldRefs} isCorrect={shownCorrect} inline={inline} exercise={exercise} verifyTextBlock={verifyTextBlock} />}
 
                   {(block.type === "single_choice" ||
                     block.type === "true_false") && (
@@ -724,16 +723,16 @@ export default function ExerciseViewer({
 
                   {block.type === "click_error" && <ClickErrorAnswer block={block} answer={answer} isSubmitted={isSubmitted} revealed={revealed} handleBlockAnswerChange={handleBlockAnswerChange} />}
 
-                  {block.type === "coding" && <CodingAnswer isSubmitted={isSubmitted} answer={answer} handleBlockAnswerChange={handleBlockAnswerChange} block={block} isCorrect={isCorrect} exercise={exercise} />}
+                  {block.type === "coding" && <CodingAnswer isSubmitted={isSubmitted} answer={answer} handleBlockAnswerChange={handleBlockAnswerChange} block={block} isCorrect={shownCorrect} exercise={exercise} />}
 
-                  {block.type === "impossible_search" && <ImpossibleSearchAnswer isSubmitted={isSubmitted} answer={answer} handleBlockAnswerChange={handleBlockAnswerChange} block={block} isCorrect={isCorrect} exercise={exercise} />}
+                  {block.type === "impossible_search" && <ImpossibleSearchAnswer isSubmitted={isSubmitted} answer={answer} handleBlockAnswerChange={handleBlockAnswerChange} block={block} isCorrect={shownCorrect} exercise={exercise} />}
                 </div>
 
                 {/* Feedback after global validation */}
                 {isSubmitted && (
                   <div className="mt-4 pt-4 border-t border-[rgba(197,161,72,0.25)] flex flex-col gap-3">
                     <AnswerFeedback
-                      kind={isCorrect ? "correct" : "wrong"}
+                      kind={ungraded ? "unavailable" : isCorrect ? "correct" : "wrong"}
                       feedback={aiFeedback[block.id]}
                       points={isCorrect ? block.points : undefined}
                       correctAnswer={!isCorrect && typeof revealed[block.id]?.correctAnswer === "string" && ["text_input", "impossible_search"].includes(block.type) ? (revealed[block.id].correctAnswer as string) : undefined}
@@ -814,7 +813,7 @@ export default function ExerciseViewer({
                 : () => {
                     setShowReview(false);
                     setExerciseCompleted(true);
-                    const tp = (() => { let t = 0; pages.forEach(p => p.blocks.forEach(b => (t += b.points || 0))); return t; })();
+                    const tp = notedTotal();
                     let pct: number;
                     if (tp > 0) {
                       pct = Math.round((score / tp) * 100);

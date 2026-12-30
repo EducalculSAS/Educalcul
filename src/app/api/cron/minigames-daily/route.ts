@@ -85,10 +85,9 @@ export async function GET(req: Request) {
     .eq("is_archived", false)
     .select("id");
 
-  return NextResponse.json({
-    generated,
-    failed,
-    errors: errors.slice(0, 10),
-    archived: archived?.length || 0,
-  });
+  // Un échec de génération doit se voir comme une erreur (alerte), pas comme un succès.
+  return NextResponse.json(
+    { generated, failed, errors: errors.slice(0, 10), archived: archived?.length || 0 },
+    { status: failed ? 500 : 200 },
+  );
 }

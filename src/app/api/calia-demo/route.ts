@@ -1,7 +1,7 @@
 import { getClientIp } from "@/lib/apiAuth";
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { chatWithAIPlain } from "@/lib/llm";
+import { AI_BUSY, AiBusyError, chatWithAIPlain } from "@/lib/llm";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { sanitizeErrorMessage } from "@/lib/safeError";
@@ -129,8 +129,15 @@ export async function POST(req: NextRequest) {
     }
     const newCount = claimed;
 
-    const rawReply = await chatWithAIPlain(messages, SYSTEM_PROMPT, 0.6, 1000);
-    const reply = cleanReply(rawReply);
+    let reply = "";
+    try {
+      reply = cleanReply(await chatWithAIPlain(messages, SYSTEM_PROMPT, 0.6, 1000));
+      if (!reply) throw new Error("réponse vide");
+    } catch (e) {
+      // Panne de l'IA : l'essai est rendu (sauf si un autre a été pris entre-temps).
+      await supabaseAdmin.from("calia_demo_usage").update({ count: newCount - 1 }).eq("ip", id).eq("count", newCount);
+      throw e;
+    }
 
     const limitReached = newCount >= DEMO_LIMIT;
 
@@ -138,6 +145,7 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[calia-demo]", msg);
+    if (e instanceof AiBusyError) return NextResponse.json({ error: AI_BUSY }, { status: 503 });
     return NextResponse.json({ error: sanitizeErrorMessage(msg) }, { status: 500 });
   }
 }

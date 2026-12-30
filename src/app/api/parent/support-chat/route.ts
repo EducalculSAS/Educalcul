@@ -2,13 +2,10 @@ import { NextResponse } from "next/server";
 import { chatWithAIPlain } from "@/lib/llm";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { requireRole } from "@/lib/apiAuth";
-import { sanitizeErrorMessage } from "@/lib/safeError";
+import { cleanChatMessages } from "@/lib/chatMessages";
 import { buildSupportSystemPrompt } from "@/lib/supportChatPrompt";
 
-interface Message {
-  role: "user" | "assistant";
-  content: string;
-}
+const DOWN = "L'assistant est indisponible pour le moment. Vous pouvez ouvrir un ticket au support.";
 
 export async function POST(req: Request) {
   try {
@@ -28,8 +25,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const messages: Message[] = Array.isArray(body.messages) ? body.messages : [];
-    const trimmed = messages.filter(m => m.role === "user" || m.role === "assistant").slice(-8);
+    const trimmed = cleanChatMessages(body.messages).slice(-8);
     if (!trimmed.length) return NextResponse.json({ message: "Pose-moi ta question !" });
 
     const userTurnCount = trimmed.filter(m => m.role === "user").length;
@@ -48,11 +44,11 @@ export async function POST(req: Request) {
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : String(error);
       console.error("[parent-support-chat] error:", msg);
-      return NextResponse.json({ message: `[Erreur IA] ${sanitizeErrorMessage(msg)}` }, { status: 200 });
+      return NextResponse.json({ message: DOWN }, { status: 200 });
     }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("[parent-support-chat] error:", msg);
-    return NextResponse.json({ message: `[Erreur] ${sanitizeErrorMessage(msg)}` }, { status: 200 });
+    return NextResponse.json({ message: DOWN }, { status: 200 });
   }
 }

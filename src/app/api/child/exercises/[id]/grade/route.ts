@@ -205,7 +205,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     // Verdicts gardés côté serveur : la note de la tentative en est la somme (voir /api/child/activities).
     if (id !== "preview" && id !== "review" && !manual) {
-      await recordGrades(me.id, "exercise", id, results.filter((r) => r.block_id && !r.unavailable && !r.pending).map((r) => ({ blockId: String(r.block_id), score: r.score, maxScore: r.max_score, isCorrect: r.is_correct })));
+      await recordGrades(me.id, "exercise", id, results.filter((r) => r.block_id && !r.pending).map((r) => ({ blockId: String(r.block_id), score: r.score, maxScore: r.unavailable ? 0 : r.max_score, isCorrect: r.is_correct })));
     }
 
     // Carnet d'erreurs : une question ratée y entre, une question revue y avance (une seule écriture par envoi).

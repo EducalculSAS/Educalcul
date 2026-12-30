@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { caliaError } from "@/lib/calia/routeError";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { hasCaliaClasseAccess } from "@/lib/access/quota";
 import { describeDrawing, runInteractive } from "@/lib/llm";
@@ -26,7 +27,6 @@ export async function POST(req: Request) {
     const description = await runInteractive(() => describeDrawing(imageDataUrl, typeof context === "string" ? context : ""));
     return NextResponse.json({ description });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return caliaError("read-drawing", err);
   }
 }

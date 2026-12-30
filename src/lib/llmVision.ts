@@ -81,9 +81,7 @@ RÈGLES pour le feedback : SOIS TRÈS BREF, c'est la règle la plus importante :
     },
   ];
 
-  const { ok, text, status } = await callMistralModel(
-    AI.chat.model,
-    msgs,
+  const { ok, text, status } = await callMistralModel(msgs,
     0.2,
     800,
     false,
@@ -132,7 +130,7 @@ REPONSE: <la réponse finale en LaTeX>`;
       { type: "image_url", image_url: imageDataUrl },
     ] },
   ];
-  const { ok, text, status } = await callMistralModel(AI.chat.model, msgs, 0, 200, false, false);
+  const { ok, text, status } = await callMistralModel(msgs, 0, 200, false, false);
   if (!ok) {
     console.error(`[llm] vision (transcription) ${AI.chat.model} error ${status}: ${text.slice(0, 300)}`);
     throw new Error("Lecture de la réponse manuscrite indisponible.");
@@ -170,7 +168,7 @@ Reponds en texte brut, pas de JSON.`;
     },
   ];
 
-  const { ok, text, status } = await callMistralModel(AI.chat.model, msgs, 0.2, 300, false, false);
+  const { ok, text, status } = await callMistralModel(msgs, 0.2, 300, false, false);
   if (!ok) {
     console.error(`[llm] vision (describeDrawing) ${AI.chat.model} error ${status}: ${text.slice(0, 400)}`);
     throw new Error("Lecture du dessin indisponible.");
@@ -196,7 +194,7 @@ Légende connue de la figure : ${caption || "aucune"}`;
       ],
     },
   ];
-  const { ok, text, status } = await callMistralModel(AI.chat.model, msgs, 0.1, 220, false, false);
+  const { ok, text, status } = await callMistralModel(msgs, 0.1, 220, false, false);
   if (!ok) {
     console.error(`[llm] vision (describeCourseFigure) ${AI.chat.model} error ${status}: ${text.slice(0, 300)}`);
     throw new Error("Description de la figure indisponible.");

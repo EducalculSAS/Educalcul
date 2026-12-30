@@ -142,7 +142,8 @@ export function createLlmStartGate(
   };
 }
 
-export const DEFAULT_LLM_MIN_START_INTERVAL_MS = 800;
+// Compte Mistral : 0,83 requête par seconde au plus.
+export const DEFAULT_LLM_MIN_START_INTERVAL_MS = 1_300;
 
 /** Une génération "pending"/"running"/"cancel_requested" reste dans cet état
  * pour toujours si le processus serveur qui la faisait avancer meurt avant

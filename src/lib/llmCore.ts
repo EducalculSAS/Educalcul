@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { createHash } from "node:crypto";
 import type { JsonSchemaContract } from "@/lib/ai/schemas";
 import { AI } from "@/lib/ai/models";
 
@@ -12,7 +13,7 @@ import { AI } from "@/lib/ai/models";
 // ── Priorité aux échanges en direct ──────────────────────────────────────────
 // Un élève qui parle à Calia ou écrit dans le chat doit avoir sa réponse tout de
 // suite : ces appels sont marqués « interactifs » (runInteractive). Ils réessaient
-// vite sur un 429 puis passent au modèle de secours, et les générations d'arrière-
+// vite sur un 429, et les générations d'arrière-
 // plan de la même instance s'effacent le temps qu'ils finissent (yieldToInteractive).
 export const interactiveStore = new AsyncLocalStorage<true>();
 
@@ -42,7 +43,8 @@ export async function yieldToInteractive(maxWaitMs = 4_000): Promise<void> {
 
 export function retryDelayMs(attempt: number, retryAfterHeader: string | null): number {
   const headerSeconds = Number(retryAfterHeader);
-  const base = Number.isFinite(headerSeconds) && headerSeconds > 0 ? headerSeconds * 1_000 : 250 * 2 ** attempt;
+  // Sans indication : au moins l'écart minimal du compte Mistral (0,83 requête par seconde).
+  const base = Number.isFinite(headerSeconds) && headerSeconds > 0 ? headerSeconds * 1_000 : 1_200 * 2 ** attempt;
   return Math.min(1_500, base) + Math.floor(Math.random() * 150);
 }
 
@@ -59,8 +61,9 @@ export function getRateLimitPressureMs(): number {
 /** Attente avant de réessayer un 429 en arrière-plan : Retry-After s'il est donné, sinon 2 s, 4 s, 8 s, 12 s (± aléa). */
 export function backgroundRetryDelayMs(attempt: number, retryAfterHeader: string | null): number {
   const headerSeconds = Number(retryAfterHeader);
-  const base = Number.isFinite(headerSeconds) && headerSeconds > 0 ? headerSeconds * 1_000 : 2_000 * 2 ** attempt;
-  return Math.min(12_000, base) + Math.floor(Math.random() * 400);
+  // L'attente indiquée par Mistral est suivie (30 s au plus : la tâche planifiée a 300 s en tout).
+  const asked = Number.isFinite(headerSeconds) && headerSeconds > 0;
+  return (asked ? Math.min(30_000, headerSeconds * 1_000) : Math.min(12_000, 2_000 * 2 ** attempt)) + Math.floor(Math.random() * 400);
 }
 
 
@@ -112,54 +115,82 @@ export function extractMistralText(content: unknown): string {
 }
 
 
-export type MistralResult = { ok: boolean; text: string; status: number; retryAfter?: string | null };
+export type MistralResult = { ok: boolean; text: string; status: number };
 
+/** Message pour l'élève quand le fournisseur est saturé (429). */
+export const AI_BUSY = "Calia reçoit beaucoup de demandes : réessaie dans une minute.";
 
-/**
- * Appel Mistral avec gestion du 429. Appel interactif : jusqu'à 3 nouvelles
- * tentatives rapprochées (en respectant Retry-After, plafonné à 1,5 s), puis le
- * modèle de secours. Autre appel : un seul essai ici, les appelants ont leur
- * propre attente plus longue.
- */
-export async function callMistralModel(
-  model: string,
-  msgs: Message[],
-  temp: number,
-  maxTokens?: number,
-  reasoning = false,
-  jsonMode = false,
-  abortSignal?: AbortSignal,
-  jsonSchema?: JsonSchemaContract,
-): Promise<MistralResult> {
-  let result = await callMistralModelOnce(model, msgs, temp, maxTokens, reasoning, jsonMode, abortSignal, jsonSchema);
-  if (result.status !== 429) return result;
-
-  // Génération d'arrière-plan : plusieurs nouvelles tentatives espacées de plus en plus (au lieu d'un échec qui
-  // faisait découper la partie en deux, donc doubler les appels).
-  if (!interactiveStore.getStore()) {
-    for (let attempt = 0; attempt < 4 && result.status === 429; attempt++) {
-      if (abortSignal?.aborted) return result;
-      await new Promise((resolve) => setTimeout(resolve, backgroundRetryDelayMs(attempt, result.retryAfter ?? null)));
-      result = await callMistralModelOnce(model, msgs, temp, maxTokens, reasoning, jsonMode, abortSignal, jsonSchema);
-    }
-    return result;
+export class AiBusyError extends Error {
+  constructor() {
+    super(AI_BUSY);
+    this.name = "AiBusyError";
   }
-
-  for (let attempt = 0; attempt < 3 && result.status === 429; attempt++) {
-    if (abortSignal?.aborted) return result;
-    await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt, result.retryAfter ?? null)));
-    result = await callMistralModelOnce(model, msgs, temp, maxTokens, reasoning, jsonMode, abortSignal, jsonSchema);
-  }
-  if (result.status === 429 && AI.chat.fallbackModel && AI.chat.fallbackModel !== model) {
-    console.warn(`[llm] ${model} saturé (429), bascule sur ${AI.chat.fallbackModel} pour un échange en direct`);
-    result = await callMistralModelOnce(AI.chat.fallbackModel, msgs, temp, maxTokens, reasoning, jsonMode, abortSignal, jsonSchema);
-  }
-  return result;
 }
 
+// Limites du compte Mistral : 20 000 jetons par minute. Une requête ne doit pas les prendre à elle seule.
+export const MAX_INPUT_CHARS = 32_000;
+const MAX_OUTPUT_TOKENS = 8_000;
 
-export async function callMistralModelOnce(
-  model: string,
+/** Coupe le milieu des textes les plus longs (le début et la consigne finale restent) ; les images ne comptent pas. */
+export function boundMessages(msgs: Message[]): Message[] {
+  const size = (m: Message) => (typeof m.content === "string" ? m.content.length : 0);
+  const out = [...msgs];
+  let excess = out.reduce((n, m) => n + size(m), 0) - MAX_INPUT_CHARS;
+  for (const i of out.map((_, k) => k).sort((a, b) => size(out[b]) - size(out[a]))) {
+    if (excess <= 0) break;
+    const text = out[i].content;
+    if (typeof text !== "string") continue;
+    const keep = Math.max(2_000, text.length - excess);
+    if (keep >= text.length) continue;
+    const head = Math.ceil(keep / 2);
+    out[i] = { ...out[i], content: `${text.slice(0, head)}\n…\n${text.slice(text.length - (keep - head))}` };
+    excess -= text.length - keep;
+  }
+  return out;
+}
+
+export type ChatBody = { messages: Message[]; reasoning_effort?: string } & Record<string, unknown>;
+
+/** Cache de prompt : même clé pour les requêtes au même début de consigne. Une empreinte, aucune donnée d'élève. */
+function cacheKey(msgs: Message[]): string {
+  return `educalcul-${createHash("sha256").update(String(msgs[0]?.content).slice(0, 200)).digest("hex").slice(0, 16)}`;
+}
+
+async function postOnce(body: ChatBody, signal?: AbortSignal): Promise<Response> {
+  const send = (payload: Record<string, unknown>) =>
+    fetch(AI.chat.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${AI.chat.apiKey}` },
+      body: JSON.stringify(payload),
+      signal,
+    });
+  const max = typeof body.max_tokens === "number" ? Math.min(body.max_tokens, MAX_OUTPUT_TOKENS) : undefined;
+  const payload = { ...body, model: AI.chat.model, messages: boundMessages(body.messages), max_tokens: max, prompt_cache_key: cacheKey(body.messages) };
+  let resp = await send(payload);
+  // Certains modèles n'acceptent pas « none » : on reprend au plus bas niveau, avec de la marge pour la réflexion.
+  if (resp.status === 400 && payload.reasoning_effort === "none" && (await resp.clone().text()).includes("reasoning_effort")) {
+    resp = await send({ ...payload, reasoning_effort: "low", max_tokens: max && Math.min(max + 1_000, MAX_OUTPUT_TOKENS) });
+  }
+  rateLimitPressureMs = resp.status === 429 ? Math.min(6_000, rateLimitPressureMs + 800) : resp.ok ? Math.max(0, rateLimitPressureMs - 200) : rateLimitPressureMs;
+  return resp;
+}
+
+/**
+ * Le seul envoi vers Mistral. Sur un 429 : on attend et on réessaie, 3 fois rapprochées pour un échange en direct,
+ * 4 fois de plus en plus espacées en arrière-plan.
+ */
+export async function postChat(body: ChatBody, signal?: AbortSignal): Promise<Response> {
+  const interactive = !!interactiveStore.getStore();
+  let resp = await postOnce(body, signal);
+  for (let attempt = 0; attempt < (interactive ? 3 : 4) && resp.status === 429 && !signal?.aborted; attempt++) {
+    const delay = (interactive ? retryDelayMs : backgroundRetryDelayMs)(attempt, resp.headers.get("retry-after"));
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    resp = await postOnce(body, signal);
+  }
+  return resp;
+}
+
+export async function callMistralModel(
   msgs: Message[],
   temp: number,
   maxTokens?: number,
@@ -168,67 +199,21 @@ export async function callMistralModelOnce(
   abortSignal?: AbortSignal,
   jsonSchema?: JsonSchemaContract,
 ): Promise<MistralResult> {
-  const body: Record<string, unknown> = {
-    model,
-    messages: msgs,
-    temperature: temp,
-  };
-  // Le paramètre de raisonnement est propre au modèle principal : le modèle de secours ne le connaît peut-être pas.
-  if (model === AI.chat.model) body.reasoning_effort = reasoning ? "high" : "none";
+  const body: ChatBody = { messages: msgs, temperature: temp, reasoning_effort: reasoning ? "high" : "none" };
   if (maxTokens) body.max_tokens = maxTokens;
-  // Pour la génération de contenu, le schéma JSON est le contrat unique :
-  // le modèle ne peut ni ajouter du HTML ni déplacer les champs
-  // mathématiques. À défaut (modèle Labs/Leanstral, ou schéma refusé),
-  // json_object garantit au moins un JSON syntaxiquement valide.
+  // Pour la génération de contenu, le schéma JSON est le contrat unique ; à défaut (schéma refusé), json_object
+  // garantit au moins un JSON syntaxiquement valide.
   if (jsonSchema) {
     body.response_format = {
       type: "json_schema",
-      json_schema: {
-        name: jsonSchema.name,
-        description: jsonSchema.description,
-        schema_definition: jsonSchema.schema,
-        strict: true,
-      },
+      json_schema: { name: jsonSchema.name, description: jsonSchema.description, schema: jsonSchema.schema, strict: true },
     };
   } else if (jsonMode) {
     body.response_format = { type: "json_object" };
   }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 240_000); // 4 min max
-
-  // If an external abort signal is provided, link it to the local controller
-  let externalListener: (() => void) | undefined;
-  if (abortSignal) {
-    if (abortSignal.aborted) {
-      clearTimeout(timeout);
-      controller.abort();
-    } else {
-      externalListener = () => controller.abort();
-      abortSignal.addEventListener("abort", externalListener);
-    }
-  }
-
-  let resp: Response;
-  try {
-    resp = await fetch(AI.chat.url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${AI.chat.apiKey}`,
-      },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-  } finally {
-    clearTimeout(timeout);
-    if (abortSignal && externalListener)
-      abortSignal.removeEventListener("abort", externalListener);
-  }
-
-  const text = await resp.text();
-  rateLimitPressureMs = resp.status === 429 ? Math.min(6_000, rateLimitPressureMs + 800) : resp.ok ? Math.max(0, rateLimitPressureMs - 200) : rateLimitPressureMs;
-  return { ok: resp.ok, text, status: resp.status, retryAfter: resp.headers.get("retry-after") };
+  const timeout = AbortSignal.timeout(240_000); // 4 min max
+  const resp = await postChat(body, abortSignal ? AbortSignal.any([abortSignal, timeout]) : timeout);
+  return { ok: resp.ok, text: await resp.text(), status: resp.status };
 }
 
 
@@ -240,15 +225,7 @@ export async function callMistral(
   jsonMode = false,
   abortSignal?: AbortSignal,
 ): Promise<string> {
-  const { ok, text, status } = await callMistralModel(
-    AI.chat.model,
-    msgs,
-    temp,
-    maxTokens,
-    reasoning,
-    jsonMode,
-    abortSignal,
-  );
+  const { ok, text, status } = await callMistralModel(msgs, temp, maxTokens, reasoning, jsonMode, abortSignal);
 
   if (ok) {
     try {
@@ -275,40 +252,10 @@ export async function callMistral(
     }
   }
 
-  if (status === 429) {
-    console.warn(
-      `[llm] ${AI.chat.model} rate-limited, nouvelle tentative dans 1.5s`,
-    );
-    await new Promise((r) => setTimeout(r, 1500));
-    const retry = await callMistralModel(
-      AI.chat.model,
-      msgs,
-      temp,
-      maxTokens,
-      reasoning,
-      jsonMode,
-    );
-    if (retry.ok) {
-      try {
-        const parsed = JSON.parse(retry.text);
-        const msg = parsed?.choices?.[0]?.message;
-        const content =
-          extractMistralText(msg?.content) ||
-          (typeof msg?.content === "string" ? msg.content : "");
-        if (content) return content.trim();
-        return retry.text.trim();
-      } catch {
-        return retry.text.trim();
-      }
-    }
-    console.error(
-      `[llm] ${AI.chat.model} retry error ${retry.status}: ${retry.text.slice(0, 400)}`,
-    );
-  }
-
   console.error(
     `[llm] ${AI.chat.model} error ${status}: ${text.slice(0, 400)}`,
   );
+  if (status === 429) throw new AiBusyError();
   throw new Error(
     "Le modèle IA est indisponible. Réessaie dans quelques secondes.",
   );

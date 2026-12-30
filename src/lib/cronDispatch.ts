@@ -43,5 +43,5 @@ export async function runCronJobs(
     }
   }
   const failed = reports.some((r) => r.status === "erreur" || (typeof r.status === "number" && r.status >= 400));
-  return Response.json({ ok: !failed, jobs: reports }, { status: failed ? 207 : 200 });
+  return Response.json({ ok: !failed, jobs: reports }, { status: failed ? 500 : 200 });
 }

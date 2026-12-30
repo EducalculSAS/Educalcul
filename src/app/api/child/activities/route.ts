@@ -151,22 +151,27 @@ export async function POST(req: Request) {
         manualGrading = item?.grading_type === "manual";
       }
 
+      const points = new Map<string, number>();
       let maxPoints = 0;
       if (type === "exercise" && Array.isArray(item?.content_json)) {
         (item.content_json as Page[]).forEach((p) =>
-          (p.blocks || []).forEach((b) => (maxPoints += blockMaxPoints(b)))
+          (p.blocks || []).forEach((b) => {
+            maxPoints += blockMaxPoints(b);
+            if (b?.id) points.set(String(b.id), blockMaxPoints(b));
+          })
         );
       } else if (type === "quiz" && Array.isArray(item?.content_json)) {
-        (item.content_json as Question[]).forEach((q) => (maxPoints += q.points || 1));
+        (item.content_json as Question[]).forEach((q) => {
+          maxPoints += q.points || 1;
+          if (q?.id !== undefined) points.set(String(q.id), q.points || 1);
+        });
       }
+      let nothingGraded = false;
 
       // L'élève qui joue pour lui-même ne déclare plus sa note : elle vient des verdicts enregistrés par la correction.
       // (Parent et admin, qui peuvent agir pour un élève, gardent la note bornée du client.)
       const fromServer = me.role === "child" && me.id === internalId && !manualGrading && maxPoints > 0;
       if (fromServer) {
-        const ids = new Set<string>();
-        if (type === "exercise") (item?.content_json as Page[] | undefined)?.forEach((p) => (p.blocks || []).forEach((b) => b?.id && ids.add(String(b.id))));
-        else (item?.content_json as Question[] | undefined)?.forEach((q) => q?.id !== undefined && ids.add(String(q.id)));
         // Temps limité : seuls les verdicts rendus pendant la tentative (début enregistré au premier envoi « en cours »,
         // plus 90 s de marge réseau) comptent ; une réponse corrigée après la fin du temps ne rapporte rien.
         const window: { since?: Date; until?: Date } = {};
@@ -184,7 +189,10 @@ export async function POST(req: Request) {
             window.until = new Date(started.getTime() + limitMin * 60_000 + 90_000);
           }
         }
-        safeScore = await serverScore(internalId, type, itemId, ids, maxPoints, window);
+        const graded = await serverScore(internalId, type, itemId, new Set(points.keys()), maxPoints, window);
+        safeScore = graded.score;
+        for (const id of graded.ungraded) maxPoints -= points.get(id) ?? 0;
+        nothingGraded = graded.ungraded.length > 0 && maxPoints <= 0;
         gradedFromServer = true;
       }
 
@@ -197,6 +205,11 @@ export async function POST(req: Request) {
         safeScorePercent = Math.min(100, Math.max(0, Math.round(Number(scorePercent) || 0)));
       }
       safePassed = safeScorePercent >= passThreshold(item?.min_score_percent);
+      // Aucune question n'a pu être corrigée : ni note ni réussite.
+      if (nothingGraded) {
+        safeScorePercent = null;
+        safePassed = false;
+      }
       // Correction manuelle : ni note ni réussite tant que l'enseignant n'a pas corrigé (voir la revue des copies).
       if (manualGrading) {
         safeScore = 0;

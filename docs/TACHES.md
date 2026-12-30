@@ -3,8 +3,8 @@
 Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifiée.
 
 ## Plus tard, quand Ruben le dit
-- **IA en panne** : Mistral refuse `labs-leanstral-1-5-1` (`lib/ai/models.ts`). Ruben ne veut pas de Mistral ; fournisseur à choisir avec lui. Touche Calia, réponses libres, mini-commentaires, analyse parent. Prévoir un secours qui se déclenche aussi quand le modèle est refusé (400/404).
-- **Mini-jeux vides** (sauf Mathador) : même cause. Au redémarrage, créer d'abord les fiches du jour (165 à faire, 300 s par passage).
+- **IA** : Mistral `mistral-5-nano`, sans modèle de secours, jamais essayé avec la vraie clé. Retirer ou corriger `MISTRAL_MODEL` dans Vercel s'il existe. Limites du compte (20 000 jetons/min, 0,83 requête/s) trop basses dès quelques élèves en même temps.
+- **Mini-jeux vides** (sauf Mathador) : IA en panne jusque-là. Au redémarrage, créer d'abord les fiches du jour (165 à faire, 300 s par passage).
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben

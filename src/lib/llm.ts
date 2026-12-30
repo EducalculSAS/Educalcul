@@ -4,7 +4,7 @@
 import "server-only";
 import type { JsonSchemaContract } from "@/lib/ai/schemas";
 import { AI } from "@/lib/ai/models";
-import { dispatch, parseJSON, Message, callMistralModel, extractMistralText, repairStructuredJSON, retryDelayMs } from "./llmCore";
+import { dispatch, parseJSON, Message, callMistralModel, extractMistralText, repairStructuredJSON, postChat, AiBusyError } from "./llmCore";
 import { runInteractive } from "./llmCore";
 import { extractJSON } from "./llmVision";
 export * from "./llmVision";
@@ -22,18 +22,11 @@ function configuredJsonSchemaMode(): "auto" | "on" | "off" {
   return "auto";
 }
 
-function modelLikelyRejectsJsonSchema(model: string): boolean {
-  return /(?:^|[-_/])(labs?|leanstral)(?:[-_/]|$)/i.test(model);
-}
-
 function shouldAttemptJsonSchema(model: string): boolean {
   const mode = configuredJsonSchemaMode();
   if (mode === "on") return true;
   if (mode === "off") return false;
-  const cached = jsonSchemaCapabilityByModel.get(model) || "unknown";
-  if (cached === "supported") return true;
-  if (cached === "unsupported") return false;
-  return !modelLikelyRejectsJsonSchema(model);
+  return jsonSchemaCapabilityByModel.get(model) !== "unsupported";
 }
 
 // ── Exports publics ───────────────────────────────────────────────────────────
@@ -239,10 +232,8 @@ export async function generateStructuredContent(
 }
 
 /**
- * Génération structurée commune. Les modèles stables utilisent JSON Schema
- * lorsque disponible. Les modèles Labs/Leanstral passent directement en
- * json_object : on évite ainsi un aller-retour 422 à chaque requête. Le
- * contrat reste appliqué côté serveur par les normalisateurs et validateurs.
+ * Génération structurée commune : JSON Schema, sinon json_object. Le contrat
+ * reste appliqué côté serveur par les normalisateurs et validateurs.
  */
 export async function generateStructuredContentWithSchema<T>(
   prompt: string,
@@ -290,28 +281,7 @@ ${JSON.stringify(contract.schema)}`;
       { role: "user", content: prompt },
     ];
 
-    let response = await callMistralModel(
-      AI.chat.model,
-      compatibilityMessages,
-      temperature,
-      maxTokens,
-      reasoning,
-      true,
-      abortSignal,
-    );
-
-    if (response.status === 429) {
-      await new Promise((resolve) => setTimeout(resolve, 1_700));
-      response = await callMistralModel(
-        AI.chat.model,
-        compatibilityMessages,
-        temperature,
-        maxTokens,
-        reasoning,
-        true,
-        abortSignal,
-      );
-    }
+    const response = await callMistralModel(compatibilityMessages, temperature, maxTokens, reasoning, true, abortSignal);
 
     if (response.ok) {
       try {
@@ -337,6 +307,7 @@ ${JSON.stringify(contract.schema)}`;
     console.error(
       `[llm] ${AI.chat.model} JSON mode error ${response.status}: ${response.text.slice(0, 500)}`,
     );
+    if (response.status === 429) throw new AiBusyError();
     throw new Error(
       "Le modèle IA est indisponible. Réessaie dans quelques secondes.",
     );
@@ -346,39 +317,14 @@ ${JSON.stringify(contract.schema)}`;
     return callJsonObjectMode();
   }
 
-  let response = await callMistralModel(
-    AI.chat.model,
-    messages,
-    temperature,
-    maxTokens,
-    reasoning,
-    false,
-    abortSignal,
-    contract,
-  );
+  const response = await callMistralModel(messages, temperature, maxTokens, reasoning, false, abortSignal, contract);
 
   if (response.ok) {
     jsonSchemaCapabilityByModel.set(AI.chat.model, "supported");
     return parseResponse(response.text);
   }
 
-  if (response.status === 429) {
-    await new Promise((resolve) => setTimeout(resolve, 1_700));
-    response = await callMistralModel(
-      AI.chat.model,
-      messages,
-      temperature,
-      maxTokens,
-      reasoning,
-      false,
-      abortSignal,
-      contract,
-    );
-    if (response.ok) {
-      jsonSchemaCapabilityByModel.set(AI.chat.model, "supported");
-      return parseResponse(response.text);
-    }
-  }
+  if (response.status === 429) throw new AiBusyError();
 
   if ([400, 403, 404, 422].includes(response.status)) {
     jsonSchemaCapabilityByModel.set(AI.chat.model, "unsupported");
@@ -448,7 +394,7 @@ export async function chatWithAIPlain(
  * Chat en flux : renvoie les morceaux de texte au fur et à mesure (SSE de
  * Mistral), au lieu d'attendre la réponse entière. L'élève voit la réponse
  * démarrer en une fraction de seconde. Les 429 sont gérés avant le premier
- * morceau (nouvelles tentatives rapides puis modèle de secours) ; `onDone`
+ * morceau (nouvelles tentatives rapides) ; `onDone`
  * reçoit le texte complet une fois le flux terminé.
  */
 export async function streamChatPlain(
@@ -458,35 +404,16 @@ export async function streamChatPlain(
   maxTokens: number,
   onDone?: (fullText: string) => void | Promise<void>,
 ): Promise<ReadableStream<Uint8Array>> {
-  const payload = (model: string) => {
-    const body: Record<string, unknown> = {
-      model,
-      stream: true,
-      temperature,
-      max_tokens: maxTokens,
-      messages: [{ role: "system", content: systemPrompt }, ...messages],
-    };
-    if (model === AI.chat.model) body.reasoning_effort = "none";
-    return JSON.stringify(body);
-  };
-  const open = (model: string) =>
-    fetch(AI.chat.url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${AI.chat.apiKey}` },
-      body: payload(model),
-    });
-
-  let resp = await open(AI.chat.model);
-  for (let attempt = 0; attempt < 3 && resp.status === 429; attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt, resp.headers.get("retry-after"))));
-    resp = await open(AI.chat.model);
-  }
-  if (resp.status === 429 && AI.chat.fallbackModel && AI.chat.fallbackModel !== AI.chat.model) {
-    console.warn(`[llm] ${AI.chat.model} saturé (429), bascule sur ${AI.chat.fallbackModel} pour le chat`);
-    resp = await open(AI.chat.fallbackModel);
-  }
+  const resp = await postChat({
+    stream: true,
+    temperature,
+    max_tokens: maxTokens,
+    reasoning_effort: "none",
+    messages: [{ role: "system", content: systemPrompt }, ...messages],
+  });
   if (!resp.ok || !resp.body) {
-    console.error(`[llm] stream ${AI.chat.model} error ${resp.status}: ${(await resp.text().catch(() => "")).slice(0, 300)}`);
+    console.error(`[llm] stream error ${resp.status}: ${(await resp.text().catch(() => "")).slice(0, 300)}`);
+    if (resp.status === 429) throw new AiBusyError();
     throw new Error("Le modèle IA est indisponible. Réessaie dans quelques secondes.");
   }
 

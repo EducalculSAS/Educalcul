@@ -23,7 +23,10 @@ export async function recordGrades(userId: number, kind: GradedKind, itemId: str
   if (error) console.error("[graded_answers] écriture échouée :", error.message);
 }
 
-/** Note de la tentative en cours : somme des verdicts des questions existantes, bornée au barème. */
+/**
+ * Note de la tentative en cours : somme des verdicts des questions existantes, bornée au barème.
+ * `ungraded` : questions non notées (barème 0, voir lib/ungraded.ts), à retirer du barème.
+ */
 export async function serverScore(
   userId: number,
   kind: GradedKind,
@@ -32,14 +35,19 @@ export async function serverScore(
   maxPoints: number,
   /** Temps limité : seuls les verdicts rendus entre `since` et `until` comptent. */
   window: { since?: Date; until?: Date } = {},
-): Promise<number> {
-  let q = supabaseAdmin.from("graded_answers").select("block_id, score").eq("user_id", userId).eq("kind", kind).eq("item_id", String(itemId));
+): Promise<{ score: number; ungraded: string[] }> {
+  let q = supabaseAdmin.from("graded_answers").select("block_id, score, max_score").eq("user_id", userId).eq("kind", kind).eq("item_id", String(itemId));
   if (window.since) q = q.gte("graded_at", window.since.toISOString());
   if (window.until) q = q.lte("graded_at", window.until.toISOString());
   const { data } = await q;
   let total = 0;
-  for (const r of data ?? []) if (validBlockIds.has(String(r.block_id))) total += Number(r.score) || 0;
-  return Math.min(Math.round(total * 100) / 100, maxPoints);
+  const ungraded: string[] = [];
+  for (const r of data ?? []) {
+    if (!validBlockIds.has(String(r.block_id))) continue;
+    if (Number(r.max_score) === 0) ungraded.push(String(r.block_id));
+    else total += Number(r.score) || 0;
+  }
+  return { score: Math.min(Math.round(total * 100) / 100, maxPoints), ungraded };
 }
 
 /** Fin de tentative : la suivante (« refaire ») repart de zéro. */

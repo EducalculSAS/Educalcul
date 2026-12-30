@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { caliaError } from "@/lib/calia/routeError";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { generateStructuredContentWithSchema } from "@/lib/llm";
 import { caliaSessionSummarySchema } from "@/lib/ai/schemas";
@@ -65,7 +66,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return caliaError("session-summary", err);
   }
 }

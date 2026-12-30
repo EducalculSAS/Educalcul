@@ -4,6 +4,7 @@ import CheckMark from "@/components/ui/CheckMark";
 import { Trophy, RotateCcw } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import ResultScreen from "@/components/viewers/blocks/ResultScreen";
+import { ungradedNote } from "@/lib/ungraded";
 import type { Page } from "@/components/admin/ExerciseBuilder";
 
 type ExerciseResultScreenProps = {
@@ -13,6 +14,8 @@ type ExerciseResultScreenProps = {
   onRestart: (() => void) | undefined;
   restartBlocked: boolean | undefined;
   answeredCount: number;
+  /** Questions que rien n'a pu corriger (voir lib/ungraded.ts). */
+  ungraded: number;
   mins: number;
   score: number;
   totalPoints: number;
@@ -26,20 +29,20 @@ type ExerciseResultScreenProps = {
 };
 
 export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
-  const { passed, manual, exercise, onRestart, restartBlocked, answeredCount, mins, score, totalPoints, percentage, bestScorePercent, threshold, setExerciseCompleted, setShowReview, setCurrentScreenIndex, isPreview } = props;
+  const { passed, manual, ungraded, exercise, onRestart, restartBlocked, answeredCount, mins, score, totalPoints, percentage, bestScorePercent, threshold, setExerciseCompleted, setShowReview, setCurrentScreenIndex, isPreview } = props;
   const time = { value: mins > 0 ? `${mins} min` : "< 1 min", sub: "temps passé" };
   return (
     <ResultScreen
       title={exercise.title}
       emblem={passed ? "trophy" : "pencil"}
       badgeGold={passed || manual}
-      badge={manual ? <><CheckMark className="w-3.5 h-3.5" /> Copie envoyée</> : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
+      badge={manual ? <><CheckMark className="w-3.5 h-3.5" /> Copie envoyée</> : ungraded && !totalPoints ? "Non noté" : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
       heading={manual ? "Merci" : passed ? "Félicitations" : "Bel effort"}
       message={manual
         ? "Tes réponses sont enregistrées. Ton professeur va les corriger : tu verras ta note dès que ce sera fait."
-        : passed
-          ? <>Exercice réussi. Consulte ta correction{onRestart && !restartBlocked ? " ou refais-le pour battre ton score" : ""} !</>
-          : <>{percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction{onRestart && !restartBlocked ? ", puis réessaie : tu vas y arriver" : " pour comprendre tes erreurs"} !</>}
+        : ungraded && !totalPoints ? ungradedNote(ungraded) : passed
+          ? <>Exercice réussi. Consulte ta correction{onRestart && !restartBlocked ? " ou refais-le pour battre ton score" : ""} ! {ungradedNote(ungraded)}</>
+          : <>{percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction{onRestart && !restartBlocked ? ", puis réessaie : tu vas y arriver" : " pour comprendre tes erreurs"} ! {ungradedNote(ungraded)}</>}
       stats={manual
         ? [{ value: `${answeredCount}`, sub: "questions envoyées" }, time]
         : [{ value: `${score}/${totalPoints}`, sub: "points obtenus" }, time, { value: `${percentage}%`, sub: "réussite" }]}

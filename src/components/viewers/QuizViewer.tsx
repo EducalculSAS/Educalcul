@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { gradedTotal, ungradedCount, ungradedNote } from "@/lib/ungraded";
 import GlassChoice, { type GlassTone } from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
@@ -137,8 +138,9 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   // Réponse correcte / explication, révélées par le serveur uniquement après
   // soumission de chaque question (jamais présentes dans le contenu initial).
   const [revealed, setRevealed] = useState<
-    Record<number, { correctAnswer?: string | string[]; explanation?: string }>
+    Record<number, { correctAnswer?: string | string[]; explanation?: string; ungraded?: boolean }>
   >(() => (reviewMode ? initialProgress?.revealed : undefined) || {});
+  const notedTotal = (rev: typeof revealed) => gradedTotal(questions.map((q, i) => ({ key: i, points: q.points || 1 })), rev);
   const mainScrollRef = useRef<HTMLDivElement>(null);
 
   useStudyTime("quiz", quiz.id);
@@ -184,14 +186,14 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   const currentQuestion = questions[currentQuestionIndex];
 
   // Dynamic progress tracking
-  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean) => {
+  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints?: number) => {
     const isPreview = quiz.id === undefined || quiz.id === "preview" || quiz.id === "demo";
     if (isPreview) return;
 
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
 
-    const totalPoints = questions.reduce((acc, q) => acc + (q.points || 1), 0);
+    const totalPoints = gradedPoints ?? notedTotal(revealed);
     const timeSpent = status === 'completed' ? elapsed : 0;
 
     try {
@@ -364,7 +366,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     const newResults: Record<number, boolean> = {};
     const newFeedbacks: Record<number, string> = {};
     const newCommentTokens: Record<number, string> = {};
-    const newRevealed: Record<number, { correctAnswer?: string | string[]; explanation?: string }> = {};
+    const newRevealed: Record<number, { correctAnswer?: string | string[]; explanation?: string; ungraded?: boolean }> = {};
     const quizId = quiz.id || "preview";
 
     // Les questions à corriger partent toutes en même temps (avant : l'une
@@ -425,17 +427,10 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
       setGradingError((e as Error).message || "Correction indisponible, réessaie.");
       return;
     }
-    const down = graded.find((d) => d?.unavailable);
-    if (down) {
-      // Panne d'infra, pas une vraie tentative : rien n'est enregistré,
-      // l'élève peut revalider à l'identique.
-      setIsValidating(false);
-      setGradingError(down.feedback || "Correction indisponible, réessaie.");
-      return;
-    }
     pending.forEach((i, k) => {
       const data = graded[k] || {};
       const isCorrect = !!data.is_correct;
+      if (data.unavailable) newRevealed[i] = { ungraded: true };
       if (data.feedback) newFeedbacks[i] = data.feedback;
       if (data.comment_token) newCommentTokens[i] = data.comment_token;
       if (data.reveal) newRevealed[i] = data.reveal;
@@ -458,15 +453,14 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     setQuizCompleted(true);
 
     // Save completed progress with pass/fail
-    const tp = questions.reduce((acc, q) => acc + (q.points || 1), 0);
-    const pct = tp > 0 ? Math.round((totalScore / tp) * 100) : 100;
+    const tp = notedTotal(newRevealed);
+    const pct = tp > 0 ? Math.round((totalScore / tp) * 100) : 0;
     const didPass = pct >= passThreshold(quiz.min_score_percent);
-    saveProgress('completed', totalScore, pct, didPass);
+    saveProgress('completed', totalScore, pct, tp > 0 && didPass, tp);
     saveDetailedProgress('completed', { results: newResults, feedbacks: newFeedbacks, revealed: newRevealed, finalScore: totalScore });
 
     if (onComplete) {
-      const totalPoints = questions.reduce((acc, q) => acc + (q.points || 1), 0);
-      onComplete(totalScore, totalPoints, elapsed);
+      onComplete(totalScore, tp, elapsed);
     }
   }
 
@@ -493,11 +487,12 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   }
 
   if (quizCompleted) {
-    const totalPoints = questions.reduce((acc, q) => acc + q.points, 0);
-    const percentage = Math.round((score / totalPoints) * 100);
+    const totalPoints = notedTotal(revealed);
+    const percentage = totalPoints > 0 ? Math.round((score / totalPoints) * 100) : 0;
+    const note = ungradedNote(ungradedCount(revealed));
     const mins = Math.floor(elapsed / 60);
     const threshold = passThreshold(quiz.min_score_percent);
-    const passed = percentage >= threshold;
+    const passed = totalPoints > 0 && percentage >= threshold;
 
     return (
       <ResultScreen
@@ -506,9 +501,9 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
         badgeGold={passed}
         badge={passed ? <><CheckMark tone="success" className="w-3.5 h-3.5" /> Quiz réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
         heading={passed ? "Félicitations !" : "Bel effort"}
-        message={passed
+        message={!totalPoints && note ? note : `${passed
           ? "Quiz réussi. Consulte ta correction ou continue sur ta lancée !"
-          : `${percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction, puis réessaie : tu vas y arriver !`}
+          : `${percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction, puis réessaie : tu vas y arriver !`} ${note}`}
         stats={[
           { value: `${score}/${totalPoints}`, sub: "points obtenus" },
           { value: mins > 0 ? `${mins} min` : "< 1 min", sub: "temps passé" },
@@ -674,7 +669,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                               isAnswerSubmitted
                                 ? questionResults[currentQuestionIndex]
                                   ? "border-green-500 bg-green-50 text-green-800"
-                                  : "border-red-500 bg-red-50 text-red-800"
+                                  : revealed[currentQuestionIndex]?.ungraded ? "border-amber-500" : "border-red-500 bg-red-50 text-red-800"
                                 : inline?.status === "correct"
                                 ? "border-green-500 bg-green-50 text-green-800"
                                 : inline?.status === "wrong" || inline?.status === "revealed"
@@ -697,7 +692,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                               isAnswerSubmitted
                                 ? questionResults[currentQuestionIndex]
                                   ? "border-green-500 bg-green-50 text-green-800"
-                                  : "border-red-500 bg-red-50 text-red-800"
+                                  : revealed[currentQuestionIndex]?.ungraded ? "border-amber-500" : "border-red-500 bg-red-50 text-red-800"
                                 : inline?.status === "correct"
                                 ? "border-green-500 bg-green-50 text-green-800"
                                 : inline?.status === "wrong" || inline?.status === "revealed"
@@ -709,7 +704,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                       </div>
                       {isAnswerSubmitted && (
                         <AnswerFeedback
-                          kind={questionResults[currentQuestionIndex] ? "correct" : "wrong"}
+                          kind={revealed[currentQuestionIndex]?.ungraded ? "unavailable" : questionResults[currentQuestionIndex] ? "correct" : "wrong"}
                           feedback={questionFeedbacks[currentQuestionIndex]}
                           correctAnswer={
                             !questionResults[currentQuestionIndex] && typeof revealed[currentQuestionIndex]?.correctAnswer === "string"

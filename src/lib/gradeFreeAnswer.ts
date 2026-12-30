@@ -1,14 +1,15 @@
 import "server-only";
 import { commentOnMistake, gradeAnswerFast, gradeImageAnswer, runInteractive, transcribeAnswerImage } from "@/lib/llm";
 import { openComment, sealComment } from "@/lib/commentToken";
-import { tryDeterministicMathCheck } from "@/lib/mathAnswerCheck";
+import { UNGRADED_FEEDBACK } from "@/lib/ungraded";
+import { tryDeterministicMathCheck, tryLenientMathCheck } from "@/lib/mathAnswerCheck";
 import { integerValuesDiffer } from "@/lib/exactIntegerValue";
 
 export interface FreeAnswerResult {
   is_correct: boolean;
   score: number;
   feedback: string;
-  /** Panne de l'IA sans verdict fiable : l'élève doit pouvoir resoumettre. */
+  /** Panne de l'IA sans verdict fiable : la question n'est pas notée (l'élève peut la revérifier). */
   unavailable?: boolean;
   /** Erreur constatée par le calcul : la réponse de base part tout de suite, ce jeton permet de demander le mini commentaire de l'IA. */
   comment_token?: string;
@@ -70,8 +71,8 @@ function shortExplanation(explanation: string | null | undefined): string {
  * 2. Bonne réponse confirmée par le calcul : PAS d'appel à l'IA (c'était
  *    l'essentiel de l'attente) ; on affiche l'explication rédigée du contenu.
  * 3. Sinon l'IA tranche (ou explique l'erreur déjà établie), en 2 phrases.
- * 4. IA indisponible : le calcul exact suffit s'il a tranché ; sinon
- *    « réessaie », jamais un verdict deviné.
+ * 4. IA indisponible : le calcul exact suffit s'il a tranché (unités, %,
+ *    « x = » tolérés) ; sinon question non notée, jamais un verdict deviné.
  *
  * Réponse manuscrite (image) : on LIT d'abord la réponse finale (vision), puis on la corrige comme une réponse tapée
  * (étapes 1 à 4). Le modèle de vision qui lisait et jugeait en une fois pouvait se contredire (« tu as écrit la bonne
@@ -144,10 +145,13 @@ export async function gradeFreeAnswer(opts: {
     return { is_correct: false, score: 0, feedback: withReading(withoutAnswer(r.feedback || BASE_WRONG, correct)) };
   } catch (e) {
     console.error("[gradeFreeAnswer] IA indisponible:", e instanceof Error ? e.message : e);
-    if (deterministic.decided) {
-      return { is_correct: false, score: 0, feedback: "Ce n'est pas la bonne réponse : reprends ton calcul étape par étape." };
+    const fallback = !isImage && mode !== "justification" ? tryLenientMathCheck(correct, student) : deterministic;
+    if (fallback.decided) {
+      return fallback.isCorrect
+        ? { is_correct: true, score: maxPoints, feedback: "Bonne réponse !" }
+        : { is_correct: false, score: 0, feedback: withReading(BASE_WRONG) };
     }
-    return { is_correct: false, score: 0, feedback: "Réessaie dans quelques secondes.", unavailable: true };
+    return { is_correct: false, score: 0, feedback: UNGRADED_FEEDBACK, unavailable: true };
   }
 }
 

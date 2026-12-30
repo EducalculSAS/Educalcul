@@ -23,7 +23,8 @@ type TextInputAnswerProps = {
   handleBlockAnswerChange: (blockId: string, value: AnswerValue) => void;
   answers: AnswerMap;
   mathfieldRefs: React.RefObject<Record<string, MathInputHandle | null>>;
-  isCorrect: boolean;
+  /** undefined : question non notée. */
+  isCorrect: boolean | undefined;
   inline: InlineTextState;
   exercise: { id?: string; title: string; description?: string | null; content_json: Page[] | null; grading_type?: 'auto' | 'ai' | 'manual'; level?: string; type?: string; difficulty_level?: string; course_id?: string | number | null; courses?: { title?: string; subject?: string; level?: string; } | null; min_score_percent?: number | null; max_attempts?: number | null; time_limit_minutes?: number | null; };
   verifyTextBlock: (block: Block) => Promise<void>;
@@ -106,7 +107,7 @@ export default function TextInputAnswer(props: TextInputAnswerProps) {
                   isSubmitted
                     ? isCorrect
                       ? "border-green-500 bg-green-50"
-                      : "border-red-500 bg-red-50"
+                      : isCorrect === false ? "border-red-500 bg-red-50" : "border-amber-500"
                     : inline?.status === "correct"
                     ? "border-green-500 bg-green-50"
                     : inline?.status === "wrong" || inline?.status === "revealed"

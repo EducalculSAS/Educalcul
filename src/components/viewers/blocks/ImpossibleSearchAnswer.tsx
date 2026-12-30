@@ -9,7 +9,8 @@ type ImpossibleSearchAnswerProps = {
   answer: AnswerValue;
   handleBlockAnswerChange: (blockId: string, value: AnswerValue) => void;
   block: Block;
-  isCorrect: boolean;
+  /** undefined : question non notée. */
+  isCorrect: boolean | undefined;
   exercise: { id?: string; title: string; description?: string | null; content_json: Page[] | null; grading_type?: 'auto' | 'ai' | 'manual'; level?: string; type?: string; difficulty_level?: string; course_id?: string | number | null; courses?: { title?: string; subject?: string; level?: string; } | null; min_score_percent?: number | null; max_attempts?: number | null; time_limit_minutes?: number | null; };
 };
 
@@ -33,7 +34,7 @@ export default function ImpossibleSearchAnswer(props: ImpossibleSearchAnswerProp
           isSubmitted
             ? isCorrect
               ? "border-green-500 bg-green-50"
-              : "border-red-500 bg-red-50"
+              : isCorrect === false ? "border-red-500 bg-red-50" : "border-amber-500"
             : "border-gray-300 focus:border-[var(--greek-blue)]"
         }`}
         placeholder="Explique pourquoi ce problème n'a pas de solution..."

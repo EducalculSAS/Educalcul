@@ -2,6 +2,7 @@ import type { Page } from "@/components/admin/ExerciseBuilder";
 import type { ExerciseViewerProps, RevealInfo } from "@/components/viewers/ExerciseViewer";
 import type { InlineTextState } from "@/components/viewers/blocks/inlineText";
 import type { AnswerMap } from "@/types/answers";
+import { UNGRADED_FEEDBACK } from "@/lib/ungraded";
 
 /** Correction d'un bloc renvoyée par /api/child/exercises/[id]/grade (ou par la route d'aperçu admin). */
 export interface ExerciseGradeResult {
@@ -113,15 +114,12 @@ export async function gradeAnswers({ exercise, pages, answers, inlineText }: Gra
       ).then((out) => (preview ? out : out[0]) as ExerciseGradeResult[]);
 
       const byBlock = new Map(results.map((r) => [r.block_id, r]));
-      if (results.some((r) => r?.unavailable)) {
-        // Panne d'infra, pas une vraie tentative : rien n'est enregistré,
-        // l'élève peut resoumettre à l'identique.
-        return { error: results.find((r) => r?.unavailable)?.feedback || "Correction indisponible, réessaie." };
-      }
       for (const { block } of toGrade) {
         const data: ExerciseGradeResult = byBlock.get(block.id) || {};
         const isCorrect = !!data.is_correct;
-        if (data.feedback) newAiFeedback[block.id] = data.feedback;
+        if (data.unavailable) newRevealed[block.id] = { ungraded: true };
+        if (data.unavailable) newAiFeedback[block.id] = UNGRADED_FEEDBACK;
+        else if (data.feedback) newAiFeedback[block.id] = data.feedback;
         if (data.comment_token) newCommentTokens[block.id] = data.comment_token;
         if (data.reveal) newRevealed[block.id] = data.reveal;
         newResults[block.id] = isCorrect;

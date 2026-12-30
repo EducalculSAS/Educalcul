@@ -15,12 +15,7 @@ const chat = {
   /** Clé : MISTRAL_API_KEY. */
   apiKey: process.env.MISTRAL_API_KEY || "",
   /** Modèle principal : MISTRAL_MODEL. */
-  model: process.env.MISTRAL_MODEL || "labs-leanstral-1-5-1",
-  /**
-   * Secours des échanges en direct sur un 429 persistant : MISTRAL_FALLBACK_MODEL. Désactivé par défaut (vide) :
-   * à renseigner une fois le plan payant activé.
-   */
-  fallbackModel: process.env.MISTRAL_FALLBACK_MODEL || "",
+  model: process.env.MISTRAL_MODEL || "mistral-5-nano",
 } as const;
 
 // ── Admin, « Exercice depuis une photo » : Anthropic ──────────

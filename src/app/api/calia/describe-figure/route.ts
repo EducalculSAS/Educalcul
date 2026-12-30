@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { caliaError } from "@/lib/calia/routeError";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { hasCaliaClasseAccess } from "@/lib/access/quota";
 import { describeCourseFigure, runInteractive } from "@/lib/llm";
@@ -34,6 +35,6 @@ export async function POST(req: Request) {
     );
     return NextResponse.json({ description });
   } catch (err: unknown) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+    return caliaError("describe-figure", err);
   }
 }

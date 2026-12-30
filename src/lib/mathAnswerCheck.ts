@@ -166,3 +166,35 @@ export function tryDeterministicMathCheck(
     isCorrect: Math.abs(expectedParsed.value - studentParsed.value) < NUMERIC_TOLERANCE,
   };
 }
+
+const UNITS = /(€|euros?|km\/h|m\/s|[ckdm]?m[²³]|[cdm]?m|km|[cm]?L|cl|ml|kg|mg|g|h|min|s|l|jours|ans|°C|°|%)$/;
+
+/** « x = 138 € » → valeur 138 (variable x, unité €). */
+function parseAnswer(raw: string) {
+  let s = cleanLatex(
+    raw.replace(/\\euro(\{\})?/g, "€").replace(/\\mathrm\{([^{}]*)\}/g, "$1").replace(/\^\{?\\circ\}?/g, "°").replace(/\\%/g, "%"),
+  ).replace(/\^\{?2\}?/g, "²").replace(/\^\{?3\}?/g, "³");
+  const variable = s.match(/^([a-zA-Z])=/)?.[1] ?? "";
+  if (variable) s = s.slice(2);
+  const unit = s.match(UNITS)?.[1] ?? "";
+  const number = parseNumericToken(s.slice(0, s.length - unit.length));
+  return number && { ...number, variable, unit: unit.replace(/^euros?$/, "€") };
+}
+
+/**
+ * Repli quand l'IA est indisponible : tranche aussi malgré une unité, un « % » ou un « x = » en plus ou en moins.
+ * Deux unités ou deux variables différentes, fraction contre décimal : on ne tranche pas.
+ */
+export function tryLenientMathCheck(expected: string, studentAnswer: string): DeterministicCheckResult {
+  const e = parseAnswer(expected);
+  const s = parseAnswer(studentAnswer);
+  if (!e || !s) return { decided: false };
+  if (e.variable && s.variable && e.variable !== s.variable) return { decided: false };
+  if (e.unit && s.unit && e.unit !== s.unit) return { decided: false };
+  const percent = e.unit === "%" || s.unit === "%";
+  if (!percent && e.category !== s.category) return { decided: false };
+  const same = (a: number, b: number) => Math.abs(a - b) < NUMERIC_TOLERANCE;
+  // « 15 % » vaut « 15 » (la question demandait un pourcentage) comme « 0,15 ».
+  const isCorrect = same(e.value, s.value) || (percent && e.unit !== s.unit && (e.unit === "%" ? same(e.value / 100, s.value) : same(e.value, s.value / 100)));
+  return { decided: true, isCorrect };
+}
