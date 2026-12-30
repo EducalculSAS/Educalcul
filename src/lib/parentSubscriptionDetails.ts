@@ -6,7 +6,7 @@ import { subscriptionFields } from "@/lib/stripeSync";
 /**
  * Formule (`subscription_plans.id`, en texte) d'un abonnement Stripe : d'après le Prix du catalogue (métadonnée
  * `plan_id` ou `lookup_key`, voir stripeCatalog.ts), sinon d'après la métadonnée `planId` posée au paiement
- * (prix remisés et sur mesure). null si introuvable ou si la formule n'existe pas en base : jamais de valeur inventée.
+ * (prix remisés). null si introuvable ou si la formule n'existe pas en base : jamais de valeur inventée.
  */
 async function planIdOfStripeSubscription(sub: Stripe.Subscription): Promise<string | null> {
   const price = sub.items?.data?.[0]?.price;

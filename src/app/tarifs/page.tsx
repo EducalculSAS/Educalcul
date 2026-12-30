@@ -44,7 +44,7 @@ const MINI_FAQ = [
   { q: "Puis-je changer de plan à tout moment ?", a: "Oui, vous pouvez passer à un plan supérieur ou inférieur à n'importe quel moment depuis votre espace parent. La nouvelle formule démarre tout de suite et remplace l'ancienne ; la période déjà payée n'est pas remboursée, le plus avantageux est donc de changer à la fin de la période." },
   { q: "Y a-t-il un engagement de durée ?", a: "Non. Les abonnements sont sans engagement. Vous pouvez annuler à tout moment depuis votre compte, sans frais ni justification." },
   { q: "La période d'essai est-elle vraiment gratuite ?", a: "Oui. L'essai vaut pour un premier abonnement : pendant 7 jours vous avez accès à toute la formule choisie et rien n'est prélevé. Le moyen de paiement est enregistré à l'inscription ; si vous résiliez avant la fin de l'essai, vous ne payez rien." },
-  { q: "Que se passe-t-il si je dépasse le nombre d'enfants autorisé ?", a: "Vous serez invité à passer à un plan supérieur. Aucun enfant ne perd l'accès brutalement, vous avez un délai pour régulariser votre abonnement." },
+  { q: "Que se passe-t-il si je dépasse le nombre d'enfants autorisé ?", a: "La formule gratuite et Solo comprennent 1 enfant. Si vous quittez Family avec plusieurs enfants, leurs accès sont mis en pause : vous choisissez l'enfant à garder, et tous retrouvent l'accès si vous reprenez Family. Aucune donnée n'est effacée." },
 ];
 
 export default async function Tarifs() {
@@ -53,7 +53,7 @@ export default async function Tarifs() {
     supabaseAdmin.from("app_settings").select("value").eq("key", "pricing_config").maybeSingle(),
     fetchSignupsOpen(),
   ]);
-  // Réglages de la page Tarifs (admin > Abonnements) : périodes, sur-mesure, onglets et blocs affichés ou masqués.
+  // Réglages de la page Tarifs (admin > Abonnements) : périodes, présentation et blocs affichés ou masqués.
   const cfg = normalizePricingConfig(pricingRow?.value);
 
   return (
@@ -103,8 +103,8 @@ export default async function Tarifs() {
           </div>
         </section>
 
-        {/* TABS + CONTENT + COMPARATEUR (client island) */}
-        <TarifsInteractive initialPlans={plans} periods={cfg.periods} customPricing={cfg.custom} tabLabels={cfg.tabs} visibility={cfg.visibility} layout={cfg.layout} popularAuto={cfg.popularAuto} signupsOpen={signupsOpen} />
+        {/* FORMULES + COMPARATEUR (client island) */}
+        <TarifsInteractive initialPlans={plans} periods={cfg.periods} visibility={cfg.visibility} layout={cfg.layout} popularAuto={cfg.popularAuto} signupsOpen={signupsOpen} />
 
         {/* TOUS LES TARIFS : texte simple (HTML initial), pour que chaque prix soit lisible sans cliquer sur une période */}
         {(() => {

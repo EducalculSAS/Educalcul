@@ -13,14 +13,12 @@ export default function PricingTab({ plans, pricing }: { plans: PlansApi; pricin
   return (
     <section className={CARD}>
       <h2 className={SECTION_TITLE}><Emblem3D kind="tag" size={28} float={false} />Page des tarifs</h2>
-      <p className="text-sm text-gray-500 mt-1 mb-4">Vue exacte du site. Réordonnez les fiches, changez leur période et cliquez les valeurs du sur-mesure.</p>
+      <p className="text-sm text-gray-500 mt-1 mb-4">Vue exacte du site. Réordonnez les fiches, changez leur période et marquez la formule à mettre en avant.</p>
       <div className="bg-[var(--greek-cream)] rounded-2xl border border-[rgba(197,161,72,0.25)] p-3 sm:p-6">
         <PlanChooser
           plans={toChooserPlans(sortPlans(plans.plans))}
           onChoosePlan={() => {}}
-          onChooseCustom={() => {}}
           planCta={() => "Choisir"}
-          customCtaLabel="S'abonner"
           labels={config}
           admin={{
             onReorder: plans.reorder,
@@ -28,12 +26,9 @@ export default function PricingTab({ plans, pricing }: { plans: PlansApi; pricin
             onTogglePopular: (id) => plans.togglePopular(id, config.layout !== "byPlan"),
             onToggleVisible: plans.toggleVisible,
             onVisibilityChange: (visibility) => change({ visibility }),
-            onTabLabelsChange: (tabs) => change({ tabs }),
             onLayoutChange: (layout) => change({ layout }),
             onPopularAutoChange: (popularAuto) => change({ popularAuto }),
             onPeriodsChange: pricing.changePeriods,
-            pricing: config.custom,
-            onPricingChange: (custom) => change({ custom }),
             dirty: pricing.dirty,
             saving: pricing.saving,
             onSave: pricing.save,

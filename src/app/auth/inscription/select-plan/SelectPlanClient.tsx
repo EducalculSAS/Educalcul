@@ -7,7 +7,6 @@ import { getPendingSignupPassword } from "@/lib/pendingSignupPassword";
 import { getSignupSession, patchSignupSession } from "@/lib/signupSession";
 import { ArrowLeft } from "lucide-react";
 import PlanChooser, { type ChooserPlan } from "@/components/PlanChooser";
-import type { CustomPlanConfig } from "@/lib/customPlanPricing";
 import { DEFAULT_PRICING_CONFIG, type PricingConfig } from "@/lib/pricingConfig";
 import GlassButton from "@/components/ui/GlassButton";
 import { periodSuffix } from "@/lib/billingPeriods";
@@ -65,12 +64,6 @@ export default function SelectPlan() {
     router.push("/auth/inscription/recap");
   };
 
-  const handleSelectCustom = async (config: CustomPlanConfig) => {
-    setProcessingKey("custom");
-    await patchSignupSession({ selectedPlan: { custom: true, config } });
-    router.push("/auth/inscription/recap");
-  };
-
   const planCta = (plan: ChooserPlan) =>
     Number(plan.price) === 0
       ? "Commencer gratuitement"
@@ -94,18 +87,15 @@ export default function SelectPlan() {
           <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--greek-blue)] font-bold mb-2">
             Choisir votre formule
           </h1>
-          <p className="text-gray-600">Choisissez une formule ou composez la vôtre sur mesure</p>
+          <p className="text-gray-600">Choisissez une formule</p>
         </div>
 
         <PlanChooser
           plans={plans}
           onChoosePlan={handleSelectPlan}
-          onChooseCustom={handleSelectCustom}
           planCta={planCta}
-          customCtaLabel="Choisir cette formule"
           processingKey={processingKey}
           labels={pricingConfig}
-          customPricing={pricingConfig.custom}
         />
 
         <div className="text-center mt-8">

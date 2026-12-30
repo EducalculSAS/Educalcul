@@ -9,7 +9,7 @@ import type { Notify } from "./types";
 
 const API = "/api/admin/pricing-config";
 
-/** Affichage de la page des tarifs et forfait sur-mesure : brouillon local, enregistré d'un bloc. */
+/** Affichage de la page des tarifs : brouillon local, enregistré d'un bloc. */
 export function usePricing(initial: PricingConfig, notify: Notify) {
   const router = useRouter();
   const [config, setConfig] = useState(initial);

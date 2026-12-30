@@ -2,18 +2,15 @@ import { isFeatureEnabled } from "@/lib/featureFlags";
 import { getClientIp } from "@/lib/apiAuth";
 import { isPasswordPwned, PWNED_MESSAGE } from "@/lib/pwnedPassword";
 import type Stripe from "stripe";
-import type { Row } from "@/types/db";
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getVatTaxRateId } from "@/lib/stripeVat";
-import { ensurePlanPrice, ensureProduct, recurringFor } from "@/lib/stripeCatalog";
+import { ensurePlanPrice, recurringFor } from "@/lib/stripeCatalog";
 import { NO_PAID_PERIOD } from "@/lib/subscriptionLive";
 import { getOrCreateStripeCustomer } from "@/lib/stripeCustomer";
 import { stripe } from '@/lib/stripe';
 import { supabaseAdmin } from '@/lib/supabaseClient';
 import { getAuthenticatedUser, getAuthIdentityOnly } from '@/lib/apiAuth';
-import { computeCustomPlan } from '@/lib/customPlanPricing';
-import { normalizePricingConfig } from '@/lib/pricingConfig';
 import { getRequestSiteUrl } from '@/lib/siteUrl';
 import { validateEmail, validateName } from '@/lib/validation';
 import { rateLimitWithBackoff, RATE_LIMITS } from '@/lib/rateLimitAdvanced';
@@ -108,11 +105,11 @@ export async function POST(req: Request) {
     // Jamais un Origin arbitraire du client (open redirect via Stripe).
     const baseUrl = getRequestSiteUrl(req);
     let {
-      planId, userId, email, referralCode, isNewSignup, customConfig,
+      planId, userId, email, referralCode, isNewSignup,
       firstName, lastName, password, cguAcceptedAt,
     } = (await req.json().catch(() => null)) ?? {};
 
-    if ((!planId && !customConfig) || !email) {
+    if (!planId || !email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
@@ -121,12 +118,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Les inscriptions sont momentanément fermées." }, { status: 503 });
     }
     if (isNewSignup && !cguAcceptedAt) return NextResponse.json({ error: CONSENT_REQUIRED }, { status: 400 });
-    // Chaque formule sur mesure crée une ligne en base avant tout paiement : bornée par adresse IP.
-    if (customConfig) {
-      const rlCustom = await rateLimitWithBackoff(`custom-plan:${getClientIp(req)}`, 20, 60 * 60 * 1000);
-      if (!rlCustom.allowed) return NextResponse.json({ error: "Trop de tentatives, réessaie plus tard." }, { status: 429 });
-    }
-
     // Existing-user actions must be bound to the authenticated caller.
     if (!isNewSignup) {
       const me = await getAuthenticatedUser(req);
@@ -160,63 +151,13 @@ export async function POST(req: Request) {
       }
     }
 
-    let plan: Pick<Row<'subscription_plans'>, 'id' | 'name' | 'price' | 'billing_interval' | 'trial_days' | 'is_active'>;
-
-    if (customConfig) {
-      // SECURITY: never trust a client-supplied price/features. Recompute the
-      // custom plan authoritatively from the raw config server-side, using the
-      // pricing parameters loaded from the DB (editable in admin) — never from
-      // client-supplied pricing.
-      const { data: cfgRow } = await supabaseAdmin
-        .from('app_settings')
-        .select('value')
-        .eq('key', 'pricing_config')
-        .maybeSingle();
-      const pricingConfig = normalizePricingConfig(cfgRow?.value);
-      // Le sur-mesure masqué en admin n'est plus vendu, même par un appel direct à cette route.
-      if (!pricingConfig.visibility.custom) {
-        return NextResponse.json({ error: "Cette formule n'est plus proposée." }, { status: 403 });
-      }
-      const pricing = pricingConfig.custom;
-      const computed = computeCustomPlan(customConfig.config ?? customConfig, pricing);
-      if (!computed) {
-        return NextResponse.json({ error: 'Invalid custom configuration' }, { status: 400 });
-      }
-      // Crée un plan "sur mesure" caché (is_active=false) pour ce client uniquement
-      const { data: customPlan, error: customErr } = await supabaseAdmin
-        .from('subscription_plans')
-        .insert({
-          name: 'Sur mesure',
-          description: 'Abonnement personnalisé',
-          price: computed.price,
-          billing_interval: 'month',
-          trial_days: 0,
-          is_active: false,
-          features: computed.features,
-        })
-        .select('id, name, price, billing_interval, trial_days, is_active')
-        .single();
-
-      if (customErr || !customPlan) {
-        console.error('[create-checkout-session] custom plan creation error:', customErr);
-        return NextResponse.json({ error: sanitizeErrorMessage(customErr?.message || 'Could not create custom plan') }, { status: 500 });
-      }
-      plan = customPlan;
-      planId = customPlan.id;
-    } else {
-      // Fetch plan from DB
-      const { data: dbPlan } = await supabaseAdmin
-        .from('subscription_plans')
-        .select('id, name, price, billing_interval, trial_days, is_active')
-        .eq('id', planId)
-        .eq('is_active', true)
-        .maybeSingle();
-
-      if (!dbPlan) {
-        return NextResponse.json({ error: 'Invalid plan ID' }, { status: 400 });
-      }
-      plan = dbPlan;
-    }
+    const { data: plan } = await supabaseAdmin
+      .from('subscription_plans')
+      .select('id, name, price, billing_interval, trial_days, is_active')
+      .eq('id', planId)
+      .eq('is_active', true)
+      .maybeSingle();
+    if (!plan) return NextResponse.json({ error: 'Invalid plan ID' }, { status: 400 });
 
     if (plan.price === 0) {
       // Free plan — no Stripe needed
@@ -359,16 +300,10 @@ export async function POST(req: Request) {
     // fonctionnement (prix en ligne) plutôt que de bloquer le paiement.
     let lineItem: Stripe.Checkout.SessionCreateParams.LineItem;
     try {
-      const isCustom = !!customConfig;
-      if (isCustom) {
-        const productId = await ensureProduct('Sur mesure', 'Abonnement personnalisé');
-        lineItem = { price_data: { currency: 'eur', product: productId, unit_amount: discountedPrice, recurring }, quantity: 1 };
-      } else {
-        const { productId, priceId } = await ensurePlanPrice(plan);
-        lineItem = discountPercent > 0
-          ? { price_data: { currency: 'eur', product: productId, unit_amount: discountedPrice, recurring }, quantity: 1 }
-          : { price: priceId, quantity: 1 };
-      }
+      const { productId, priceId } = await ensurePlanPrice(plan);
+      lineItem = discountPercent > 0
+        ? { price_data: { currency: 'eur', product: productId, unit_amount: discountedPrice, recurring }, quantity: 1 }
+        : { price: priceId, quantity: 1 };
     } catch (catalogErr) {
       console.error('[create-checkout-session] catalogue Stripe indisponible, prix en ligne :', (catalogErr as Error).message);
       lineItem = { price_data: { currency: 'eur', product_data: { name: plan.name }, unit_amount: discountedPrice, recurring }, quantity: 1 };

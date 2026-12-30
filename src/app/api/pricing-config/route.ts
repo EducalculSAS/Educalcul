@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { normalizePricingConfig, DEFAULT_PRICING_CONFIG } from "@/lib/pricingConfig";
 
-// Lecture publique de la config d'affichage des tarifs (libellés + forfait
-// sur-mesure). Toujours normalisée → l'appelant reçoit une config complète même
+// Lecture publique de la config d'affichage des tarifs (périodes, présentation).
+// Toujours normalisée → l'appelant reçoit une config complète même
 // si la ligne DB est absente.
 export const revalidate = 3600;
 

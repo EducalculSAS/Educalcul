@@ -14,7 +14,7 @@ export type Offer = {
   /** Jours d'essai accordés par le serveur (0 : aucun). */
   trialDays: number;
   /** Ce qui désigne la formule pour create-checkout-session. */
-  body: { planId: number } | { customConfig: { config: unknown } };
+  body: { planId: number };
 };
 
 const euros = (n: number) => `${n.toFixed(2).replace(".", ",").replace(",00", "")} €`;

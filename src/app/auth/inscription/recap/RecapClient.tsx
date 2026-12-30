@@ -8,17 +8,10 @@ import { supabase } from "@/lib/supabaseClient";
 import { getPendingSignupPassword, clearPendingSignupPassword } from "@/lib/pendingSignupPassword";
 import { getSignupSession, patchSignupSession, type SignupData, type SelectedPlan } from "@/lib/signupSession";
 import { AlertCircle, Gift, Pencil, User, Mail, ArrowLeft } from "lucide-react";
-import { computeCustomPlan, DEFAULT_CUSTOM_PRICING } from "@/lib/customPlanPricing";
-import { DEFAULT_PRICING_CONFIG, type PricingConfig } from "@/lib/pricingConfig";
 import GlassButton from "@/components/ui/GlassButton";
 import { periodSuffix } from "@/lib/billingPeriods";
 
 const intervalLabel = periodSuffix;
-
-const AI_LABEL: Record<string, string> = {
-  none: "Aucune", "15": "15 questions/jour", "30": "30 questions/jour",
-  "60": "60 questions/jour", "120": "120 questions/jour", unlim: "Illimitée",
-};
 
 /** Dernière étape avant paiement : récapitule tout ce qui a été saisi
  * (profil, formule) pour laisser une chance de corriger avant de payer.
@@ -32,7 +25,6 @@ export default function RecapClient() {
   const [error, setError] = useState<string | null>(null);
   const [signupData, setSignupData] = useState<SignupData | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<SelectedPlan | null>(null);
-  const [pricingConfig, setPricingConfig] = useState<PricingConfig>(DEFAULT_PRICING_CONFIG);
   const [referralCode, setReferralCode] = useState("");
   const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid">("idle");
   const [referralValidating, setReferralValidating] = useState(false);
@@ -40,11 +32,7 @@ export default function RecapClient() {
 
   useEffect(() => {
     (async () => {
-      const [s, pricing] = await Promise.all([
-        getSignupSession(),
-        fetch("/api/pricing-config").then((r) => r.json()).catch(() => null),
-      ]);
-      if (pricing) setPricingConfig(pricing);
+      const s = await getSignupSession();
 
       if (!s.data) { router.push("/auth/inscription"); return; }
       if (!s.selectedPlan) { router.push("/auth/inscription/select-plan"); return; }
@@ -88,9 +76,7 @@ export default function RecapClient() {
     }
   };
 
-  const custom = selectedPlan?.custom ? computeCustomPlan(selectedPlan.config, pricingConfig.custom || DEFAULT_CUSTOM_PRICING) : null;
-
-  const isFree = (!selectedPlan?.custom && selectedPlan?.price === 0) || custom?.price === 0;
+  const isFree = selectedPlan?.price === 0;
 
   const confirmAndPay = async () => {
     if (processing || !signupData || !selectedPlan) return;
@@ -158,10 +144,6 @@ export default function RecapClient() {
         return;
       }
 
-      const body = selectedPlan.custom
-        ? { customConfig: { config: selectedPlan.config } }
-        : { planId: selectedPlan.id };
-
       const res = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -173,7 +155,7 @@ export default function RecapClient() {
           password: getPendingSignupPassword(),
           referralCode: rc,
           cguAcceptedAt: updatedData.cguAcceptedAt,
-          ...body,
+          planId: selectedPlan.id,
         }),
       });
 
@@ -248,30 +230,16 @@ export default function RecapClient() {
             </GlassButton>
           </div>
 
-          {selectedPlan.custom ? (
-            <div className="text-sm text-gray-600 space-y-1">
-              <p className="font-bold text-[var(--greek-blue)] text-base mb-2">Formule sur mesure</p>
-              <p>{selectedPlan.config.children} compte{selectedPlan.config.children > 1 ? "s" : ""} enfant{selectedPlan.config.children > 1 ? "s" : ""}</p>
-              <p>IA : {AI_LABEL[selectedPlan.config.ai] || selectedPlan.config.ai}</p>
-              {(pricingConfig.custom?.options || []).filter((o) => selectedPlan.config.options?.[o.id]).map((o) => (
-                <p key={o.id}>+ {o.label}</p>
-              ))}
-              <p className="text-xl font-bold text-[var(--greek-blue)] mt-3">
-                {custom ? custom.price.toFixed(2) : "-"}€<span className="text-sm font-normal">/mois</span>
-              </p>
-            </div>
-          ) : (
-            <div className="text-sm text-gray-600 space-y-1">
-              <p className="font-bold text-[var(--greek-blue)] text-base mb-2">{selectedPlan.name}</p>
-              {selectedPlan.description && <p>{selectedPlan.description}</p>}
-              {selectedPlan.trial_days > 0 && (
-                <p className="text-green-600 font-medium">{selectedPlan.trial_days} jours d&apos;essai gratuit</p>
-              )}
-              <p className="text-xl font-bold text-[var(--greek-blue)] mt-3">
-                {selectedPlan.price === 0 ? "Gratuit" : <>{selectedPlan.price}€<span className="text-sm font-normal">{intervalLabel(selectedPlan.billing_interval)}</span></>}
-              </p>
-            </div>
-          )}
+          <div className="text-sm text-gray-600 space-y-1">
+            <p className="font-bold text-[var(--greek-blue)] text-base mb-2">{selectedPlan.name}</p>
+            {selectedPlan.description && <p>{selectedPlan.description}</p>}
+            {selectedPlan.trial_days > 0 && (
+              <p className="text-green-600 font-medium">{selectedPlan.trial_days} jours d&apos;essai gratuit</p>
+            )}
+            <p className="text-xl font-bold text-[var(--greek-blue)] mt-3">
+              {selectedPlan.price === 0 ? "Gratuit" : <>{selectedPlan.price}€<span className="text-sm font-normal">{intervalLabel(selectedPlan.billing_interval)}</span></>}
+            </p>
+          </div>
         </div>
 
         {/* Code de parrainage */}

@@ -1,10 +1,9 @@
 "use client";
 
-import GlassSwitch from "@/components/ui/GlassSwitch";
 import CheckMark from "@/components/ui/CheckMark";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { X, Star, ArrowRight, Sparkles, Info, AlertTriangle } from "lucide-react";
+import { X, Star, ArrowRight, Sparkles, Info } from "lucide-react";
 import type { Plan } from "@/lib/plans";
 import { FEATURE_ROWS, featureValue, intervalLabel } from "@/lib/planFeatures";
 import GlassButton from "@/components/ui/GlassButton";
@@ -12,14 +11,13 @@ import SignupButton from "@/components/public/SignupButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { DEFAULT_PERIODS, type BillingPeriod } from "@/lib/billingPeriods";
-import { DEFAULT_CUSTOM_PRICING, aiMultiplier, childrenCost, configFeatures, configPrice, type CustomPlanConfig, type PricingCustomConfig } from "@/lib/customPlanPricing";
 import { DEFAULT_VISIBILITY, type PricingLayout, type PricingVisibility } from "@/lib/pricingConfig";
 import PeriodChips from "@/components/PeriodChips";
 import { groupPlans, type PlanGroup } from "@/lib/planGroups";
 
-/* A row in the comparison: either a real plan or a custom config */
+/* Une colonne du comparateur. */
 interface CompareItem {
-  key: string; // unique key (plan-<id> or custom-<n>)
+  key: string; // plan-<id>
   name: string;
   price: number;
   billing_interval: string;
@@ -610,270 +608,14 @@ function ComparisonTable({
   );
 }
 
-/* ─── Configurator ─── */
-
-/** Ligne du comparateur pour la formule sur-mesure : prix et fonctionnalités calculés comme au paiement (mêmes réglages). */
-function configToCompareItem(c: CustomPlanConfig, key: string, pricing: PricingCustomConfig, name: string): CompareItem {
-  return { key, name, price: configPrice(c, pricing), billing_interval: "month", features: configFeatures(c, pricing) };
-}
-
-function Toggle({
-  label,
-  sub,
-  price,
-  value,
-  onChange,
-}: {
-  label: string;
-  sub?: string;
-  price: number;
-  value: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <div
-      className="flex items-center justify-between gap-4 px-5 py-3.5 rounded-xl"
-      style={{
-        background: "#fff",
-        border: `1.5px solid ${value ? "rgba(197,161,72,0.5)" : "var(--greek-border)"}`,
-      }}
-    >
-      <div className="min-w-0">
-        <span
-          className="text-sm font-semibold"
-          style={{ color: "var(--greek-blue)" }}
-        >
-          {label}
-        </span>
-        {sub && (
-          <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
-            {sub}
-          </p>
-        )}
-        <span
-          className="text-xs font-semibold ml-1"
-          style={{ color: "var(--greek-gold)" }}
-        >
-          +{price.toFixed(2)}€
-        </span>
-      </div>
-      <GlassSwitch checked={value} onChange={onChange} label={label} />
-    </div>
-  );
-}
-
-function Configurator({
-  onAdd,
-  alreadyAdded,
-  pricing,
-  hideCompare = false,
-  signupsOpen,
-}: {
-  signupsOpen: boolean;
-  onAdd: (c: CustomPlanConfig) => void;
-  alreadyAdded: boolean;
-  /** Comparateur masqué : le bouton mène à l'inscription au lieu d'ajouter à la comparaison. */
-  hideCompare?: boolean;
-  /** Réglages enregistrés en admin (prix de base, enfants, IA, options) : les mêmes qu'au paiement. */
-  pricing: PricingCustomConfig;
-}) {
-  const [cfg, setCfg] = useState<CustomPlanConfig>({ children: 1, ai: "none", options: {} });
-  const n = Math.max(1, cfg.children);
-  const mult = aiMultiplier(n, pricing);
-  const total = configPrice(cfg, pricing);
-  const aiOption = pricing.ai_options.find((o) => o.id === cfg.ai) ?? pricing.ai_options[0];
-  const aiActualPrice = Math.round(aiOption.basePrice * mult * 100) / 100;
-
-  return (
-    <div className="grid md:grid-cols-5 gap-8 items-start">
-      <div className="md:col-span-3 space-y-6">
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <p
-              className="text-xs font-bold"
-              style={{ color: "var(--text-muted)" }}
-            >
-              Nombre d&apos;enfants
-            </p>
-            {n > 1 && (
-              <span
-                className="text-xs font-semibold"
-                style={{ color: "var(--greek-gold)" }}
-              >
-                +{childrenCost(n, pricing).toFixed(2)}€
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-3">
-            <input
-              type="number"
-              min={1}
-              max={pricing.max_children}
-              value={cfg.children}
-              onChange={(e) =>
-                setCfg((c) => ({
-                  ...c,
-                  children: Math.min(pricing.max_children, Math.max(1, parseInt(e.target.value) || 1)),
-                }))
-              }
-              className="w-28 px-4 py-2.5 rounded-xl text-sm font-bold text-center border outline-none focus:border-[var(--greek-blue)]"
-              style={{ color: "var(--greek-blue)" }}
-            />
-            <div
-              className="text-xs leading-relaxed"
-              style={{ color: "var(--text-muted)" }}
-            >
-              <div>1er enfant inclus</div>
-              <div>Plus d&apos;enfants → IA plus chère</div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <p
-              className="text-xs font-bold"
-              style={{ color: "var(--text-muted)" }}
-            >
-              IA Calia
-            </p>
-            {cfg.ai !== "none" && (
-              <span
-                className="text-xs font-semibold"
-                style={{ color: "var(--greek-gold)" }}
-              >
-                +{aiActualPrice.toFixed(2)}€
-                {n > 1 && (
-                  <span
-                    className="ml-1 font-normal"
-                    style={{ color: "var(--text-muted)" }}
-                  >
-                    (×{mult.toFixed(2)} pour {n} enfants)
-                  </span>
-                )}
-              </span>
-            )}
-          </div>
-          <div className="relative">
-            <GlassSegmentedControl size="sm" className="w-full" options={pricing.ai_options.map((o) => ({ id: o.id, label: o.label }))} value={cfg.ai} onChange={(id) => setCfg((c) => ({ ...c, ai: id as typeof c.ai }))} />
-          </div>
-          {n > 1 && cfg.ai !== "none" && (
-            <p
-              className="text-xs mt-1.5"
-              style={{ color: "rgba(197,161,72,0.8)" }}
-            >
-              <AlertTriangle className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Le prix de l&apos;IA augmente avec le nombre d&apos;enfants
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-2.5">
-          {pricing.options.map((opt) => (
-            <Toggle
-              key={opt.id}
-              label={opt.label}
-              sub={opt.sub}
-              price={opt.price}
-              value={!!cfg.options[opt.id]}
-              onChange={(v) => setCfg((c) => ({ ...c, options: { ...c.options, [opt.id]: v } }))}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="md:col-span-2">
-        <div
-          className="rounded-2xl p-7 sticky top-24"
-          style={{ background: "var(--greek-blue)" }}
-        >
-          <p
-            className="text-xs font-bold mb-4"
-            style={{ color: "rgba(197,161,72,0.7)" }}
-          >
-            Votre formule
-          </p>
-          <div className="flex items-end gap-1 mb-1">
-            <span className="font-[family-name:var(--font-display)] text-5xl font-bold text-white">
-              {total.toFixed(2)}€
-            </span>
-            <span
-              className="text-sm mb-2"
-              style={{ color: "rgba(255,255,255,0.55)" }}
-            >
-              /mois
-            </span>
-          </div>
-          <p
-            className="text-xs mb-5"
-            style={{ color: "rgba(255,255,255,0.55)" }}
-          >
-            {`Sur mesure · ${cfg.children} enfant${cfg.children > 1 ? "s" : ""}`}
-          </p>
-          <div className="space-y-1.5 mb-6 text-xs border-t border-white/10 pt-4">
-            <div
-              className="flex justify-between"
-              style={{ color: "rgba(255,255,255,0.55)" }}
-            >
-              <span>Base personnalisée</span>
-              <span>{pricing.base_price.toFixed(2)}€</span>
-            </div>
-            {n > 1 && (
-              <div
-                className="flex justify-between"
-                style={{ color: "rgba(255,255,255,0.55)" }}
-              >
-                <span>{n} enfants</span>
-                <span>+{childrenCost(n, pricing).toFixed(2)}€</span>
-              </div>
-            )}
-            {cfg.ai !== "none" && (
-              <div
-                className="flex justify-between"
-                style={{ color: "rgba(255,255,255,0.55)" }}
-              >
-                <span>IA {aiOption.label}</span>
-                <span>+{aiActualPrice.toFixed(2)}€</span>
-              </div>
-            )}
-          </div>
-          {hideCompare ? (
-            <SignupButton open={signupsOpen} variant="gold" fullWidth className="font-[family-name:var(--font-display)] font-bold text-sm">
-              <span className="inline-flex items-center gap-2">Commencer <ArrowRight className="w-4 h-4" /></span>
-            </SignupButton>
-          ) : (
-            <GlassButton
-              onClick={() => onAdd(cfg)}
-              disabled={alreadyAdded}
-              variant="gold"
-              fullWidth
-              className="font-[family-name:var(--font-display)] font-bold text-sm"
-            >
-              <span className="inline-flex items-center gap-2">
-                {alreadyAdded ? <>Déjà ajouté <CheckMark className="w-4 h-4" aria-hidden="true" /></> : "Ajouter à la comparaison"}
-                {!alreadyAdded && <ArrowRight className="w-4 h-4" />}
-              </span>
-            </GlassButton>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-type TabId = "familles" | "abonnement";
-
-const DEFAULT_TABS = { familles: "Pour les familles", custom: "Sur mesure" };
-
-/** Tout ce qui est réellement interactif sur /tarifs : tabs, cartes de plan,
- * configurateur et comparateur. Isolé en client island, reçoit les plans
+/** Tout ce qui est réellement interactif sur /tarifs : cartes de plan et
+ * comparateur. Isolé en client island, reçoit les plans
  * déjà chargés côté serveur (plus de skeleton de chargement à l'arrivée). Le
  * hero, la garantie et la mini-FAQ restent rendus côté serveur autour de ce
  * composant. */
 export default function TarifsInteractive({
   initialPlans,
   periods = DEFAULT_PERIODS,
-  customPricing = DEFAULT_CUSTOM_PRICING,
-  tabLabels = DEFAULT_TABS,
   visibility = DEFAULT_VISIBILITY,
   layout = "byPeriod",
   popularAuto = true,
@@ -888,19 +630,14 @@ export default function TarifsInteractive({
   initialPlans: Plan[];
   /** Onglets de périodes proposés (réglés en admin : Abonnements). */
   periods?: BillingPeriod[];
-  /** Réglages du sur-mesure (admin) : le même calcul qu'au paiement. */
-  customPricing?: PricingCustomConfig;
-  tabLabels?: { familles: string; custom: string };
-  /** Onglets et blocs que l'admin affiche ou masque. */
+  /** Blocs que l'admin affiche ou masque. */
   visibility?: PricingVisibility;
 }) {
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
-  const [tab, setTab] = useState<TabId>("familles");
   const [cardsVisible, setCardsVisible] = useState(false);
   const cardsRef = useRef<HTMLDivElement>(null);
 
   const [comparePlanIds, setComparePlanIds] = useState<Set<number>>(new Set());
-  const [customConfig, setCustomConfig] = useState<CustomPlanConfig | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setCardsVisible(true), 80);
@@ -926,14 +663,9 @@ export default function TarifsInteractive({
         billing_interval: p.billing_interval,
         features: p.features,
       })),
-    ...(customConfig ? [configToCompareItem(customConfig, "custom", customPricing, "Mon abonnement personnalisé")] : []),
   ];
 
   const removeCompare = (key: string) => {
-    if (key === "custom") {
-      setCustomConfig(null);
-      return;
-    }
     const id = Number(key.replace("plan-", ""));
     setComparePlanIds((prev) => {
       const n = new Set(prev);
@@ -941,13 +673,6 @@ export default function TarifsInteractive({
       return n;
     });
   };
-
-  const TABS: { id: TabId; label: string }[] = [
-    ...(visibility.familles ? [{ id: "familles" as TabId, label: tabLabels.familles }] : []),
-    ...(visibility.custom ? [{ id: "abonnement" as TabId, label: tabLabels.custom }] : []),
-  ];
-  // Onglet masqué : on affiche celui qui reste (jamais une page vide).
-  const activeTab: TabId = TABS.some((t) => t.id === tab) ? tab : TABS[0]?.id ?? "familles";
 
   return (
     <>
@@ -957,19 +682,8 @@ export default function TarifsInteractive({
             @keyframes cardIn { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
           `}</style>
 
-          {TABS.length > 1 && (
-            <div className="flex justify-center mb-12">
-              <GlassSegmentedControl
-                options={TABS}
-                value={activeTab}
-                onChange={(id) => setTab(id as TabId)}
-              />
-            </div>
-          )}
-
-          {activeTab === "familles" && (
-            <>
-              {/* Niveau de titre manquant entre le titre de la page (h1) et les formules (h3) : repère pour les lecteurs d'écran. */}
+          <>
+            {/* Niveau de titre manquant entre le titre de la page (h1) et les formules (h3) : repère pour les lecteurs d'écran. */}
               <h2 className="sr-only">Nos formules</h2>
               <PlansGrid
                 plans={initialPlans}
@@ -982,27 +696,7 @@ export default function TarifsInteractive({
                 onToggleCompare={togglePlanCompare}
                 onOpen={setSelectedPlan}
               />
-            </>
-          )}
-          {activeTab === "abonnement" && (
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-[family-name:var(--font-display)] font-bold text-2xl text-[var(--greek-blue)] mb-2">
-                  Composez votre formule
-                </h2>
-                <p className="text-[var(--text-muted)] text-sm">
-                  Ajustez les options, le prix se met à jour automatiquement.
-                </p>
-              </div>
-              <Configurator
-                onAdd={(c) => setCustomConfig(c)}
-                alreadyAdded={customConfig !== null}
-                pricing={customPricing}
-                signupsOpen={signupsOpen}
-                hideCompare={!visibility.comparator}
-              />
-            </div>
-          )}
+          </>
 
           {visibility.comparator && compareItems.length >= 2 && (
             <div className="mt-16">

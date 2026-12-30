@@ -32,7 +32,6 @@ import CurrentSubscriptionCard from "@/components/parent/CurrentSubscriptionCard
 import { useToast } from "@/components/Toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import PlanChooser, { toChooserPlans } from "@/components/PlanChooser";
-import { computeCustomPlan, type CustomPlanConfig } from "@/lib/customPlanPricing";
 import { type PricingConfig } from "@/lib/pricingConfig";
 import { getSignupSession, patchSignupSession, clearSignupSession, type SignupData } from "@/lib/signupSession";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -117,7 +116,7 @@ function SubscriptionPageContent({
       (async () => {
         try {
           const s = await getSignupSession();
-          const plan = s.selectedPlan && !s.selectedPlan.custom ? parseOrNull(subscriptionPlanSchema, s.selectedPlan, "signup.selectedPlan") : null;
+          const plan = s.selectedPlan ? parseOrNull(subscriptionPlanSchema, s.selectedPlan, "signup.selectedPlan") : null;
           if (!plan || !s.data) {
             router.push("/auth/inscription");
             return;
@@ -190,11 +189,6 @@ function SubscriptionPageContent({
     }
   };
 
-  const handleSubscribeCustom = (cfg: CustomPlanConfig) => {
-    if (!user) return router.push("/auth/connexion?redirect=/parent/subscription");
-    const computed = computeCustomPlan(cfg, pricingConfig.custom);
-    if (computed) setOffer({ name: "Formule sur mesure", price: computed.price, interval: "month", trialDays: 0, body: { customConfig: { config: cfg } } });
-  };
 
   /** Reprendre la formule terminée ; si elle n'est plus vendue, montrer les formules. */
   const resume = () => {
@@ -255,14 +249,11 @@ function SubscriptionPageContent({
             <PlanChooser
               plans={toChooserPlans(plans)}
               onChoosePlan={(plan) => handleSubscribe(Number(plan.id))}
-              onChooseCustom={handleSubscribeCustom}
               planCta={(plan) => Number(plan.price) === 0 ? "Choisir" : trialEligible && plan.trial_days > 0 ? "Essai gratuit" : "S'abonner"}
               trialEligible={trialEligible}
-              customCtaLabel="S'abonner"
               processingKey={processingPlanId}
               currentPlanId={currentPlan?.plan_id ?? null}
               labels={pricingConfig}
-              customPricing={pricingConfig.custom}
             />
           </div>
         )}

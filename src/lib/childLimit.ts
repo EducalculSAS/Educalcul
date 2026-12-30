@@ -11,7 +11,7 @@ export interface ChildLimit {
 /**
  * Nombre d'enfants qu'un parent peut encore ajouter, selon sa formule (règle `max_children`).
  * Contrôle SERVEUR : avant, rien n'empêchait une formule « 1 enfant » d'en créer autant qu'on voulait.
- * Seuil 99 et plus = illimité (valeur utilisée par la formule sur mesure et l'admin).
+ * Seuil 99 et plus = illimité.
  */
 export async function getChildLimit(parent: { id: number; authId: string }): Promise<ChildLimit> {
   const [rules, { count }] = await Promise.all([

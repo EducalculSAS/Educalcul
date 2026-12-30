@@ -4,7 +4,6 @@
  * passe choisi ne transite jamais ici : voir pendingSignupPassword.ts. */
 
 import type { ChooserPlan } from "@/components/PlanChooser";
-import type { CustomPlanConfig } from "@/lib/customPlanPricing";
 import { z } from "zod";
 import { isRecord } from "@/lib/validate";
 
@@ -21,14 +20,8 @@ export interface SignupData {
   [key: string]: unknown;
 }
 
-/** Forfait sur-mesure choisi : sa configuration (nombre d'enfants, niveau d'IA, options cochées). */
-export interface CustomPlanSelection {
-  custom: true;
-  config: CustomPlanConfig;
-}
-
-/** Plan choisi : un plan du catalogue, ou un forfait sur-mesure. */
-export type SelectedPlan = (ChooserPlan & { custom?: false }) | CustomPlanSelection;
+/** Formule choisie. */
+export type SelectedPlan = ChooserPlan;
 
 /** État du flux d'inscription tel que stocké côté serveur. */
 export interface SignupSession {
@@ -44,7 +37,7 @@ const str = z.string().nullish().catch(undefined);
 const signupSessionSchema = z.looseObject({
   mode: str, pendingRole: str, authIntent: str, pendingAuthId: str,
   data: z.custom<SignupData>(isRecord).nullish().catch(undefined),
-  selectedPlan: z.custom<SelectedPlan>((v) => isRecord(v) && (v.custom === true ? isRecord(v.config) : typeof v.name === "string" && (typeof v.id === "number" || typeof v.id === "string") && typeof v.price === "number")).nullish().catch(undefined),
+  selectedPlan: z.custom<SelectedPlan>((v) => isRecord(v) && typeof v.name === "string" && (typeof v.id === "number" || typeof v.id === "string") && typeof v.price === "number").nullish().catch(undefined),
 });
 
 function readSession(raw: unknown): SignupSession {

@@ -95,8 +95,8 @@ export async function syncPlanToStripe(planId: number | string): Promise<{ ok: b
       .eq("id", planId)
       .maybeSingle();
     if (!plan) return removePlanFromStripe(planId);
-    // Gratuit, désactivé ou formule « sur mesure » (prix calculé par client) : rien à vendre dans le catalogue.
-    if (!plan.is_active || Number(plan.price) <= 0 || plan.name === "Sur mesure") return removePlanFromStripe(planId, plan.name);
+    // Gratuit ou désactivé : rien à vendre dans le catalogue.
+    if (!plan.is_active || Number(plan.price) <= 0) return removePlanFromStripe(planId, plan.name);
     await ensurePlanPrice(plan);
     return { ok: true };
   } catch (e) {
