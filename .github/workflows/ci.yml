@@ -63,7 +63,6 @@ jobs:
           ADMIN_NAME_FROM: ${{ secrets.ADMIN_NAME_FROM }}
           ADMIN_EMAIL_FROM: ${{ secrets.ADMIN_EMAIL_FROM }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
-          MISTRAL_MODEL: ${{ secrets.MISTRAL_MODEL }}
           NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}

@@ -4,7 +4,7 @@
  * Conversation (Calia, assistant support, correction des réponses libres, mini-jeux, scanner) : Mistral, serveurs dans l'UE.
  * Admin, « Exercice depuis une photo » (aucune donnée d'élève) : Anthropic.
  *
- * Chaque réglage peut être changé sans toucher au code via la variable d'environnement indiquée (Vercel).
+ * Le modèle Mistral est fixé ici ; les réglages avec une variable d'environnement indiquée se changent dans Vercel.
  * Ce fichier ne dépend d'aucun module de transport (pas d'import circulaire).
  */
 
@@ -14,8 +14,8 @@ const chat = {
   url: "https://api.eu.mistral.ai/v1/chat/completions",
   /** Clé : MISTRAL_API_KEY. */
   apiKey: process.env.MISTRAL_API_KEY || "",
-  /** Modèle principal : MISTRAL_MODEL. */
-  model: process.env.MISTRAL_MODEL || "mistral-5-nano",
+  /** Seul modèle, sans variable : une ancienne valeur dans Vercel ne doit pas passer devant. */
+  model: "mistral-5-nano",
 } as const;
 
 // ── Admin, « Exercice depuis une photo » : Anthropic ──────────

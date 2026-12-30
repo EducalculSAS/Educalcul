@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 process.env.MISTRAL_API_KEY = "test-key";
-process.env.MISTRAL_MODEL = "test-model";
 
 vi.mock("server-only", () => ({}));
 
@@ -27,7 +26,7 @@ describe("callMistral (réseau simulé)", () => {
     expect(out).toBe("Bonjour !");
     expect(calls[0].url).toContain("mistral.ai");
     expect(calls[0].auth).toBe("Bearer test-key");
-    expect(calls[0].body.model).toBe("test-model");
+    expect(calls[0].body.model).toBe("mistral-5-nano");
     expect(JSON.stringify(calls[0].body.messages)).toContain("Salut");
   });
 
@@ -67,7 +66,7 @@ describe("callMistral (réseau simulé)", () => {
     const pending = callMistral([{ role: "user", content: "x" }]).catch((e: Error) => e);
     await vi.advanceTimersByTimeAsync(60000);
     expect(await pending).toBeInstanceOf(AiBusyError);
-    expect(new Set(calls.map((c) => c.body.model))).toEqual(new Set(["test-model"]));
+    expect(new Set(calls.map((c) => c.body.model))).toEqual(new Set(["mistral-5-nano"]));
   });
 
   it("requête trop grosse : le milieu est coupé, la consigne finale reste", async () => {
