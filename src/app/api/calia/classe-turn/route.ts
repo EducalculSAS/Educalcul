@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
-import { hasCaliaClasseAccess } from "@/lib/checkSubscription";
+import { getAccount } from "@/lib/access/account";
+import { consumeDaily } from "@/lib/access/quota";
 import { generateStructuredContentWithSchema, runInteractive } from "@/lib/llm";
 import { caliaClasseTurnSchema } from "@/lib/ai/schemas";
 import { SCHOOL_LEVEL_GROUPS } from "@/lib/constants";
@@ -271,16 +272,18 @@ export async function POST(req: Request) {
     const cfg = RATE_LIMITS["calia:classe-turn"];
     const body = await req.json();
     const courseId = Number((body?.courseContext as CourseContext | undefined)?.courseId);
-    const [access, rl, studentProfileText, practiceText] = await Promise.all([
-      hasCaliaClasseAccess(me.authId),
+    const [account, rl, studentProfileText, practiceText] = await Promise.all([
+      getAccount(me.authId),
       rateLimitWithBackoff(`calia:classe-turn:${me.authId}`, cfg.maxAttempts, cfg.windowMs),
       getCaliaStudentContext(me.id),
       Number.isInteger(courseId) && courseId > 0 ? loadCoursePractice(courseId) : Promise.resolve("(aucun)"),
     ]);
-    if (!access) {
+    const turns = account.rules.calia_classe_turns_per_day;
+    if (turns === 0) {
       return NextResponse.json({ error: "Calia en classe nécessite le plan Family." }, { status: 403 });
     }
     if (!rl.allowed) return NextResponse.json({ error: "Trop de tours, réessaie plus tard." }, { status: 429 });
+    if (!(await consumeDaily("classe", me.id, turns))) return NextResponse.json({ error: "Calia en classe revient demain : tu as utilisé tous tes échanges d'aujourd'hui." }, { status: 429 });
 
     const { lessonOutline, lessonScript, courseContext, liveExerciseDraft, history, studentMessage } = body;
     if (!Array.isArray(lessonOutline) || typeof studentMessage !== "string" || !studentMessage.trim()) {

@@ -4,7 +4,9 @@ import { gradeFreeAnswer } from "@/lib/gradeFreeAnswer";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { mayOpenCourse } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
+import { limitLessons } from "@/lib/access/lessons";
+import { consumeCorrection, CORRECTION_QUOTA_MESSAGE } from "@/lib/access/quota";
 import { findMiniExercise } from "@/lib/miniExercise";
 
 export const maxDuration = 60;
@@ -34,12 +36,17 @@ export async function POST(req: Request) {
   // (L'admin corrige aussi un aperçu pas encore enregistré.)
   if (me.role !== "admin") {
     const { data: course } = await supabaseAdmin.from("courses").select("content_json").eq("id", Number(courseId) || 0).eq("status", "published").maybeSingle();
-    const found = findMiniExercise(course?.content_json, String(question ?? ""));
-    if (!found || !(await mayOpenCourse({ ...me, parentId: me.parent_id }, courseId as string))) {
+    const access = await getContentAccess(me.authId);
+    // Seules les leçons ouvertes sont fouillées.
+    const open = access.canCourse(courseId as string);
+    const found = open ? findMiniExercise(limitLessons(course?.content_json as never, access.rules.lessons_per_course), String(question ?? "")) : null;
+    if (!found) {
       return NextResponse.json({ error: "Question introuvable ou réservée aux formules payantes." }, { status: 403 });
     }
     ({ question, answer, explanation } = found);
   }
+
+  if (!(await consumeCorrection(me.authId))) return NextResponse.json({ unavailable: true, feedback: CORRECTION_QUOTA_MESSAGE });
 
   // Même correction que les exercices et les quiz (gradeFreeAnswer).
   const r = await gradeFreeAnswer({

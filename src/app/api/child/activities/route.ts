@@ -8,7 +8,8 @@ import { getAuthenticatedUser, canActOnAuthId } from "@/lib/apiAuth";
 import { passThreshold } from "@/lib/scorePercent";
 import { afterActivity } from "@/lib/parentAlerts";
 import { serverScore, clearGrades } from "@/lib/gradedAnswers";
-import { mayOpenCourse } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
+import { isPartialCourse } from "@/lib/access/lessons";
 
 
 // GET: Fetch all activities for the current user
@@ -93,6 +94,7 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const { type, userId, itemId, score, totalPoints, timeSpent, chapterIndex, status, scorePercent, lessonsCompleted, lessonCount, lastLessonId, lastChapterIndex, lastLessonIndex, lessonState } = body;
+    let courseStatus = status;
 
     if (!type || !userId || !itemId) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -103,7 +105,8 @@ export async function POST(req: Request) {
     }
 
     // Formule gratuite : un cours verrouillé ne s'ouvre pas, il ne se marque donc pas non plus.
-    if (type === "course" && me.role === "child" && !(await mayOpenCourse({ ...me, parentId: me.parent_id }, itemId))) {
+    const access = type === "course" && me.role === "child" ? await getContentAccess(me.authId) : null;
+    if (access && !access.canCourse(itemId)) {
       return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
     }
 
@@ -229,10 +232,12 @@ export async function POST(req: Request) {
     if (type === "course" && status === "completed") {
       const [{ data: before }, { data: course }] = await Promise.all([
         supabaseAdmin.from("user_course_progress").select("status, completed_at").eq("user_id", internalId).eq("course_id", itemId).maybeSingle(),
-        supabaseAdmin.from("courses").select("title").eq("id", itemId).maybeSingle(),
+        supabaseAdmin.from("courses").select("title, lesson_count").eq("id", itemId).maybeSingle(),
       ]);
-      if (before?.status !== "completed") courseCompletedTitle = course?.title || "Cours";
-      else completedSince = before.completed_at;
+      if (before?.status === "completed") completedSince = before.completed_at;
+      // Un cours dont des leçons sont fermées ne peut pas être terminé.
+      else if (access && isPartialCourse(Number(course?.lesson_count) || 0, access.rules.lessons_per_course)) courseStatus = "in_progress";
+      else courseCompletedTitle = course?.title || "Cours";
     }
     if (type === "exercise") {
       let attemptsHistory: unknown[] = [];
@@ -328,7 +333,7 @@ export async function POST(req: Request) {
         user_id: internalId,
         course_id: itemId,
         chapter_index: chapterIndex || 0,
-        status: status || 'in_progress',
+        status: courseStatus || 'in_progress',
         progress_json: {
           lessonsCompleted: lessonsCompleted || [],
           lessonCount: lessonCount || 0,

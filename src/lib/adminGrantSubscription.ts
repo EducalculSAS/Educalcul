@@ -29,7 +29,7 @@ export interface SubscriptionOwner {
   parent: { id: number; first_name: string | null; last_name: string | null; email: string | null } | null;
 }
 
-/** Même règle que le site (voir freeAccess.ts) : un élève rattaché dépend de l'abonnement de son parent. */
+/** Même règle que le site (voir access/account.ts) : un élève rattaché dépend de l'abonnement de son parent. */
 export async function resolveSubscriptionOwner(user: { auth_id: string; role: string; parent_id?: number | null }): Promise<SubscriptionOwner> {
   if (user.role !== "child" || !user.parent_id) return { authId: user.auth_id, parent: null };
   const { data, error } = await supabaseAdmin

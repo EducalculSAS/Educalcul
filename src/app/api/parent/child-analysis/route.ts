@@ -7,7 +7,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { chatWithAIPlain } from "@/lib/llm";
 import { getAuthenticatedUser, canActOnInternalId } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
-import { getUserFeatures } from "@/lib/checkSubscription";
+import { getRules } from "@/lib/access/account";
 
 export async function GET(req: Request) {
   try {
@@ -25,8 +25,8 @@ export async function GET(req: Request) {
 
     // L'analyse IA est une fonction de formule (rapports détaillés) : contrôle serveur, pas seulement le cadenas de la page.
     if (me.role !== "admin") {
-      const features = await getUserFeatures(me.authId, { id: me.id, role: me.role, parent_id: me.parent_id });
-      if (!features.detailed_reports) {
+      const rules = await getRules(me.authId);
+      if (!rules.reports) {
         return NextResponse.json({ error: "L'analyse IA est réservée aux formules avec rapports détaillés." }, { status: 403 });
       }
     }

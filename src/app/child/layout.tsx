@@ -12,7 +12,7 @@ import ChildGradeChoiceModal from "@/components/child/ChildGradeChoiceModal";
 import QuietGuard from "@/components/child/QuietGuard";
 import ContentShield from "@/components/child/ContentShield";
 import { isFeatureEnabled } from "@/lib/featureFlags";
-import { freeCourseIds } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
 import { getServerUser } from "@/lib/supabase/server";
 import { getChildPrefs, isQuietNow } from "@/lib/studentStats";
 
@@ -27,7 +27,7 @@ export default async function ChildLayout({ children }: { children: ReactNode })
   // Plage de repos fixée par le parent (ex. pas d'écran après 21 h) : l'espace élève se ferme le temps de la plage.
   const [caliaOn, user] = await Promise.all([isFeatureEnabled("calia_chat"), getServerUser()]);
   // La plupart des pages en ont besoin : lancé ici, le résultat est prêt (et partagé) quand la page démarre.
-  if (user?.role === "child") void freeCourseIds(user).catch(() => {});
+  if (user?.role === "child") void getContentAccess(user.authId).catch(() => {});
   const prefs = user?.role === "child" ? await getChildPrefs(user.id) : null;
   const quiet = prefs ? isQuietNow(prefs) : false;
 

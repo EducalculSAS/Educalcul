@@ -3,7 +3,7 @@ import { relationOne } from "@/lib/validate";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { learningPath } from "@/lib/learningPath";
-import { freeCourseIds, isContentOpen } from "@/lib/freeAccess";
+import { getContentAccess, type ContentAccess } from "@/lib/access/content";
 import { addDays, daysBetween, parisDay } from "@/lib/studentStats";
 
 /**
@@ -57,42 +57,50 @@ export interface ExamPlan {
 
 const DAYS = [0, 2, 4, 5];
 
+interface ExerciseRow {
+  id: string;
+  title: string;
+  category: string | null;
+  difficulty_level: string | null;
+  course_id: string | null;
+}
+
 interface Pick {
   id: string | number;
   title: string;
 }
 
-/** Cours ouverts en formule gratuite à partir du seul identifiant de l'élève ; null sinon. */
-async function openCoursesOf(childId: number): Promise<Set<string> | null> {
-  const { data, error } = await supabaseAdmin.from("users").select("auth_id, role, parent_id").eq("id", childId).maybeSingle();
+/** Droits à partir du seul identifiant de l'élève. */
+async function accessOf(childId: number): Promise<ContentAccess> {
+  const { data, error } = await supabaseAdmin.from("users").select("auth_id").eq("id", childId).maybeSingle();
   if (error) throw error;
-  return data ? freeCourseIds({ id: childId, authId: data.auth_id, role: data.role, parentId: data.parent_id }) : null;
+  return getContentAccess(data?.auth_id ?? "");
 }
 
-/** `openIds` : cours ouverts déjà chargés par la page (null : aucune restriction) ; absent, ils sont lus ici. */
-export async function buildExamPlan(child: { id: number; gradeLevel: string | null; placementScore: number | null }, examDate: string, today = parisDay(), openIds?: Set<string> | null): Promise<ExamPlan> {
+/** `known` : droits déjà chargés par la page ; absents, ils sont lus ici. */
+export async function buildExamPlan(child: { id: number; gradeLevel: string | null; placementScore: number | null }, examDate: string, today = parisDay(), known?: ContentAccess): Promise<ExamPlan> {
   const daysLeft = daysBetween(today, examDate);
   const startFinal = addDays(examDate, -28);
 
-  const open = openIds === undefined ? await openCoursesOf(child.id) : openIds;
-  let exerciseQuery = supabaseAdmin.from("exercises").select("id, title, category, difficulty_level").eq("status", "published").eq("level", child.gradeLevel ?? "");
-  if (open) exerciseQuery = exerciseQuery.in("course_id", [...open]);
+  const access = known ?? (await accessOf(child.id));
+  const open = access.openCourseIds;
+  const exerciseQuery = supabaseAdmin.from("exercises").select("id, title, category, difficulty_level, course_id").eq("status", "published").eq("level", child.gradeLevel ?? "");
 
   const [path, exercisesRes, doneRes] = await Promise.all([
     learningPath({ id: child.id, gradeLevel: child.gradeLevel, placementScore: child.placementScore }, 8, open),
     child.gradeLevel
-      ? exerciseQuery.limit(200)
-      : Promise.resolve({ data: [] as { id: string; title: string; category: string | null; difficulty_level: string | null }[] }),
+      ? exerciseQuery.limit(access.unrestricted ? 200 : 1000)
+      : Promise.resolve({ data: [] as ExerciseRow[] }),
     supabaseAdmin.from("user_course_progress").select("course_id, courses(title)").eq("user_id", child.id).eq("status", "completed").limit(50),
   ]);
 
-  const exercises = ((exercisesRes.data ?? []) as { id: string; title: string; category: string | null; difficulty_level: string | null }[]);
+  const exercises = ((exercisesRes.data ?? []) as ExerciseRow[]).filter((e) => access.canExercise(e));
   const rank = (e: { category: string | null; difficulty_level: string | null }) => (e.category === "examen" ? 0 : ["difficile", "hard", "avance"].includes(String(e.difficulty_level)) ? 1 : 2);
   const exercisePicks: Pick[] = [...exercises].sort((a, b) => rank(a) - rank(b)).map((e) => ({ id: e.id, title: e.title }));
   const done = (doneRes.data ?? []).map((d) => ({
     id: d.course_id,
     title: relationOne(z.object({ title: z.string() }), d.courses)?.title,
-  })).filter((d): d is Pick => !!d.title && isContentOpen(open, d.id));
+  })).filter((d): d is Pick => !!d.title && access.canCourse(d.id));
 
   const weak = path.filter((s) => !/prochain chapitre|bien démarrer/i.test(s.reason));
   const program = path.filter((s) => /prochain chapitre|bien démarrer|commencé/i.test(s.reason));

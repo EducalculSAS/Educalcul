@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
-import { hasCaliaClasseAccess } from "@/lib/checkSubscription";
+import { hasCaliaClasseAccess } from "@/lib/access/quota";
 import { describeCourseFigure, runInteractive } from "@/lib/llm";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 

@@ -6,7 +6,7 @@ import { buildBulletin } from "@/lib/bulletin";
 import BulletinView from "@/components/bulletin/BulletinView";
 import PrintButton from "@/components/bulletin/PrintButton";
 import GlassButton from "@/components/ui/GlassButton";
-import { getUserFeatures } from "@/lib/checkSubscription";
+import { getRules } from "@/lib/access/account";
 
 export default async function BulletinPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,11 +19,11 @@ export default async function BulletinPage({ params }: { params: Promise<{ id: s
   if (!child || child.parent_id !== user.id) redirect("/parent/children");
 
   // Le suivi détaillé n'existe que pour les formules qui l'incluent : sinon, retour au tableau de bord.
-  const [bulletin, features] = await Promise.all([
+  const [bulletin, rules] = await Promise.all([
     buildBulletin(childId),
-    getUserFeatures(user.authId, { id: user.id, role: "parent", parent_id: null }),
+    getRules(user.authId),
   ]);
-  const back = features.detailed_reports
+  const back = rules.reports
     ? { href: `/parent/child/${childId}`, label: "Retour au suivi" }
     : { href: "/parent/dashboard", label: "Retour au tableau de bord" };
   if (!bulletin) redirect("/parent/children");

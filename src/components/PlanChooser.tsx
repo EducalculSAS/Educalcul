@@ -11,7 +11,7 @@ import {
   DEFAULT_CUSTOM_PRICING,
   type CustomPlanConfig, type AIId, type PricingCustomConfig, type PricingOption,
 } from "@/lib/customPlanPricing";
-import { DIFFICULTY_LABELS, normalizeDifficulty } from "@/lib/difficultyLevels";
+import { FEATURE_ROWS, featureValue } from "@/lib/planFeatures";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -94,31 +94,6 @@ export interface PlanChooserAdmin {
   onSave: () => void;
 }
 
-/* ─── Feature rows (identiques à /tarifs) ─── */
-const FEATURE_ROWS: { key: string; label: string }[] = [
-  { key: "max_children", label: "Enfants" },
-  { key: "access_level_exercises", label: "Difficulté des exercices" },
-  { key: "ai_access", label: "IA Calia" },
-  { key: "ai_daily_limit", label: "Questions IA / jour" },
-];
-
-function formatVal(key: string, val: unknown): { label: string; included: boolean } {
-  if (val === false || val === null || val === undefined || val === 0 || val === "none") return { label: "", included: false };
-  if (val === true) return { label: "Inclus", included: true };
-  if (key === "max_children") return { label: Number(val) === -1 ? "Illimité" : `${val} enfant${Number(val) > 1 ? "s" : ""}`, included: true };
-  if (key === "ai_daily_limit") return { label: Number(val) === -1 ? "Illimité" : `${val} / jour`, included: true };
-  if (key === "ai_access") {
-    if (val === "unlimited") return { label: "Illimité", included: true };
-    if (val === "limited") return { label: "Incluse", included: true };
-    return { label: "", included: false };
-  }
-  if (key === "access_level_exercises") {
-    const level = normalizeDifficulty(String(val));
-    return { label: `Jusqu'à ${DIFFICULTY_LABELS[level]}`, included: true };
-  }
-  return { label: String(val), included: true };
-}
-
 const intervalLabel = periodSuffix;
 
 const featuresOf = (plan: ChooserPlan): Record<string, unknown> => {
@@ -183,7 +158,6 @@ function PlanCard({ plan, popular, cta, onChoose, processing, isCurrent, drag, t
   /** Outils admin de la fiche : afficher / masquer, et (formules payantes) flèches de déplacement + étiquette « Populaire ». */
   tools?: { visible: boolean; onToggleVisible: () => void; reorder?: { onLeft?: () => void; onRight?: () => void; popularFlag: boolean; onTogglePopular: () => void } };
 }) {
-  const features = typeof plan.features === "string" ? JSON.parse(plan.features) : plan.features || {};
   const isFree = Number(plan.price) === 0;
   return (
     <div
@@ -272,7 +246,7 @@ function PlanCard({ plan, popular, cta, onChoose, processing, isCurrent, drag, t
         <div className="px-7 py-6 flex-grow flex flex-col">
           <ul className="space-y-2.5 mb-6">
             {FEATURE_ROWS.map(row => {
-              const { label, included } = formatVal(row.key, features?.[row.key]);
+              const { label, included } = featureValue(row.key, plan);
               if (!included) return null;
               return (
                 <li key={row.key} className="flex items-center gap-3">

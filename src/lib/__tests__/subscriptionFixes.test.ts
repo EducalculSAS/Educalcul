@@ -28,9 +28,9 @@ vi.mock("@/lib/stripeCatalog", () => ({ ensurePlanPrice: async () => ({ priceId:
 
 import { addFreeTime } from "@/lib/adminFreeTime";
 import { setBilledSubscription } from "@/lib/adminBilledSubscription";
-import { hasAIAccess } from "@/lib/checkSubscription";
+import { hasAIAccess } from "@/lib/access/quota";
 import { findMiniExercise } from "@/lib/miniExercise";
-import { formatVal } from "@/lib/planFeatures";
+import { featureValue } from "@/lib/planFeatures";
 import { isSubscriptionLive, NO_PAID_PERIOD } from "@/lib/subscriptionLive";
 
 const row = () => db.rows("subscriptions")[0];
@@ -40,7 +40,7 @@ beforeEach(() => {
   db.unique = { subscriptions: "user_id" };
   calls.length = 0;
   createFails = false;
-  db.rows("subscription_plans").push({ id: 3, name: "Solo", price: 9, billing_interval: "month", features: { ai_access: "limited" } });
+  db.rows("subscription_plans").push({ id: 3, name: "Solo", price: 9, billing_interval: "month", features: { ai_access: "limited", ai_daily_limit: 10 } });
   db.rows("subscriptions").push({ id: 1, user_id: "auth-1", plan_id: "3", status: "active", stripe_subscription_id: "sub_1", current_period_end: "2020-01-01T00:00:00.000Z" });
 });
 
@@ -75,10 +75,12 @@ describe("droits", () => {
     expect(isSubscriptionLive({ ...old, ...NO_PAID_PERIOD })).toBe(true);
   });
 
-  it("appels IA refusés sans formule qui comprend l'IA", async () => {
-    db.rows("users").push({ auth_id: "auth-1", role: "parent" }, { auth_id: "auth-2", role: "parent" });
+  it("l'IA suit la formule, gratuite comprise", async () => {
+    db.rows("users").push({ id: 1, auth_id: "auth-1", role: "parent" }, { id: 2, auth_id: "auth-2", role: "parent" });
     row().current_period_end = null;
     expect(await hasAIAccess("auth-1")).toBe(true);
+    expect(await hasAIAccess("auth-2")).toBe(true);
+    db.rows("subscription_plans").push({ id: 4, name: "Découverte", price: 0, features: { rules: { calia_messages_per_day: 0 } } });
     expect(await hasAIAccess("auth-2")).toBe(false);
   });
 
@@ -89,6 +91,6 @@ describe("droits", () => {
   });
 
   it("droit absent d'une formule : « non inclus », pas « undefined »", () => {
-    expect(formatVal("quiz_access", undefined)).toEqual({ label: "", included: false });
+    expect(featureValue("quiz_access", { price: 9 })).toEqual({ label: "", included: false });
   });
 });

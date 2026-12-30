@@ -3,72 +3,24 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getLiveSubscription } from "@/lib/subscriptionLive";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
+import { getAccount } from "@/lib/access/account";
 
-/**
- * État d'abonnement de l'utilisateur connecté (plan, features, conso IA du
- * jour). Remplace les 5 `supabase.from(...)` du hook client useSubscription
- * (users, subscriptions, subscription_plans, user_ai_interactions) — ces
- * tables ne sont plus lisibles depuis le navigateur.
- */
-const FREE_FEATURES = {
-  ai_access: "none",
-  ai_daily_limit: 0,
-  max_children: 1,
-  detailed_reports: false,
-  priority_support: false,
-  offline_access: false,
-  custom_avatars: false,
-  access_level_exercises: "facile",
-  calia_classe: false,
-};
-
-const ADMIN_FEATURES = {
-  ai_access: "unlimited",
-  ai_daily_limit: -1,
-  max_children: 99,
-  detailed_reports: true,
-  priority_support: true,
-  offline_access: true,
-  custom_avatars: true,
-  access_level_exercises: "difficile",
-  calia_classe: true,
-};
-
+/** État d'abonnement de l'utilisateur connecté (formule, droits, conso IA du jour) pour useSubscription. */
 export async function GET(req: Request) {
   try {
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
-    if (me.role === "admin") {
-      return NextResponse.json({
-        plan_id: null,
-        plan_name: "Admin",
-        status: "active",
-        features: ADMIN_FEATURES,
-        ai_uses_today: 0,
-      });
+    const account = await getAccount(me.authId);
+    if (account.role === "admin") {
+      return NextResponse.json({ plan_id: null, plan_name: account.planName, status: "active", rules: account.rules, ai_uses_today: 0 });
     }
-
-    // L'enfant hérite de l'abonnement du parent.
-    let subUserAuthId = me.authId;
-    if (me.role === "child" && me.parent_id) {
-      const { data: parent } = await supabaseAdmin
-        .from("users")
-        .select("auth_id")
-        .eq("id", me.parent_id)
-        .maybeSingle();
-      if (parent?.auth_id) subUserAuthId = parent.auth_id;
-    }
-
-    const sub = await getLiveSubscription(subUserAuthId);
 
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
-    const [{ data: plan }, { data: anySub }, { count }] = await Promise.all([
-      sub?.plan_id
-        ? supabaseAdmin.from("subscription_plans").select("id, name, features").eq("id", Number(sub.plan_id)).maybeSingle()
-        : { data: null },
-      sub ? { data: null } : supabaseAdmin.from("subscriptions").select("id").eq("user_id", subUserAuthId).limit(1).maybeSingle(),
+    const [sub, { data: anySub }, { count }] = await Promise.all([
+      getLiveSubscription(account.payerAuthId),
+      supabaseAdmin.from("subscriptions").select("id").eq("user_id", account.payerAuthId).limit(1).maybeSingle(),
       supabaseAdmin
         .from("user_ai_interactions")
         .select("id", { count: "exact", head: true })
@@ -77,22 +29,14 @@ export async function GET(req: Request) {
         .gte("created_at", todayStart.toISOString()),
     ]);
 
-    const plan_id: number | null = plan?.id ?? null;
-    const plan_name = plan?.name ?? "Découverte";
-    const features: Record<string, unknown> = plan ? { ...FREE_FEATURES, ...(plan.features as object) } : FREE_FEATURES;
-
-    // Distingue "jamais souscrit -> plan gratuit légitime" de "a déjà eu un
-    // abonnement payant, aujourd'hui résilié/expiré -> doit repasser par
-    // /parent/subscription pour régulariser". Sans ça, ParentLayout ne peut
-    // pas laisser passer les comptes gratuits (qui n'ont jamais de ligne
-    // "subscriptions") sans rouvrir la porte aux comptes payants en défaut.
-    const status: string = sub ? "active" : anySub ? "none" : "free";
+    // Distingue « jamais souscrit » (gratuit légitime) de « abonnement résilié ou expiré » (à régulariser côté parent).
+    const status = sub ? "active" : anySub ? "none" : "free";
 
     return NextResponse.json({
-      plan_id,
-      plan_name,
+      plan_id: sub ? account.planId : null,
+      plan_name: account.planName,
       status,
-      features,
+      rules: account.rules,
       ai_uses_today: count ?? 0,
     });
   } catch (err: unknown) {

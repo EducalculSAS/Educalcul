@@ -24,10 +24,12 @@ type CourseProgress = Record<string, { status: string; pct: number }>;
  * (sessionStorage) et le rendu KaTeX des titres/descriptions (chargé depuis
  * un CDN au montage, comme avant). */
 export default function CoursesCatalog({
-  allFolders, allCourses, levelFolderId, rootFolderIds, courseProgress, planLockedIds = [],
+  allFolders, allCourses, levelFolderId, rootFolderIds, courseProgress, planLockedIds = [], openLessons = -1,
 }: {
-  /** Cours fermés par la formule gratuite (seul le premier chapitre est ouvert). Le serveur refuse aussi de les ouvrir. */
+  /** Cours fermés par la formule (le serveur refuse aussi de les ouvrir). */
   planLockedIds?: string[];
+  /** Leçons ouvertes par cours (-1 : toutes). */
+  openLessons?: number;
   allFolders: CatalogFolder[];
   allCourses: CourseRow[];
   levelFolderId: number | null;
@@ -76,7 +78,8 @@ export default function CoursesCatalog({
         const previousProg = previousCourse ? courseProgress[previousCourse.id] : null;
         const previousCompleted = previousProg?.status === "completed" || (previousProg?.pct ?? 0) >= 100;
         const planLocked = planLocked_.has(String(course.id));
-        const isLocked = planLocked || (index > 0 && !previousCompleted);
+        // Un cours dont des leçons sont fermées ne peut pas être terminé : il ne bloque pas le suivant.
+        const isLocked = planLocked || (openLessons < 0 && index > 0 && !previousCompleted);
 
         return (
           <div
@@ -110,8 +113,15 @@ export default function CoursesCatalog({
             <div className="p-6 flex flex-col flex-grow">
               <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-2 line-clamp-2"><MathText text={course.title} /></h3>
               <p className="text-gray-600 text-sm mb-4 line-clamp-3 flex-grow">
-                {planLocked ? "Ce chapitre fait partie des formules Solo et Family. Demande à tes parents." : isLocked ? "Termine le cours précédent pour débloquer celui-ci." : (course.description || "Découvre ce chapitre.")}
+                {planLocked ? "Ce cours fait partie des formules Solo et Family. Demande à tes parents." : isLocked ? "Termine le cours précédent pour débloquer celui-ci." : (course.description || "Découvre ce chapitre.")}
               </p>
+
+              {!planLocked && openLessons >= 0 && totalL > openLessons && (
+                <p className="mb-4 flex items-center gap-1.5 text-xs font-semibold text-gray-500">
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  {openLessons === 1 ? "1re leçon ouverte" : `${openLessons} leçons ouvertes`} sur {totalL}
+                </p>
+              )}
 
               {isInProgress && (
                 <div className="mb-4">

@@ -1,6 +1,7 @@
 import { parseList } from "@/lib/validate";
 import { sameSelection } from "@/lib/multipleChoice";
-import { mayOpenCourse } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
+import { consumeCorrection, CORRECTION_QUOTA_MESSAGE } from "@/lib/access/quota";
 import { questionSchema } from "@/lib/schemas";
 import { NextResponse } from "next/server";
 import type { Question } from "@/components/admin/QuizBuilder";
@@ -9,7 +10,6 @@ import { gradeFreeAnswer } from "@/lib/gradeFreeAnswer";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
-import { checkDifficultyAccess } from "@/lib/checkSubscription";
 import { recordResults } from "@/lib/srs";
 import { recordGrades } from "@/lib/gradedAnswers";
 
@@ -64,15 +64,8 @@ export async function POST(
       maxPoints = targetQuestion.points || 1;
       dbLevel = quiz.level || null;
 
-      // Verrou de difficulté par plan — même règle que la page du quiz
-      // (src/app/child/quiz/[id]/page.tsx), refaite ici car cette route est
-      // appelable indépendamment de la page.
-      const { allowed } = await checkDifficultyAccess(me.authId, quiz.difficulty_level);
-      if (!allowed) {
-        return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
-      }
-      // Formule gratuite : pas de correction pour un quiz d'un cours verrouillé, ou sans cours.
-      if (!(await mayOpenCourse({ ...me, parentId: me.parent_id }, quiz.course_id))) {
+      // Même règle que la page du quiz, refaite ici : la route s'appelle aussi sans la page.
+      if (!(await getContentAccess(me.authId)).canQuiz({ id, course_id: quiz.course_id, difficulty_level: quiz.difficulty_level })) {
         return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
       }
     }
@@ -83,6 +76,7 @@ export async function POST(
     let commentToken: string | undefined;
 
     if (targetQuestion.type === "text_input" || targetQuestion.type === "impossible_search") {
+      if (!(await consumeCorrection(me.authId))) return NextResponse.json({ unavailable: true, feedback: CORRECTION_QUOTA_MESSAGE });
       // Même correction que les exercices et les mini-exercices (gradeFreeAnswer).
       const r = await gradeFreeAnswer({
         question: targetQuestion.text || "",

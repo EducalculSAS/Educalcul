@@ -21,7 +21,7 @@ import GoalCard from "@/components/child/GoalCard";
 import { daysBetween, getChildPrefs, loadActivity, parisDay, summarize } from "@/lib/studentStats";
 import { dueItems, getSrs } from "@/lib/srs";
 import { learningPath } from "@/lib/learningPath";
-import { freeCourseIds } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
 import { openItems } from "@/lib/reviewSession";
 
 // Purement un affichage de données propres à l'élève connecté (cours/exercices
@@ -44,22 +44,20 @@ export default async function ChildDashboard() {
       .eq("id", authUser.id)
       .maybeSingle(),
   );
-  // Formule gratuite : cours ouverts (null sinon). Rien de verrouillé ne doit être proposé sur cette page.
-  const openQuery = freeCourseIds(authUser);
+  // Rien de fermé par la formule ne doit être proposé sur cette page.
+  const accessQuery = getContentAccess(authUser.authId);
 
   // Candidats « à continuer » : les premiers cours du niveau DANS L'ORDRE DE
   // LECTURE, et des exercices du niveau de l'élève (avant : n'importe quel
   // niveau). La progression n'est ensuite lue QUE pour ces candidats — avant,
   // toute la progression de l'élève était téléchargée (plafonnée à 1000 lignes).
   const loadNext = async () => {
-    const [{ data: user }, open] = await Promise.all([userQuery, openQuery]);
+    const [{ data: user }, access] = await Promise.all([userQuery, accessQuery]);
     const level = user?.grade_level ?? "";
     let courseQuery = supabaseAdmin.from("courses").select("id, title, subject, level").eq("status", "published").eq("level", level);
     let exerciseQuery = supabaseAdmin.from("exercises").select("id, title, difficulty_level").eq("status", "published").eq("level", level);
-    if (open) {
-      courseQuery = courseQuery.in("id", [...open]);
-      exerciseQuery = exerciseQuery.in("course_id", [...open]);
-    }
+    if (access.openCourseIds) courseQuery = courseQuery.in("id", [...access.openCourseIds]);
+    if (access.openExerciseIds) exerciseQuery = exerciseQuery.in("id", [...access.openExerciseIds]);
     const [{ data: courses }, { data: exercises }] = await Promise.all([
       courseQuery
         .order("chapter_order", { ascending: true, nullsFirst: false })
@@ -89,21 +87,21 @@ export default async function ChildDashboard() {
 
   // Objectif du jour, série, révisions à faire et parcours recommandé : de quoi savoir quoi faire en arrivant.
   const loadPath = async () => {
-    const [{ data: user }, open] = await Promise.all([userQuery, openQuery]);
-    return learningPath({ id: authUser.id, gradeLevel: user?.grade_level || null, placementScore: user?.onboarding_quiz_score ?? null }, 4, open);
+    const [{ data: user }, access] = await Promise.all([userQuery, accessQuery]);
+    return learningPath({ id: authUser.id, gradeLevel: user?.grade_level || null, placementScore: user?.onboarding_quiz_score ?? null }, 4, access.openCourseIds);
   };
   const loadDueReviews = async () => {
-    const [srsState, open] = await Promise.all([getSrs(authUser.id), openQuery]);
-    return (await openItems(dueItems(srsState, 1000), open)).length;
+    const [srsState, access] = await Promise.all([getSrs(authUser.id), accessQuery]);
+    return (await openItems(dueItems(srsState, 1000), access)).length;
   };
 
   const [
     // Fonctionnalités coupées par l'admin : leurs tuiles disparaissent au lieu de mener à « indisponible ».
-    disabledFeatures, { data: userData }, open, { nextCourse, nextExercise }, { data: allBadges }, { data: ubadges }, counts, activity, prefs, path, dueReviews,
+    disabledFeatures, { data: userData }, access, { nextCourse, nextExercise }, { data: allBadges }, { data: ubadges }, counts, activity, prefs, path, dueReviews,
   ] = await Promise.all([
     getDisabledFeatures(),
     userQuery,
-    openQuery,
+    accessQuery,
     loadNext(),
     supabaseAdmin.from("badges").select("id, name, icon, description, requirement_type, requirement_value").eq("is_active", true).order("display_order"),
     supabaseAdmin.from("user_badges").select("badge_id").eq("user_id", authUser.id).order("earned_at", { ascending: false }),
@@ -256,7 +254,7 @@ export default async function ChildDashboard() {
             ) : (
               <div className="bg-gray-50 rounded-2xl p-5 border border-[rgba(197,161,72,0.25)] flex items-center gap-3 text-gray-500">
                 <Emblem3D kind="trophy" size={40} float={false} />
-                <span className="text-sm">{open ? "Aucun exercice dans ta formule pour le moment." : "Tous les exercices ont été faits."}</span>
+                <span className="text-sm">{access.openExerciseIds ? "Aucun exercice dans ta formule pour le moment." : "Tous les exercices ont été faits."}</span>
               </div>
             )}
           </div>

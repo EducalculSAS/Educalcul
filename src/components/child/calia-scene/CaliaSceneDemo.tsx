@@ -40,9 +40,9 @@ export default function CaliaSceneDemo({
 }) {
   // "Calia en classe" est un argument de vente du plan Family — reservee
   // aux comptes (ou enfants d'un parent) dont l'abonnement inclut
-  // calia_classe (voir hasCaliaClasseAccess.ts / subscription_plans.features).
+  // voir lib/access (calia_classe_turns_per_day).
   const sub = useSubscription();
-  const caliaClasseAllowed = sub.features.calia_classe;
+  const caliaClasseAllowed = sub.rules.calia_classe_turns_per_day !== 0;
   const { setClasseActive } = useAITutor();
 
   const [isRunning, setIsRunning] = useState(false);

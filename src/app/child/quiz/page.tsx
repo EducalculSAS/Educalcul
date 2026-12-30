@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { freeCourseIds, isContentOpen } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
 import type { ComponentProps } from "react";
 import { selectAllPages } from "@/lib/selectAllPages";
 import PageHero from "@/components/PageHero";
@@ -29,7 +29,7 @@ export default async function ChildQuizPage({
   const { course: filterCourseId } = await searchParams;
 
   // Niveau, dossiers et progression sont indépendants : ils partent ensemble.
-  const [{ data: userData }, allFolders, attempts, openCourseIds] = await Promise.all([
+  const [{ data: userData }, allFolders, attempts, access] = await Promise.all([
     supabaseAdmin.from("users").select("grade_level, extra_levels").eq("id", authUser.id).maybeSingle(),
     loadPublishedFolders("quiz_folders", "*", isFolder, { byDisplayOrder: true }),
     selectAllPages<{ quiz_id: string; attempts_history: unknown[] | null }>((from, to) =>
@@ -40,8 +40,8 @@ export default async function ChildQuizPage({
         .order("id")
         .range(from, to),
     ),
-    // Formule gratuite : cours ouverts (null sinon).
-    freeCourseIds(authUser),
+    // Ce que la formule ouvre.
+    getContentAccess(authUser.authId),
   ]);
   // Classe principale + niveaux en plus (maths expertes, niveau attribué par l'admin).
   const scope = resolveLevelScope(allFolders, visibleLevels(userData?.grade_level, userData?.extra_levels));
@@ -61,8 +61,13 @@ export default async function ChildQuizPage({
     },
     isQuiz,
   );
-  // Formule gratuite : les quiz des cours verrouillés, et ceux sans cours, ne sont pas listés.
-  const allQuizzes = openCourseIds ? allQuizzesRaw.filter((q) => isContentOpen(openCourseIds, q.course_id)) : allQuizzesRaw;
+  // Les contenus fermés par la formule restent listés avec un verrou, sans leur texte.
+  const lockedIds: string[] = [];
+  const allQuizzes = allQuizzesRaw.map((item) => {
+    if (access.canQuiz(item)) return item;
+    lockedIds.push(String(item.id));
+    return { ...item, description: undefined };
+  });
 
   const catalog = groupByCourse(allFolders, allQuizzes);
 
@@ -87,6 +92,7 @@ export default async function ChildQuizPage({
           rootFolderIds={scope.rootFolderIds}
           initialProgress={initialProgress}
           filterCourseId={filterCourseId ?? null}
+          lockedIds={lockedIds}
         />
       </div>
     </div>

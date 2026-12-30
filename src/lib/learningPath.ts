@@ -3,7 +3,6 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { getSrs } from "@/lib/srs";
 import { loadSources } from "@/lib/reviewSession";
-import { compareFolderPaths, folderOrderPath, isContentOpen } from "@/lib/freeAccess";
 import { loadPublishedFolders } from "@/lib/childCatalogLoaders";
 import { rowGuard } from "@/lib/validate";
 
@@ -56,6 +55,25 @@ function previousLevel(level: string | null | undefined): string | null {
 type Folder = { id: number; parent_id: number | null; name: string; display_order?: number | null };
 const isFolder = rowGuard<Folder>({ id: "number", name: "string" });
 
+/** Rangs (`display_order`) des dossiers traversés, du haut vers le cours. */
+function folderOrderPath(folders: Map<number, Folder>, folderId: number | null): number[] {
+  const path: number[] = [];
+  let cur = folderId;
+  for (let i = 0; cur != null && i < 20; i++) {
+    const f = folders.get(cur);
+    path.unshift(f?.display_order ?? Number.MAX_SAFE_INTEGER);
+    cur = f?.parent_id ?? null;
+  }
+  return path;
+}
+
+function compareFolderPaths(a: number[], b: number[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return a.length - b.length;
+}
+
+const isOpen = (open: OpenIds, id: string) => !open || open.has(String(id));
+
 /**
  * Ordre du programme : `theme_order` quand il existe ; sinon (3ème, 4ème) le rang des dossiers de thème, car
  * `chapter_order` recommence dans chaque dossier et les thèmes se mélangeraient.
@@ -88,8 +106,8 @@ async function publishedCourses(level: string): Promise<CourseRow[]> {
 export async function learningPath(child: { id: number; authId?: string; gradeLevel: string | null; placementScore: number | null }, size = 4, openIds: OpenIds | Promise<OpenIds> = null): Promise<PathStep[]> {
   if (!child.gradeLevel) return [];
   const [all, open] = await Promise.all([publishedCourses(child.gradeLevel), openIds]);
-  // Formule gratuite : on ne propose que des cours que l'élève peut ouvrir.
-  const courses = all.filter((c) => isContentOpen(open, c.id));
+  // On ne propose que des cours que l'élève peut ouvrir.
+  const courses = all.filter((c) => isOpen(open, c.id));
   if (!courses.length) return [];
 
   const [{ data: progress }, { data: profile }, srs] = await Promise.all([
@@ -132,7 +150,7 @@ export async function learningPath(child: { id: number; authId?: string; gradeLe
   if (child.placementScore !== null && child.placementScore < 40) {
     const prev = previousLevel(child.gradeLevel);
     if (prev) {
-      const prevCourses = (await publishedCourses(prev)).filter((c) => isContentOpen(open, c.id));
+      const prevCourses = (await publishedCourses(prev)).filter((c) => isOpen(open, c.id));
       const { data: prevProgress } = prevCourses.length
         ? await supabaseAdmin.from("user_course_progress").select("course_id, status").eq("user_id", child.id).in("course_id", prevCourses.map((c) => c.id))
         : { data: [] as { course_id: string; status: string }[] };

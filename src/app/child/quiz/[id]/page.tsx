@@ -1,11 +1,10 @@
 import { parseList } from "@/lib/validate";
-import { mayOpenCourse } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
 import { attemptSummarySchema } from "@/lib/schemas";
 import { redirect } from "next/navigation";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { stripAnswers } from "@/lib/quizContent";
-import { checkDifficultyAccess } from "@/lib/checkSubscription";
 import { childMayOpen } from "@/lib/levelAccess";
 import QuizDetailClient, { type QuizDetail } from "@/components/child/QuizDetailClient";
 import type { AttemptSummary } from "@/types/attempts";
@@ -74,19 +73,15 @@ export default async function QuizDetailPage({
 
   const quiz = error || !quizData ? null : stripAnswers(quizData);
 
-  // Verrou de difficulté par plan — même règle que pour les exercices (voir
-  // src/app/child/exercises/[id]/page.tsx et contexte du plan).
   // Un brouillon n'existe pas pour un élève : le catalogue ne le montre pas, et l'adresse directe non plus.
   if (quiz && authUser.role !== "admin" && quiz.status !== "published") redirect("/child/quiz");
-  // Trois contrôles indépendants, lancés ensemble : niveau de l'élève (comme le catalogue), formule gratuite
-  // (cours verrouillé ou contenu sans cours) et difficulté. Rien n'est affiché avant leurs réponses.
+  // Niveau de l'élève (comme le catalogue) et formule : rien n'est affiché avant leurs réponses.
   if (quiz) {
-    const [levelOk, planOk, { allowed }] = await Promise.all([
+    const [levelOk, access] = await Promise.all([
       childMayOpen(authUser, { kind: "quiz", id: quizId, level: quiz.level, folder_id: quiz.folder_id }, "quiz_folders"),
-      mayOpenCourse(authUser, quiz.course_id),
-      checkDifficultyAccess(authUser.authId, quiz.difficulty_level),
+      getContentAccess(authUser.authId),
     ]);
-    if (!levelOk || !planOk || !allowed) redirect("/child/quiz");
+    if (!levelOk || !access.canQuiz(quiz)) redirect("/child/quiz");
   }
 
   let attemptsHistory: AttemptSummary[] = [];

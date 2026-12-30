@@ -4,7 +4,7 @@ import { generateStructuredContentWithSchema } from "@/lib/llm";
 import { caliaSessionSummarySchema } from "@/lib/ai/schemas";
 import { mergeCaliaSessionSummary } from "@/lib/calia/studentProfile";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
-import { hasAIAccess } from "@/lib/checkSubscription";
+import { hasAIAccess } from "@/lib/access/quota";
 
 // Genere UNE FOIS, en fin de session (pas a chaque tour) — met a jour la
 // memoire pedagogique partagee entre Calia en classe (admin-only pour

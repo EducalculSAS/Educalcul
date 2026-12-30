@@ -3,7 +3,7 @@ import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
-import { checkMinigamesAccess } from "@/lib/checkSubscription";
+import { checkMinigames } from "@/lib/access/quota";
 import { generateMathadorPuzzle, mathadorPuzzleSignature } from "@/lib/minigames/mathador";
 
 import { alreadyCompletedToday, closeOpenSessions } from "@/lib/minigames/oncePerDay";
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Trop de parties lancées, réessaie dans un instant." }, { status: 429 });
     }
 
-    const access = await checkMinigamesAccess(me.authId);
+    const access = await checkMinigames(me.authId, "mathador");
     if (!access.allowed) {
       return NextResponse.json({ error: access.reason }, { status: 403 });
     }

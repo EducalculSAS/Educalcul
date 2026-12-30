@@ -9,7 +9,7 @@ import { addDays, getChildPrefs, parisDay } from "@/lib/studentStats";
 import { buildExamPlan, examInfo, type PlanSession } from "@/lib/examPlan";
 import ExamControls from "@/components/child/ExamControls";
 import CatalogEmptyState from "@/components/child/content/CatalogEmptyState";
-import { freeCourseIds } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
 
 const EMBLEM: Record<PlanSession["kind"], EmblemKind> = { course: "book", exercise: "pencil", review: "clock", rest: "moon" };
 const DAY_NAMES = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
@@ -22,17 +22,17 @@ export default async function ExamensPage() {
   if (!user) redirect("/auth/connexion");
   if (user.role !== "child") redirect("/dashboard");
 
-  const [{ data: child }, prefs, open] = await Promise.all([
+  const [{ data: child }, prefs, access] = await Promise.all([
     supabaseAdmin.from("users").select("grade_level, onboarding_quiz_score").eq("id", user.id).maybeSingle(),
     getChildPrefs(user.id),
-    freeCourseIds(user),
+    getContentAccess(user.authId),
   ]);
   const today = parisDay();
   const info = examInfo(child?.grade_level, today);
   const examDate = prefs.examDate && prefs.examDate >= today ? prefs.examDate : null;
   const [plan, { data: practice }] = await Promise.all([
-    examDate ? buildExamPlan({ id: user.id, gradeLevel: child?.grade_level ?? null, placementScore: child?.onboarding_quiz_score ?? null }, examDate, today, open) : null,
-    !open && child?.grade_level
+    examDate ? buildExamPlan({ id: user.id, gradeLevel: child?.grade_level ?? null, placementScore: child?.onboarding_quiz_score ?? null }, examDate, today, access) : null,
+    access.rules.exams && child?.grade_level
       ? supabaseAdmin.from("exercises").select("id, title").eq("status", "published").eq("level", child.grade_level).eq("category", "examen").limit(12)
       : { data: [] as { id: string; title: string }[] },
   ]);
@@ -100,7 +100,7 @@ export default async function ExamensPage() {
         <section className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-6">
           <h2 className="text-lg font-bold text-[var(--greek-blue)] mb-1">Sujets d&apos;entraînement</h2>
           <p className="text-sm text-gray-500 mb-4">Des exercices de la forme de l&apos;examen, corrigés pas à pas.</p>
-          {open ? (
+          {!access.rules.exams ? (
             <CatalogEmptyState emblem="lock" title="Sujets d'examen">Les sujets d&apos;examen font partie des formules Solo et Family.</CatalogEmptyState>
           ) : (practice ?? []).length === 0 ? (
             <p className="text-sm text-gray-400">Les sujets d&apos;entraînement de ton niveau arrivent bientôt. En attendant, les exercices les plus difficiles de ton niveau sont proposés dans le parcours.</p>

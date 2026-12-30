@@ -7,7 +7,7 @@ import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { ArrowLeft, Award, BookOpen, TrendingUp, Gamepad2 } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { getUserFeatures } from "@/lib/checkSubscription";
+import { getRules } from "@/lib/access/account";
 import ChildReportTabs from "@/components/parent/ChildReportTabs";
 import GlassButton from "@/components/ui/GlassButton";
 import ChildControls from "@/components/parent/ChildControls";
@@ -39,15 +39,15 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
   if (authUser.role !== "parent") redirect("/dashboard");
 
   // Même règle que le contrôle serveur de /api/parent/child-analysis : la formule doit inclure les rapports détaillés.
-  const [features, { data: child }] = await Promise.all([
-    getUserFeatures(authUser.authId, { id: authUser.id, role: "parent", parent_id: null }),
+  const [rules, { data: child }] = await Promise.all([
+    getRules(authUser.authId),
     supabaseAdmin
       .from("users")
       .select("id, first_name, last_name, grade_level, child_username, avatar, equipped_border, parent_id")
       .eq("id", childId)
       .maybeSingle(),
   ]);
-  const hasSub = !!features.detailed_reports;
+  const hasSub = rules.reports;
 
   // La parenté est vérifiée avant de lire quoi que ce soit sur l'enfant.
   if (!child || child.parent_id !== authUser.id) redirect("/parent/children");

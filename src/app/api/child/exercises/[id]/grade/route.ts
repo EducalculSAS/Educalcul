@@ -1,15 +1,15 @@
 import type { Block } from "@/components/admin/ExerciseBuilder";
-import { freeCourseIds, isContentOpen, mayOpenCourse } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
+import { consumeCorrection, CORRECTION_QUOTA_MESSAGE } from "@/lib/access/quota";
 import { NextResponse, after } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
-import { checkDifficultyAccess } from "@/lib/checkSubscription";
 import { gradeFreeAnswer } from "@/lib/gradeFreeAnswer";
 import { blockMaxPoints, itemsCorrect } from "@/lib/exerciseScoring";
 import { recordResults, type SrsResult } from "@/lib/srs";
-import { loadSources, parseReviewKey } from "@/lib/reviewSession";
+import { canSource, loadSources, parseReviewKey } from "@/lib/reviewSession";
 import { afterActivity } from "@/lib/parentAlerts";
 import { recordGrades } from "@/lib/gradedAnswers";
 import { gradeStructured, revealFor } from "@/lib/structuredGrading";
@@ -109,31 +109,26 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     } else if (id === "review") {
       // Séance « à revoir » : chaque question est retrouvée par sa clé du carnet d'erreurs, dans sa source d'origine.
       const keys = items.map((i) => parseReviewKey(String(i.block_id ?? ""))).filter((k): k is NonNullable<typeof k> => !!k);
-      const [sources, open] = await Promise.all([loadSources(keys), freeCourseIds({ ...me, parentId: me.parent_id })]);
-      const diffOk = new Map<string, boolean>();
+      const [sources, access] = await Promise.all([loadSources(keys), getContentAccess(me.authId)]);
       const blocks = new Map<string, Block>();
       for (const [key, src] of sources) {
-        // Une clé envoyée à la main ne doit pas révéler la solution d'un cours verrouillé.
-        if (!isContentOpen(open, src.courseId)) continue;
-        const d = src.difficulty ?? "";
-        if (!diffOk.has(d)) diffOk.set(d, (await checkDifficultyAccess(me.authId, src.difficulty)).allowed);
-        if (diffOk.get(d)) blocks.set(key, src.block);
+        // Une clé envoyée à la main ne doit pas révéler la solution d'un contenu fermé.
+        if (!canSource(access, src)) continue;
+        blocks.set(key, src.block);
         if (src.level) level = src.level;
       }
       blockFor = (blockId) => (blockId ? blocks.get(blockId) : undefined);
     } else {
       const { data: exercise, error } = await supabaseAdmin
         .from("exercises")
-        .select("id, level, difficulty_level, grading_type, points_reward, content_json, status, course_id")
+        .select("id, level, difficulty_level, grading_type, points_reward, content_json, status, course_id, category")
         .eq("id", id)
         .maybeSingle();
       if (error || !exercise) return NextResponse.json({ error: "Exercise not found" }, { status: 404 });
       if (me.role !== "admin" && exercise.status !== "published") return NextResponse.json({ error: "Exercise not found" }, { status: 404 });
 
-      const { allowed } = await checkDifficultyAccess(me.authId, exercise.difficulty_level);
-      if (!allowed) return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
-      // Formule gratuite : pas de correction (donc pas de solution) pour un exercice d'un cours verrouillé, ou sans cours.
-      if (!(await mayOpenCourse({ ...me, parentId: me.parent_id }, exercise.course_id))) {
+      // Pas de correction (donc pas de solution) pour un exercice fermé par la formule.
+      if (!(await getContentAccess(me.authId)).canExercise(exercise)) {
         return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
       }
 
@@ -166,6 +161,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       }
 
       if (FREE_TYPES.has(block.type) || isImage) {
+        if (!(await consumeCorrection(me.authId))) {
+          return { block_id: item.block_id, score: 0, max_score: maxPoints, is_correct: false, unavailable: true, feedback: CORRECTION_QUOTA_MESSAGE };
+        }
         const r = await gradeFreeAnswer({
           question: block.content || "",
           correctAnswer: block.correctAnswer ?? "",

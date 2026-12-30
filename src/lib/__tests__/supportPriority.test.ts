@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const inserted = vi.hoisted(() => [] as Record<string, unknown>[]);
-const getUserFeatures = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/checkSubscription", () => ({ getUserFeatures }));
+const getRules = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/access/account", () => ({ getRules }));
 vi.mock("@/lib/apiAuth", () => ({ getAuthenticatedUser: async () => ({ authId: "11111111-1111-4111-8111-111111111111", id: 1 }) }));
 vi.mock("@/lib/rateLimitAdvanced", () => ({
   rateLimitWithBackoff: async () => ({ allowed: true }),
@@ -29,22 +29,22 @@ const send = (extra: Record<string, unknown>) =>
   }));
 
 describe("support : la priorité est décidée par le serveur", () => {
-  beforeEach(() => { inserted.length = 0; getUserFeatures.mockReset(); });
+  beforeEach(() => { inserted.length = 0; getRules.mockReset(); });
 
   it("ignore la priorité haute envoyée sans le droit", async () => {
-    getUserFeatures.mockResolvedValue({ priority_support: false });
+    getRules.mockResolvedValue({ priority_support: false });
     await send({ priority: "high" });
     expect(inserted[0].priority).toBe("normal");
   });
 
   it("met la demande en priorité haute avec la formule", async () => {
-    getUserFeatures.mockResolvedValue({ priority_support: true });
+    getRules.mockResolvedValue({ priority_support: true });
     await send({});
     expect(inserted[0].priority).toBe("high");
   });
 
   it("envoie en priorité normale si la formule est illisible", async () => {
-    getUserFeatures.mockRejectedValue(new Error("base"));
+    getRules.mockRejectedValue(new Error("base"));
     expect((await send({})).status).toBe(201);
     expect(inserted[0].priority).toBe("normal");
   });

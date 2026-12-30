@@ -3,7 +3,8 @@ import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
-import { checkMinigamesAccess, getUserFeatures } from "@/lib/checkSubscription";
+import { getRules } from "@/lib/access/account";
+import { checkMinigames } from "@/lib/access/quota";
 import { gradeLevelToPalier } from "@/lib/minigames/levels";
 import { getGameTypeConfig, type MinigameType } from "@/lib/minigames/gameTypes";
 import { alreadyCompletedToday, closeOpenSessions } from "@/lib/minigames/oncePerDay";
@@ -19,7 +20,7 @@ function todayStr(): string {
  * premières questions de la fiche ; un compte premium a accès aux 5. Une
  * seule partie complétée par jour et par jeu :
  * le contenu du jour ne se rejoue pas pour gonfler le score (indépendant du
- * compteur global `minigames_daily_limit`, qui continue de s'appliquer en
+ * compteur global `minigames_per_day`, qui continue de s'appliquer en
  * plus). Logique partagée par calcul-mental/énigmes/suites/langues — seules
  * les routes fines par jeu diffèrent (src/app/api/child/minigames/*). */
 export async function startDailyGameSession(gameType: MinigameType, req: Request): Promise<NextResponse> {
@@ -36,7 +37,7 @@ export async function startDailyGameSession(gameType: MinigameType, req: Request
       return NextResponse.json({ error: "Trop de parties lancées, réessaie dans un instant." }, { status: 429 });
     }
 
-    const access = await checkMinigamesAccess(me.authId);
+    const access = await checkMinigames(me.authId, gameType);
     if (!access.allowed) {
       return NextResponse.json({ error: access.reason }, { status: 403 });
     }
@@ -62,8 +63,7 @@ export async function startDailyGameSession(gameType: MinigameType, req: Request
       return NextResponse.json({ error: "Tu as déjà fait ce mini-jeu aujourd'hui, reviens demain." }, { status: 400 });
     }
 
-    const features = await getUserFeatures(me.authId);
-    const isPremium = features.minigames_premium_content === true;
+    const isPremium = (await getRules(me.authId)).minigames_full_sheet;
 
     const { data: sheet } = await supabaseAdmin
       .from("minigame_daily_sheets")

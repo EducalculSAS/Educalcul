@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { freeCourseIds, isContentOpen } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
 import type { ComponentProps } from "react";
 import { selectAllPages } from "@/lib/selectAllPages";
 import PageHero from "@/components/PageHero";
@@ -29,7 +29,7 @@ export default async function ChildExercisesPage({
   const { course: filterCourseId } = await searchParams;
 
   // Niveau, dossiers et progression sont indépendants : ils partent ensemble.
-  const [{ data: userData }, allFolders, attempts, openCourseIds] = await Promise.all([
+  const [{ data: userData }, allFolders, attempts, access] = await Promise.all([
     supabaseAdmin.from("users").select("grade_level, extra_levels").eq("id", authUser.id).maybeSingle(),
     loadPublishedFolders(
       "exercise_folders",
@@ -46,8 +46,8 @@ export default async function ChildExercisesPage({
         .order("id")
         .range(from, to),
     ),
-    // Formule gratuite : cours ouverts (null sinon).
-    freeCourseIds(authUser),
+    // Ce que la formule ouvre.
+    getContentAccess(authUser.authId),
   ]);
   // Classe principale + niveaux en plus (maths expertes, niveau attribué par l'admin).
   const scope = resolveLevelScope(allFolders, visibleLevels(userData?.grade_level, userData?.extra_levels));
@@ -63,8 +63,13 @@ export default async function ChildExercisesPage({
     },
     isExercise,
   );
-  // Formule gratuite : les exercices des cours verrouillés, et ceux sans cours, ne sont pas listés.
-  const allExercises = openCourseIds ? allExercisesRaw.filter((e) => isContentOpen(openCourseIds, e.course_id)) : allExercisesRaw;
+  // Les contenus fermés par la formule restent listés avec un verrou, sans leur texte.
+  const lockedIds: string[] = [];
+  const allExercises = allExercisesRaw.map((item) => {
+    if (access.canExercise(item)) return item;
+    lockedIds.push(String(item.id));
+    return { ...item, description: undefined, question: undefined };
+  });
 
   const catalog = groupByCourse(allFolders, allExercises);
 
@@ -89,6 +94,7 @@ export default async function ChildExercisesPage({
           rootFolderIds={scope.rootFolderIds}
           initialProgress={initialProgress}
           filterCourseId={filterCourseId ?? null}
+          lockedIds={lockedIds}
         />
       </div>
     </div>

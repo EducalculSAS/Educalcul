@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { freeCourseIds } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
 import type { ComponentProps } from "react";
 import { selectAllPages } from "@/lib/selectAllPages";
 import PageHero from "@/components/PageHero";
@@ -22,7 +22,7 @@ export default async function ChildCoursesPage() {
   if (authUser.role !== "child") redirect("/dashboard");
 
   // Niveau, dossiers et progression sont indépendants : ils partent ensemble.
-  const [{ data: userData }, allFolders, progressRows, openIds] = await Promise.all([
+  const [{ data: userData }, allFolders, progressRows, access] = await Promise.all([
     supabaseAdmin.from("users").select("grade_level, extra_levels").eq("id", authUser.id).maybeSingle(),
     loadPublishedFolders(
       "course_folders",
@@ -38,8 +38,8 @@ export default async function ChildCoursesPage() {
         .order("id")
         .range(from, to),
     ),
-    // Formule gratuite : cours ouverts (null sinon).
-    freeCourseIds(authUser),
+    // Ce que la formule ouvre.
+    getContentAccess(authUser.authId),
   ]);
   // Classe principale + niveaux en plus (maths expertes, niveau attribué par l'admin).
   const scope = resolveLevelScope(allFolders, visibleLevels(userData?.grade_level, userData?.extra_levels));
@@ -55,8 +55,8 @@ export default async function ChildCoursesPage() {
     isCourse,
   );
 
-  // Formule gratuite : les cours hors du premier chapitre sont listés, mais marqués verrouillés (leur page refuse de s'ouvrir).
-  const lockedCourseIds = openIds ? allCourses.filter((c) => !openIds.has(String(c.id))).map((c) => String(c.id)) : [];
+  // Les cours fermés par la formule restent listés, avec un verrou (leur page refuse de s'ouvrir).
+  const lockedCourseIds = allCourses.filter((c) => !access.canCourse(c.id)).map((c) => String(c.id));
 
   // Progression indexée une fois (Map) au lieu d'un .find() par cours.
   const progressByCourse = new Map((progressRows || []).map((p) => [p.course_id, p]));
@@ -83,6 +83,7 @@ export default async function ChildCoursesPage() {
           rootFolderIds={scope.rootFolderIds}
           courseProgress={courseProgress}
           planLockedIds={lockedCourseIds}
+          openLessons={access.rules.lessons_per_course}
         />
       </div>
     </div>

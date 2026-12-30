@@ -6,7 +6,7 @@ import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X, Star, ArrowRight, Sparkles, Info, AlertTriangle } from "lucide-react";
 import type { Plan } from "@/lib/plans";
-import { FEATURE_ROWS, formatVal, intervalLabel } from "@/lib/planFeatures";
+import { FEATURE_ROWS, featureValue, intervalLabel } from "@/lib/planFeatures";
 import GlassButton from "@/components/ui/GlassButton";
 import SignupButton from "@/components/public/SignupButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -126,10 +126,7 @@ function PlanModal({ plan, onClose, signupsOpen }: { plan: Plan; onClose: () => 
         <div className="px-8 py-6">
           <ul className="space-y-3 mb-6">
             {FEATURE_ROWS.map((row) => {
-              const { label, included } = formatVal(
-                row.key,
-                plan.features?.[row.key],
-              );
+              const { label, included } = featureValue(row.key, plan);
               return (
                 <li key={row.key} className="flex items-center gap-3">
                   <div
@@ -403,10 +400,7 @@ function PlanCard({
         <div className="px-7 py-6 flex-grow flex flex-col">
           <ul className="space-y-2.5 mb-6">
             {rows.map((row) => {
-              const { label, included } = formatVal(
-                row.key,
-                plan.features?.[row.key],
-              );
+              const { label, included } = featureValue(row.key, plan);
               if (!included) return null;
               return (
                 <li key={row.key} className="flex items-center gap-3">
@@ -566,10 +560,7 @@ function ComparisonTable({
               </td>
 
               {items.map((item) => {
-                const { label, included } = formatVal(
-                  row.key,
-                  item.features?.[row.key],
-                );
+                const { label, included } = featureValue(row.key, item);
                 return (
                   <td
                     key={item.key}

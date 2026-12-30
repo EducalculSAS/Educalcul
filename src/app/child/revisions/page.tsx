@@ -6,7 +6,7 @@ import { BookOpen, BrainCircuit } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
 import { dueItems, getSrs, SRS_INTERVALS, srsKey } from "@/lib/srs";
 import { loadSources, openItems } from "@/lib/reviewSession";
-import { freeCourseIds } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
 import { daysBetween, parisDay } from "@/lib/studentStats";
 import ReviewRunner from "@/components/child/ReviewRunner";
 import GlassButton from "@/components/ui/GlassButton";
@@ -31,9 +31,9 @@ export default async function RevisionsPage() {
   if (!user) redirect("/auth/connexion");
   if (user.role !== "child") redirect("/dashboard");
 
-  const [state, open] = await Promise.all([getSrs(user.id), freeCourseIds(user)]);
+  const [state, access] = await Promise.all([getSrs(user.id), getContentAccess(user.authId)]);
   const today = parisDay();
-  const items = (await openItems(Object.values(state.items), open)).sort((a, b) => a.due.localeCompare(b.due) || a.box - b.box);
+  const items = (await openItems(Object.values(state.items), access)).sort((a, b) => a.due.localeCompare(b.due) || a.box - b.box);
   const due = dueItems({ ...state, items: Object.fromEntries(items.map((i) => [srsKey(i.kind, i.ref, i.block), i])) }, 1000, today).length;
   const sources = await loadSources(items.slice(0, 60));
   const rows = items
@@ -55,6 +55,10 @@ export default async function RevisionsPage() {
       />
 
       <div className="container mx-auto max-w-4xl px-4 space-y-6">
+        {!access.unrestricted && (
+          <p className="text-sm text-gray-500">Seules les questions des contenus ouverts par ta formule reviennent ici.</p>
+        )}
+
         {/* Trois zéros n'apprennent rien : les compteurs et la séance n'apparaissent que si le carnet a servi. */}
         {hasHistory && (
           <>

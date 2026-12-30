@@ -5,8 +5,8 @@ import type { Block, Page } from "@/components/admin/ExerciseBuilder";
 import type { Question } from "@/components/admin/QuizBuilder";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { stripBlockAnswers } from "@/lib/exerciseContent";
-import { checkDifficultyAccess } from "@/lib/checkSubscription";
-import { freeCourseIds, isContentOpen } from "@/lib/freeAccess";
+import { getContentAccess, type ContentAccess } from "@/lib/access/content";
+import { consumeDaily } from "@/lib/access/quota";
 import { deleteSrsItems, dueItems, getSrs, srsKey, type SrsItem, type SrsKind } from "@/lib/srs";
 
 /**
@@ -85,13 +85,19 @@ export async function loadSources(keys: { kind: SrsKind; ref: string; block: str
   return out;
 }
 
-/** Formule gratuite : seules les questions d'un cours ouvert restent proposées (`open` null : toutes, sans lecture). */
-export async function openItems<T extends { kind: SrsKind; ref: string; block: string }>(items: T[], open: Set<string> | null): Promise<T[]> {
-  if (!open) return items;
+/** La question d'un exercice ou d'un quiz fermé par la formule ne ressort pas. */
+export function canSource(access: ContentAccess, src: Pick<Source, "kind" | "ref" | "courseId" | "difficulty">): boolean {
+  const item = { id: src.ref, course_id: src.courseId, difficulty_level: src.difficulty };
+  return src.kind === "quiz" ? access.canQuiz(item) : access.canExercise(item);
+}
+
+/** Questions du carnet que la formule laisse ouvertes (formule complète : toutes, sans lecture). */
+export async function openItems<T extends { kind: SrsKind; ref: string; block: string }>(items: T[], access: ContentAccess): Promise<T[]> {
+  if (access.unrestricted) return items;
   const sources = await loadSources(items);
   return items.filter((i) => {
     const src = sources.get(srsKey(i.kind, i.ref, i.block));
-    return !!src && isContentOpen(open, src.courseId);
+    return !!src && canSource(access, src);
   });
 }
 
@@ -103,14 +109,13 @@ export interface ReviewSession {
 }
 
 /** Prépare la séance du jour (au plus `limit` questions) ; null s'il n'y a rien à revoir. */
-export async function buildReviewSession(me: { id: number; authId: string; role: string; parent_id?: number | null }, level: string | null, limit = 8): Promise<ReviewSession | null> {
-  const [state, open] = await Promise.all([getSrs(me.id), freeCourseIds({ ...me, parentId: me.parent_id })]);
-  // En formule gratuite, les questions verrouillées restent au carnet : on lit donc tout avant de limiter.
-  const due = dueItems(state, open ? 1000 : limit);
+export async function buildReviewSession(me: { id: number; authId: string }, level: string | null, limit = 8): Promise<ReviewSession | null> {
+  const [state, access] = await Promise.all([getSrs(me.id), getContentAccess(me.authId)]);
+  // Les questions fermées restent au carnet : on lit donc tout avant de limiter.
+  const due = dueItems(state, access.unrestricted ? limit : 1000);
   if (!due.length) return null;
 
   const sources = await loadSources(due);
-  const allowedByDifficulty = new Map<string, boolean>();
   const pages: Page[] = [];
   const stale: SrsItem[] = [];
 
@@ -122,10 +127,8 @@ export async function buildReviewSession(me: { id: number; authId: string; role:
       stale.push(item);
       continue;
     }
-    if (!isContentOpen(open, src.courseId)) continue;
-    const diffKey = src.difficulty ?? "";
-    if (!allowedByDifficulty.has(diffKey)) allowedByDifficulty.set(diffKey, (await checkDifficultyAccess(me.authId, src.difficulty)).allowed);
-    if (!allowedByDifficulty.get(diffKey)) continue;
+    if (!canSource(access, src)) continue;
+    if (!(await consumeDaily("review", me.id, access.rules.reviews_per_day))) break;
     const safe = stripBlockAnswers({ ...src.block, id: key });
     pages.push({ id: `review-${pages.length + 1}`, title: src.title, blocks: [{ ...safe, title: src.title } as Block] });
   }

@@ -3,9 +3,6 @@
 import { compareDisplayOrder } from "@/lib/contentOrder";
 import { quizThumbnailSrc } from "@/lib/quizThumbnail";
 import { useState } from "react";
-import { useSubscription } from "@/lib/useSubscription";
-import { isDifficultyAllowed } from "@/lib/difficultyAccess";
-import { normalizeDifficulty } from "@/lib/difficultyLevels";
 import ContentCard, { type ContentProgress } from "@/components/child/content/ContentCard";
 import CourseFilteredList from "@/components/child/content/CourseFilteredList";
 import ProgressiveList from "@/components/ui/ProgressiveList";
@@ -21,7 +18,7 @@ interface QuizRow {
  * ExercisesCatalog/CoursesCatalog (données prêtes côté serveur, navigation
  * de dossiers en client island pour rester instantanée). */
 export default function QuizCatalog({
-  allFolders, allQuizzes, levelFolderId, rootFolderIds, initialProgress, filterCourseId,
+  allFolders, allQuizzes, levelFolderId, rootFolderIds, initialProgress, filterCourseId, lockedIds,
 }: {
   allFolders: CatalogFolder[];
   allQuizzes: QuizRow[];
@@ -29,12 +26,14 @@ export default function QuizCatalog({
   /** Plusieurs niveaux visibles : un dossier racine par niveau (voir resolveLevelScope). */
   rootFolderIds?: number[] | null;
   initialProgress: ContentProgress;
+  /** Contenus fermés par la formule, décidés par le serveur. */
+  lockedIds: string[];
   /** Quand présent, affiche uniquement les quiz de ce cours (venant du
    * bouton "Tenter le quiz" en fin de cours) au lieu de la navigation par
    * dossiers. */
   filterCourseId?: string | number | null;
 }) {
-  const sub = useSubscription();
+  const locked = new Set(lockedIds);
   const [quizProgress] = useState<ContentProgress>(initialProgress);
   const nav = useFolderNavigation({ allFolders, levelFolderId, rootFolderIds, storageKey: "child_quiz_folder" });
 
@@ -48,7 +47,7 @@ export default function QuizCatalog({
       thumbnailBgClass="bg-[var(--greek-blue)]/10"
       difficultyLevel={quiz.difficulty_level}
       progress={quizProgress[quiz.id]}
-      locked={!sub.loading && !isDifficultyAllowed(sub.features.access_level_exercises, normalizeDifficulty(quiz.difficulty_level))}
+      locked={locked.has(String(quiz.id))}
       href={`/child/quiz/${quiz.id}`}
       startLabel="Lancer le quiz"
       animationDelayMs={Math.min(indexOffset + index, 6) * 30}

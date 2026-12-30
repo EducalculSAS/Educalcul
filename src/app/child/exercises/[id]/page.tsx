@@ -1,11 +1,10 @@
 import { parseList } from "@/lib/validate";
-import { mayOpenCourse } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
 import { attemptSummarySchema } from "@/lib/schemas";
 import { redirect } from "next/navigation";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { stripAnswers, fillEmptyContentJson } from "@/lib/exerciseContent";
-import { checkDifficultyAccess } from "@/lib/checkSubscription";
 import { childMayOpen } from "@/lib/levelAccess";
 import ExerciseDetailClient, { type ExerciseDetail } from "@/components/child/ExerciseDetailClient";
 import type { AttemptSummary } from "@/types/attempts";
@@ -64,7 +63,7 @@ export default async function ExerciseDetailPage({
       .select(`
         id, title, description, question,
         difficulty_level, type, level, status,
-        folder_id, course_id, content_json,
+        folder_id, course_id, category, content_json,
         points_reward, max_attempts, time_limit, time_limit_minutes, min_score_percent,
         estimated_time, grading_type,
         courses (title, subject, level),
@@ -82,21 +81,15 @@ export default async function ExerciseDetailPage({
 
   const exercise = error || !exerciseData ? null : stripAnswers(fillEmptyContentJson(exerciseData));
 
-  // Verrou de difficulté par plan — appliqué ici (pas seulement dans le
-  // catalogue, contournable par URL directe) : voir contexte du plan sur
-  // access_level_exercises. authId, pas authUser.id (checkDifficultyAccess
-  // résout lui-même l'enfant -> abonnement du parent).
   // Un brouillon n'existe pas pour un élève : le catalogue ne le montre pas, et l'adresse directe non plus.
   if (exercise && authUser.role !== "admin" && exercise.status !== "published") redirect("/child/exercises");
-  // Trois contrôles indépendants, lancés ensemble : niveau de l'élève (comme le catalogue), formule gratuite
-  // (cours verrouillé ou contenu sans cours) et difficulté. Rien n'est affiché avant leurs réponses.
+  // Niveau de l'élève (comme le catalogue) et formule : rien n'est affiché avant leurs réponses.
   if (exercise) {
-    const [levelOk, planOk, { allowed }] = await Promise.all([
+    const [levelOk, access] = await Promise.all([
       childMayOpen(authUser, { kind: "exercise", id: exerciseId, level: exercise.level, folder_id: exercise.folder_id }, "exercise_folders"),
-      mayOpenCourse(authUser, exercise.course_id),
-      checkDifficultyAccess(authUser.authId, exercise.difficulty_level),
+      getContentAccess(authUser.authId),
     ]);
-    if (!levelOk || !planOk || !allowed) redirect("/child/exercises");
+    if (!levelOk || !access.canExercise(exercise)) redirect("/child/exercises");
   }
 
   let attemptsHistory: AttemptSummary[] = [];

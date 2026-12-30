@@ -10,7 +10,7 @@ import GlassButton from "@/components/ui/GlassButton";
 export default function ChildReportLink({ childId }: { childId: string }) {
   const sub = useSubscription();
 
-  if (sub.features.detailed_reports) {
+  if (sub.rules.reports) {
     return (
       <GlassButton href={`/parent/child/${childId}`} variant="navy" size="sm" fullWidth className="group font-bold whitespace-nowrap">
         Rapport complet <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

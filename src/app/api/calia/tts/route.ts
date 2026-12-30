@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
-import { hasCaliaClasseAccess } from "@/lib/checkSubscription";
+import { hasCaliaClasseAccess } from "@/lib/access/quota";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { DEFAULT_CALIA_VOICE, caliaVoiceGender, isCaliaVoice } from "@/lib/caliaVoices";
 

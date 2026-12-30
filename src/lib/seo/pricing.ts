@@ -1,3 +1,4 @@
+import { rulesFromPlan } from "@/lib/access/rules";
 import type { Plan } from "@/lib/plans";
 import { SITE_URL } from "@/lib/seo/site";
 
@@ -64,7 +65,7 @@ export interface PriceTable {
   free: { name: string; maxChildren: number | null } | null;
 }
 
-const maxChildrenOf = (p: Plan): number | null => (typeof p.features?.max_children === "number" ? (p.features.max_children as number) : null);
+const maxChildrenOf = (p: Plan): number => rulesFromPlan(p).max_children;
 
 /** Tous les prix en un tableau (formule × période), lu dans les formules actives : le texte de la page ne montre plus un seul tarif. */
 export function priceTable(plans: Plan[], periods: { id: string; label: string }[]): PriceTable {

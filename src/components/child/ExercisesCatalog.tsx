@@ -2,9 +2,6 @@
 
 import { compareDisplayOrder } from "@/lib/contentOrder";
 import { useState } from "react";
-import { useSubscription } from "@/lib/useSubscription";
-import { isDifficultyAllowed } from "@/lib/difficultyAccess";
-import { normalizeDifficulty } from "@/lib/difficultyLevels";
 import ContentCard, { type ContentProgress } from "@/components/child/content/ContentCard";
 import CourseFilteredList from "@/components/child/content/CourseFilteredList";
 import ProgressiveList from "@/components/ui/ProgressiveList";
@@ -24,7 +21,7 @@ interface ExerciseRow {
  * session (voir useSessionFolderId.ts).
  */
 export default function ExercisesCatalog({
-  allFolders, allExercises, levelFolderId, rootFolderIds, initialProgress, filterCourseId,
+  allFolders, allExercises, levelFolderId, rootFolderIds, initialProgress, filterCourseId, lockedIds,
 }: {
   allFolders: CatalogFolder[];
   allExercises: ExerciseRow[];
@@ -32,12 +29,14 @@ export default function ExercisesCatalog({
   /** Plusieurs niveaux visibles : un dossier racine par niveau (voir resolveLevelScope). */
   rootFolderIds?: number[] | null;
   initialProgress: ContentProgress;
+  /** Contenus fermés par la formule, décidés par le serveur. */
+  lockedIds: string[];
   /** Quand présent, affiche uniquement les exercices de ce cours (venant du
    * bouton "Faire les exercices" en fin de cours) au lieu de la navigation
    * par dossiers. */
   filterCourseId?: string | number | null;
 }) {
-  const sub = useSubscription();
+  const locked = new Set(lockedIds);
   const [exerciseProgress] = useState<ContentProgress>(initialProgress);
   const nav = useFolderNavigation({ allFolders, levelFolderId, rootFolderIds, storageKey: "child_exercises_folder" });
 
@@ -51,7 +50,7 @@ export default function ExercisesCatalog({
       thumbnailBgClass="bg-[var(--greek-cream)]"
       difficultyLevel={exercise.difficulty_level}
       progress={exerciseProgress[exercise.id]}
-      locked={!sub.loading && !isDifficultyAllowed(sub.features.access_level_exercises, normalizeDifficulty(exercise.difficulty_level))}
+      locked={locked.has(String(exercise.id))}
       href={`/child/exercises/${exercise.id}`}
       startLabel="Commencer"
       animationDelayMs={Math.min(indexOffset + index, 6) * 30}

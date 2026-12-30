@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { AITutorPageContext } from "@/contexts/AITutorContext";
 import { chatWithAIPlain, runInteractive, streamChatPlain } from "@/lib/llm";
-import { checkAIAccess } from "@/lib/checkSubscription";
+import { consumeCalia } from "@/lib/access/quota";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
@@ -98,9 +98,8 @@ export async function POST(req: Request) {
     // jamais entamer le quota du vrai tuteur de maths, ni l'inverse.
     const config = RATE_LIMITS[isSupportMode ? "ai:child-support" : "ai:tutor"];
     // Limite, accès à l'abonnement, mémoire de l'élève et niveau : en parallèle (avant, l'un après l'autre).
-    const [rl, access, profileText, studentRes] = await Promise.all([
+    const [rl, profileText, studentRes] = await Promise.all([
       rateLimitWithBackoff(`${isSupportMode ? "ai:child-support" : "ai:tutor"}:${me.authId}`, config.maxAttempts, config.windowMs),
-      isSupportMode ? Promise.resolve(null) : checkAIAccess(me.authId),
       isSupportMode ? Promise.resolve("") : getCaliaStudentContext(me.id),
       isSupportMode ? Promise.resolve(null) : supabaseAdmin.from("users").select("grade_level").eq("id", me.id).maybeSingle(),
     ]);
@@ -118,7 +117,8 @@ export async function POST(req: Request) {
       }
     }
 
-    // Subscription gate — pas de restriction en mode support.
+    // Formule et quota du jour (pas de restriction en mode support) ; après le débit, pour ne pas compter un message refusé.
+    const access = isSupportMode ? null : await consumeCalia(me.authId);
     if (access && !access.allowed) {
       return NextResponse.json({ message: null, blocked: true, reason: access.reason }, { status: 403 });
     }

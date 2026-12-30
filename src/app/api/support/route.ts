@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { validateEmail, validateString, isValidUUID } from "@/lib/validation";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
-import { getUserFeatures } from "@/lib/checkSubscription";
+import { getRules } from "@/lib/access/account";
 
 // GET — tickets de l'utilisateur
 export async function GET(req: Request) {
@@ -80,8 +80,8 @@ export async function POST(req: Request) {
 
     // La priorité vient de la formule (« Support prioritaire »), jamais du navigateur.
     // Formule illisible : la demande part quand même, en priorité normale.
-    const priority = await getUserFeatures(userId)
-      .then((features) => (features.priority_support === true ? "high" : "normal"))
+    const priority = await getRules(userId)
+      .then((rules) => (rules.priority_support ? "high" : "normal"))
       .catch(() => "normal");
 
     const { data, error } = await supabaseAdmin

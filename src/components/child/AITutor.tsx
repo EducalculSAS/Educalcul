@@ -375,7 +375,7 @@ export default function AITutor() {
         data-tour="calia"
         className={`calia-dock fixed right-4 z-50 transition-all duration-300 group
           ${open ? "scale-90 max-md:hidden" : "hover:scale-110 hover:-translate-y-1"}
-          ${!isSupportMode && !hasOpened && !sub.loading && sub.features.ai_access !== "none" ? "animate-bounce-slow" : ""}
+          ${!isSupportMode && !hasOpened && !sub.loading && sub.rules.calia_messages_per_day !== 0 ? "animate-bounce-slow" : ""}
           ${mathKeyboardOpen ? "opacity-0 scale-75 pointer-events-none" : ""}
         `}
       >
@@ -386,15 +386,15 @@ export default function AITutor() {
         data-glass-host="" data-glass-alone="" className="liquid-glass-btn calia-glass calia-glass-ring relative isolate w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center select-none"
       >
           <LiquidLayer eager tint={0.84} optics={CALIA_OPTICS} />
-        {!isSupportMode && !hasOpened && !sub.loading && sub.features.ai_access !== "none" && (
+        {!isSupportMode && !hasOpened && !sub.loading && sub.rules.calia_messages_per_day !== 0 && (
           <span className="absolute inset-0 rounded-full border-2 border-[var(--greek-gold)] animate-ping opacity-60 pointer-events-none" />
         )}
-        {!isSupportMode && !sub.loading && sub.features.ai_access === "limited" && !open && (
+        {!isSupportMode && !sub.loading && sub.rules.calia_messages_per_day > 0 && !open && (
           <span className="calia-glass-gold absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-[10px] font-black text-[var(--greek-blue)] flex items-center justify-center">
             {aiRemaining(sub)}
           </span>
         )}
-        {!isSupportMode && !sub.loading && sub.features.ai_access === "none" && !open && (
+        {!isSupportMode && !sub.loading && sub.rules.calia_messages_per_day === 0 && !open && (
           <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center border border-white/40" style={{ background: "linear-gradient(180deg, rgba(248,113,113,0.95), rgba(220,38,38,0.95))" }}>
             <Lock className="w-3 h-3 text-white" />
           </span>
@@ -523,7 +523,7 @@ export default function AITutor() {
               )}
 
               {/* ── Input or upgrade — le mode support reste accessible à tous ── */}
-              {!isSupportMode && sub.features.ai_access === "none" ? (
+              {!isSupportMode && sub.rules.calia_messages_per_day === 0 ? (
                 <div className="px-3 pb-3 pt-2 shrink-0" style={{ borderTop: "1px solid rgba(197,161,72,0.15)" }}>
                   <div className="rounded-2xl p-4 text-center" style={{ background: "rgba(197,161,72,0.07)", border: "1px solid rgba(197,161,72,0.2)" }}>
                     <Lock className="w-5 h-5 mx-auto mb-2" style={{ color: "var(--greek-gold)" }} />

@@ -2,29 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getBootstrap } from "@/lib/bootstrap";
-import { DifficultyLevel } from "@/lib/difficultyLevels";
-
-interface PlanFeatures {
-  ai_access: "none" | "limited" | "unlimited";
-  ai_daily_limit: number;          // -1 = unlimited
-  max_children: number;
-  detailed_reports: boolean;
-  priority_support: boolean;
-  offline_access: boolean;
-  custom_avatars: boolean;
-  /** Palier de difficulté maximum accessible sur ce plan — voir
-   * src/lib/difficultyLevels.ts et src/lib/difficultyAccess.ts. */
-  access_level_exercises: DifficultyLevel;
-  /** IA vocale "Calia en classe" (mode prof) — reservee au plan Family. */
-  calia_classe: boolean;
-}
+import { FREE_RULES, type PlanRules } from "@/lib/access/rules";
 
 /** Réponse de /api/user/subscription-status. */
 interface SubscriptionStatusResponse {
   plan_id?: number | null;
   plan_name?: string;
   status?: string;
-  features?: Partial<PlanFeatures> | null;
+  rules?: PlanRules | null;
   ai_uses_today?: number;
 }
 
@@ -32,7 +17,7 @@ export interface SubscriptionInfo {
   plan_id: number | null;
   plan_name: string;
   status: string;
-  features: PlanFeatures;
+  rules: PlanRules;
   ai_uses_today: number;
   loading: boolean;
   /** Re-interroge /api/user/subscription-status (ex: après un message IA pour
@@ -40,23 +25,11 @@ export interface SubscriptionInfo {
   refresh: () => void;
 }
 
-const FREE_FEATURES: PlanFeatures = {
-  ai_access: "none",
-  ai_daily_limit: 0,
-  max_children: 1,
-  detailed_reports: false,
-  priority_support: false,
-  offline_access: false,
-  custom_avatars: false,
-  access_level_exercises: "facile",
-  calia_classe: false,
-};
-
 const DEFAULT_INFO = {
   plan_id: null as number | null,
   plan_name: "Découverte",
   status: "active",
-  features: FREE_FEATURES,
+  rules: FREE_RULES,
   ai_uses_today: 0,
   loading: true,
 };
@@ -86,7 +59,7 @@ export function useSubscription(): SubscriptionInfo {
       plan_id: d.plan_id ?? null,
       plan_name: d.plan_name ?? "Découverte",
       status: d.status ?? "none",
-      features: { ...FREE_FEATURES, ...(d.features || {}) },
+      rules: d.rules ?? FREE_RULES,
       ai_uses_today: d.ai_uses_today ?? 0,
       loading: false,
     });
@@ -104,6 +77,6 @@ export function useSubscription(): SubscriptionInfo {
 
 /** Returns remaining AI uses (-1 = unlimited) */
 export function aiRemaining(sub: SubscriptionInfo): number {
-  if (sub.features.ai_access === "unlimited") return -1;
-  return Math.max(0, sub.features.ai_daily_limit - sub.ai_uses_today);
+  const limit = sub.rules.calia_messages_per_day;
+  return limit < 0 ? -1 : Math.max(0, limit - sub.ai_uses_today);
 }

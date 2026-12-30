@@ -7,7 +7,7 @@ import StreakFlame from "@/components/StreakFlame";
 import Emblem3D from "@/components/Emblem3D";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { checkMinigamesAccess } from "@/lib/checkSubscription";
+import { checkMinigames } from "@/lib/access/quota";
 import { loadMinigamesHub } from "@/lib/minigames/hub";
 import { GAME_BY_KEY, UPCOMING_GAME, formatDuration, scoreLabel } from "@/lib/minigames/catalog";
 import { loadLeaderboard } from "@/lib/minigames/leaderboard";
@@ -28,7 +28,7 @@ export default async function MinigamesPage() {
   };
   const [hub, access, board] = await Promise.all([
     loadHub(),
-    checkMinigamesAccess(authUser.authId),
+    checkMinigames(authUser.authId),
     // Un classement illisible ne doit pas empêcher de jouer.
     loadLeaderboard(authUser.id, "mathador", "week").catch(() => null),
   ]);

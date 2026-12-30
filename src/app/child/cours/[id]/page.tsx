@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { mayOpenCourse } from "@/lib/freeAccess";
+import { getContentAccess } from "@/lib/access/content";
+import { limitLessons } from "@/lib/access/lessons";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { loadCourseProgress } from "@/lib/courseProgress";
@@ -41,26 +42,26 @@ export default async function CourseDetailPage({
   if (!authUser) redirect("/auth/connexion");
 
   // Lus ensemble ; rien n'est envoyé au navigateur avant les contrôles plus bas.
-  const [{ data: courseData, error }, planOk, saved] = await Promise.all([
+  const [{ data: courseData, error }, access, saved] = await Promise.all([
     supabaseAdmin
       .from("courses")
       .select("id, title, description, content_json, subject, level, thumbnail_url, status, folder_id, estimated_time, difficulty_level")
       .eq("id", courseId)
       .maybeSingle(),
-    mayOpenCourse(authUser, courseId),
+    getContentAccess(authUser.authId),
     loadCourseProgress(authUser.id, courseId).catch(() => null),
   ]);
 
   // Un brouillon n'existe pas pour un élève : le catalogue ne le montre pas, et l'adresse directe non plus.
   if (courseData && authUser.role !== "admin" && courseData.status !== "published") redirect("/child/cours");
-  // Deux contrôles : le niveau de l'élève (comme le catalogue) et la formule gratuite
-  // (seul le premier chapitre s'ouvre ; le contenu d'un cours verrouillé n'est jamais envoyé).
+  // Deux contrôles : le niveau de l'élève (comme le catalogue) et la formule
+  // (le contenu d'un cours ou d'une leçon fermés n'est jamais envoyé).
   if (courseData) {
     const levelOk = await childMayOpen(authUser, { kind: "course", id: courseId, level: courseData.level, folder_id: courseData.folder_id }, "course_folders");
     if (!levelOk) redirect("/child/cours");
-    if (!planOk) redirect("/child/cours?verrou=1");
+    if (!access.canCourse(courseId)) redirect("/child/cours?verrou=1");
   }
-  const course = error || !courseData ? null : courseData;
+  const course = error || !courseData ? null : { ...courseData, content_json: limitLessons(courseData.content_json, access.rules.lessons_per_course) };
 
   return <CourseDetailClient courseId={courseId} initialCourse={course as CourseDetail | null} initialProgress={saved as SavedProgress | null} />;
 }
