@@ -45,6 +45,7 @@ const evt = (id: string, type: string, object: unknown) => ({ id, object: "event
 
 beforeEach(() => {
   db.tables = {};
+  db.failOnce.clear();
   db.unique = { stripe_processed_events: "event_id" };
   sent.length = 0; notified.length = 0;
   db.rows("users").push({ id: 7, auth_id: "auth-1", first_name: "Paul", email: "paul@example.com" });
@@ -164,5 +165,20 @@ describe("premier paiement, quel que soit l'ordre des événements", () => {
     expect(cancelled).toEqual(["sub_old"]);
     expect(sponsor().referral_free_days).toBe(0);
     expect(paid()).toHaveLength(1);
+  });
+
+  it("écriture refusée : erreur renvoyée à Stripe, et le rejeu n'applique rien deux fois", async () => {
+    db.rows("subscriptions").push({ id: 2, user_id: "auth-2" });
+    db.unique.subscriptions = "user_id";
+    db.rows("users")[1].referral_free_days = 14;
+    const done = evt("b", "checkout.session.completed", order({ metadata: { userId: "auth-2", planId: "3", referralCode: "AMI", referralCreditDays: "7" } }));
+    for (const failure of ["subscriptions.upsert", "users.update", "referral_uses.insert", "referral_codes.update", "referral_uses.update"]) {
+      db.failOnce.add(failure);
+      expect((await post(done)).status, failure).toBe(500);
+    }
+    expect((await post(done)).status).toBe(200);
+    expectOnce();
+    expect(db.rows("users")[1].referral_free_days).toBe(7);
+    expect(db.rows("referral_uses")).toHaveLength(1);
   });
 });

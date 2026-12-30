@@ -16,6 +16,9 @@ export interface LiveSubFields {
   stripe_subscription_id?: string | null;
 }
 
+/** Passage à la formule gratuite : l'échéance et le lien Stripe d'un ancien abonnement la feraient juger échue. */
+export const NO_PAID_PERIOD = { current_period_end: null, stripe_subscription_id: null, cancel_at_period_end: false };
+
 export function isSubscriptionLive(sub: LiveSubFields | null | undefined, now = Date.now()): boolean {
   if (!sub || sub.status !== "active") return false;
   if (!sub.current_period_end) return true;

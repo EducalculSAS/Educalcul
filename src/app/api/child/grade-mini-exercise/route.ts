@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 import { gradeFreeAnswer } from "@/lib/gradeFreeAnswer";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
+import { supabaseAdmin } from "@/lib/supabaseClient";
+import { mayOpenCourse } from "@/lib/freeAccess";
+import { findMiniExercise } from "@/lib/miniExercise";
 
 export const maxDuration = 60;
 
@@ -20,9 +23,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Trop de corrections, réessaie plus tard." }, { status: 429 });
   }
 
-  const { question, answer, studentAnswer, level, explanation } = await readJsonBody(req);
+  const body = await readJsonBody(req);
+  const { courseId, studentAnswer, level } = body;
+  let { question, answer, explanation } = body;
   if (typeof studentAnswer === "string" && studentAnswer.length > MAX_IMAGE_CHARS) {
     return NextResponse.json({ error: "Réponse trop volumineuse." }, { status: 413 });
+  }
+
+  // Seul un mini-exercice d'un cours ouvert à l'élève est corrigé : énoncé et réponse viennent de la base.
+  // (L'admin corrige aussi un aperçu pas encore enregistré.)
+  if (me.role !== "admin") {
+    const { data: course } = await supabaseAdmin.from("courses").select("content_json").eq("id", Number(courseId) || 0).eq("status", "published").maybeSingle();
+    const found = findMiniExercise(course?.content_json, String(question ?? ""));
+    if (!found || !(await mayOpenCourse({ ...me, parentId: me.parent_id }, courseId as string))) {
+      return NextResponse.json({ error: "Question introuvable ou réservée aux formules payantes." }, { status: 403 });
+    }
+    ({ question, answer, explanation } = found);
   }
 
   // Même correction que les exercices et les quiz (gradeFreeAnswer).

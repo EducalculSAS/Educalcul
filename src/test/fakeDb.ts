@@ -9,6 +9,8 @@ export class FakeDb {
   tables: Record<string, Row[]> = {};
   /** Colonne unique par table (une insertion en double renvoie l'erreur Postgres 23505). */
   unique: Record<string, string> = {};
+  /** « table.opération » dont la prochaine écriture échoue une fois (panne simulée). */
+  failOnce = new Set<string>();
   private nextId = 1;
 
   rows(table: string): Row[] { return (this.tables[table] ??= []); }
@@ -24,6 +26,7 @@ export class FakeDb {
     const run = (): Result => {
       const all = this.rows(table);
       const matches = () => all.filter((r) => filters.every((f) => f(r)));
+      if (this.failOnce.delete(`${table}.${op}`)) return { data: null, error: { message: "panne simulée" } };
       if (op === "insert" || op === "upsert") {
         const items = Array.isArray(payload) ? payload : [payload as Row];
         const out: Row[] = [];

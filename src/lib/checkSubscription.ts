@@ -92,6 +92,15 @@ export async function hasCaliaClasseAccess(authId: string): Promise<boolean> {
   return !!features.calia_classe;
 }
 
+/** La formule comprend-elle de l'IA ? Sans compter le quota de messages du jour. */
+export async function hasAIAccess(authId: string): Promise<boolean> {
+  const { data: userRow } = await supabaseAdmin.from("users").select("role, parent_id").eq("auth_id", authId).maybeSingle();
+  if (!userRow) return false;
+  if (userRow.role === "admin") return true;
+  const features = await getUserFeatures(authId, userRow);
+  return features.ai_access !== "none" || !!features.calia_classe;
+}
+
 export async function checkAIAccess(authId: string): Promise<{ allowed: boolean; reason?: string; remaining: number }> {
   // Single users lookup, reused for the admin check, feature resolution and
   // usage counting below (was 3 separate round-trips).

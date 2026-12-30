@@ -4,6 +4,7 @@ import { generateStructuredContentWithSchema } from "@/lib/llm";
 import { caliaSessionSummarySchema } from "@/lib/ai/schemas";
 import { mergeCaliaSessionSummary } from "@/lib/calia/studentProfile";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
+import { hasAIAccess } from "@/lib/checkSubscription";
 
 // Genere UNE FOIS, en fin de session (pas a chaque tour) — met a jour la
 // memoire pedagogique partagee entre Calia en classe (admin-only pour
@@ -27,6 +28,8 @@ export async function POST(req: Request) {
   try {
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    if (!(await hasAIAccess(me.authId))) return NextResponse.json({ error: "Votre formule n'inclut pas l'assistant IA." }, { status: 403 });
 
     const cfg = RATE_LIMITS["calia:session-summary"];
     const rl = await rateLimitWithBackoff(`calia:session-summary:${me.authId}`, cfg.maxAttempts, cfg.windowMs);

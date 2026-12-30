@@ -6,6 +6,7 @@ import { chatWithAI } from "@/lib/llm";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { addDays } from "@/lib/studentStats";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
+import { hasAIAccess } from "@/lib/checkSubscription";
 import { canAccessOwner, isRealDate, cleanTime, resolveCalendarUser, safeZone } from "@/lib/calendarServer";
 
 /**
@@ -47,6 +48,8 @@ export async function POST(req: Request) {
   try {
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    if (!(await hasAIAccess(me.authId))) return NextResponse.json({ error: "Votre formule n'inclut pas l'assistant IA." }, { status: 403 });
 
     const cfg = RATE_LIMITS["ai:tutor"];
     const rl = await rateLimitWithBackoff(`calendar:suggest:${me.authId}`, Math.min(cfg.maxAttempts, 10), cfg.windowMs);

@@ -81,6 +81,8 @@ export const RATE_LIMITS = {
   // maths de l'enfant, et vice versa.
   'ai:parent-support': { maxAttempts: 40, windowMs: 60 * 60 * 1000, name: 'Parent support chat' },
   'ai:child-support': { maxAttempts: 40, windowMs: 60 * 60 * 1000, name: 'Child support chat' },
+  // Le mode support est annoncé par le navigateur et ne passe pas par la formule : plafond par jour.
+  'ai:child-support-day': { maxAttempts: 20, windowMs: 24 * 60 * 60 * 1000, name: 'Child support chat (jour)' },
   // Le cache 1x/jour de child-analysis est contournable via ?force=1 — sans
   // limite ici, une session parent valide pouvait boucler dessus sans frein.
   'parent:child-analysis': { maxAttempts: 15, windowMs: 60 * 60 * 1000, name: 'Analyse IA enfant' },

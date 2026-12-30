@@ -111,6 +111,13 @@ export async function POST(req: Request) {
       );
     }
 
+    if (isSupportMode) {
+      const day = RATE_LIMITS["ai:child-support-day"];
+      if (!(await rateLimitWithBackoff(`ai:child-support-day:${me.authId}`, day.maxAttempts, day.windowMs)).allowed) {
+        return NextResponse.json({ message: null, blocked: true, reason: "Tu as déjà beaucoup écrit aujourd'hui : envoie ta question à l'équipe." }, { status: 429 });
+      }
+    }
+
     // Subscription gate — pas de restriction en mode support.
     if (access && !access.allowed) {
       return NextResponse.json({ message: null, blocked: true, reason: access.reason }, { status: 403 });
@@ -156,12 +163,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: refusal });
     }
 
+    // Aide sur le site : réponses courtes, trop courtes pour servir de tuteur gratuit.
+    const maxTokens = isSupportMode ? 400 : 1_200;
+
     // Réponse en flux : le texte arrive mot après mot, l'élève voit Calia
     // répondre en une fraction de seconde au lieu d'attendre la réponse entière.
     if (body.stream === true) {
       try {
         const stream = await runInteractive(() =>
-          streamChatPlain(trimmed, systemPrompt, isSupportMode ? 0.3 : 0.55, 1_200, persist),
+          streamChatPlain(trimmed, systemPrompt, isSupportMode ? 0.3 : 0.55, maxTokens, persist),
         );
         return new Response(stream, {
           headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" },
@@ -177,7 +187,7 @@ export async function POST(req: Request) {
       // Sans mode « raisonnement » : la réflexion interne consommait le
       // plafond de sortie, la réponse arrivait tronquée (ou pas du tout) et
       // bien plus lentement.
-      message = await runInteractive(() => chatWithAIPlain(trimmed, systemPrompt, isSupportMode ? 0.3 : 0.55, 1_200));
+      message = await runInteractive(() => chatWithAIPlain(trimmed, systemPrompt, isSupportMode ? 0.3 : 0.55, maxTokens));
     } catch (error: unknown) {
       console.error("[ai-tutor] model error:", error instanceof Error ? error.message : String(error));
       // Message pour l'élève seulement : jamais enregistré, jamais renvoyé à

@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { stripe, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
 import { subscriptionFields } from "@/lib/stripeSync";
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { mustSucceed } from "@/lib/mustSucceed";
+import { once } from "@/lib/stripeOnce";
 import { frDate, getSubscriber, mail } from "@/lib/stripeSubscriber";
 import { recordPayment } from "@/lib/stripePayment";
 import { cancelPreviousSubscription } from "@/lib/replaceSubscription";
@@ -80,18 +82,19 @@ export async function POST(req: Request) {
         // sans profil, pour qu'il n'ait aucun accès tant que Stripe n'a pas
         // confirmé le paiement. C'est ICI, et seulement ici, qu'il est créé. ──
         if (session.metadata?.isNewSignup === "true") {
-          const { data: existingProfile } = await supabaseAdmin
+          const { data: existingProfile } = await mustSucceed(supabaseAdmin
             .from("users")
             .select("id")
             .eq("auth_id", userId)
-            .maybeSingle();
+            .maybeSingle());
 
           if (!existingProfile) {
             const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(userId);
             const meta = authUser?.user?.user_metadata || {};
             const profileEmail = authUser?.user?.email || session.customer_details?.email || "";
 
-            const { error: insertError } = await supabaseAdmin.from("users").insert({
+            // Échec (ou course avec un autre envoi) : Stripe réessaie, et trouve alors le profil s'il existe.
+            await mustSucceed(supabaseAdmin.from("users").insert({
               auth_id: userId,
               first_name: meta.first_name || "",
               last_name: meta.last_name || "",
@@ -100,13 +103,9 @@ export async function POST(req: Request) {
               status: "active",
               // Inscription commencée avant ce contrôle : pas de date inventée, le compte payé est créé quand même.
               cgu_accepted_at: authUser?.user?.app_metadata?.cgu_accepted_at ?? null,
-            });
+            }));
 
-            if (insertError) {
-              console.error("[webhook] Could not create profile for new signup:", insertError.message);
-              // Ne pas break ici : on tente quand même d'enregistrer l'abonnement plus
-              // bas si jamais le profil existe déjà (contrainte unique déjà passée).
-            } else if (profileEmail) {
+            if (profileEmail) {
               // E-mail de bienvenue avec le lien de vérification de l'adresse (vérifié d'office pour un compte Google).
               await startEmailVerification({ authId: userId, email: profileEmail, firstName: meta.first_name || "", paid: true })
                 .catch((e) => console.warn("[webhook] vérification d'e-mail non lancée :", e));
@@ -127,7 +126,7 @@ export async function POST(req: Request) {
 
         await cancelPreviousSubscription(userId, stripeSubId);
 
-        await supabaseAdmin.from("subscriptions").upsert({
+        await mustSucceed(supabaseAdmin.from("subscriptions").upsert({
           user_id: userId,
           plan_id: planId,
           status: "active",
@@ -137,8 +136,53 @@ export async function POST(req: Request) {
           current_period_end: periodEnd,
           cancel_at_period_end: false,
           updated_at: new Date().toISOString(),
-        }, { onConflict: "user_id" });
+        }, { onConflict: "user_id" }));
 
+        // Enregistre l'usage du code de parrainage, mais NE recompense PAS
+        // encore le parrain ici : cet evenement se declenche aussi pour un
+        // simple debut d'essai (0€ preleve). La recompense (10% pour le
+        // parrain) n'est appliquee qu'au premier VRAI paiement du filleul,
+        // voir lib/stripePayment.ts (confirmed_paid).
+        // Remise de parrain utilisée pour ce paiement : consommée maintenant que la commande est confirmée.
+        if (session.metadata?.pendingDiscountUsed === "true") {
+          await mustSucceed(supabaseAdmin.from("users").update({ pending_discount_percent: 0 }).eq("auth_id", userId));
+        }
+        // Semaines gagnées comme parrain, ajoutées à l'essai de cet abonnement : consommées maintenant.
+        const creditUsed = Number(session.metadata?.referralCreditDays) || 0;
+        if (creditUsed > 0) {
+          await once(`credit:${session.id}`, async () => {
+            const { data: me } = await mustSucceed(supabaseAdmin.from("users").select("id, referral_free_days").eq("auth_id", userId).maybeSingle());
+            if (me) await mustSucceed(supabaseAdmin.from("users").update({ referral_free_days: Math.max(0, (Number(me.referral_free_days) || 0) - creditUsed) }).eq("id", me.id));
+          });
+        }
+
+        const referralCode = session.metadata?.referralCode;
+        if (referralCode) {
+          const [{ data: rc }, { data: userRow }] = await Promise.all([
+            mustSucceed(supabaseAdmin.from("referral_codes").select("id, current_uses").eq("code", referralCode).maybeSingle()),
+            mustSucceed(supabaseAdmin.from("users").select("id").eq("auth_id", userId).maybeSingle()),
+          ]);
+          // Une seule utilisation par compte (le code a pu être enregistré avant, à l'inscription Google).
+          const { data: knownUse } = userRow
+            ? await mustSucceed(supabaseAdmin.from("referral_uses").select("id").eq("used_by_user_id", userRow.id).limit(1).maybeSingle())
+            : { data: null };
+          if (rc && userRow && !knownUse) {
+            const { data: use } = await mustSucceed(supabaseAdmin.from("referral_uses").insert({ referral_code_id: rc.id, used_by_user_id: userRow.id }).select("id").single());
+            const { error: countError } = await supabaseAdmin.from("referral_codes").update({ current_uses: rc.current_uses + 1 }).eq("id", rc.id);
+            if (countError) {
+              // Utilisation retirée : le rejeu refait les deux écritures.
+              await supabaseAdmin.from("referral_uses").delete().eq("id", use!.id);
+              throw new Error(countError.message);
+            }
+          }
+        }
+
+        // Après la ligne et le parrainage. Un essai (0 €) ne passe pas ici.
+        if (session.payment_status === "paid" && (session.amount_total ?? 0) > 0 && session.invoice) {
+          await recordPayment(await stripe.invoices.retrieve(session.invoice as string), stripeSubId);
+        }
+
+        // Les e-mails en dernier : après eux plus rien n'échoue, un rejeu ne les renvoie donc pas.
         // Essai gratuit : aucun paiement donc aucun autre email. On annonce
         // la fin de l'essai et le montant du premier prélèvement.
         if (stripeSub?.status === "trialing" && stripeSub.trial_end) {
@@ -148,43 +192,6 @@ export async function POST(req: Request) {
             const amount = formatRecurringAmount(price.unit_amount, price.recurring);
             await mail(subscriber, trialStartedEmail(subscriber.firstName, subscriber.planName, frDate(stripeSub.trial_end)!, amount));
           }
-        }
-
-        // Enregistre l'usage du code de parrainage, mais NE recompense PAS
-        // encore le parrain ici : cet evenement se declenche aussi pour un
-        // simple debut d'essai (0€ preleve). La recompense (10% pour le
-        // parrain) n'est appliquee qu'au premier VRAI paiement du filleul,
-        // voir lib/stripePayment.ts (confirmed_paid).
-        // Remise de parrain utilisée pour ce paiement : consommée maintenant que la commande est confirmée.
-        if (session.metadata?.pendingDiscountUsed === "true") {
-          await supabaseAdmin.from("users").update({ pending_discount_percent: 0 }).eq("auth_id", userId);
-        }
-        // Semaines gagnées comme parrain, ajoutées à l'essai de cet abonnement : consommées maintenant.
-        const creditUsed = Number(session.metadata?.referralCreditDays) || 0;
-        if (creditUsed > 0) {
-          const { data: me } = await supabaseAdmin.from("users").select("id, referral_free_days").eq("auth_id", userId).maybeSingle();
-          if (me) await supabaseAdmin.from("users").update({ referral_free_days: Math.max(0, (Number(me.referral_free_days) || 0) - creditUsed) }).eq("id", me.id);
-        }
-
-        const referralCode = session.metadata?.referralCode;
-        if (referralCode) {
-          const [{ data: rc }, { data: userRow }] = await Promise.all([
-            supabaseAdmin.from("referral_codes").select("id, current_uses").eq("code", referralCode).single(),
-            supabaseAdmin.from("users").select("id").eq("auth_id", userId).maybeSingle(),
-          ]);
-          // Une seule utilisation par compte (le code a pu être enregistré avant, à l'inscription Google).
-          const { data: knownUse } = userRow
-            ? await supabaseAdmin.from("referral_uses").select("id").eq("used_by_user_id", userRow.id).limit(1).maybeSingle()
-            : { data: null };
-          if (rc && userRow && !knownUse) {
-            await supabaseAdmin.from("referral_uses").insert({ referral_code_id: rc.id, used_by_user_id: userRow.id });
-            await supabaseAdmin.from("referral_codes").update({ current_uses: rc.current_uses + 1 }).eq("id", rc.id);
-          }
-        }
-
-        // Après la ligne et le parrainage. Un essai (0 €) ne passe pas ici.
-        if (session.payment_status === "paid" && (session.amount_total ?? 0) > 0 && session.invoice) {
-          await recordPayment(await stripe.invoices.retrieve(session.invoice as string), stripeSubId);
         }
         break;
       }
@@ -198,7 +205,7 @@ export async function POST(req: Request) {
         const update = subscriptionFields(sub);
         const isEntitled = update.status === "active";
         const scheduled = update.cancel_at_period_end;
-        await supabaseAdmin.from("subscriptions").update(update).eq("stripe_subscription_id", sub.id);
+        await mustSucceed(supabaseAdmin.from("subscriptions").update(update).eq("stripe_subscription_id", sub.id));
         await syncCosmetics(sub.id);
 
         // Confirmation écrite de la résiliation avec sa date d'effet
@@ -249,10 +256,10 @@ export async function POST(req: Request) {
       // ── Subscription cancelled ──────────────────────────────────────────
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
-        const { data: ended } = await supabaseAdmin.from("subscriptions").update({
+        const { data: ended } = await mustSucceed(supabaseAdmin.from("subscriptions").update({
           status: "cancelled",
           updated_at: new Date().toISOString(),
-        }).eq("stripe_subscription_id", sub.id).select("id");
+        }).eq("stripe_subscription_id", sub.id).select("id"));
         await syncCosmetics(sub.id);
         // Aucune ligne : ancien abonnement remplacé par un changement de
         // formule, ou compte supprimé : pas d'email « abonnement terminé ».
@@ -275,10 +282,10 @@ export async function POST(req: Request) {
         // paiement de bout en bout (essai termine -> facture reelle payee).
         const subId = ((invoice as StripeInvoiceCompat).subscription || (invoice as StripeInvoiceCompat).parent?.subscription_details?.subscription) as string | undefined;
         if (subId) {
-          await supabaseAdmin.from("subscriptions").update({
+          await mustSucceed(supabaseAdmin.from("subscriptions").update({
             status: "active",
             updated_at: new Date().toISOString(),
-          }).eq("stripe_subscription_id", subId);
+          }).eq("stripe_subscription_id", subId));
         }
 
         // Premier paiement d'une commande : traité par checkout.session.completed, car cette facture peut arriver
@@ -295,10 +302,10 @@ export async function POST(req: Request) {
         // compte "past_due", qui gardait donc un acces complet malgre l'echec.
         const failedSubId = ((invoice as StripeInvoiceCompat).subscription || (invoice as StripeInvoiceCompat).parent?.subscription_details?.subscription) as string | undefined;
         if (failedSubId) {
-          await supabaseAdmin.from("subscriptions").update({
+          await mustSucceed(supabaseAdmin.from("subscriptions").update({
             status: "past_due",
             updated_at: new Date().toISOString(),
-          }).eq("stripe_subscription_id", failedSubId);
+          }).eq("stripe_subscription_id", failedSubId));
           await syncCosmetics(failedSubId);
         }
 

@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getVatTaxRateId } from "@/lib/stripeVat";
 import { ensurePlanPrice, ensureProduct, recurringFor } from "@/lib/stripeCatalog";
+import { NO_PAID_PERIOD } from "@/lib/subscriptionLive";
 import { getOrCreateStripeCustomer } from "@/lib/stripeCustomer";
 import { stripe } from '@/lib/stripe';
 import { supabaseAdmin } from '@/lib/supabaseClient';
@@ -245,6 +246,7 @@ export async function POST(req: Request) {
           plan_id: planId.toString(),
           status: 'active',
           current_period_start: new Date().toISOString(),
+          ...NO_PAID_PERIOD,
         }, { onConflict: 'user_id' });
         return NextResponse.json({ url: `${baseUrl}/parent/subscription?success=1` });
       }

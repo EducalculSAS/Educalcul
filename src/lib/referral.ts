@@ -1,5 +1,7 @@
 import "server-only";
-import { stripe, legacyPeriodField } from "@/lib/stripe";
+import { stripe } from "@/lib/stripe";
+import { postponeNextCharge } from "@/lib/postponeCharge";
+import { mustSucceed } from "@/lib/mustSucceed";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { notify } from "@/lib/notify";
 
@@ -15,46 +17,37 @@ import { notify } from "@/lib/notify";
 export const REFERRAL_BONUS_DAYS = 7;
 export const REFERRER_BONUS_DAYS = 7;
 
-const DAY = 24 * 60 * 60;
-
 /**
  * Semaine offerte au parrain. Abonnement Stripe en cours : la prochaine échéance est repoussée de 7 jours (période
  * gratuite ajoutée, sans prorata). Sinon, les jours sont mis de côté et s'ajoutent à l'essai de son prochain abonnement.
  */
 export async function grantReferrerFreeWeek(referrerUserId: number): Promise<void> {
-  const { data: referrer } = await supabaseAdmin
+  const { data: referrer } = await mustSucceed(supabaseAdmin
     .from("users")
     .select("id, auth_id, referral_free_days")
     .eq("id", referrerUserId)
-    .maybeSingle();
+    .maybeSingle());
   if (!referrer?.auth_id) return;
 
   let applied = false;
-  const { data: sub } = await supabaseAdmin
+  const { data: sub } = await mustSucceed(supabaseAdmin
     .from("subscriptions")
     .select("stripe_subscription_id, status")
     .eq("user_id", referrer.auth_id)
-    .maybeSingle();
+    .maybeSingle());
   if (sub?.stripe_subscription_id && sub.status === "active") {
     try {
       const s = await stripe.subscriptions.retrieve(sub.stripe_subscription_id);
-      if ((s.status === "active" || s.status === "trialing") && !s.cancel_at_period_end && !s.cancel_at) {
-        const periodEnd = legacyPeriodField(s, "current_period_end") ?? s.items?.data?.[0]?.current_period_end;
-        const from = s.status === "trialing" && s.trial_end ? s.trial_end : periodEnd;
-        if (typeof from === "number") {
-          await stripe.subscriptions.update(s.id, { trial_end: from + REFERRER_BONUS_DAYS * DAY, proration_behavior: "none" });
-          applied = true;
-        }
-      }
+      if (!s.cancel_at_period_end && !s.cancel_at) applied = !!(await postponeNextCharge(s, REFERRER_BONUS_DAYS));
     } catch (e) {
       console.error("[referral] semaine du parrain non appliquée sur Stripe :", (e as Error).message);
     }
   }
   if (!applied) {
-    await supabaseAdmin
+    await mustSucceed(supabaseAdmin
       .from("users")
       .update({ referral_free_days: (Number(referrer.referral_free_days) || 0) + REFERRER_BONUS_DAYS })
-      .eq("id", referrer.id);
+      .eq("id", referrer.id));
   }
   await notify({
     userId: referrer.auth_id,

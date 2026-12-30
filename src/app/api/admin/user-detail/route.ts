@@ -1,8 +1,6 @@
 import { reconcileCosmeticsForFamily } from "@/lib/cosmeticEntitlements";
 import { NextResponse } from "next/server";
-import { findStripeCustomer } from "@/lib/stripeCustomer";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { stripe, subscriptionPeriodEnd } from "@/lib/stripe";
 import { isValidNumericId, validateString } from "@/lib/validation";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { requireRole, requireSuperAdmin } from "@/lib/apiAuth";
@@ -10,8 +8,8 @@ import { fetchAdminUserDetail } from "@/lib/adminUserDetail";
 import { grantOfferedSubscription, parentName, resolveSubscriptionOwner } from "@/lib/adminGrantSubscription";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { hasSpecialtyChoice, sanitizeExtraLevels } from "@/lib/specialties";
-import { periodDays as periodDaysOf, recurringFor } from "@/lib/billingPeriods";
-import { errMessage } from "@/lib/safeError";
+import { setBilledSubscription } from "@/lib/adminBilledSubscription";
+import { addFreeTime } from "@/lib/adminFreeTime";
 
 const VALID_GRADE_LEVELS = new Set(SCHOOL_LEVELS.map((l) => l.value));
 
@@ -302,95 +300,8 @@ export async function POST(req: Request) {
         );
       }
 
-      const { data: plan } = await supabaseAdmin
-        .from("subscription_plans")
-        .select("name, price, billing_interval")
-        .eq("id", planId)
-        .maybeSingle();
-
-      const periodDays = periodDaysOf(plan?.billing_interval);
-
-      // Annule l'éventuel abonnement Stripe en cours, puis recrée un abonnement Stripe
-      // correspondant au nouveau plan sur le client existant (réparation manuelle d'un
-      // abonnement déjà payé par l'utilisateur).
-      const { data: existingSub } = await supabaseAdmin
-        .from("subscriptions")
-        .select("stripe_subscription_id, stripe_customer_id")
-        .eq("user_id", user.auth_id)
-        .maybeSingle();
-
-      if (existingSub?.stripe_subscription_id) {
-        try {
-          await stripe.subscriptions.cancel(existingSub.stripe_subscription_id);
-        } catch (e: unknown) {
-          console.warn("Could not cancel previous subscription:", errMessage(e));
-        }
-      }
-
-      // Retrouve le client Stripe : celui déjà connu, sinon par email
-      let stripeCustomerId = (await findStripeCustomer(user.auth_id, existingSub?.stripe_customer_id)).customer?.id ?? null;
-      if (!stripeCustomerId && user.email) {
-        try {
-          const found = await stripe.customers.list({ email: user.email, limit: 1 });
-          if (found.data[0]) stripeCustomerId = found.data[0].id;
-        } catch (e: unknown) {
-          console.warn("Could not look up Stripe customer:", errMessage(e));
-        }
-      }
-
-      let newStripeSubId: string | null = null;
-      let newPeriodEnd: string | null = null;
-      const isPaidPlan = plan && Number(plan.price) > 0;
-      if (stripeCustomerId && isPaidPlan) {
-        const recurring = recurringFor(plan.billing_interval);
-        try {
-          const product = await stripe.products.create({ name: plan.name });
-          const newSub = await stripe.subscriptions.create({
-            customer: stripeCustomerId,
-            items: [{
-              price_data: {
-                currency: "eur",
-                product: product.id,
-                unit_amount: Math.round(Number(plan.price) * 100),
-                recurring,
-              },
-            }],
-          });
-          newStripeSubId = newSub.id;
-          newPeriodEnd = subscriptionPeriodEnd(newSub);
-        } catch (e: unknown) {
-          // ✓ SECURITY / INTEGRITE : ne JAMAIS marquer l'abonnement "active"
-          // en base si Stripe n'a pas reellement pu creer la facturation
-          // (ex: carte retiree entre-temps) -- sinon l'admin croit avoir
-          // repare l'abonnement (aucune erreur affichee) alors que le client
-          // garde un acces payant complet sans jamais etre facture (bug
-          // constate en test : stripe_subscription_id reste null, mais
-          // status="active" ecrit quand meme).
-          console.error("Could not create new Stripe subscription:", errMessage(e));
-          return NextResponse.json(
-            { error: `Impossible de créer l'abonnement Stripe : ${errMessage(e)}. Le plan n'a pas été modifié.` },
-            { status: 400 }
-          );
-        }
-      }
-      if (isPaidPlan && !stripeCustomerId) {
-        return NextResponse.json(
-          { error: "Aucun client Stripe trouvé pour cet utilisateur : impossible de créer un abonnement payant réel." },
-          { status: 400 }
-        );
-      }
-
-      await supabaseAdmin.from("subscriptions").upsert({
-        user_id: user.auth_id,
-        plan_id: planId,
-        status: "active",
-        stripe_subscription_id: newStripeSubId,
-        stripe_customer_id: stripeCustomerId,
-        cancel_at_period_end: false,
-        current_period_start: new Date().toISOString(),
-        current_period_end: newPeriodEnd || new Date(Date.now() + periodDays * 24 * 60 * 60 * 1000).toISOString(),
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "user_id" });
+      const billed = await setBilledSubscription({ authId: user.auth_id, email: user.email, planId });
+      if (!billed.ok) return NextResponse.json({ error: billed.error }, { status: 400 });
       await reconcileCosmeticsForFamily(user.auth_id).catch((e) => console.error("[admin/user-detail] cosmétiques non mis à jour", (e as Error).message));
 
       // ✓ SECURITY: Log admin action
@@ -400,10 +311,10 @@ export async function POST(req: Request) {
         targetUserId: user.id,
         targetType: "subscription",
         targetId: planId,
-        details: { planId, planName: plan?.name, stripeLinked: !!newStripeSubId },
+        details: { planId, planName: billed.planName, stripeLinked: billed.stripeLinked },
       }, req);
 
-      return NextResponse.json({ success: true, stripeLinked: !!newStripeSubId });
+      return NextResponse.json({ success: true, stripeLinked: billed.stripeLinked });
     }
 
     // Ajoute (ou retire) une durée gratuite sur l'abonnement actuel
@@ -414,26 +325,8 @@ export async function POST(req: Request) {
       }
 
       const owner = await resolveSubscriptionOwner(user);
-      const { data: existingSub } = await supabaseAdmin
-        .from("subscriptions")
-        .select("current_period_end")
-        .eq("user_id", owner.authId)
-        .maybeSingle();
-
-      if (!existingSub) {
-        return NextResponse.json({ error: "No active subscription" }, { status: 400 });
-      }
-
-      const base = existingSub.current_period_end
-        ? new Date(existingSub.current_period_end)
-        : new Date();
-      const start = base.getTime() < Date.now() ? new Date() : base;
-      const newEnd = new Date(start.getTime() + days * 24 * 60 * 60 * 1000);
-
-      await supabaseAdmin.from("subscriptions").update({
-        current_period_end: newEnd.toISOString(),
-        updated_at: new Date().toISOString(),
-      }).eq("user_id", owner.authId);
+      const added = await addFreeTime(owner.authId, days);
+      if (!added.ok) return NextResponse.json({ error: added.error }, { status: 400 });
 
       // ✓ SECURITY: Log admin action
       await auditLog({
@@ -442,10 +335,10 @@ export async function POST(req: Request) {
         targetUserId: user.id,
         targetType: "subscription",
         targetId: String(id),
-        details: { daysAdded: days, newEndDate: newEnd.toISOString(), ...(owner.parent ? { childId: user.id, parentId: owner.parent.id, appliedTo: "parent" } : {}) },
+        details: { daysAdded: days, newEndDate: added.end, ...(owner.parent ? { childId: user.id, parentId: owner.parent.id, appliedTo: "parent" } : {}) },
       }, req);
 
-      return NextResponse.json({ success: true, current_period_end: newEnd.toISOString(), appliedTo: owner.parent ? "parent" : "self" });
+      return NextResponse.json({ success: true, current_period_end: added.end, appliedTo: owner.parent ? "parent" : "self" });
     }
 
     if (action === "delete_post") {

@@ -8,6 +8,7 @@ import { getAuthenticatedUser, canActOnAuthId } from "@/lib/apiAuth";
 import { passThreshold } from "@/lib/scorePercent";
 import { afterActivity } from "@/lib/parentAlerts";
 import { serverScore, clearGrades } from "@/lib/gradedAnswers";
+import { mayOpenCourse } from "@/lib/freeAccess";
 
 
 // GET: Fetch all activities for the current user
@@ -99,6 +100,11 @@ export async function POST(req: Request) {
 
     if (!(await canActOnAuthId(me, userId))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Formule gratuite : un cours verrouillé ne s'ouvre pas, il ne se marque donc pas non plus.
+    if (type === "course" && me.role === "child" && !(await mayOpenCourse({ ...me, parentId: me.parent_id }, itemId))) {
+      return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
     }
 
     // 1. Resolve Auth UUID to internal BIGINT ID

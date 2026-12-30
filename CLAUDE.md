@@ -77,6 +77,8 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 - `lib/stripeSync.ts` : si le webhook manque, les abonnements échus sont relus chez Stripe (tâche du matin, espace parent) avec la même règle que le webhook.
 - `lib/trialEligibility.ts` : essai de 7 jours une seule fois. Changement de formule : l'ancienne s'arrête sans remboursement ; vers la gratuite, à la fin de la période payée.
 - `lib/withdrawal.ts` (rétractation 14 jours), `referral.ts`, `adminGrantSubscription.ts` (formule offerte), `planFeatures.ts` et `pricingConfig.ts` (textes et réglages des tarifs).
+- Webhook : toute écriture passe par `lib/mustSucceed.ts` (500, Stripe réessaie) ; un effet non répétable par `lib/stripeOnce.ts`.
+- Admin : temps offert `lib/adminFreeTime.ts` (abonné Stripe : `postponeCharge.ts`), « facturé » `adminBilledSubscription.ts`.
 - TVA non applicable : ne pas créer de taux de TVA dans Stripe.
 
 **E-mails** : `lib/mailer.ts` (Gmail, environ 500 par jour), `emailTemplates.ts`, `docs/EMAILS.md`. Crons : `api/cron/daily-morning` (ménage, passage de classe, e-mails) et `daily-evening` (alertes, fiches des mini-jeux).

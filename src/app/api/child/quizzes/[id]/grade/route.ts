@@ -38,6 +38,7 @@ export async function POST(
     let dbLevel: string | null = null;
 
     if (id === "preview") {
+      if (me.role !== "admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       // Prévisualisation admin : les données de la question viennent du corps
       // (pas encore enregistrées en base), on leur fait confiance ici.
       const { question, correctAnswer, explanation, points } = body;

@@ -198,13 +198,14 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
   const saveRef = useRef<() => void>(() => {});
   const memoryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const memory = useMemo<LessonMemory>(() => ({
+    courseId,
     read: <T,>(key: string) => memoryRef.current[key] as T | undefined,
     write: (key, value) => {
       memoryRef.current[key] = value;
       clearTimeout(memoryTimer.current);
       memoryTimer.current = setTimeout(() => saveRef.current(), 700);
     },
-  }), []);
+  }), [courseId]);
   // Un cours déjà terminé le reste quand on le relit : seule la position change.
   const wasCompletedRef = useRef(false);
   const canSaveRef = useRef(false);

@@ -15,8 +15,8 @@ export const FEATURE_ROWS: { key: string; label: string; tip?: string }[] = [
   { key: "calia_classe", label: "Calia en classe", tip: "L'IA enseigne à l'oral, comme un vrai prof, directement dans le cours" },
 ];
 
-export function formatVal(key: string, val: boolean | number | string | null): { label: string; included: boolean } {
-  if (val === false || val === null || val === 0 || val === "none") return { label: "", included: false };
+export function formatVal(key: string, val: boolean | number | string | null | undefined): { label: string; included: boolean } {
+  if (val === false || val === null || val === undefined || val === 0 || val === "none") return { label: "", included: false };
   if (val === true) return { label: "Inclus", included: true };
   if (key === "max_children") return { label: Number(val) === -1 ? "Illimité" : `${val} enfant${Number(val) > 1 ? "s" : ""}`, included: true };
   if (key === "ai_daily_limit") return { label: Number(val) === -1 ? "Illimité" : `${val} / jour`, included: true };
