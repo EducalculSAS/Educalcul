@@ -37,6 +37,7 @@ export interface Lesson {
   duration?: number; // minutes
   exercises?: Exercise[];
   blocks?: import("@/lib/lessonBlocks").LessonBlock[]; // ordered content blocks (text lessons)
+  locked?: boolean; // fermée par la formule de l'élève (contenu retiré par le serveur)
 }
 
 export interface Chapter {

@@ -3,13 +3,14 @@
 
 import { plainMath } from "@/lib/plainMath";
 import GlassChoice from "@/components/ui/GlassChoice";
+import LockedLesson from "@/components/viewers/LockedLesson";
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import Image from "next/image";
 import { plural } from "@/lib/plural";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Play, ChevronRight, Menu, X, FileText, Video, ChevronLeft, Sparkles, PencilLine, Image as ImageIcon } from "lucide-react";
+import { Play, ChevronRight, Menu, X, FileText, Video, ChevronLeft, Sparkles, Lock, PencilLine, Image as ImageIcon } from "lucide-react";
 import type { Chapter } from "@/components/admin/CourseBuilder";
 import { supabase } from "@/lib/supabaseClient";
 import { useAITutor } from "@/contexts/AITutorContext";
@@ -107,6 +108,8 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     [course.content_json]
   );
   const courseId = course.id;
+  // Un cours dont des leçons sont fermées ne peut pas être terminé.
+  const hasLocked = chapters.some((c) => c.lessons.some((l) => l.locked));
   useStudyTime("course", courseId);
   const isPreviewCourse = !courseId || courseId === "preview" || courseId === "demo";
 
@@ -477,7 +480,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     }
 
     // Mark current as complete
-    if (currentLesson) {
+    if (currentLesson && !currentLesson.locked) {
       const newCompleted = new Set(completedLessons);
       newCompleted.add(currentLesson.id);
       setCompletedLessons(newCompleted);
@@ -490,7 +493,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
       if (onChapterComplete) onChapterComplete(currentChapterIndex);
       setCurrentChapterIndex(currentChapterIndex + 1);
       setCurrentLessonIndex(0);
-    } else {
+    } else if (!hasLocked) {
       if (onChapterComplete) onChapterComplete(currentChapterIndex);
       const finalCompleted = new Set(completedLessons);
       if (currentLesson) finalCompleted.add(currentLesson.id);
@@ -517,7 +520,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     const isFinalLesson =
       currentChapterIndex === chapters.length - 1 &&
       currentLessonIndex === (currentChapter?.lessons?.length || 0) - 1;
-    if (isFinalLesson && !reviewMode && !checklistComplete) return;
+    if (isFinalLesson && !reviewMode && (!checklistComplete || hasLocked)) return;
     handleNext();
   };
 
@@ -664,6 +667,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                   if (lesson.type === "video" || lesson.type === "video_file") Icon = Video;
                   if (lesson.type === "quiz" || lesson.type === "exercise") Icon = PencilLine;
                   if (lesson.type === "image") Icon = ImageIcon;
+                  if (lesson.locked) Icon = Lock;
 
                   return (
                     <GlassChoice
@@ -765,7 +769,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                     className="text-3xl md:text-4xl font-extrabold font-[family-name:var(--font-display)] text-[var(--greek-blue)] leading-tight"
                     dangerouslySetInnerHTML={{ __html: renderLatexInHTML(currentLesson.title) }}
                   />
-                  {currentLesson.type !== 'video' && currentLesson.type !== 'video_file' && (
+                  {!currentLesson.locked && currentLesson.type !== 'video' && currentLesson.type !== 'video_file' && (
                     <div className="mt-4">
                       <ReadAloudButton
                         label="Écouter la leçon"
@@ -777,7 +781,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
 
                 {/* Content Body */}
                 <div className="prose prose-lg max-w-none prose-headings:font-bold prose-headings:font-[family-name:var(--font-display)] prose-headings:text-[var(--greek-blue)] prose-p:text-gray-600 prose-a:text-[var(--greek-blue)] hover:prose-a:text-[var(--greek-gold)] prose-img:rounded-xl prose-img:shadow-lg">
-                   {currentLesson.type === 'video' ? (
+                   {currentLesson.locked ? <LockedLesson /> : currentLesson.type === 'video' ? (
                      <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-xl bg-black border border-[rgba(197,161,72,0.25)]">
                        {getYouTubeId(currentLesson.content) ? (
                          <iframe 
@@ -915,7 +919,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                 </div>
 
                 {/* Interactive mini-exercices restants (non placés en ligne dans le contenu) */}
-                {!currentLesson.blocks && currentLesson.exercises && currentLesson.exercises.length > 0 && (() => {
+                {!currentLesson.locked && !currentLesson.blocks && currentLesson.exercises && currentLesson.exercises.length > 0 && (() => {
                   const inlineIds = new Set(
                     [...(currentLesson.content || "").matchAll(/data-exercise-id="([^"]+)"/g)].map((m) => m[1])
                   );
@@ -961,12 +965,14 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
               currentChapterIndex === chapters.length - 1 &&
               currentLessonIndex === (currentChapter?.lessons?.length || 0) - 1 &&
               !reviewMode &&
-              !checklistComplete
+              (!checklistComplete || hasLocked)
             }
           >
             {currentChapterIndex === chapters.length - 1 && currentLessonIndex === (currentChapter?.lessons?.length || 0) - 1 ? (
               reviewMode ? (
                 <>Continuer <ChevronRight className="w-5 h-5" /></>
+              ) : hasLocked ? (
+                "Fin de l'aperçu"
               ) : !checklistComplete ? (
                 <>
                   <span className="hidden md:inline">Coche la checklist pour terminer</span>
