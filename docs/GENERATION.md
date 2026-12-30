@@ -14,6 +14,8 @@
 5. **Enregistrement par script** : `pret1.py <ids>` puis `importer.py <ids>` (essai à blanc), et `--ecrire` (brouillons existants seulement ; les lignes à créer se font avant) avec une clé de base rangée dans les secrets de l'environnement, jamais dans le chat ni le dépôt ; tout en brouillon. Sans la clé : Haiku avec `execute_sql`, une seule fois, à la fin.
 6. Grosse série : commencer une **nouvelle conversation**.
 
+**Primaire (CP à CM2)** : tout est dans `generation/prim/GUIDE.md` (outil prêt depuis un clone).
+
 ## Outils (`docs/generation/`, à copier dans le dossier temporaire)
 `guide1.md` / `guide2.md` (format et écriture, 1ère / 2nde), `l2.py` (raccourcis du script de chapitre), `outil.ts.txt` (contrôle et SQL ; à renommer `outil.ts`), `pret1.py` (contrôle et génère), `maj.py` (transforme les ajouts en mises à jour). Les chemins écrits dedans sont à adapter. Aucun contenu ni réponse dans le dépôt (public).
 
