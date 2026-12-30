@@ -8,7 +8,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben
-- Le dépôt GitHub est PUBLIC : tout le code est visible. Le passer en privé (Settings > General) ; ne jamais y mettre de contenus ni de réponses.
+- Le dépôt GitHub est PUBLIC : tout le code est visible. Le passer en privé (Settings > General) ; ne jamais y mettre de contenus ni de réponses. Les anciens JSON de contenu (avec réponses) et une capture d’écran restent dans l’historique git : seul le passage en privé, ou une réécriture de l’historique, les cache.
 - Publier les cours de 5ème et de 6ème (46 cours, tous en brouillon, relus).
 - Publier les cours de 2nde (20 cours, 100 exercices, 40 quiz, ids de cours 1749 à 1768, tous en brouillon, relus).
 - Publier les cours de 1ère spé (20 cours, 100 exercices, 40 quiz, ids de cours 1769 à 1788, tous en brouillon, relus ; publier aussi leurs dossiers : cours 252 à 256, exercices 840 à 844, quiz 811 à 815).

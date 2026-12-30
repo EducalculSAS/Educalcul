@@ -33,7 +33,10 @@ Le CI (GitHub Actions) lance typecheck, lint, tests et build à chaque envoi sur
 - `src/app/globals.css` — thème, **verre liquide** (`.glass-*`, `.calia-glass*`), noms et cadres d'avatar.
 - `supabase/migrations/` — migrations récentes. ⚠ La base de production a beaucoup plus de migrations que ce dossier : pour reconstruire
   le schéma, exporter la base (`supabase db dump`) plutôt que de rejouer ce dossier.
-- `educalcul_*_final/` — contenu pédagogique (JSON) importé par les scripts de `scripts/`.
+- `scripts/` — les deux scripts lancés par `package.json` (installation et contrôle CSP).
+- `docs/` — structure d'un contenu, génération, e-mails, contours d'avatar (`COSMETICS.md`), tâches.
+
+Le dépôt est public : aucun contenu (cours, exercices, quiz, réponses) ni secret n'y est versionné ; le contenu vit dans la base.
 
 ## Sécurité — points à connaître
 
