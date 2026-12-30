@@ -79,6 +79,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 - `lib/withdrawal.ts` (rétractation 14 jours), `referral.ts`, `adminGrantSubscription.ts` (formule offerte), `planFeatures.ts` et `pricingConfig.ts` (textes et réglages des tarifs).
 - Webhook : toute écriture passe par `lib/mustSucceed.ts` (500, Stripe réessaie) ; un effet non répétable par `lib/stripeOnce.ts`.
 - Admin : temps offert `lib/adminFreeTime.ts` (abonné Stripe : `postponeCharge.ts`), « facturé » `adminBilledSubscription.ts`.
+- Droits réglables : `lib/access/` (règles, calcul pur `openContent.ts`, repris par l'aperçu admin, préréglages, résumé). Admin > Abonnements : `components/admin/subscriptions/` (un dossier par onglet), états d'un abonnement `lib/subscriberStatus.ts`.
 - TVA non applicable : ne pas créer de taux de TVA dans Stripe.
 
 **E-mails** : `lib/mailer.ts` (Gmail, environ 500 par jour), `emailTemplates.ts`, `docs/EMAILS.md`. Crons : `api/cron/daily-morning` (ménage, passage de classe, e-mails) et `daily-evening` (alertes, fiches des mini-jeux).

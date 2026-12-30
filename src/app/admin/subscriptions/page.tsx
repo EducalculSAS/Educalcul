@@ -1,12 +1,12 @@
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { selectAllPages } from "@/lib/selectAllPages";
 import { normalizePricingConfig } from "@/lib/pricingConfig";
-import { fetchAdminSubscriptionPlans } from "@/lib/adminSubscriptionPlans";
-import AdminSubscriptionsClient from "@/components/admin/AdminSubscriptionsClient";
+import SubscriptionsAdmin from "@/components/admin/subscriptions/SubscriptionsAdmin";
+import { fetchAdminSubscribers } from "@/lib/adminSubscribers";
 
 export default async function AdminSubscriptionsPage() {
-  const [plans, codes, { data: pricingRow }] = await Promise.all([
-    fetchAdminSubscriptionPlans(),
+  const [{ data: plans, error }, codes, { data: pricingRow }, { subscribers, parents }] = await Promise.all([
+    supabaseAdmin.from("subscription_plans").select("*").order("sort_order").order("id"),
     // Paginé : un code par parent, bien plus de 1000 au lancement.
     selectAllPages((from, to) =>
       supabaseAdmin
@@ -21,11 +21,16 @@ export default async function AdminSubscriptionsPage() {
         .range(from, to),
     ),
     supabaseAdmin.from("app_settings").select("value").eq("key", "pricing_config").maybeSingle(),
+    fetchAdminSubscribers(),
   ]);
 
+  if (error) throw error;
+
   return (
-    <AdminSubscriptionsClient
-      initialPlans={plans}
+    <SubscriptionsAdmin
+      initialPlans={plans ?? []}
+      initialSubscribers={subscribers}
+      parents={parents}
       initialCodes={codes || []}
       initialPricingConfig={normalizePricingConfig(pricingRow?.value)}
     />

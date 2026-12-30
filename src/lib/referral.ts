@@ -4,6 +4,7 @@ import { postponeNextCharge } from "@/lib/postponeCharge";
 import { mustSucceed } from "@/lib/mustSucceed";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { notify } from "@/lib/notify";
+import { REFERRAL_BONUS_DAYS, REFERRER_BONUS_DAYS } from "@/lib/referralBonus";
 
 /**
  * Parrainage (codes personnels des parents) :
@@ -14,8 +15,7 @@ import { notify } from "@/lib/notify";
  * ne touche pas au prix affiché, ce qui convertit mieux qu'une petite remise répétée sur chaque échéance.
  * Les codes promotionnels sans propriétaire (créés par l'admin) gardent leur remise en pourcentage.
  */
-export const REFERRAL_BONUS_DAYS = 7;
-export const REFERRER_BONUS_DAYS = 7;
+export { REFERRAL_BONUS_DAYS, REFERRER_BONUS_DAYS };
 
 /**
  * Semaine offerte au parrain. Abonnement Stripe en cours : la prochaine échéance est repoussée de 7 jours (période

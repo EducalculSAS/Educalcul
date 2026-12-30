@@ -21,6 +21,9 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Contenus des autres niveaux : tout est en brouillon alors que le site annonce « du CP à la Terminale ».
 - `educalcul.vercel.app` suit la vieille branche `claude/project-thread-0w0m24` : à rattacher à `main` dans Vercel (Domains).
 
+## Abonnements
+- L'e-mail hebdomadaire (`lib/weeklyReport.ts`) part aussi aux parents gratuits : la règle « Rapports détaillés » ne le coupe pas (à décider par Ruben).
+
 ## Contenus
 - Cours de 3ème sans étapes `.course-steps` : 1662, 1664, 1667, 1674, 1678, 1680, 1697.
 - Exercices de 4ème sans cours : 28, dont 26 publiés (bilans, relatifs, puissances, simulation, réciproque de Pythagore).

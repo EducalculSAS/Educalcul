@@ -16,7 +16,7 @@ import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import GlassSwitch from "@/components/ui/GlassSwitch";
-import CustomPricingEditor, { FEATURE_CHOICES } from "@/components/admin/CustomPricingEditor";
+import CustomPricingEditor, { featureChoices } from "@/components/admin/CustomPricingEditor";
 
 import { DEFAULT_PRICING_CONFIG, DEFAULT_VISIBILITY, type PricingLabels, type PricingLayout, type PricingVisibility } from "@/lib/pricingConfig";
 import PeriodChips from "@/components/PeriodChips";
@@ -335,7 +335,7 @@ function OptionRow({ option, selected, onToggle, edit }: {
           <label className="text-[11px] text-gray-400 mr-2">Déverrouille :</label>
           <select value={option.feature} onChange={e => edit.onChange({ feature: e.target.value })}
             className="text-xs border border-[var(--greek-border)] rounded-lg px-2 py-1 bg-white text-[var(--greek-blue)] outline-none">
-            {FEATURE_CHOICES.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
+            {featureChoices(option.feature).map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
           </select>
         </div>
       )}

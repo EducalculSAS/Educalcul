@@ -4,15 +4,11 @@ import { isValidPeriodId, ONE_TIME } from "@/lib/billingPeriods";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireSuperAdmin } from "@/lib/apiAuth";
-import { fetchAdminSubscriptionPlans } from "@/lib/adminSubscriptionPlans";
 import { syncPlanToStripe, removePlanFromStripe } from "@/lib/stripeCatalog";
 
-// GET — list all plans. Subscriber details are attached only for admins;
-// the public signup page only needs the plan fields themselves.
-export async function GET(req: Request) {
+// GET — formules proposées (page d'inscription, publique). L'admin reçoit les siennes avec sa page.
+export async function GET() {
   try {
-    if (await requireSuperAdmin(req)) return NextResponse.json(await fetchAdminSubscriptionPlans());
-
     const { data: plans, error } = await supabaseAdmin
       .from("subscription_plans")
       .select("*")

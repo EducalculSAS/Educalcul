@@ -6,20 +6,16 @@ import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { childrenCost, type PricingCustomConfig, type PricingOption } from "@/lib/customPlanPricing";
 
-// Fonctionnalités qu'une option peut déverrouiller. Seules des fonctionnalités RÉELLEMENT applicables figurent ici —
-// vérifiées contre le code (un verrou existe déjà, ou est prévu à court terme). Ne pas ajouter d'entrée sans un
-// mécanisme d'application correspondant, sous peine de vendre une restriction qui ne fait rien.
-export const FEATURE_CHOICES: { key: string; label: string }[] = [
+// Ce qu'une option peut ouvrir : seules les clés réellement appliquées par le serveur (lib/access/rules.ts).
+const EFFECTIVE_CHOICES = [
   { key: "", label: "Aucun effet (prix seul)" },
-  { key: "exercises_simple", label: "Exercices, niveau simple" },
-  { key: "exercises_intermediaire", label: "Exercices, niveau intermédiaire" },
-  { key: "exercises_avance", label: "Exercices, niveau avancé" },
-  { key: "exercises_all_levels", label: "Exercices, tous les niveaux" },
-  { key: "quiz_access", label: "Accès aux quiz" },
-  { key: "detailed_reports", label: "Rapports hebdomadaires" },
-  { key: "custom_avatars", label: "Avatars & cosmétiques" },
+  { key: "detailed_reports", label: "Rapports détaillés" },
   { key: "priority_support", label: "Support prioritaire" },
 ];
+
+/** La liste proposée ; une ancienne valeur sans effet reste affichée, mais signalée. */
+export const featureChoices = (current: string) =>
+  EFFECTIVE_CHOICES.some((c) => c.key === current) ? EFFECTIVE_CHOICES : [...EFFECTIVE_CHOICES, { key: current, label: `${current} (sans effet)` }];
 
 const field = "w-full px-3 py-2 rounded-xl border border-[var(--greek-border)] bg-white text-sm text-[var(--greek-blue)] outline-none focus:border-[var(--greek-gold)]";
 const label = "block text-[11px] font-semibold text-gray-500 mb-1";
@@ -131,8 +127,9 @@ export default function CustomPricingEditor({ pricing, onChange }: { pricing: Pr
                 <div className="col-span-12 md:col-span-8">
                   <label className={label}>Ce que l&apos;option déverrouille</label>
                   <select value={o.feature} onChange={(e) => setOption(i, { feature: e.target.value })} className={field}>
-                    {FEATURE_CHOICES.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+                    {featureChoices(o.feature).map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
                   </select>
+                  {o.feature && !EFFECTIVE_CHOICES.some((c) => c.key === o.feature) && <p className="text-xs text-red-600 mt-1">Cette option est vendue mais n&apos;ouvre rien.</p>}
                 </div>
               </div>
             </div>

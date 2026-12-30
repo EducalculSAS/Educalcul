@@ -18,6 +18,12 @@ function courses({ courses_per_chapter: c, lessons_per_course: l }: PlanRules): 
   return text(lessons ? `${lessons}, ${scope}` : scope);
 }
 
+/** Les contours et couleurs réellement donnés ; l'ancienne case « avatars » ne compte que sans liste enregistrée. */
+function hasCosmetics(f: Record<string, unknown>): boolean {
+  const lists = [f.cosmetic_borders, f.cosmetic_colors].filter(Array.isArray) as unknown[][];
+  return lists.length ? lists.some((l) => l.length > 0) : !!f.custom_avatars;
+}
+
 export const FEATURE_ROWS: { key: string; label: string; tip?: string; value: (rules: PlanRules, features: Record<string, unknown>) => FeatureValue }[] = [
   { key: "max_children", label: "Enfants", tip: "Profils enfants actifs simultanément", value: (r) => text(r.max_children < 0 ? "Illimité" : `${r.max_children} enfant${r.max_children > 1 ? "s" : ""}`) },
   { key: "courses", label: "Cours", tip: "Un chapitre = un dossier de cours", value: courses },
@@ -29,7 +35,7 @@ export const FEATURE_ROWS: { key: string; label: string; tip?: string; value: (r
   { key: "minigames", label: "Mini-jeux", value: (r) => count(r.minigames_per_day, "par jour") },
   { key: "exams", label: "Sujets d'examen", value: (r) => flag(r.exams) },
   { key: "reports", label: "Rapports détaillés", tip: "Suivi détaillé et analyse de chaque enfant", value: (r) => flag(r.reports) },
-  { key: "cosmetics", label: "Avatars & cosmétiques", tip: "Contours et couleurs de nom exclusifs", value: (_, f) => flag(!!f.custom_avatars) },
+  { key: "cosmetics", label: "Avatars & cosmétiques", tip: "Contours et couleurs de nom exclusifs", value: (_, f) => flag(hasCosmetics(f)) },
   { key: "priority_support", label: "Support prioritaire", tip: "Vos demandes passent avant les autres", value: (r) => flag(r.priority_support) },
 ];
 
