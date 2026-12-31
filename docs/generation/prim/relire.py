@@ -16,9 +16,11 @@ for i in sys.argv[1:]:
     for l in d["course"]["lessons"]:
         print(f"## {l['title']}")
         for b in l["blocks"]+l["exercises"]: print(court(b))
+    # Exercices et quiz : tout en JSON serré, rien de caché (paires, catégories, droite graduée, figures).
+    serre=lambda x: json.dumps(x,ensure_ascii=False,separators=(",",":"))
     for e in d["exercises"]:
         print(f"## EX {e['title']} ({e['difficulty_level']})")
-        for b in e["blocks"]: print(court(b))
+        for b in e["blocks"]: print(serre(b))
     for q in d["quizzes"]:
         print(f"## QUIZ {q['title']}")
-        for b in q["questions"]: print(court(b))
+        for b in q["questions"]: print(serre(b))
