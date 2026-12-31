@@ -151,7 +151,7 @@ export default function TwoFactorToggle({ mandatory = false }: { mandatory?: boo
       ) : (
         <form onSubmit={confirmCode} className="space-y-3">
           <p className="text-sm text-gray-600">
-            Entre le code à 6 chiffres envoyé par email pour {pendingAction ? "activer" : "désactiver"} la 2FA.
+            Code à 6 chiffres envoyé par e-mail, à saisir pour {pendingAction ? "activer" : "désactiver"} la 2FA.
           </p>
           <input
             type="text"
@@ -196,7 +196,8 @@ export default function TwoFactorToggle({ mandatory = false }: { mandatory?: boo
         </form>
       )}
 
-      <TwoFactorSessions />
+      {/* La clé relit la liste après activation : l'appareil vient d'être ajouté. */}
+      <TwoFactorSessions key={String(enabled)} />
     </div>
   );
 }

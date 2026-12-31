@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import { NextResponse } from "next/server";
 import { verifyAuthenticationResponse } from "@simplewebauthn/server";
 import { isoBase64URL } from "@simplewebauthn/server/helpers";
@@ -28,10 +29,10 @@ export async function POST(req: Request) {
 
     const { data: user } = await supabaseAdmin
       .from("users")
-      .select("id, role, status, ban_reason")
+      .select("id, role, status, ban_reason, ban_until")
       .eq("auth_id", identity.authId)
       .maybeSingle();
-    if (!user || user.status === "inactive" || user.ban_reason) {
+    if (!user || isBanned(user)) {
       return NextResponse.json({ error: "Échec de la vérification." }, { status: 400 });
     }
 
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
         .eq("credential_id", response.id)
         .maybeSingle(),
     ]);
-    if (!pending) return NextResponse.json({ error: "Aucune vérification en cours, recommence." }, { status: 400 });
+    if (!pending) return NextResponse.json({ error: "Aucune vérification en cours. Il faut recommencer." }, { status: 400 });
     if (!cred) return NextResponse.json({ error: "Clé d'accès inconnue." }, { status: 400 });
 
     // Défi à usage unique : consommé avant même la vérification, pour qu'une

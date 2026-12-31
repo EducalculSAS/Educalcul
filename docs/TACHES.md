@@ -8,6 +8,14 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben
+- Fonctions coupées en base (inscriptions, ajout d'enfant, Calia, support, rapport IA) alors que le site les promet : les activer avant d'ouvrir.
+- Parrainage et codes en % : la remise s'applique à toutes les échéances, l'écran parle du « prochain » abonnement.
+- Clé d'accès perdue : aucune solution de repli pour le parent.
+- Mentions légales : numéro de téléphone ; confidentialité : démo Calia et formulaire de contact à décrire.
+- Historiques d'exercices et de quiz élève sans aucun lien : les relier ou les retirer.
+- Enfants en trop : supprimer l'enfant gardé permet d'en choisir un autre.
+- Migration `20270102_public_texts.sql` non appliquée (lien .fr de l'e-mail de contact, dates en double et « TTC » dans les textes légaux).
+- Stripe en mode réel : webhook (6 événements), portail client, pied de facture TVA, relances d'impayé.
 - Le dépôt GitHub est PUBLIC : tout le code est visible. Le passer en privé (Settings > General) ; ne jamais y mettre de contenus ni de réponses. Les anciens JSON de contenu (avec réponses) et une capture d’écran restent dans l’historique git : seul le passage en privé, ou une réécriture de l’historique, les cache.
 - Publier les cours de 5ème et de 6ème (46 cours, tous en brouillon, relus).
 - Publier les cours de 2nde (20 cours, 100 exercices, 40 quiz, ids de cours 1749 à 1768, tous en brouillon, relus).
@@ -22,6 +30,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - `educalcul.vercel.app` suit la vieille branche `claude/project-thread-0w0m24` : à rattacher à `main` dans Vercel (Domains).
 
 ## Abonnements
+- Corrections d'audit du site entier (mot de passe oublié, suppression de compte, admin, élève, parent) : jamais essayées à l'écran ni avec de vrais e-mails.
 - Jamais essayé à l'écran : enfants en trop (écran « en pause », fenêtre de choix du parent), et les corrections d'avant la mise en production (2FA sur les pages parent et élève, suppression d'un compte abonné, rétractation, impayé qui passe au gratuit).
 - L'e-mail hebdomadaire (`lib/weeklyReport.ts`) part aussi aux parents gratuits : la règle « Rapports détaillés » ne le coupe pas (à décider par Ruben).
 

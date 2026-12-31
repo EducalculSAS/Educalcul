@@ -119,13 +119,16 @@ export default function WebAuthnCard() {
       await enable();
       return;
     }
-    if (!window.confirm("Supprimer toutes les clés d'accès enregistrées ? Il faudra ensuite se reconnecter avec le mot de passe.")) return;
+    if (!window.confirm("Supprimer toutes les clés d'accès enregistrées ? La connexion se fera ensuite sans clé d'accès.")) return;
     setError(null);
     const headers = await authHeader();
+    const removed: string[] = [];
     for (const c of credentials) {
-      await fetch(`/api/auth/webauthn/credentials/${c.id}`, { method: "DELETE", headers });
+      const res = await fetch(`/api/auth/webauthn/credentials/${c.id}`, { method: "DELETE", headers }).catch(() => null);
+      if (res?.ok) removed.push(c.id);
     }
-    setCredentials([]);
+    setCredentials((prev) => prev.filter((c) => !removed.includes(c.id)));
+    if (removed.length < credentials.length) setError("Certaines clés n'ont pas pu être supprimées. Réessayez.");
   };
 
   if (loading) return null;
@@ -137,8 +140,7 @@ export default function WebAuthnCard() {
       <SectionTitle emblem="lock" divider>Clé d&apos;accès (empreinte / Face ID)</SectionTitle>
       <p className="text-sm text-gray-600 mb-4">
         Une fois activée, le mot de passe ne suffit plus : à chaque connexion, l&apos;empreinte digitale, la
-        reconnaissance faciale ou le code de cet appareil sera aussi demandé (avant la double authentification
-        si elle est active).
+        reconnaissance faciale ou le code de cet appareil sera aussi demandé.
       </p>
 
       {!supported && (

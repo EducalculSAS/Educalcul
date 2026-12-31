@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     const config = RATE_LIMITS["webauthn:register"];
     const rl = await rateLimitWithBackoff(`webauthn:register:${user.id}`, config.maxAttempts, config.windowMs);
     if (!rl.allowed) {
-      return NextResponse.json({ error: "Trop de demandes, réessaie dans quelques minutes." }, { status: 429 });
+      return NextResponse.json({ error: "Trop de demandes. Nouvel essai possible dans quelques minutes." }, { status: 429 });
     }
 
     const { data: existingCreds } = await supabaseAdmin

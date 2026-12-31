@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { endOfParisDay } from "@/lib/parisDate";
 import { selectAllPages } from "@/lib/selectAllPages";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -8,6 +9,9 @@ function generateCode(length = 8) {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
 }
+
+/** Une date seule (champ « Expire le ») vaut jusqu'au soir, heure de Paris. */
+const validUntil = (v: string | null | undefined) => (!v ? null : /^\d{4}-\d{2}-\d{2}$/.test(v) ? endOfParisDay(v) : v);
 
 // GET — list all referral codes with usage stats
 export async function GET(req: Request) {
@@ -51,7 +55,7 @@ export async function POST(req: Request) {
       discount_value: Number(body.discount_value) || 0,
       max_uses: body.max_uses ? Number(body.max_uses) : null,
       valid_from: body.valid_from || new Date().toISOString(),
-      valid_until: body.valid_until || null,
+      valid_until: validUntil(body.valid_until),
       is_active: body.is_active ?? true,
       description: body.description || null,
     };
@@ -82,7 +86,7 @@ export async function PUT(req: Request) {
 
     const { data, error } = await supabaseAdmin
       .from("referral_codes")
-      .update(fields)
+      .update("valid_until" in fields ? { ...fields, valid_until: validUntil(fields.valid_until) } : fields)
       .eq("id", id)
       .select()
       .single();

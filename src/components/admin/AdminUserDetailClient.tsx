@@ -1,5 +1,6 @@
 "use client";
 
+import { formatEuros } from "@/lib/seo/pricing";
 import GlassMenu from "@/components/ui/GlassMenu";
 import GlassRadio from "@/components/ui/GlassRadio";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
@@ -10,13 +11,15 @@ import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/AppLink";
-import { ArrowLeft, Shield, Baby, Ban, MessageCircle, KeyRound, Trash2, AlertTriangle, Send, X, Loader2, Edit, User as UserIcon, ChevronDown, ChevronUp, Save, Eye, EyeOff, ShieldCheck, UserCog } from "lucide-react";
+import { ArrowLeft, Shield, Baby, Ban, MessageCircle, KeyRound, Trash2, AlertTriangle, Send, X, Loader2, Edit, User as UserIcon, ChevronDown, ChevronUp, Save, ShieldCheck, UserCog } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { SCHOOL_LEVELS, getLevelLabel } from "@/lib/constants";
-import { validatePassword } from "@/lib/validation";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
-import GlassCloseButton from "@/components/ui/GlassCloseButton";
+import GlassDialog from "@/components/ui/GlassDialog";
+import ConfirmModal from "@/components/admin/users/ConfirmModal";
+import ResetPasswordDialog from "@/components/admin/users/ResetPasswordDialog";
+import { orphanWarning } from "@/components/admin/users/orphanWarning";
 import ChildLevelsCard from "@/components/admin/ChildLevelsCard";
 import UserAttemptsCard from "@/components/admin/users/UserAttemptsCard";
 import { comparePeriods, defaultPeriodLabel } from "@/lib/billingPeriods";
@@ -67,42 +70,6 @@ function Row({ label, value, mono }: { label: string; value: string; mono?: bool
 /** Date lisible, ou « — » quand la base n'en a pas (colonne vide). */
 const dateFr = (v: string | null | undefined) => (v ? new Date(v).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "—");
 
-// Reusable confirm modal
-interface ConfirmModalProps {
-  open: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-  title: string;
-  description?: React.ReactNode;
-  confirmLabel: string;
-  confirmVariant?: React.ComponentProps<typeof GlassButton>["variant"];
-  loading?: boolean;
-  children?: React.ReactNode;
-}
-function ConfirmModal({ open, onClose, onConfirm, title, description, confirmLabel, confirmVariant, loading, children }: ConfirmModalProps) {
-  if (!open) return null;
-  return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[1060] p-4 modal-overlay">
-      <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-md">
-        <div className="border-b border-[rgba(197,161,72,0.25)] px-8 py-5 flex items-center justify-between rounded-t-2xl">
-          <h2 className="text-xl font-bold font-[family-name:var(--font-display)] text-gray-800">{title}</h2>
-          <GlassCloseButton onClick={onClose} />
-        </div>
-        <div className="p-8 space-y-4">
-          {description && <p className="text-sm text-gray-600">{description}</p>}
-          {children}
-          <div className="flex justify-end gap-3 pt-2">
-            <GlassButton size="sm" variant="ghost" onClick={onClose}>Annuler</GlassButton>
-            <GlassButton size="sm" variant={confirmVariant || "danger"} disabled={loading} onClick={onConfirm}>
-              {loading && <Loader2 size={14} className="animate-spin" />}{confirmLabel}
-            </GlassButton>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Fiche utilisateur admin : la fiche complète (profil, stats, abonnement,
  * tentatives, tickets, forum, signalements) arrive déjà chargées du serveur
  * pour l'id demandé ; toutes les mutations (édition, ban, message,
@@ -136,8 +103,6 @@ export default function AdminUserDetailClient({
     password: "",
   });
   const [showResetModal, setShowResetModal] = useState(false);
-  const [newPassword, setNewPassword] = useState("");
-  const [showNewPassword, setShowNewPassword] = useState(false);
   const [showMessageModal, setShowMessageModal] = useState(false);
   const [msgForm, setMsgForm] = useState({ title: "", content: "", type: "message" });
   const [showBanModal, setShowBanModal] = useState(false);
@@ -416,11 +381,13 @@ export default function AdminUserDetailClient({
                   { label: "Se connecter en tant que", icon: UserCog, onSelect: impersonate, disabled: impersonating },
                   { label: user.two_factor_enabled ? "Désactiver la 2FA" : "Activer la 2FA", icon: ShieldCheck, onSelect: () => doAction("toggle_2fa"), disabled: actionLoading },
                 ] : []),
-                { label: "Réinitialiser le mot de passe", icon: KeyRound, onSelect: () => { setNewPassword(""); setShowResetModal(true); } },
-                isBanned
+                { label: "Réinitialiser le mot de passe", icon: KeyRound, onSelect: () => setShowResetModal(true) },
+                ...(user.auth_id !== currentAuthId ? [
+                  isBanned
                   ? { label: "Réactiver", icon: CheckMarkIcon, onSelect: () => doAction("unban", undefined, setStatus("active")), disabled: actionLoading }
                   : { label: "Bannir", icon: Ban, onSelect: () => setShowBanModal(true), danger: true },
-                { label: "Supprimer", icon: Trash2, onSelect: () => setShowDeleteModal(true), danger: true },
+                  { label: "Supprimer", icon: Trash2, onSelect: () => setShowDeleteModal(true), danger: true },
+                ] : []),
               ]}
             />
           </div>
@@ -497,7 +464,7 @@ export default function AdminUserDetailClient({
                       <optgroup key={groupName} label={groupName}>
                         {sorted.map((p) => (
                           <option key={p.id} value={p.id.toString()}>
-                            {p.price}€ : {p.billing_interval === "one_time" ? "Unique" : defaultPeriodLabel(p.billing_interval)}
+                            {formatEuros(Number(p.price))} € : {p.billing_interval === "one_time" ? "Unique" : defaultPeriodLabel(p.billing_interval)}
                           </option>
                         ))}
                       </optgroup>
@@ -841,13 +808,19 @@ export default function AdminUserDetailClient({
 
       {/* ── MODAL: Modifier le profil ── */}
       {showEditModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[1060] p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-lg">
-            <div className="border-b border-[rgba(197,161,72,0.25)] px-8 py-5 flex items-center justify-between rounded-t-2xl">
-              <h2 className="text-xl font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">Modifier le profil</h2>
-              <GlassCloseButton onClick={() => setShowEditModal(false)} />
-            </div>
-            <div className="p-8 space-y-4">
+        <GlassDialog
+          title="Modifier le profil"
+          onClose={() => setShowEditModal(false)}
+          footer={
+            <>
+                <GlassButton size="sm" variant="ghost" onClick={() => setShowEditModal(false)}>Annuler</GlassButton>
+                <GlassButton size="sm" variant="navy" disabled={actionLoading} onClick={saveEdit}>
+                  {actionLoading && <Loader2 size={14} className="animate-spin" />} Enregistrer
+                </GlassButton>
+            </>
+          }
+        >
+          <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div><label className={labelCls}>Prénom</label><input value={editForm.first_name} onChange={e => setEditForm({ ...editForm, first_name: e.target.value })} className={inputCls} /></div>
                 <div><label className={labelCls}>Nom</label><input value={editForm.last_name} onChange={e => setEditForm({ ...editForm, last_name: e.target.value })} className={inputCls} /></div>
@@ -880,92 +853,40 @@ export default function AdminUserDetailClient({
                   {SCHOOL_LEVELS.map(l => (<option key={l.value} value={l.value}>{l.label}</option>))}
                 </select>
               </div>}
-              <div className="flex justify-end gap-3 pt-2">
-                <GlassButton size="sm" variant="ghost" onClick={() => setShowEditModal(false)}>Annuler</GlassButton>
-                <GlassButton size="sm" variant="navy" disabled={actionLoading} onClick={saveEdit}>
-                  {actionLoading && <Loader2 size={14} className="animate-spin" />} Enregistrer
-                </GlassButton>
-              </div>
-            </div>
           </div>
-        </div>
+        </GlassDialog>
       )}
 
-      {/* ── MODAL: Reset MDP ── */}
       {showResetModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[1060] p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-md">
-            <div className="border-b border-[rgba(197,161,72,0.25)] px-8 py-5 flex items-center justify-between rounded-t-2xl">
-              <h2 className="text-xl font-bold text-purple-600 font-[family-name:var(--font-display)]">Nouveau mot de passe</h2>
-              <GlassCloseButton onClick={() => setShowResetModal(false)} />
-            </div>
-            <div className="p-8 space-y-4">
-              <p className="text-sm text-gray-600">Définir un nouveau mot de passe pour <strong>{user?.first_name} {user?.last_name}</strong>.</p>
-              <div><label className={labelCls}>Nouveau mot de passe *</label>
-                <div className="relative">
-                  <input
-                    type={showNewPassword ? "text" : "password"}
-                    value={newPassword}
-                    onChange={e => setNewPassword(e.target.value)}
-                    className={inputCls + " font-mono pr-10"}
-                    placeholder="Minimum 10 caractères"
-                  />
-                  <span className="absolute right-2 top-1/2 -translate-y-1/2">
-                    <GlassIconButton
-                      icon={showNewPassword ? EyeOff : Eye}
-                      color="navy"
-                      size="sm"
-                      onClick={() => setShowNewPassword(v => !v)}
-                      aria-label={showNewPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                    />
-                  </span>
-                </div>
-              </div>
-              <div className="flex justify-end gap-3 pt-2">
-                <GlassButton size="sm" variant="ghost" onClick={() => setShowResetModal(false)}>Annuler</GlassButton>
-                <GlassButton
-                  size="sm"
-                  variant="navy"
-                  disabled={!!validatePassword(newPassword) || actionLoading}
-                  onClick={async () => {
-                    if (validatePassword(newPassword)) return;
-                    setActionLoading(true);
-                    await fetch("/api/admin/users", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: currentAuthId, id: data.user.id, auth_id: data.user.auth_id, password: newPassword }) });
-                    showToast("success", "Mot de passe mis à jour");
-                    setShowResetModal(false);
-                    setNewPassword("");
-                    setActionLoading(false);
-                  }}
-                >
-                  {actionLoading && <Loader2 size={14} className="animate-spin" />}<KeyRound size={14} /> Appliquer
-                </GlassButton>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ResetPasswordDialog
+          authId={data.user.auth_id}
+          name={`${user.first_name ?? ""} ${user.last_name ?? ""}`}
+          onClose={() => setShowResetModal(false)}
+          onDone={() => { setShowResetModal(false); showToast("success", "Mot de passe mis à jour"); }}
+          onError={(message) => showToast("error", message)}
+        />
       )}
 
       {/* Message modal */}
       {showMessageModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[1060] p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-lg">
-            <div className="border-b border-[rgba(197,161,72,0.25)] px-8 py-5 flex items-center justify-between rounded-t-2xl">
-              <h2 className="text-xl font-bold text-[var(--greek-blue)] font-[family-name:var(--font-display)]">Envoyer un message</h2>
-              <GlassCloseButton onClick={() => setShowMessageModal(false)} />
-            </div>
-            <div className="p-8 space-y-4">
-              <div><label className={labelCls}>Type</label><select value={msgForm.type} onChange={e => setMsgForm({ ...msgForm, type: e.target.value })} className={inputCls}><option value="message">Message</option><option value="warning">Avertissement</option><option value="info">Information</option></select></div>
-              <div><label className={labelCls}>Titre *</label><input value={msgForm.title} onChange={e => setMsgForm({ ...msgForm, title: e.target.value })} className={inputCls} placeholder="Objet" /></div>
-              <div><label className={labelCls}>Message *</label><textarea value={msgForm.content} onChange={e => setMsgForm({ ...msgForm, content: e.target.value })} className={inputCls + " h-28 resize-none"} placeholder="Contenu..." /></div>
-              <div className="flex justify-end gap-3 pt-2">
+        <GlassDialog
+          title="Envoyer un message"
+          onClose={() => setShowMessageModal(false)}
+          footer={
+            <>
                 <GlassButton size="sm" variant="ghost" onClick={() => setShowMessageModal(false)}>Annuler</GlassButton>
                 <GlassButton size="sm" variant="navy" disabled={!msgForm.title || !msgForm.content || actionLoading} onClick={handleSendMessage}>
                   {actionLoading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Envoyer
                 </GlassButton>
-              </div>
-            </div>
+            </>
+          }
+        >
+          <div className="space-y-4">
+              <div><label className={labelCls}>Type</label><select value={msgForm.type} onChange={e => setMsgForm({ ...msgForm, type: e.target.value })} className={inputCls}><option value="message">Message</option><option value="warning">Avertissement</option><option value="info">Information</option></select></div>
+              <div><label className={labelCls}>Titre *</label><input value={msgForm.title} onChange={e => setMsgForm({ ...msgForm, title: e.target.value })} className={inputCls} placeholder="Objet" /></div>
+              <div><label className={labelCls}>Message *</label><textarea value={msgForm.content} onChange={e => setMsgForm({ ...msgForm, content: e.target.value })} className={inputCls + " h-28 resize-none"} placeholder="Contenu..." /></div>
           </div>
-        </div>
+        </GlassDialog>
       )}
 
       {/* Ban modal */}
@@ -994,7 +915,7 @@ export default function AdminUserDetailClient({
       <ConfirmModal
         open={showDeleteModal} onClose={() => setShowDeleteModal(false)}
         onConfirm={handleDelete} title="Supprimer le compte"
-        description={`Supprimer définitivement le compte de ${data?.user.first_name} ${data?.user.last_name} ? Cette action est irréversible.`}
+        description={`Supprimer définitivement le compte de ${data?.user.first_name} ${data?.user.last_name} ? Cette action est irréversible.${isParent && children.length ? ` ${orphanWarning(children.length)}` : ""}`}
         confirmLabel="Supprimer définitivement" confirmVariant="danger" loading={actionLoading}
       />
 

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getLiveSubscription } from "@/lib/subscriptionLive";
+import { blocksAccountDeletion, getLiveSubscription } from "@/lib/subscriptionLive";
 
 import { getServerUser, createSupabaseServerClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -27,7 +27,7 @@ export default async function ParentProfilePage() {
 
   const au = session?.user;
   const googleLinked = !!au?.identities?.some((id) => id.provider === "google");
-  const hasActiveSubscription = !!sub && !sub.cancel_at_period_end;
+  const hasActiveSubscription = blocksAccountDeletion(sub);
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)]">
@@ -36,7 +36,6 @@ export default async function ParentProfilePage() {
           firstName: profile.first_name || "",
           lastName: profile.last_name || "",
           email: profile.email || "",
-          phone: "",
           avatar: profile.avatar || "",
         }}
         equippedBorder={profile.equipped_border ?? null}

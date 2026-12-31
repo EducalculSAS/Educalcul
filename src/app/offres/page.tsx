@@ -49,7 +49,7 @@ const PILLARS = [
       "Badges et niveaux pour rester motivé",
       "Tableau de bord parent, enfant par enfant",
       "Rapport hebdomadaire par email",
-      "Alertes sur les chapitres à retravailler",
+      "Alertes en cas de décrochage, notions fragiles dans le bulletin",
     ],
   },
   {

@@ -2,7 +2,7 @@
 
 import CheckMark from "@/components/ui/CheckMark";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CalendarPlus } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { supabase } from "@/lib/supabaseClient";
@@ -19,14 +19,17 @@ export default function ExamControls({ examDate, suggestedDate, suggestedLabel, 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const saved = useRef(examDate ?? "");
 
   const saveDate = async (value: string) => {
     setError("");
-    const previous = date;
     setDate(value);
+    // Année tapée au clavier : « 0002 », « 0020 »… On attend qu'elle soit complète.
+    if (value && value < "2000") return;
     const res = await fetch("/api/child/goals", { method: "PATCH", headers: await headers(), body: JSON.stringify({ examDate: value || null }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { setDate(previous); return setError(data.error || "Enregistrement impossible."); }
+    if (!res.ok) { setDate(saved.current); return setError(data.error || "Enregistrement impossible."); }
+    saved.current = value;
     router.refresh();
   };
 

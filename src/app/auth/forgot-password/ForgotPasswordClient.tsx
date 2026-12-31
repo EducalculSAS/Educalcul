@@ -29,13 +29,13 @@ export default function ForgotPassword() {
 
       if (!res.ok) {
         setStatus("error");
-        setMessage(`Erreur: ${data.error}`);
+        setMessage(data.error || "La demande a échoué. Réessayez.");
         return;
       }
 
       setStatus("success");
       setMessage("Si un compte existe avec cette adresse, un email de réinitialisation a été envoyé.");
-    } catch (err: unknown) {
+    } catch {
       setStatus("error");
       setMessage("Une erreur de connexion est survenue. Veuillez réessayer.");
     }
@@ -51,6 +51,9 @@ export default function ForgotPassword() {
             <p className="text-gray-600 text-sm">
               Entrez votre adresse email pour recevoir les instructions de
               réinitialisation.
+            </p>
+            <p className="text-gray-500 text-xs mt-2">
+              Élève connecté avec un pseudo : demandez à votre parent de changer le mot de passe depuis son espace.
             </p>
           </div>
 

@@ -9,6 +9,7 @@ import LoaderDots from "@/components/LoaderDots";
 import SectionTitle from "@/components/SectionTitle";
 import { useToast } from "@/components/Toast";
 import { openBillingPortal } from "@/lib/billingPortal";
+import { endDateLabel } from "@/lib/subscriptionRule";
 import type { CurrentSubscription } from "@/components/parent/SubscriptionClient";
 
 const day = (date: string) => new Date(date).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
@@ -48,6 +49,8 @@ export default function CurrentSubscriptionCard({ currentPlan, planName, canWith
   };
 
   const end = currentPlan?.current_period_end;
+  const label = currentPlan ? endDateLabel(currentPlan) : null;
+  const ending = !!currentPlan?.cancel_at_period_end;
   const withdrawable = canWithdraw && currentPlan?.stripe_subscription_id !== withdrawnId;
 
   return (
@@ -63,19 +66,13 @@ export default function CurrentSubscriptionCard({ currentPlan, planName, canWith
               <p className="font-bold text-[var(--greek-blue)] text-lg">Formule Découverte (gratuite)</p>
             ) : (
               <p className="text-gray-600">
-                Plan actuel : <span className="font-bold text-[var(--greek-blue)] text-lg">{planName}</span>
+                Formule actuelle : <span className="font-bold text-[var(--greek-blue)] text-lg">{planName}</span>
               </p>
             )}
-            {end && !currentPlan?.cancel_at_period_end && (
-              <p className="text-sm text-gray-500 flex items-center mt-1">
-                <Clock className="w-4 h-4 mr-1" />
-                Renouvellement le : {day(end)}
-              </p>
-            )}
-            {end && currentPlan?.cancel_at_period_end && (
-              <p className="text-sm text-red-500 flex items-center mt-1">
-                <AlertTriangle className="w-4 h-4 mr-1" />
-                Se termine le : {day(end)}
+            {end && label && (
+              <p className={`text-sm flex items-center mt-1 ${ending ? "text-red-500" : "text-gray-500"}`}>
+                {ending ? <AlertTriangle className="w-4 h-4 mr-1" /> : <Clock className="w-4 h-4 mr-1" />}
+                {label.card} : {day(end)}
               </p>
             )}
             {currentPlan?.ended_at && (

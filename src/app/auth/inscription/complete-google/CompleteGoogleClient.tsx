@@ -12,6 +12,9 @@ import { validatePassword } from "@/lib/validation";
 import { getSignupSession, patchSignupSession } from "@/lib/signupSession";
 import LegalConsent from "@/components/auth/LegalConsent";
 import GlassButton from "@/components/ui/GlassButton";
+import { passwordRefusal } from "@/lib/passwordRefusal";
+import { signupNameError } from "@/lib/personName";
+import { authErrorText } from "@/lib/authErrors";
 
 const ROLE = "parent" as const;
 
@@ -68,6 +71,8 @@ export default function CompleteGoogleProfile() {
     if (!firstName.trim() || !lastName.trim()) {
       setError("Prénom et nom sont obligatoires."); return;
     }
+    const nameError = signupNameError(firstName) ?? signupNameError(lastName);
+    if (nameError) { setError(nameError); return; }
     const pwError = validatePassword(password);
     if (pwError) { setError(pwError); return; }
     if (password !== confirmPassword) { setError("Les mots de passe ne correspondent pas."); return; }
@@ -75,6 +80,8 @@ export default function CompleteGoogleProfile() {
     if (!cguAccepted) { setError("Vous devez accepter les CGU pour continuer."); return; }
 
     setSaving(true);
+    const refused = await passwordRefusal(password);
+    if (refused) { setError(refused); setSaving(false); return; }
 
     // Ajouter le mot de passe au compte Google + les métadonnées attendues par
     // le webhook Stripe (qui créera le profil une fois le paiement confirmé —
@@ -84,8 +91,9 @@ export default function CompleteGoogleProfile() {
       password,
       data: { first_name: firstName.trim(), last_name: lastName.trim(), role: ROLE },
     });
-    if (pwErr) {
-      setError("Impossible de définir le mot de passe : " + pwErr.message);
+    // « same_password » : on revient sur l'écran avec le mot de passe déjà posé, il n'y a rien à changer.
+    if (pwErr && pwErr.code !== "same_password") {
+      setError(authErrorText(pwErr, "Impossible de définir le mot de passe. Réessayez."));
       setSaving(false); return;
     }
 

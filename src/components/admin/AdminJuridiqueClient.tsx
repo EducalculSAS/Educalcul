@@ -72,9 +72,10 @@ export default function AdminJuridiqueClient({ initialPages }: { initialPages: R
   const addSection = () => {
     const sections = [...(page?.sections ?? [])];
     const num = sections.length + 1;
-    sections.push({ id: `section-${Date.now()}`, icon: "FileText", title: `${num}. Nouvelle section`, content: "Contenu de la section..." });
+    const id = `section-${Date.now()}`;
+    sections.push({ id, icon: "FileText", title: `${num}. Nouvelle section`, content: "Contenu de la section..." });
     updatePage("sections", sections);
-    setOpenSection(`section-${Date.now() - 1}`);
+    setOpenSection(id);
   };
 
   const deleteSection = async (idx: number) => {

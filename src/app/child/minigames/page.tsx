@@ -158,7 +158,7 @@ export default async function MinigamesPage() {
             </div>
             <ol className="space-y-4">
               {[
-                ["Une fiche par jour", "Chaque jeu propose une nouvelle fiche tous les jours, la même pour tous les élèves de ton niveau."],
+                ["Une fiche par jour", "Chaque jeu propose une nouvelle fiche tous les jours, adaptée à ton niveau."],
                 ["Une seule tentative", "Tu joues chaque fiche une fois. Prends ton temps : seul le score compte, le temps est affiché à côté."],
                 ["Une série à garder", "Joue un jeu plusieurs jours de suite pour faire grandir sa flamme."],
                 ["Un classement par niveau", "Tes points s'additionnent sur 7 jours et depuis toujours."],

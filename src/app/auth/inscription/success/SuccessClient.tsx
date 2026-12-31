@@ -212,12 +212,9 @@ function SuccessContent() {
           </p>
           <div className="bg-[var(--greek-cream)] border border-[rgba(197,161,72,0.25)] rounded-xl p-4 text-sm text-gray-600">
             Pas reçu ? Vérifiez vos spams ou{" "}
-            <button
-              onClick={() => router.push("/auth/connexion")}
-              className="text-[var(--greek-blue)] font-semibold hover:underline"
-            >
+            <GlassButton onClick={() => router.push("/auth/connexion")} variant="ghost" size="sm">
               connectez-vous directement
-            </button>
+            </GlassButton>
           </div>
         </div>
       </div>

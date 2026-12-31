@@ -2,6 +2,8 @@ import "server-only";
 import { one } from "@/lib/relations";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { relativeTime } from "@/lib/relativeTime";
+import { getFamilySeats } from "@/lib/access/childSeatsStore";
+import { FINISHED_ATTEMPT } from "@/lib/scorePercent";
 import { getChildPrefsMany, loadActivityMany, summarize, type ChildPrefs, type StudentSummary } from "@/lib/studentStats";
 
 /** Les enfants d'un parent avec tout ce qu'il faut pour leur fiche : même chargement pour le tableau de bord et « Mes enfants ». */
@@ -29,16 +31,18 @@ export interface FamilyEntry {
   stats: ChildStats;
   summary: StudentSummary;
   prefs: ChildPrefs;
+  /** Enfant en trop pour la formule : il n'a plus accès. */
+  paused: boolean;
 }
 
 async function fetchChildStats(childId: number): Promise<ChildStats> {
   const [{ count: totalEx }, { count: totalQuiz }, { count: correctCount }, { count: gradedCount }, { data: lastQuiz }, { data: lastEx }] = await Promise.all([
-    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId),
-    supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId),
-    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).eq("passed", true),
-    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).not("passed", "is", null),
-    supabaseAdmin.from("user_quiz_attempts").select("completed_at, quizzes(title)").eq("user_id", childId).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
-    supabaseAdmin.from("user_exercise_attempts").select("attempted_at, exercises(title)").eq("user_id", childId).order("attempted_at", { ascending: false }).limit(1).maybeSingle(),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).or(FINISHED_ATTEMPT),
+    supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).or(FINISHED_ATTEMPT),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).or(FINISHED_ATTEMPT).eq("passed", true),
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", childId).or(FINISHED_ATTEMPT).not("passed", "is", null),
+    supabaseAdmin.from("user_quiz_attempts").select("completed_at, quizzes(title)").eq("user_id", childId).or(FINISHED_ATTEMPT).order("completed_at", { ascending: false }).limit(1).maybeSingle(),
+    supabaseAdmin.from("user_exercise_attempts").select("attempted_at, exercises(title)").eq("user_id", childId).or(FINISHED_ATTEMPT).order("attempted_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   const successRate = gradedCount ? Math.round(((correctCount || 0) / gradedCount) * 100) : 0;
@@ -64,9 +68,14 @@ export async function loadFamily(parentId: number): Promise<FamilyEntry[]> {
     .order("first_name");
   const children = (data ?? []) as FamilyChild[];
   const ids = children.map((c) => c.id);
-  const [stats, activities, prefs] = await Promise.all([Promise.all(children.map((c) => fetchChildStats(c.id))), loadActivityMany(ids), getChildPrefsMany(ids)]);
+  const [stats, activities, prefs, seats] = await Promise.all([
+    Promise.all(children.map((c) => fetchChildStats(c.id))),
+    loadActivityMany(ids),
+    getChildPrefsMany(ids),
+    getFamilySeats(parentId),
+  ]);
   return children.map((child, i) => {
     const childPrefs = prefs.get(String(child.id))!;
-    return { child, stats: stats[i], summary: summarize(activities.get(child.id)!, childPrefs), prefs: childPrefs };
+    return { child, stats: stats[i], summary: summarize(activities.get(child.id)!, childPrefs), prefs: childPrefs, paused: !!seats?.blocked.includes(child.id) };
   });
 }

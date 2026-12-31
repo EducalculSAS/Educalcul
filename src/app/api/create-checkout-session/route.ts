@@ -17,6 +17,7 @@ import { rateLimitWithBackoff, RATE_LIMITS } from '@/lib/rateLimitAdvanced';
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { CONSENT_REQUIRED } from '@/lib/legalConsent';
 import { REFERRAL_BONUS_DAYS } from '@/lib/referral';
+import { codeProblem } from '@/lib/referralCode';
 import { isTrialEligible } from '@/lib/trialEligibility';
 import { hasRunningStripeSubscription } from '@/lib/adminGrantSubscription';
 import { stopUnpaidSubscription } from '@/lib/replaceSubscription';
@@ -56,7 +57,7 @@ async function createOrResumePendingSignup(params: {
   // ce compte au lieu de bloquer l'utilisateur qui retente son inscription.
   const isDuplicate = /already.*registered|already.*exists/i.test(createError?.message || '');
   if (!isDuplicate) {
-    return { error: sanitizeErrorMessage(createError?.message || 'Could not create account') };
+    return { error: sanitizeErrorMessage(createError?.message || 'La création du compte a échoué.') };
   }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -111,7 +112,7 @@ export async function POST(req: Request) {
     } = (await req.json().catch(() => null)) ?? {};
 
     if (!planId || !email) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+      return NextResponse.json({ error: 'Informations manquantes.' }, { status: 400 });
     }
 
     // Inscriptions coupées : cette route créait quand même le compte d'un nouvel inscrit en l'appelant directement.
@@ -122,7 +123,7 @@ export async function POST(req: Request) {
     // Existing-user actions must be bound to the authenticated caller.
     if (!isNewSignup) {
       const me = await getAuthenticatedUser(req);
-      if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      if (!me) return NextResponse.json({ error: 'Reconnectez-vous pour continuer.' }, { status: 401 });
       userId = me.authId;
       // L'e-mail du client Stripe est celui du compte, jamais une valeur envoyée par le navigateur.
       const { data: account } = await supabaseAdmin.auth.admin.getUserById(me.authId);
@@ -158,7 +159,7 @@ export async function POST(req: Request) {
       .eq('id', planId)
       .eq('is_active', true)
       .maybeSingle();
-    if (!plan) return NextResponse.json({ error: 'Invalid plan ID' }, { status: 400 });
+    if (!plan) return NextResponse.json({ error: 'Formule introuvable.' }, { status: 400 });
 
     if (plan.price === 0) {
       // Free plan — no Stripe needed
@@ -208,7 +209,7 @@ export async function POST(req: Request) {
       const validatedFirstName = validateName(firstName);
       const validatedLastName = validateName(lastName || '');
       if (!validatedFirstName || !password || !validateEmail(email)) {
-        return NextResponse.json({ error: 'Missing or invalid signup fields' }, { status: 400 });
+        return NextResponse.json({ error: 'Informations d\'inscription incomplètes ou invalides.' }, { status: 400 });
       }
       if (await isPasswordPwned(password)) return NextResponse.json({ error: PWNED_MESSAGE }, { status: 400 });
 
@@ -216,7 +217,7 @@ export async function POST(req: Request) {
       const rlConfig = RATE_LIMITS['auth:signup'];
       const rl = await rateLimitWithBackoff(`auth:signup:${ip}`, rlConfig.maxAttempts, rlConfig.windowMs);
       if (!rl.allowed) {
-        return NextResponse.json({ error: 'Trop de tentatives d\'inscription, réessaie plus tard.' }, { status: 429 });
+        return NextResponse.json({ error: 'Trop de tentatives d\'inscription, réessayez plus tard.' }, { status: 429 });
       }
 
       const result = await createOrResumePendingSignup({
@@ -261,9 +262,7 @@ export async function POST(req: Request) {
     // Mêmes règles que la vérification affichée à l'écran (/api/parent/validate-referral) : avant, un code expiré ou
     // épuisé donnait quand même la remise en appelant cette route directement, et on pouvait utiliser son propre code.
     const referralOk = !!rc
-      && rc.discount_type === 'percent'
-      && !(rc.valid_until && new Date(rc.valid_until) < new Date())
-      && !(rc.max_uses !== null && rc.current_uses >= rc.max_uses)
+      && !codeProblem(rc)
       && !(rc.owner_user_id && userRow?.id && rc.owner_user_id === userRow.id);
     // Un compte qui a déjà profité d'un code de parrainage n'en profite pas une seconde fois.
     let alreadyReferred = false;

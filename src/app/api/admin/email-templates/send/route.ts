@@ -1,8 +1,9 @@
 ﻿import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { resolveParentRecipients, sendTemplate } from "@/lib/emailCampaign";
+import { resolveParentRecipients, sendTemplate, type Recipient } from "@/lib/emailCampaign";
 import { requireSuperAdmin } from "@/lib/apiAuth";
+import { WEEKLY_REPORT_KEY } from "@/lib/emailVariables";
 
 // Un envoi groupé peut durer : on laisse le maximum autorisé par le plan.
 export const maxDuration = 300;
@@ -22,20 +23,25 @@ export async function POST(req: Request) {
       .single();
     if (tmplErr || !tmpl) return NextResponse.json({ error: "Template introuvable" }, { status: 404 });
 
+    // Envoyé à la main, il partirait sans chiffres et bloquerait le rapport automatique 6 jours.
+    if (tmpl.key === WEEKLY_REPORT_KEY) {
+      return NextResponse.json({ error: "Le rapport hebdomadaire part tout seul chaque lundi, avec les chiffres de chaque enfant." }, { status: 403 });
+    }
+
     // Résoudre les destinataires
-    let users: { email: string; first_name: string | null }[] = [];
+    let users: Recipient[] = [];
 
     if (target === "custom_email" && customEmail) {
       // Adresse personnalisée — pas forcément un user du site
       users = [{ email: customEmail.trim(), first_name: null }];
     } else if (target === "specific_user" && selectedUserId) {
       const { data: u } = await supabaseAdmin
-        .from("users").select("email, first_name").eq("id", selectedUserId).maybeSingle();
+        .from("users").select("email, first_name, last_name").eq("id", selectedUserId).maybeSingle();
       if (!u) return NextResponse.json({ error: "Utilisateur introuvable" }, { status: 404 });
       users = [u];
     } else if (specificEmail) {
       const { data: u } = await supabaseAdmin
-        .from("users").select("email, first_name").eq("email", specificEmail).maybeSingle();
+        .from("users").select("email, first_name, last_name").eq("email", specificEmail).maybeSingle();
       if (!u) return NextResponse.json({ error: "Utilisateur introuvable" }, { status: 404 });
       users = [u];
     } else {

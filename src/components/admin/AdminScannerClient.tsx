@@ -213,25 +213,28 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
 
   const cancelRun = async (runId: string) => {
     const headers = await authHeaders();
-    await fetch(`/api/admin/scanner/runs/${runId}`, { method: "POST", headers });
+    const res = await fetch(`/api/admin/scanner/runs/${runId}`, { method: "POST", headers }).catch(() => null);
+    if (!res?.ok) return setError("L'annulation a échoué.");
     setRuns((prev) => prev.map((r) => (r.id === runId ? { ...r, status: "cancel_requested" } : r)));
     refreshRuns();
   };
 
   const deleteRun = async (runId: string) => {
     const headers = await authHeaders();
-    await fetch(`/api/admin/scanner/runs/${runId}`, { method: "DELETE", headers });
+    const res = await fetch(`/api/admin/scanner/runs/${runId}`, { method: "DELETE", headers }).catch(() => null);
+    if (!res?.ok) return setError("La suppression a échoué.");
     if (selectedRunId === runId) setSelectedRunId(null);
     setRuns((prev) => prev.filter((r) => r.id !== runId));
   };
 
   const setFindingStatus = async (runId: string, findingId: string, status: string) => {
     const headers = await authHeaders();
-    await fetch(`/api/admin/scanner/findings/${findingId}`, {
+    const res = await fetch(`/api/admin/scanner/findings/${findingId}`, {
       method: "PATCH",
       headers: { ...headers, "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
-    });
+    }).catch(() => null);
+    if (!res?.ok) return setError("Le changement n'a pas été enregistré.");
     setFindingsByRun((prev) => ({
       ...prev,
       [runId]: (prev[runId] || []).map((f) => (f.id === findingId ? { ...f, status } : f)),
@@ -241,7 +244,7 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
   const exportRun = async (runId: string, category: string) => {
     const headers = await authHeaders();
     const res = await fetch(`/api/admin/scanner/runs/${runId}/export`, { headers });
-    if (!res.ok) return;
+    if (!res.ok) return setError("L'export a échoué.");
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

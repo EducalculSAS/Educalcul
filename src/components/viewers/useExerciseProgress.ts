@@ -58,6 +58,9 @@ export function useExerciseProgress({ exerciseId, reviewMode, forceNewAttempt, o
   const { setAnswers, setSubmittedBlocks, setResults, setAiFeedback, setRevealed, setScore, setExerciseCompleted, setBlockModes, setCurrentScreenIndex, setShowReview, setHintsShown, setInlineText } = restore;
   // Rempli par l'effet de chargement serveur ci-dessous.
   const accumulatedSecondsRef = useRef(0);
+  // Passe à vrai quand la copie enregistrée est remise en place : les zones à étiquettes, qui lisent leur réponse à
+  // leur création, sont alors recréées.
+  const [restored, setRestored] = useState(false);
   useStudyTime("exercise", exerciseId);
 
   // Charge la progression depuis la base de données (survit à une déconnexion / changement d'appareil)
@@ -83,6 +86,7 @@ export function useExerciseProgress({ exerciseId, reviewMode, forceNewAttempt, o
         const p = data?.progress;
         if (data?.status !== "completed") onStart();
         if (p) {
+          setRestored(true);
           setAnswers(p.answers || {});
           setSubmittedBlocks(new Set(p.submittedBlocks || []));
           setResults(p.results || {});
@@ -196,5 +200,5 @@ export function useExerciseProgress({ exerciseId, reviewMode, forceNewAttempt, o
   }, [exerciseCompleted]);
 
 
-  return { saveTimeSpent, timeTotal };
+  return { saveTimeSpent, timeTotal, restored };
 }

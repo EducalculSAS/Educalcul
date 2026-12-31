@@ -19,7 +19,8 @@ import HowWeHelp from "@/components/seo/HowWeHelp";
 import QuickFacts from "@/components/seo/QuickFacts";
 import { ORG_REF, SEO_UPDATED } from "@/lib/seo/site";
 import { LEVEL_BY_SLUG, LEVEL_PAGES, CYCLE_LABEL, chapterCount, neighbours } from "@/lib/seo/levels";
-import { PDF_LINKS } from "@/lib/programmePdfLinks";
+import { programmeLinks } from "@/lib/programmePdfLinks";
+import { fetchProgrammePdfs } from "@/lib/programmePdfs";
 import { socialMeta } from "@/lib/seo/meta";
 
 const BASE = "https://educalcul.com";
@@ -49,9 +50,10 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
   const { niveau } = await params;
   const level = LEVEL_BY_SLUG[niveau];
   if (!level) notFound();
-  const signupsOpen = await fetchSignupsOpen();
+  const [signupsOpen, dbPdfs] = await Promise.all([fetchSignupsOpen(), fetchProgrammePdfs()]);
   const { prev, next } = neighbours(level.slug);
-  const pdfs = PDF_LINKS[level.appLevel] ?? [];
+  const dbPdf = dbPdfs[level.appLevel];
+  const pdfs = programmeLinks(level.appLevel, dbPdf);
   const url = `${BASE}/programmes/${level.slug}`;
   const pageSchema = {
     "@context": "https://schema.org",
@@ -152,7 +154,7 @@ export default async function LevelProgrammePage({ params }: { params: Promise<{
                 <span key={p.url}>
                   {i > 0 && " · "}
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline inline-flex items-center gap-1" style={{ color: "var(--greek-gold-text)" }}>
-                    {p.label} (Éduscol) <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    {p.label}{!dbPdf && " (Éduscol)"} <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </span>
               ))}

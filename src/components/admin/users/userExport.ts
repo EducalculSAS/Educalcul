@@ -1,5 +1,10 @@
 import type { User } from "./types";
 
+const ROLE_FR: Record<string, string> = { parent: "Parent", child: "Élève", admin: "Admin" };
+const STATUS_FR: Record<string, string> = { active: "Actif", inactive: "Inactif", pending: "En attente" };
+const roleFr = (r: string) => ROLE_FR[r] ?? r;
+const statusFr = (s: string) => STATUS_FR[s] ?? s;
+
 export interface LoginEvent {
   id: number;
   logged_at: string;
@@ -32,7 +37,7 @@ function buildCSV(users: User[], loginHistory?: LoginEvent[]): string {
     // Fiche détaillée d'un seul utilisateur avec historique complet
     const u = users[0];
     const summaryHeaders = ["ID", "Prénom", "Nom", "Email", "Rôle", "Statut", "Niveau", "Dernière activité", "Inscription", "Connexions totales"];
-    const summaryRow = [u.id, u.first_name, u.last_name, u.email, u.role, u.status, u.grade_level || "", d(u.last_active_at), d(u.created_at), loginHistory.length];
+    const summaryRow = [u.id, u.first_name, u.last_name, u.email, roleFr(u.role), statusFr(u.status), u.grade_level || "", d(u.last_active_at), d(u.created_at), loginHistory.length];
 
     const separator = [""];
     const historyTitle = ["=== HISTORIQUE DES CONNEXIONS ==="];
@@ -50,7 +55,7 @@ function buildCSV(users: User[], loginHistory?: LoginEvent[]): string {
   // Export liste multi-users
   const headers = ["ID", "Prénom", "Nom", "Email", "Rôle", "Statut", "Niveau", "Ville", "Pays", "IP", "IP déconnexion", "Dernière activité", "Inscription", "Localisation (IP)"];
   const rows = users.map(u => [
-    u.id, u.first_name, u.last_name, u.email, u.role, u.status,
+    u.id, u.first_name, u.last_name, u.email, roleFr(u.role), statusFr(u.status),
     u.grade_level || "", u.last_login_city || "", u.last_login_country || "",
     u.last_login_ip || "", u.last_logout_ip || "", d(u.last_active_at), d(u.created_at),
     u.latitude && u.longitude ? `${u.latitude?.toFixed(5)}, ${u.longitude?.toFixed(5)}` : "",
@@ -108,8 +113,8 @@ function buildPDF(users: User[], title: string, loginHistory?: LoginEvent[]): st
       ${[
         ["ID interne", u.id],
         ["Email", u.email],
-        ["Rôle", u.role],
-        ["Statut", u.status],
+        ["Rôle", roleFr(u.role)],
+        ["Statut", statusFr(u.status)],
         ["Niveau", u.grade_level || "-"],
         ["Dernière ville connue", u.last_login_city || "-"],
         ["Dernier pays connu", u.last_login_country || "-"],
@@ -130,8 +135,8 @@ function buildPDF(users: User[], title: string, loginHistory?: LoginEvent[]): st
         ${users.map(u => `<tr>
           <td>${esc(u.first_name)} ${esc(u.last_name)}</td>
           <td>${esc(u.email)}</td>
-          <td>${esc(u.role)}</td>
-          <td>${esc(u.status)}</td>
+          <td>${esc(roleFr(u.role))}</td>
+          <td>${esc(statusFr(u.status))}</td>
           <td>${esc(u.last_login_city) || "-"}</td>
           <td>${d(u.created_at)}</td>
         </tr>`).join("")}

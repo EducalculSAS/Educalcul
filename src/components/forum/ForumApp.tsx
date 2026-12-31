@@ -2,7 +2,7 @@
 
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import GlassChoice from "@/components/ui/GlassChoice";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Megaphone, Plus, Search, Settings2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -58,12 +58,15 @@ export default function ForumApp({ role, initial }: { role: ForumRole; initial: 
   const filter = (FILTERS.some((f) => f.id === sp.get("f")) ? sp.get("f") : "all") as ForumFilter;
   const sort = (SORTS.some((s) => s.id === sp.get("s")) ? sp.get("s") : "activity") as ForumSort;
 
+  // Sujet ouvert depuis la liste (et non par un lien ou une notification) : « Forum » peut revenir en arrière.
+  const openedHere = useRef(false);
   const setParams = useCallback(
     (patch: Record<string, string | number | null>, { replace = false } = {}) => {
       const next = new URLSearchParams(sp.toString());
       ["view", "postId", "categoryId", "categoryName"].forEach((k) => next.delete(k));
       Object.entries(patch).forEach(([k, v]) => (v === null || v === "" ? next.delete(k) : next.set(k, String(v))));
       const url = next.toString() ? `${pathname}?${next}` : pathname;
+      if (patch.t && !replace) openedHere.current = true;
       // Historique du navigateur : Next suit l'adresse sans redemander la page au serveur.
       if (replace) window.history.replaceState(null, "", url);
       else window.history.pushState(null, "", url);
@@ -122,7 +125,7 @@ export default function ForumApp({ role, initial }: { role: ForumRole; initial: 
         postId={threadId}
         cache={threadCache}
         returnTo={returnTo}
-        onBack={() => (window.history.length > 1 ? router.back() : setParams({ t: null }))}
+        onBack={() => (openedHere.current ? router.back() : setParams({ t: null }, { replace: true }))}
         onDelete={() => deletePost(threadId)}
       />
     );

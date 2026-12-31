@@ -109,7 +109,6 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
           childId,
           first_name: formData.firstName,
           last_name: formData.lastName,
-          email,
           avatar: formData.avatar,
           ...(lycee ? { specialties: { track, expertes: track === "terminale-generale-maths" && expertes } } : {}),
         }),
@@ -475,8 +474,8 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
                   </span>
                 </div>
                 <p className="text-xs text-gray-500 mb-3">
-                  À faire depuis l&apos;appareil que {formData.firstName} utilise pour se connecter : clique sur
-                  « Ajouter », puis confirme avec l&apos;empreinte, Face ID ou le code de cet appareil.
+                  À faire depuis l&apos;appareil que {formData.firstName} utilise pour se connecter : cliquez sur
+                  « Ajouter », puis confirmez avec l&apos;empreinte, Face ID ou le code de cet appareil.
                 </p>
 
                 {!webauthnSupported && (

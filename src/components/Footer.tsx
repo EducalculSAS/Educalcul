@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Mail } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
+import { useFeatures } from "@/lib/useFeatures";
 
 const NAV_COLS = [
   {
@@ -38,6 +39,7 @@ const NAV_COLS = [
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const signupsOpen = useFeatures().isOn("signups");
 
   return (
     <footer style={{ background: "var(--greek-blue)" }} className="text-white mt-auto">
@@ -70,7 +72,9 @@ export default function Footer() {
                 {col.title}
               </p>
               <ul className={col.title === "Compte" ? "grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-1" : "space-y-2"}>
-                {col.links.map((l) => (
+                {col.links
+                  .map((l) => (l.href === "/auth/inscription" && !signupsOpen ? { label: "Inscriptions bientôt", href: "/contact" } : l))
+                  .map((l) => (
                   <li key={l.href}>
                     <GlassButton
                       href={l.href}

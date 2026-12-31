@@ -41,7 +41,7 @@ export default function ParentAlertSettings({ initial }: { initial: AlertPrefs }
   const rows: { key: "inactivity" | "chapter" | "goals"; label: string; desc: string }[] = [
     { key: "inactivity", label: "Enfant inactif", desc: `Être prévenu quand un enfant n'a rien fait depuis ${prefs.inactivityDays} jours` },
     { key: "chapter", label: "Cours terminé", desc: "Être prévenu quand un enfant termine un cours" },
-    { key: "goals", label: "Cibles et séries", desc: "Cible de la semaine atteinte, 7, 14, 30 jours de suite..." },
+    { key: "goals", label: "Cibles et séries", desc: "Cible de la semaine atteinte, 7, 14, 30 jours de suite…" },
   ];
 
   return (

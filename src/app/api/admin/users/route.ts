@@ -10,6 +10,7 @@ import { validateEmail, validateName, isValidRole, isValidUUID, validatePassword
 import { grantOfferedSubscription, isBillingMode, parentName, resolveSubscriptionOwner } from "@/lib/adminGrantSubscription";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
 import { SCHOOL_LEVELS } from "@/lib/constants";
+import { locksSelfOut, SELF_ERROR, sentFields } from "@/lib/adminSelf";
 
 const VALID_GRADE_LEVELS = new Set(SCHOOL_LEVELS.map((l) => l.value));
 
@@ -51,14 +52,14 @@ export async function GET(request: Request) {
       );
     } catch (error) {
       console.error(`[admin-users-get] Supabase error:`, error);
-      return NextResponse.json({ error: "Failed to fetch users" }, { status: 500 });
+      return NextResponse.json({ error: "Impossible de lire les comptes" }, { status: 500 });
     }
 
     return NextResponse.json(data);
   } catch (error: unknown) {
     console.error("[admin-users-get] Catch error:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Erreur interne, réessayez." },
       { status: 500 },
     );
   }
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
     const ip = getClientIp(request);
     const rl = await rateLimitWithBackoff(`admin:user-create:${ip}`, 10, 60000); // 10 per minute
     if (!rl.allowed) {
-      return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+      return NextResponse.json({ error: "Trop de demandes, réessayez dans une minute." }, { status: 429 });
     }
 
     const body = await request.json();
@@ -99,13 +100,13 @@ export async function POST(request: Request) {
     const billingMode = isBillingMode(rawBillingMode) ? rawBillingMode : "stripe";
     if (subscriptionPlanId !== undefined && subscriptionPlanId !== null && subscriptionPlanId !== "") {
       if (!isValidNumericId(String(subscriptionPlanId))) {
-        return NextResponse.json({ error: "Invalid subscriptionPlanId" }, { status: 400 });
+        return NextResponse.json({ error: "Formule invalide" }, { status: 400 });
       }
     }
 
     // ✓ SECURITY: Input validation
     if (!validateEmail(email)) {
-      return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+      return NextResponse.json({ error: "Adresse e-mail invalide" }, { status: 400 });
     }
 
     const pwError = validatePassword(password);
@@ -116,18 +117,18 @@ export async function POST(request: Request) {
     const validatedFirstName = validateName(firstName);
     if (!validatedFirstName) {
       return NextResponse.json(
-        { error: "Invalid first name" },
+        { error: "Prénom invalide" },
         { status: 400 },
       );
     }
 
     const validatedLastName = validateName(lastName);
     if (!validatedLastName) {
-      return NextResponse.json({ error: "Invalid last name" }, { status: 400 });
+      return NextResponse.json({ error: "Nom invalide" }, { status: 400 });
     }
 
     if (!isValidRole(role)) {
-      return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+      return NextResponse.json({ error: "Rôle invalide" }, { status: 400 });
     }
 
     // ✓ SECURITY: seul un super admin peut créer un compte ADMIN. Sinon un
@@ -188,13 +189,13 @@ export async function POST(request: Request) {
       const message =
         authError?.code === "email_exists"
           ? "Cet email est déjà utilisé par un compte existant."
-          : "Failed to create user";
+          : "La création du compte a échoué";
       return NextResponse.json({ error: message }, { status: 400 });
     }
 
     if (!authData.user) {
       return NextResponse.json(
-        { error: "Failed to create user" },
+        { error: "La création du compte a échoué" },
         { status: 500 },
       );
     }
@@ -315,7 +316,7 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     console.error("[admin-users-post] Error:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Erreur interne, réessayez." },
       { status: 500 },
     );
   }
@@ -346,26 +347,30 @@ export async function PUT(request: Request) {
 
     // ✓ SECURITY: Validate input
     if (!isValidUUID(auth_id)) {
-      return NextResponse.json({ error: "Invalid auth_id" }, { status: 400 });
+      return NextResponse.json({ error: "Identifiant de compte invalide" }, { status: 400 });
     }
 
     if (email && !validateEmail(email)) {
-      return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+      return NextResponse.json({ error: "Adresse e-mail invalide" }, { status: 400 });
     }
 
     if (firstName && !validateName(firstName)) {
       return NextResponse.json(
-        { error: "Invalid first name" },
+        { error: "Prénom invalide" },
         { status: 400 },
       );
     }
 
     if (lastName && !validateName(lastName)) {
-      return NextResponse.json({ error: "Invalid last name" }, { status: 400 });
+      return NextResponse.json({ error: "Nom invalide" }, { status: 400 });
     }
 
     if (role && !isValidRole(role)) {
-      return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+      return NextResponse.json({ error: "Rôle invalide" }, { status: 400 });
+    }
+
+    if (auth_id === admin.authId && locksSelfOut({ role, status })) {
+      return NextResponse.json({ error: SELF_ERROR }, { status: 403 });
     }
 
     // Update auth user
@@ -395,29 +400,29 @@ export async function PUT(request: Request) {
     if (authError) {
       console.error("[admin-users-put] Auth error:", authError);
       return NextResponse.json(
-        { error: "Failed to update user" },
+        { error: "La mise à jour du compte a échoué" },
         { status: 400 },
       );
     }
 
     // Update public user
-    const { error: publicError } = await supabaseAdmin
+    const { error: publicError } = !(email || firstName || lastName || role || status || gradeLevel || childAge !== undefined) ? { error: null } : await supabaseAdmin
       .from("users")
-      .update({
+      .update(sentFields({
         first_name: firstName,
         last_name: lastName,
         email: email,
         role: role,
         status: status,
         grade_level: gradeLevel,
-        child_age: childAge ? String(childAge) : null,
-      })
+        child_age: childAge === undefined ? undefined : childAge ? String(childAge) : null,
+      }))
       .eq("auth_id", auth_id);
 
     if (publicError) {
       console.error("[admin-users-put] Database error:", publicError);
       return NextResponse.json(
-        { error: "Failed to update user" },
+        { error: "La mise à jour du compte a échoué" },
         { status: 400 },
       );
     }
@@ -438,7 +443,7 @@ export async function PUT(request: Request) {
   } catch (error: unknown) {
     console.error("[admin-users-put] Error:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Erreur interne, réessayez." },
       { status: 500 },
     );
   }
@@ -447,7 +452,7 @@ export async function PUT(request: Request) {
 export async function DELETE(request: Request) {
   try {
     // ✓ SECURITY: suppression definitive d'un compte — reserve au super
-    // admin, comme admin/users/[id] le fait deja pour la meme action.
+    // admin.
     const admin = await requireSuperAdmin(request);
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -457,7 +462,11 @@ export async function DELETE(request: Request) {
     const auth_id = searchParams.get("auth_id");
 
     if (!auth_id || !isValidUUID(auth_id)) {
-      return NextResponse.json({ error: "Invalid auth_id" }, { status: 400 });
+      return NextResponse.json({ error: "Identifiant de compte invalide" }, { status: 400 });
+    }
+
+    if (auth_id === admin.authId) {
+      return NextResponse.json({ error: SELF_ERROR }, { status: 403 });
     }
 
     console.info(`[DELETE USER] Starting deletion for auth_id: ${auth_id}`);
@@ -483,7 +492,7 @@ export async function DELETE(request: Request) {
     if (checkError && checkError.code !== "PGRST116") {
       console.error(`[DELETE USER] Check error for ${auth_id}:`, checkError);
       return NextResponse.json(
-        { error: "Failed to check user" },
+        { error: "Impossible de vérifier le compte" },
         { status: 500 },
       );
     }
@@ -538,10 +547,6 @@ export async function DELETE(request: Request) {
         },
         { table: "forum_comments", columns: ["author_id"] },
         { table: "forum_posts", columns: ["author_id"] },
-        { table: "exercises", columns: ["created_by"] },
-        { table: "exercise_folders", columns: ["created_by"] },
-        { table: "courses", columns: ["created_by"] },
-        { table: "course_folders", columns: ["created_by"] },
         // Tables ajoutées après un vrai blocage constaté : un admin de test
         // supprimé restait "fantôme" côté Supabase Auth car la suppression
         // de public.users échouait silencieusement sur une contrainte FK
@@ -667,7 +672,7 @@ export async function DELETE(request: Request) {
   } catch (error: unknown) {
     console.error(`[DELETE USER] Unexpected error:`, error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Erreur interne, réessayez." },
       { status: 500 },
     );
   }

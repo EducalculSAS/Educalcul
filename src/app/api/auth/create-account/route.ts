@@ -4,9 +4,10 @@ import { runAfterResponse } from "@/lib/background";
 import { randomBytes } from "crypto";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
-import { validateEmail, validateName } from "@/lib/validation";
+import { validateEmail } from "@/lib/validation";
+import { signupNameError } from "@/lib/personName";
 import { isProviderVerified, startEmailVerification } from "@/lib/emailVerification";
-import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
+import { sanitizeErrorMessage, errMessage, isEmailTakenError } from "@/lib/safeError";
 import { getAuthIdentityOnly } from "@/lib/apiAuth";
 import { CONSENT_REQUIRED } from "@/lib/legalConsent";
 
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
 
     // ✓ HIGH PRIORITY FIX: Input validation
     if (!role || !firstName || !typedEmail || !sessionId) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+      return NextResponse.json({ error: "Informations manquantes : reprenez l'inscription depuis le début." }, { status: 400 });
     }
 
     if (!cguAcceptedAt) {
@@ -45,20 +46,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ✓ HIGH PRIORITY FIX: Validate input lengths
-    const validatedFirstName = validateName(firstName);
-    const validatedLastName = validateName(lastName || "");
-    if (!validatedFirstName) {
-      return NextResponse.json({ error: "Invalid first name" }, { status: 400 });
-    }
-    if (lastName && !validatedLastName) {
-      return NextResponse.json({ error: "Invalid last name" }, { status: 400 });
-    }
+    const validatedFirstName = String(firstName).trim();
+    const validatedLastName = String(lastName || "").trim();
+    const nameProblem = signupNameError(validatedFirstName) ?? signupNameError(validatedLastName, { optional: true });
+    if (nameProblem) return NextResponse.json({ error: nameProblem }, { status: 400 });
 
     // ✓ HIGH PRIORITY FIX: Validate email format
     let email: string = typedEmail;
     if (!validateEmail(email)) {
-      return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
+      return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
     }
 
     // ✓ SECURITY (élévation de privilèges + comptes orphelins) : l'inscription
@@ -69,7 +65,7 @@ export async function POST(req: NextRequest) {
     // rattachés à un vrai email, en contournant le modèle du produit.
     // Les comptes admin sont provisionnés hors de ce flux.
     if (role !== "parent") {
-      return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+      return NextResponse.json({ error: "Type de compte invalide." }, { status: 400 });
     }
 
     // ✓ HIGH PRIORITY FIX: Advanced rate limiting with backoff
@@ -77,9 +73,9 @@ export async function POST(req: NextRequest) {
     const config = RATE_LIMITS["auth:signup"];
     const rl = await rateLimitWithBackoff(`auth:signup:${ip}`, config.maxAttempts, config.windowMs);
     if (!rl.allowed) {
-      const message = rl.blocked 
-        ? "Too many signup attempts. Please try again in 1 hour." 
-        : "Too many signup attempts. Please try again later.";
+      const message = rl.blocked
+        ? "Trop de tentatives d'inscription. Réessayez dans une heure."
+        : "Trop de tentatives d'inscription. Réessayez dans quelques minutes.";
       return NextResponse.json({ error: message }, { status: 429 });
     }
 
@@ -125,10 +121,10 @@ export async function POST(req: NextRequest) {
 
       if (authError || !authData.user) {
         console.error("Auth creation error:", authError);
-        return NextResponse.json(
-          { error: "Could not create account. Please try again." },
-          { status: 400 }
-        );
+        const error = isEmailTakenError(authError)
+          ? "Un compte existe déjà avec cette adresse. Connectez-vous ou utilisez « Mot de passe oublié »."
+          : "Le compte n'a pas pu être créé. Réessayez dans quelques minutes.";
+        return NextResponse.json({ error }, { status: 400 });
       }
 
       authUserId = authData.user.id;
@@ -164,7 +160,7 @@ export async function POST(req: NextRequest) {
     if (insertError) {
       console.error("User record insert error:", insertError);
       if (!insertError.message.includes("duplicate") && !insertError.message.includes("unique")) {
-        return NextResponse.json({ error: "Could not create profile" }, { status: 500 });
+        return NextResponse.json({ error: "Le profil n'a pas pu être enregistré. Réessayez dans quelques minutes." }, { status: 500 });
       }
       isNewAccount = false;
     }

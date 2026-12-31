@@ -39,7 +39,8 @@ describe("affichage des mini-jeux", () => {
   });
 
   it("compte jusqu'à minuit en temps universel", () => {
-    expect(secondsToNextSheet(new Date("2026-11-11T23:00:00Z"))).toBe(3600);
+    expect(secondsToNextSheet(new Date("2026-11-11T22:00:00Z"))).toBe(3600); // hiver : minuit à Paris = 23 h UTC
+    expect(secondsToNextSheet(new Date("2026-07-01T21:00:00Z"))).toBe(3600); // été : 22 h UTC
   });
 
   it("compose un résultat à partager sans dévoiler la fiche", () => {

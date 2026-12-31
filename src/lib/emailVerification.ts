@@ -43,7 +43,7 @@ export async function sendVerificationEmail(opts: { userId: number; email: strin
     return false;
   }
   const url = `${EMAIL_BASE_URL}/api/auth/verify-email?t=${encodeURIComponent(token)}`;
-  const tmpl = welcomeEmail(opts.firstName, url, opts.paid ?? false);
+  const tmpl = welcomeEmail(opts.firstName, url, opts.paid);
   const res = await sendEmail({ toEmail: opts.email, toName: opts.firstName || "Parent", ...tmpl });
   return !!res.success;
 }

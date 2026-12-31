@@ -1,4 +1,5 @@
 import { plainMath } from "@/lib/plainMath";
+import { isChildBlocked } from "@/lib/access/childSeatsStore";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { notify } from "@/lib/notify";
@@ -123,6 +124,8 @@ export async function runInactivityAlerts(now = new Date(), opts: { dryRun?: boo
       const memory = memories.get(String(child.id)) ? memoryOf(memories.get(String(child.id))!) : EMPTY_MEMORY;
       const lastDay = summary.last ? parisDay(summary.last) : null;
       if (!lastDay || memory.inactiveSince === lastDay) continue; // déjà prévenu pour cette période d'inactivité
+      // Un enfant en pause n'a plus accès : son inactivité n'est pas à signaler.
+      if (await isChildBlocked(child.id, parent.id)) continue;
       if (opts.dryRun) {
         notified++;
         continue;

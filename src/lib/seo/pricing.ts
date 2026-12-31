@@ -11,9 +11,9 @@ const ISO_DURATION: Record<string, string> = { month: "P1M", quarter: "P3M", sem
 /** « Solo - 1 an » → « Solo ». */
 export const planFamily = (name: string) => name.split(" - ")[0].trim();
 
-const euros = (n: number) => String(Number(n.toFixed(2))).replace(".", ",");
+const euros = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(".", ","));
 
-export function offersSchema(plans: Plan[]) {
+export function offersSchema(plans: Plan[], signupsOpen = true) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -32,7 +32,7 @@ export function offersSchema(plans: Plan[]) {
           price,
           priceCurrency: "EUR",
           ...(Number(p.price) > 0 && duration ? { priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "EUR", billingDuration: duration } } : {}),
-          availability: "https://schema.org/InStock",
+          availability: `https://schema.org/${signupsOpen ? "InStock" : "PreOrder"}`,
           url: `${SITE_URL}/auth/inscription`,
           seller: { "@type": "Organization", name: "Educalcul" },
         },

@@ -9,7 +9,7 @@ import { revalidatePath } from "next/cache";
 export const PUBLIC_PAGES = [
   "/", "/tarifs", "/offres", "/a-propos", "/faq", "/programmes",
   // Boutons d'inscription (drapeau `signups`).
-  "/methode-pedagogique", "/calia-tuteur-ia-maths", "/programmes/[niveau]",
+  "/methode-pedagogique", "/calia-tuteur-ia-maths", "/sitemap.xml", "/programmes/[niveau]",
 ] as const;
 
 export function revalidatePublicPages(): void {

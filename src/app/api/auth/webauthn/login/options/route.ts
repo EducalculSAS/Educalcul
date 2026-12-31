@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import { NextResponse } from "next/server";
 import { generateAuthenticationOptions } from "@simplewebauthn/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -19,16 +20,16 @@ export async function POST(req: Request) {
 
     const { data: user } = await supabaseAdmin
       .from("users")
-      .select("id, status, ban_reason")
+      .select("id, status, ban_reason, ban_until")
       .eq("auth_id", identity.authId)
       .maybeSingle();
     if (!user) return NextResponse.json({ error: "Compte introuvable" }, { status: 404 });
-    if (user.status === "inactive" || user.ban_reason) return NextResponse.json({ error: "Compte suspendu" }, { status: 403 });
+    if (isBanned(user)) return NextResponse.json({ error: "Compte suspendu" }, { status: 403 });
 
     const config = RATE_LIMITS["webauthn:login"];
     const rl = await rateLimitWithBackoff(`webauthn:login:${user.id}`, config.maxAttempts, config.windowMs);
     if (!rl.allowed) {
-      return NextResponse.json({ error: "Trop de tentatives, réessaie dans quelques minutes." }, { status: 429 });
+      return NextResponse.json({ error: "Trop de tentatives. Nouvel essai possible dans quelques minutes." }, { status: 429 });
     }
 
     const { data: creds } = await supabaseAdmin

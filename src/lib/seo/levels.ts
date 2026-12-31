@@ -51,9 +51,11 @@ export const LEVEL_PAGES: LevelPage[] = [
     intro: "Le CP pose les fondations : comprendre ce qu'est un nombre, compter, calculer mentalement et résoudre ses premiers problèmes. Tout se construit avec du concret (objets, monnaie, longueurs) avant de passer à l'écrit.",
     card: "Nombres jusqu'à 100, premiers calculs et premiers problèmes.",
     domains: [
-      { name: "Nombres et calcul", chapters: ["Compter, lire et écrire les nombres jusqu'à 100", "Dizaines et unités", "Comparer et ranger des nombres", "Addition et soustraction", "Calcul mental : compléments à 10, doubles et moitiés", "Résoudre des problèmes simples"] },
-      { name: "Grandeurs et mesures", chapters: ["Comparer et mesurer des longueurs", "La monnaie : euros et centimes", "Se repérer dans le temps : jours, mois, heures"] },
-      { name: "Espace et géométrie", chapters: ["Se repérer dans l'espace et sur un quadrillage", "Reconnaître carré, rectangle, triangle et cercle"] },
+      { name: "Nombres et calculs", chapters: ["Les nombres jusqu'à 10", "Les nombres jusqu'à 59", "Les nombres jusqu'à 100", "L'addition", "La soustraction", "Poser et calculer", "Groupes et partages"] },
+      { name: "Résolution de problèmes", chapters: ["Problèmes d'ajout et de retrait", "Problèmes de comparaison et à deux étapes"] },
+      { name: "Grandeurs et mesures", chapters: ["Longueurs et masses", "La monnaie", "Le temps"] },
+      { name: "Espace et géométrie", chapters: ["Les solides", "Les figures planes", "Se repérer"] },
+      { name: "Données", chapters: ["Tableaux et diagrammes"] },
     ],
     skills: ["Dénombrer une collection en faisant des groupes de 10", "Calculer mentalement des sommes simples", "Choisir l'opération qui répond à un problème", "Utiliser la règle pour tracer et mesurer"],
     exercise: { question: "Léo a $8$ billes. Il en gagne $5$. Combien de billes a-t-il maintenant ?", choices: ["$12$", "$13$", "$3$", "$85$"], answer: "$13$", explanation: "Il gagne des billes, donc on ajoute : $8 + 5 = 13$. Astuce : $8 + 2 = 10$, puis $10 + 3 = 13$." },
@@ -71,9 +73,11 @@ export const LEVEL_PAGES: LevelPage[] = [
     intro: "En CE1, l'élève passe aux nombres jusqu'à 1 000, pose ses premières opérations et découvre la multiplication. La résolution de problèmes reste au cœur de l'année.",
     card: "Nombres jusqu'à 1 000, opérations posées et tables.",
     domains: [
-      { name: "Nombres et calcul", chapters: ["Nombres jusqu'à 1 000 : centaines, dizaines, unités", "Addition et soustraction posées", "Sens de la multiplication et premières tables", "Calcul mental", "Problèmes à une ou deux étapes"] },
-      { name: "Grandeurs et mesures", chapters: ["Longueurs : m, cm, km", "Masses et contenances", "Lire l'heure et calculer des durées"] },
-      { name: "Espace et géométrie", chapters: ["Angle droit, carré, rectangle", "Symétrie axiale sur quadrillage", "Solides : cube et pavé"] },
+      { name: "Nombres et calculs", chapters: ["Les nombres jusqu'à 1 000", "Comparer et repérer les nombres", "Les fractions", "Comparer et calculer des fractions", "L'addition", "La soustraction", "La multiplication", "Partager et grouper", "Le calcul mental"] },
+      { name: "Résolution de problèmes", chapters: ["Problèmes additifs", "Problèmes multiplicatifs et à deux étapes"] },
+      { name: "Grandeurs et mesures", chapters: ["Longueurs, masses et contenances", "La monnaie", "Heures et durées"] },
+      { name: "Espace et géométrie", chapters: ["Figures planes", "Solides, symétrie et repérage"] },
+      { name: "Données", chapters: ["Tableaux et diagrammes"] },
     ],
     skills: ["Décomposer un nombre en centaines, dizaines et unités", "Poser une addition avec retenue", "Mémoriser les tables de 2, 3, 4 et 5", "Reproduire une figure sur quadrillage"],
     exercise: { question: "Combien vaut $4 \\times 5$ ?", choices: ["$9$", "$20$", "$45$", "$25$"], answer: "$20$", explanation: "$4 \\times 5$, c'est $5 + 5 + 5 + 5 = 20$." },
@@ -88,12 +92,14 @@ export const LEVEL_PAGES: LevelPage[] = [
     title: "Programme de maths CE2 : multiplication | Educalcul",
     description: "Programme de maths du CE2 : nombres jusqu'à 10 000, multiplication posée, division, premières fractions, mesures et géométrie. Exercices corrigés et tuteur IA.",
     h1: "Programme de maths en CE2",
-    intro: "Le CE2 clôt le cycle 2 : les tables de multiplication doivent être connues, la multiplication se pose, la division apparaît et l'élève découvre les premières fractions.",
+    intro: "Le CE2 clôt le cycle 2 : les tables de multiplication doivent être connues, la multiplication se pose, la division apparaît et l'élève approfondit les fractions.",
     card: "Tables, multiplication posée, division et fractions simples.",
     domains: [
-      { name: "Nombres et calcul", chapters: ["Nombres jusqu'à 10 000", "Tables de multiplication", "Multiplication posée", "Sens de la division et partages", "Premières fractions : demi, tiers, quart", "Problèmes à plusieurs étapes"] },
-      { name: "Grandeurs et mesures", chapters: ["Conversions de longueurs, masses et contenances", "Durées et calendrier", "Périmètre d'une figure"] },
-      { name: "Espace et géométrie", chapters: ["Quadrilatères et triangles", "Cercle : centre et rayon", "Symétrie axiale"] },
+      { name: "Nombres et calculs", chapters: ["Les nombres jusqu'à 10 000", "Comparer et repérer les nombres", "Les fractions", "Fractions égales et décimales", "Addition et soustraction posées", "La multiplication", "La division", "Le calcul mental"] },
+      { name: "Résolution de problèmes", chapters: ["Problèmes additifs et multiplicatifs", "Problèmes à plusieurs étapes"] },
+      { name: "Grandeurs et mesures", chapters: ["Longueurs et périmètres", "Masses, contenances et monnaie", "Heures et durées"] },
+      { name: "Espace et géométrie", chapters: ["Figures et droites", "Cercle, symétrie et constructions", "Les solides"] },
+      { name: "Données", chapters: ["Tableaux et graphiques"] },
     ],
     skills: ["Restituer rapidement les tables", "Poser une multiplication à un chiffre", "Partager équitablement une quantité", "Calculer le périmètre d'un polygone"],
     exercise: { question: "On partage $24$ bonbons entre $4$ enfants. Combien chacun en reçoit-il ?", choices: ["$6$", "$8$", "$20$", "$28$"], answer: "$6$", explanation: "Partager en $4$ parts égales : $24 \\div 4 = 6$, car $4 \\times 6 = 24$." },
@@ -111,9 +117,12 @@ export const LEVEL_PAGES: LevelPage[] = [
     intro: "Le CM1 ouvre le cycle 3 : fractions et nombres décimaux deviennent centraux, la division se pose et la géométrie gagne en précision avec l'équerre et le compas.",
     card: "Fractions, nombres décimaux et division posée.",
     domains: [
-      { name: "Nombres et calcul", chapters: ["Grands nombres jusqu'au million", "Fractions simples et décimales", "Nombres décimaux : dixièmes et centièmes", "Multiplication et division posées", "Problèmes et proportionnalité simple"] },
-      { name: "Grandeurs et mesures", chapters: ["Périmètres", "Aires par comptage et comparaison", "Angles : comparer et reproduire", "Durées"] },
-      { name: "Espace et géométrie", chapters: ["Droites parallèles et perpendiculaires", "Triangles et quadrilatères particuliers", "Cercle et programmes de construction"] },
+      { name: "Nombres et calculs", chapters: ["Les grands nombres", "Les fractions", "Fraction d'une quantité et calculs", "Les nombres décimaux", "Additionner et soustraire", "La multiplication", "La division"] },
+      { name: "Résolution de problèmes et algèbre", chapters: ["Problèmes à plusieurs étapes", "Vers l'algèbre", "La proportionnalité"] },
+      { name: "Grandeurs et mesures", chapters: ["Longueurs, masses, contenances et durées", "Périmètres et aires"] },
+      { name: "Espace et géométrie", chapters: ["Droites et angles", "Triangles, quadrilatères et cercle", "Symétrie et solides"] },
+      { name: "Données et hasard", chapters: ["Tableaux et graphiques", "Les probabilités"] },
+      { name: "Pensée informatique", chapters: ["Instructions et boucles"] },
     ],
     skills: ["Placer une fraction sur une demi-droite graduée", "Passer d'une fraction décimale à l'écriture à virgule", "Poser une division euclidienne", "Construire une figure avec équerre et compas"],
     exercise: { question: "Quelle écriture est égale à $\\dfrac{7}{10}$ ?", choices: ["$7{,}10$", "$0{,}7$", "$0{,}07$", "$70$"], answer: "$0{,}7$", explanation: "$\\dfrac{7}{10}$ se lit « sept dixièmes » : le $7$ est au rang des dixièmes, donc $0{,}7$." },
@@ -131,9 +140,12 @@ export const LEVEL_PAGES: LevelPage[] = [
     intro: "Dernière année de primaire, le CM2 consolide fractions et décimaux, installe la proportionnalité et prépare l'entrée au collège. C'est l'année où l'on vérifie que les bases sont solides.",
     card: "Décimaux, proportionnalité et préparation à la 6e.",
     domains: [
-      { name: "Nombres et calcul", chapters: ["Grands nombres jusqu'au milliard", "Fractions : comparer, encadrer, additionner", "Nombres décimaux : comparer et calculer", "Multiplication et division de décimaux par un entier", "Proportionnalité et pourcentages simples", "Problèmes à plusieurs étapes"] },
-      { name: "Grandeurs et mesures", chapters: ["Aires du rectangle et du carré", "Volume du pavé droit", "Conversions d'unités", "Angles et rapporteur"] },
-      { name: "Espace et géométrie", chapters: ["Figures et programmes de construction", "Symétrie axiale", "Solides et patrons"] },
+      { name: "Nombres et calculs", chapters: ["Les grands nombres", "Les nombres décimaux", "Les fractions", "Calculer avec les fractions", "Additionner, soustraire et multiplier les décimaux", "La division", "Le calcul mental"] },
+      { name: "Résolution de problèmes et algèbre", chapters: ["Problèmes à plusieurs étapes", "Vers l'algèbre", "La proportionnalité"] },
+      { name: "Grandeurs et mesures", chapters: ["Conversions et durées", "Périmètres, aires et volumes"] },
+      { name: "Espace et géométrie", chapters: ["Angles, triangles et quadrilatères", "Cercle, symétrie et constructions", "Solides et repérage"] },
+      { name: "Données et hasard", chapters: ["Données et moyenne", "Les probabilités"] },
+      { name: "Pensée informatique", chapters: ["Programmer des déplacements"] },
     ],
     skills: ["Comparer et ranger des nombres décimaux", "Reconnaître une situation de proportionnalité", "Calculer l'aire d'une figure simple", "Suivre un programme de construction"],
     exercise: { question: "$3$ cahiers coûtent $6$ €. Combien coûtent $9$ cahiers ?", choices: ["$12$ €", "$15$ €", "$18$ €", "$54$ €"], answer: "$18$ €", explanation: "$9$ cahiers, c'est $3$ fois plus que $3$ cahiers : $6 \\times 3 = 18$ €." },
@@ -182,7 +194,7 @@ export const LEVEL_PAGES: LevelPage[] = [
     faq: [
       { q: "Pourquoi les nombres relatifs sont-ils importants en 5e ?", a: "Ils sont utilisés ensuite partout : équations, fonctions, repérage. Bien les maîtriser en 5e simplifie toute la suite du collège." },
       { q: "Les contenus suivent-ils le programme de 5e ?", a: "Oui, ils sont classés par niveau et par notion du programme officiel." },
-      { q: "Comment le parent suit-il ?", a: "L'espace parent affiche l'activité, les scores et l'évolution, avec des alertes en cas de difficulté." },
+      { q: "Comment le parent suit-il ?", a: "L'espace parent affiche l'activité, les scores et l'évolution, avec des alertes en cas de décrochage et les notions fragiles dans le bulletin." },
     ],
   },
   {
@@ -279,7 +291,7 @@ export const LEVEL_PAGES: LevelPage[] = [
     card: "Limites, logarithme, intégrales et préparation au bac.",
     domains: [
       { name: "Algèbre et géométrie", chapters: ["Combinatoire et dénombrement", "Vecteurs, droites et plans de l'espace", "Orthogonalité et distances dans l'espace"] },
-      { name: "Analyse", chapters: ["Suites : limites et récurrence", "Limites de fonctions", "Continuité et théorème des valeurs intermédiaires", "Convexité", "Fonction logarithme népérien", "Primitives et équations différentielles", "Calcul intégral"] },
+      { name: "Analyse", chapters: ["Suites : limites et récurrence", "Limites de fonctions", "Continuité et théorème des valeurs intermédiaires", "Convexité", "Fonction logarithme népérien", "Fonctions sinus et cosinus", "Primitives et équations différentielles", "Calcul intégral"] },
       { name: "Probabilités", chapters: ["Loi binomiale", "Sommes de variables aléatoires", "Concentration et loi des grands nombres"] },
     ],
     skills: ["Démontrer par récurrence", "Calculer une limite", "Calculer une intégrale", "Utiliser la loi binomiale", "Étudier une position relative dans l'espace"],
@@ -309,4 +321,4 @@ export function neighbours(slug: string): { prev?: LevelPage; next?: LevelPage }
 }
 
 /** Date de dernière mise à jour réelle des pages publiques de contenu (sitemap). */
-export const LEVEL_PAGES_UPDATED = "2026-11-04";
+export const LEVEL_PAGES_UPDATED = "2026-12-31";

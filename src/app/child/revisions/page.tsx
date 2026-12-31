@@ -35,6 +35,9 @@ export default async function RevisionsPage() {
   const today = parisDay();
   const items = (await openItems(Object.values(state.items), access)).sort((a, b) => a.due.localeCompare(b.due) || a.box - b.box);
   const due = dueItems({ ...state, items: Object.fromEntries(items.map((i) => [srsKey(i.kind, i.ref, i.block), i])) }, 1000, today).length;
+  // Questions encore permises aujourd'hui par la formule (-1 = sans limite), même règle que la séance.
+  const quota = access.rules.reviews_per_day;
+  const playable = quota < 0 ? due : Math.min(due, Math.max(0, quota - (state.reviewDays[today] ?? 0)));
   const sources = await loadSources(items.slice(0, 60));
   const rows = items
     .slice(0, 60)
@@ -80,7 +83,7 @@ export default async function RevisionsPage() {
                 <h2 className="text-lg font-bold text-[var(--greek-blue)]">Séance du jour</h2>
                 <p className="text-sm text-gray-500">Huit questions au plus, courtes, corrigées tout de suite.</p>
               </div>
-              <ReviewRunner dueCount={due} />
+              <ReviewRunner dueCount={playable} quotaReached={due > 0 && playable === 0} />
             </div>
           </>
         )}

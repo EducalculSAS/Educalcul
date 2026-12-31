@@ -1,16 +1,17 @@
 import { one } from "@/lib/relations";
 import { selectAllPages } from "@/lib/selectAllPages";
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { countPayingSubscribers } from "@/lib/adminSubscribers";
 
 type CountQuery = ReturnType<ReturnType<typeof supabaseAdmin.from>["select"]>;
 
 async function safeCount(table: string, filter?: (q: CountQuery) => CountQuery): Promise<number> {
-  try {
-    let q: CountQuery = supabaseAdmin.from(table).select("id", { count: "exact", head: true });
-    if (filter) q = filter(q);
-    const { count, error } = await q;
-    return error ? 0 : (count ?? 0);
-  } catch { return 0; }
+  let q: CountQuery = supabaseAdmin.from(table).select("id", { count: "exact", head: true });
+  if (filter) q = filter(q);
+  const { count, error } = await q;
+  // Un échec affiché « 0 » ressemblerait à un vrai chiffre.
+  if (error) throw new Error(`Rapports : lecture de ${table} impossible (${error.message})`);
+  return count ?? 0;
 }
 
 export async function fetchAdminReports() {
@@ -37,7 +38,7 @@ export async function fetchAdminReports() {
     safeCount("courses", q => q.eq("status", "published")),
     safeCount("exercises", q => q.eq("status", "published")),
     safeCount("quizzes", q => q.eq("status", "published")),
-    safeCount("subscriptions", q => q.eq("status", "active")),
+    countPayingSubscribers(),
     safeCount("forum_posts"),
     safeCount("forum_comments"),
     safeCount("user_exercise_attempts"),

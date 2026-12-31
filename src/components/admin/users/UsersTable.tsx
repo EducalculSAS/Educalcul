@@ -22,11 +22,13 @@ const statusBadge = (status: string) => {
 };
 
 export default function UsersTable({
-  users, filteredUsers, onExport, onBan, onDelete,
+  users, filteredUsers, currentAuthId, onExport, onBan, onDelete,
 }: {
   /** Liste complète : sert à retrouver les familles même quand la recherche filtre. */
   users: User[];
   filteredUsers: User[];
+  /** Pas de bannissement ni de suppression sur sa propre ligne. */
+  currentAuthId: string;
   onExport: (user: User) => void;
   onBan: (user: User) => void;
   onDelete: (user: User) => void;
@@ -108,6 +110,7 @@ export default function UsersTable({
                         onClick={() => onExport(user)}
                         aria-label="Exporter"
                       />
+                      {user.auth_id !== currentAuthId && (<>
                       <GlassIconButton
                         icon={Ban}
                         color={user.status === "inactive" ? "green" : "orange"}
@@ -122,6 +125,7 @@ export default function UsersTable({
                         onClick={() => onDelete(user)}
                         aria-label="Supprimer"
                       />
+                      </>)}
                     </div>
                   </td>
                 </tr>

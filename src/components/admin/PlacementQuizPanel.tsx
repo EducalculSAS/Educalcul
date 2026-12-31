@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { authHeaders } from "@/lib/authHeaders";
 import { ChevronDown, ChevronUp, Brain, Loader2, Plus, Trash2, Save, AlertCircle } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { errMessage } from "@/lib/safeError";
 
@@ -21,6 +22,7 @@ interface Question {
 }
 
 export default function PlacementQuizPanel() {
+  const confirm = useConfirm();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true); // seulement au premier chargement
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -85,6 +87,7 @@ export default function PlacementQuizPanel() {
   };
 
   const deleteQuestion = async (id: number) => {
+    if (!(await confirm("Supprimer définitivement cette question du test de niveau ?"))) return;
     const previous = questions;
     setQuestions((qs) => qs.filter((q) => q.id !== id));
     try {

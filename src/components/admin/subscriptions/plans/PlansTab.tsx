@@ -1,5 +1,6 @@
 "use client";
 
+import { formatEuros } from "@/lib/seo/pricing";
 import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Copy, Edit, Eye, EyeOff, GripVertical, Lock, Plus, Trash2 } from "lucide-react";
 import Emblem3D from "@/components/Emblem3D";
@@ -61,7 +62,7 @@ export default function PlansTab({ plans, pricing, notify, counts, onShowSubscri
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-gray-800 truncate">{plan.name}</p>
                       <p className="text-xs text-gray-500">
-                        <span className="font-bold text-gray-700">{Number(plan.price)} €</span> {plan.billing_interval === ONE_TIME ? "unique" : periodSuffix(plan.billing_interval)}
+                        <span className="font-bold text-gray-700">{formatEuros(Number(plan.price))} €</span> {plan.billing_interval === ONE_TIME ? "unique" : periodSuffix(plan.billing_interval)}
                         {plan.trial_days ? ` · essai ${plan.trial_days} j` : ""}{plan.promo_description ? ` · ${plan.promo_description}` : ""}{plan.is_active ? "" : " · masquée"}
                       </p>
                     </div>

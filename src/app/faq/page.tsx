@@ -1,31 +1,16 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import Emblem3D from "@/components/Emblem3D";
 import FadeInSection from "@/components/home/FadeInSection";
 import FaqList from "@/components/faq/FaqList";
-import { FAQ_DATA } from "@/lib/faqData";
+import { FAQ_DATA, faqSchema } from "@/lib/faqData";
 import GlassButton from "@/components/ui/GlassButton";
 
 // Page publique statique : ISR pour servir depuis le cache plutôt que de
 // re-render à chaque visite.
 export const revalidate = 21600; // 6 h ; rafraîchie à la demande par revalidatePublicPages() (src/lib/revalidatePublic.ts)
-
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: [
-    { "@type": "Question", name: "C'est quoi Educalcul ?", acceptedAnswer: { "@type": "Answer", text: "Educalcul est une plateforme de mathématiques pour les enfants. On y trouve des leçons claires, des exercices, des quiz et un suivi détaillé pour progresser pas à pas." } },
-    { "@type": "Question", name: "Pour quels niveaux c'est fait ?", acceptedAnswer: { "@type": "Answer", text: "Le contenu couvre du CP à la Terminale. L'enfant choisit son niveau pour accéder aux contenus adaptés à sa classe." } },
-    { "@type": "Question", name: "Est-ce que ça suit le programme scolaire ?", acceptedAnswer: { "@type": "Answer", text: "Oui, tous les contenus sont alignés sur le programme officiel de l'Éducation Nationale." } },
-    { "@type": "Question", name: "Comment créer un compte ?", acceptedAnswer: { "@type": "Answer", text: "Cliquez sur Inscription, choisissez votre type de compte, puis remplissez le formulaire. C'est rapide et vous pouvez commencer immédiatement." } },
-    { "@type": "Question", name: "Quels abonnements sont proposés ?", acceptedAnswer: { "@type": "Answer", text: "Educalcul propose une formule Gratuite, une formule Solo et une formule Family. Consultez la page Tarifs pour le détail des fonctionnalités incluses." } },
-    { "@type": "Question", name: "L'abonnement se renouvelle-t-il automatiquement ?", acceptedAnswer: { "@type": "Answer", text: "Oui : les formules Solo et Family se renouvellent automatiquement à la fréquence choisie (mensuelle, trimestrielle ou annuelle) jusqu'à résiliation, annulable à tout moment sans engagement." } },
-    { "@type": "Question", name: "Sur quels appareils peut-on l'utiliser ?", acceptedAnswer: { "@type": "Answer", text: "Educalcul fonctionne sur ordinateur, tablette et téléphone. Le site s'adapte à toutes les tailles d'écran." } },
-    { "@type": "Question", name: "Comment suivre les progrès de mon enfant ?", acceptedAnswer: { "@type": "Answer", text: "Le tableau de bord parent affiche l'avancée, les exercices réalisés, les badges obtenus et les points à revoir." } },
-  ],
-};
 
 const SYM = [
   { s: "∑", x: 6, y: 10, z: 96, d: 0, t: 7.2 },
@@ -45,7 +30,7 @@ const SYM = [
 export default function FAQ() {
   return (
     <div className="flex flex-col min-h-screen" style={{ background: "var(--greek-blue)" }}>
-      <JsonLd data={faqSchema} />
+      <JsonLd data={faqSchema()} />
       <Navbar />
       <main className="flex-grow pt-[64px]">
         {/* HERO — split, aperçu questions à droite */}
@@ -74,7 +59,6 @@ export default function FAQ() {
                     <div>
                       <p className="text-sm font-[family-name:var(--font-display)] font-semibold" style={{ color: "rgba(240,237,232,0.8)" }}>{section.title}</p>
                     </div>
-                    <ChevronDown className="w-4 h-4 flex-shrink-0" style={{ color: "rgba(197,161,72,0.85)" }} />
                   </div>
                 ))}
               </div>

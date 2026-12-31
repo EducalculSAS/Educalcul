@@ -45,6 +45,8 @@ export default async function ExerciseHistoryPage() {
         <div className="space-y-3">
           {attempts.map((a) => {
             const passed = a.passed;
+            // Correction manuelle pas encore faite : ni note ni réussite.
+            const pending = a.passed === null && a.score_percent === null;
             return (
               <Link
                 key={a.id}
@@ -54,6 +56,8 @@ export default async function ExerciseHistoryPage() {
                 <div className="flex items-center gap-3 min-w-0">
                   {passed ? (
                     <CheckMark className="w-6 h-6 shrink-0" />
+                  ) : pending ? (
+                    <Clock className="w-6 h-6 text-amber-500 shrink-0" />
                   ) : (
                     <XCircle className="w-6 h-6 text-red-400 shrink-0" />
                   )}
@@ -75,7 +79,7 @@ export default async function ExerciseHistoryPage() {
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="font-bold text-[var(--greek-blue)]">
-                    {a.score} / {a.total_points}
+                    {pending ? "En attente de correction" : `${a.score} / ${a.total_points}`}
                   </span>
                   <Eye className="w-5 h-5 text-[var(--greek-gold)]" />
                 </div>

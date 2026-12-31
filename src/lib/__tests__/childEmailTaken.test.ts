@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const authState = vi.hoisted(() => ({ error: null as unknown, usersCalls: 0 }));
 
 vi.mock("@/lib/apiAuth", () => ({ requireRole: vi.fn(async () => ({ id: 1, authId: "auth-parent", role: "parent" })) }));
-vi.mock("@/lib/subscriptionGate", () => ({ hasActiveSubscription: vi.fn(async () => true) }));
 vi.mock("@/lib/childLimit", () => ({ getChildLimit: vi.fn(async () => ({ max: 1, count: 0, canAdd: true })), childLimitMessage: vi.fn(() => "limite") }));
 vi.mock("@/lib/pwnedPassword", () => ({ isPasswordPwned: vi.fn(async () => false), PWNED_MESSAGE: "pwned" }));
 vi.mock("@/lib/rateLimitAdvanced", () => ({

@@ -1,12 +1,13 @@
 import { one } from "@/lib/relations";
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { countPayingSubscribers } from "@/lib/adminSubscribers";
 
 export async function fetchAdminStats() {
   const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
 
   const [
     { count: totalUsers },
-    { count: activeSubs },
+    payingSubs,
     { count: publishedCourses },
     { count: totalExercises },
     { count: totalQuizzes },
@@ -18,7 +19,7 @@ export async function fetchAdminStats() {
     { data: recentPosts },
   ] = await Promise.all([
     supabaseAdmin.from('users').select('id', { count: 'exact', head: true }),
-    supabaseAdmin.from('subscriptions').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+    countPayingSubscribers(),
     supabaseAdmin.from('courses').select('id', { count: 'exact', head: true }).eq('status', 'published'),
     supabaseAdmin.from('exercises').select('id', { count: 'exact', head: true }).eq('status', 'published'),
     supabaseAdmin.from('quizzes').select('id', { count: 'exact', head: true }).eq('status', 'published'),
@@ -39,7 +40,7 @@ export async function fetchAdminStats() {
   return {
     counts: {
       users: totalUsers ?? 0,
-      active_subscriptions: activeSubs ?? 0,
+      active_subscriptions: payingSubs,
       published_courses: publishedCourses ?? 0,
       exercises: totalExercises ?? 0,
       quizzes: totalQuizzes ?? 0,

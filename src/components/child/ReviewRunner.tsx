@@ -19,7 +19,7 @@ interface ReviewExercise {
 }
 
 /** Lance la séance « à revoir » : les questions du jour s'ouvrent dans le lecteur d'exercices habituel. */
-export default function ReviewRunner({ dueCount }: { dueCount: number }) {
+export default function ReviewRunner({ dueCount, quotaReached = false }: { dueCount: number; quotaReached?: boolean }) {
   const router = useRouter();
   const [exercise, setExercise] = useState<ReviewExercise | null>(null);
   const [loading, setLoading] = useState(false);
@@ -57,7 +57,7 @@ export default function ReviewRunner({ dueCount }: { dueCount: number }) {
     <>
       <GlassButton onClick={start} variant="navy" disabled={loading || dueCount === 0}>
         {loading ? <LoaderDots /> : <Play className="w-4 h-4 fill-current" />}
-        {dueCount === 0 ? "Rien à revoir aujourd'hui" : `Lancer la révision (${Math.min(dueCount, 8)} question${Math.min(dueCount, 8) > 1 ? "s" : ""})`}
+        {quotaReached ? "Limite du jour atteinte" : dueCount === 0 ? "Rien à revoir aujourd'hui" : `Lancer la révision (${Math.min(dueCount, 8)} question${Math.min(dueCount, 8) > 1 ? "s" : ""})`}
       </GlassButton>
       {error && <p className="text-sm text-[var(--greek-bronze)] mt-2">{error}</p>}
 

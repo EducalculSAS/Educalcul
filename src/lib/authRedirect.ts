@@ -1,3 +1,12 @@
+/** Messages affichables après un retour de Google : l'adresse ne transporte qu'un code, jamais un texte libre. */
+export const OAUTH_ERRORS = {
+  annule: "Connexion Google annulée.",
+  expire: "Connexion Google expirée ou invalide. Recommencez depuis la page de connexion.",
+  ferme: "Les inscriptions sont momentanément fermées. Revenez bientôt.",
+  echec: "La connexion Google a échoué. Réessayez ou créez un compte.",
+} as const;
+export type OauthError = keyof typeof OAUTH_ERRORS;
+
 /**
  * Retourne le chemin dashboard selon le rôle. (Pur, utilisé côté client ET
  * dans /api/auth/resolve-destination.)
@@ -19,18 +28,16 @@ export function getDashboardPath(role: string | null | undefined): string {
  *  - "incomplete" → compte sans first_name, doit compléter l'inscription
  *  - "no_account" → aucun public.users trouvé
  *  - un path      → rediriger directement là
+ * Lève une erreur si la réponse n'arrive pas (réseau, panne) : ce n'est pas un compte absent.
  */
 export async function resolveAuthDestination(accessToken?: string): Promise<string> {
-  try {
-    const res = await fetch("/api/auth/resolve-destination", {
-      // Juste après un login, le patch fetch global n'a pas toujours encore la
-      // session : on passe le jeton explicitement quand l'appelant l'a.
-      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
-    });
-    if (!res.ok) return "no_account";
-    const { dest } = await res.json();
-    return typeof dest === "string" ? dest : "no_account";
-  } catch {
-    return "no_account";
-  }
+  const res = await fetch("/api/auth/resolve-destination", {
+    // Juste après un login, le patch fetch global n'a pas toujours encore la
+    // session : on passe le jeton explicitement quand l'appelant l'a.
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+  }).catch(() => null);
+  if (res?.status === 401) return "no_account";
+  if (!res?.ok) throw new Error("Impossible de vérifier votre compte pour le moment. Réessayez.");
+  const { dest } = await res.json();
+  return typeof dest === "string" ? dest : "no_account";
 }

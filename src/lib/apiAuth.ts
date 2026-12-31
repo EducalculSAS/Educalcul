@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { hashTwoFactorValue } from "@/lib/twoFactor";
 import { getTwoFactorCookieFromRequest } from "@/lib/twoFactorCookie";
@@ -57,7 +58,7 @@ async function authenticate(req: Request): Promise<AuthenticatedUser | null> {
   const [{ data: row }, { data: session }, expired] = await Promise.all([
     supabaseAdmin
       .from("users")
-      .select("id, role, parent_id, status, ban_reason, two_factor_enabled, has_passkey, admin_level, admin_allowed_ips")
+      .select("id, role, parent_id, status, ban_reason, ban_until, two_factor_enabled, has_passkey, admin_level, admin_allowed_ips")
       .eq("auth_id", identity.authId)
       .maybeSingle(),
     twoFAToken
@@ -72,7 +73,7 @@ async function authenticate(req: Request): Promise<AuthenticatedUser | null> {
   // blocage ne peut pas reposer uniquement sur un redirect côté client
   // (contournable via un appel direct à l'API). On coupe l'accès ici, au
   // point d'entrée commun à toutes les routes authentifiées.
-  if (row.status === "inactive" || row.ban_reason) return null;
+  if (isBanned(row)) return null;
 
   // Restriction d'IP optionnelle (admin_allowed_ips) : couche additionnelle
   // à la 2FA, pas un remplacement — un jeton/session déjà valides ne servent

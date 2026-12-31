@@ -3,10 +3,12 @@ import { selectAllPages } from "@/lib/selectAllPages";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sendEmail } from "@/lib/mailer";
 import { emailTemplate } from "@/lib/emailTemplates";
+import { fillParentVariables } from "@/lib/emailVariables";
 
 export interface Recipient {
   email: string;
   first_name: string | null;
+  last_name?: string | null;
 }
 
 /**
@@ -18,7 +20,7 @@ export interface Recipient {
  */
 export async function resolveParentRecipients(target: string): Promise<Recipient[]> {
   return selectAllPages<Recipient>((from, to) => {
-    let query = supabaseAdmin.from("users").select("email, first_name").eq("role", "parent");
+    let query = supabaseAdmin.from("users").select("email, first_name, last_name").eq("role", "parent");
     if (target === "notif_weekly_reports") query = query.eq("notif_weekly_reports", true);
     if (target === "notif_offers_news") query = query.eq("notif_offers_news", true);
     return query.order("id").range(from, to);
@@ -56,17 +58,18 @@ export async function sendInBatches<T extends Recipient>(
   return { sent, failed };
 }
 
-/** Modèle de l'admin (objet + corps avec {{firstName}}) envoyé tel quel à des destinataires. */
+/** Modèle de l'admin (objet + corps avec variables) envoyé tel quel à des destinataires. */
 export async function sendTemplate(
   tmpl: { id: number; subject: string; body: string; sent_count: number | null },
   recipients: Recipient[],
 ): Promise<{ sent: number; failed: number }> {
   const result = await sendInBatches(recipients, (u) => {
-    const body = tmpl.body.replace(/\{\{firstName\}\}/g, u.first_name || "Utilisateur");
+    const subject = fillParentVariables(tmpl.subject, u);
+    const body = fillParentVariables(tmpl.body, u);
     return {
-      subject: tmpl.subject,
+      subject,
       textPart: body.replace(/<[^>]*>/g, ""),
-      htmlPart: emailTemplate({ title: tmpl.subject, body }),
+      htmlPart: emailTemplate({ title: subject, body }),
     };
   });
   await supabaseAdmin.from("email_templates").update({

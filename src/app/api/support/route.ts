@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   try {
     // A user can only list their OWN tickets — identity from the JWT.
     const me = await getAuthenticatedUser(req);
-    if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!me) return NextResponse.json({ error: "Connexion expirée : rechargez la page." }, { status: 401 });
     const userId = me.authId;
 
     const { data: tickets, error } = await supabaseAdmin
@@ -24,12 +24,12 @@ export async function GET(req: Request) {
 
     if (error) {
       console.error("[support-get] Database error:", error);
-      return NextResponse.json({ error: "Failed to fetch tickets" }, { status: 500 });
+      return NextResponse.json({ error: "Impossible de charger les messages." }, { status: 500 });
     }
     return NextResponse.json(tickets || []);
   } catch (err: unknown) {
     console.error("[support-get] Error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Erreur du serveur, réessayez dans un instant." }, { status: 500 });
   }
 }
 
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   try {
     // Ticket is bound to the authenticated user; the client cannot forge user_id.
     const me = await getAuthenticatedUser(req);
-    if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!me) return NextResponse.json({ error: "Connexion expirée : rechargez la page." }, { status: 401 });
     const userId = me.authId;
 
     const { userEmail, userName, subject, message } = await req.json();
@@ -49,18 +49,18 @@ export async function POST(req: Request) {
     const rl = await rateLimitWithBackoff(`support:${rateLimitKey}`, config.maxAttempts, config.windowMs);
     if (!rl.allowed) {
       return NextResponse.json(
-        { error: "Too many support tickets. Please wait before submitting again." },
+        { error: "Trop de messages envoyés. Réessayez un peu plus tard." },
         { status: 429 }
       );
     }
 
     // ✓ VALIDATION: Validate all inputs
     if (userId && !isValidUUID(userId)) {
-      return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
+      return NextResponse.json({ error: "Compte invalide." }, { status: 400 });
     }
 
     if (userEmail && !validateEmail(userEmail)) {
-      return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+      return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
     }
 
     // Simple display field for the admin dashboard — identity is already
@@ -70,12 +70,12 @@ export async function POST(req: Request) {
 
     const validatedSubject = validateString(subject, 500);
     if (!validatedSubject || validatedSubject.length < 5) {
-      return NextResponse.json({ error: "Subject must be 5-500 characters" }, { status: 400 });
+      return NextResponse.json({ error: "Le sujet doit faire entre 5 et 500 caractères." }, { status: 400 });
     }
 
     const validatedMessage = validateString(message, 10000);
     if (!validatedMessage || validatedMessage.length < 20) {
-      return NextResponse.json({ error: "Message must be at least 20 characters" }, { status: 400 });
+      return NextResponse.json({ error: "Le message doit faire au moins 20 caractères." }, { status: 400 });
     }
 
     // La priorité vient de la formule (« Support prioritaire »), jamais du navigateur.
@@ -100,11 +100,11 @@ export async function POST(req: Request) {
 
     if (error) {
       console.error("[support-post] Database error:", error);
-      return NextResponse.json({ error: "Failed to create support ticket" }, { status: 500 });
+      return NextResponse.json({ error: "Impossible d'envoyer le message." }, { status: 500 });
     }
     return NextResponse.json(data, { status: 201 });
   } catch (err: unknown) {
     console.error("[support-post] Error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Erreur du serveur, réessayez dans un instant." }, { status: 500 });
   }
 }

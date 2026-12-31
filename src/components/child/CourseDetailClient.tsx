@@ -131,9 +131,6 @@ export default function CourseDetailClient({
           saved={saved}
           reviewMode={resumeInfo?.status === "completed"}
           onBack={() => { if (!isPreview) setStarted(false); }}
-          onChapterComplete={(chapterIndex) => {
-            console.info(`Chapter ${chapterIndex} completed`);
-          }}
         />
       </FullscreenViewer>
     );

@@ -9,7 +9,7 @@ import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import LoaderDots from "@/components/LoaderDots";
 import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { useState, useEffect, useRef } from "react";
-import { XCircle, ArrowRight, ArrowLeft, Loader2, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
+import { XCircle, ArrowRight, ArrowLeft, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
 import { MULTIPLE_HINT } from "@/lib/multipleChoice";
@@ -158,7 +158,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   useEffect(() => { startTimeRef.current = Date.now(); }, []);
 
   useEffect(() => {
-    if (reviewMode || quizCompleted) {
+    if (reviewMode || quizCompleted || showReview) {
       if (timerRef.current) clearInterval(timerRef.current);
       return;
     }
@@ -173,7 +173,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     }, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances volontairement limitées : l'effet ne doit se relancer que sur son déclencheur
-  }, [quizCompleted]);
+  }, [quizCompleted, showReview]);
 
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
@@ -188,7 +188,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   const currentQuestion = questions[currentQuestionIndex];
 
   // Dynamic progress tracking
-  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints?: number) => {
+  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints?: number, detail?: Record<string, unknown>) => {
     const isPreview = quiz.id === undefined || quiz.id === "preview" || quiz.id === "demo";
     if (isPreview) return;
 
@@ -212,6 +212,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
           status,
           scorePercent,
           passed,
+          detail,
         })
       });
     } catch (e) {
@@ -271,6 +272,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
           if (p?.questionFeedbacks) setQuestionFeedbacks(p.questionFeedbacks);
           if (p?.revealed) setRevealed(p.revealed);
           setScore(p?.score || 0);
+          setElapsed(p?.timeSpent || 0);
           setIsAnswerSubmitted(true);
           if (openCorrection) {
             setQuizCompleted(false);
@@ -458,7 +460,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     const tp = notedTotal(newRevealed);
     const pct = tp > 0 ? Math.round((totalScore / tp) * 100) : 0;
     const didPass = pct >= passThreshold(quiz.min_score_percent);
-    saveProgress('completed', totalScore, pct, tp > 0 && didPass, tp);
+    saveProgress('completed', totalScore, pct, tp > 0 && didPass, tp, { answers, questionResults: newResults, revealed: newRevealed, questionFeedbacks: newFeedbacks });
     saveDetailedProgress('completed', { results: newResults, feedbacks: newFeedbacks, revealed: newRevealed, finalScore: totalScore });
 
     if (onComplete) {
@@ -564,7 +566,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
             )}
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
-            <div aria-label="Temps restant" className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold border ${isLowTime ? "bg-red-50 border-red-400 text-red-600 animate-pulse" : "bg-[var(--greek-blue)]/10 border-[var(--greek-gold)] text-[var(--greek-blue)]"}`}>
+            <div aria-label={timeLimitSeconds ? "Temps restant" : "Temps écoulé"} className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold border ${isLowTime ? "bg-red-50 border-red-400 text-red-600 animate-pulse" : "bg-[var(--greek-blue)]/10 border-[var(--greek-gold)] text-[var(--greek-blue)]"}`}>
               <Clock className="w-3.5 h-3.5" aria-hidden="true" />
               {timeLimitSeconds ? formatTime(displayTime) : formatTime(elapsed)}
             </div>
@@ -689,7 +691,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                               setAnswers({ ...answers, [currentQuestionIndex]: e.target.value })
                             }
                             disabled={isAnswerSubmitted || inlineResolved}
-                            placeholder="Votre réponse..."
+                            placeholder="Ta réponse..."
                             className={`w-full p-3 pl-10 border-2 rounded-xl text-lg outline-none transition-colors ${
                               isAnswerSubmitted
                                 ? questionResults[currentQuestionIndex]
@@ -867,11 +869,8 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
               className="p-3 rounded-xl flex items-start gap-2"
               style={{ background: "#fffbeb", color: "#92400e" }}
             >
-              <Loader2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
-              <p className="text-sm">
-                <span className="font-semibold">Correction indisponible.</span>{" "}
-                {gradingError} Tes réponses sont conservées, tu peux revalider.
-              </p>
+              <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <p className="text-sm">{gradingError} Tes réponses sont conservées, tu peux revalider.</p>
             </div>
           )}
 

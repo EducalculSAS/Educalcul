@@ -1,3 +1,4 @@
+import { invalidateAdminCache } from "@/lib/adminCache";
 import type { ContentKind } from "@/components/admin/content/contentKinds";
 
 /** Réordonner les éléments d'un dossier avec les flèches : l'ordre affiché ici
@@ -28,7 +29,11 @@ export function useItemOrder<T extends { id: string }>(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderedIds: renumbered.map((x) => x.id) }),
-    });
-    if (!res.ok) setItems(previous);
+    }).catch(() => null);
+    if (res?.ok) invalidateAdminCache(kind.cachePrefix);
+    else {
+      setItems(previous);
+      alert("L'ordre n'a pas pu être enregistré.");
+    }
   };
 }

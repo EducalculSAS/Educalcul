@@ -23,7 +23,7 @@ export function examInfo(level: string | null | undefined, today = parisDay()): 
   const year = Number(today.slice(0, 4));
   const next = (month: string, day: string) => (`${year}-${month}-${day}` > today ? `${year}-${month}-${day}` : `${year + 1}-${month}-${day}`);
   if (level === "3eme") return { key: "dnb", label: "Brevet (DNB)", suggestedDate: next("06", "25"), note: "Date indicative (fin juin) : vérifie le calendrier officiel de ton collège." };
-  if (level?.startsWith("terminale")) return { key: "bac", label: "Bac : épreuve de mathématiques", suggestedDate: next("03", "16"), note: "Date indicative (épreuves de spécialité en mars) : vérifie la convocation officielle." };
+  if (level?.startsWith("terminale")) return { key: "bac", label: "Bac : épreuve de mathématiques", suggestedDate: next("06", "16"), note: "Date indicative (épreuves de spécialité en juin) : vérifie la convocation officielle." };
   return { key: "generic", label: "Examen ou gros contrôle", suggestedDate: null, note: "Choisis la date de ton prochain gros contrôle ou examen." };
 }
 

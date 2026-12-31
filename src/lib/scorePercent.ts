@@ -35,3 +35,6 @@ export function averagePercent(rows: { score_percent: number | null }[]): number
   const scores = rows.map((r) => r.score_percent).filter((s): s is number => s !== null);
   return scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
 }
+
+/** Filtre d'une tentative terminée : `completed_at` est aussi rempli sur un essai seulement ouvert, et un essai refait repasse « en cours ». */
+export const FINISHED_ATTEMPT = "status.eq.completed,passed.not.is.null";

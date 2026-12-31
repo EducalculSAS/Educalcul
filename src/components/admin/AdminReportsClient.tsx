@@ -99,7 +99,7 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
         <StatCard title="Utilisateurs" value={stats.total_users} sub={`+${stats.new_today} aujourd'hui`} emblem="family" />
         <StatCard title="Parents" value={stats.total_parents} sub={`+${stats.new_this_week} cette semaine`} emblem="profile" />
         <StatCard title="Élèves" value={stats.total_children} emblem="cap" />
-        <StatCard title="Abonnements actifs" value={stats.active_subs} emblem="card" />
+        <StatCard title="Abonnés payants" value={stats.active_subs} emblem="card" />
       </div>
 
       {/* Stats row 2 — Contenu & activité */}
@@ -136,19 +136,19 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
             label="Actifs 24h"
             value={stats.active_24h}
             emblem="clock"
-            sub={`${stats.total_users > 0 ? Math.round((stats.active_24h / stats.total_users) * 100) : 0}% des users`}
+            sub={`${stats.total_users > 0 ? Math.round((stats.active_24h / stats.total_users) * 100) : 0}% des utilisateurs`}
           />
           <PerfCard
             label="Actifs 7 jours"
             value={stats.active_7d}
             emblem="calendar"
-            sub={`${stats.total_users > 0 ? Math.round((stats.active_7d / stats.total_users) * 100) : 0}% des users`}
+            sub={`${stats.total_users > 0 ? Math.round((stats.active_7d / stats.total_users) * 100) : 0}% des utilisateurs`}
           />
           <PerfCard
             label="Actifs 30 jours"
             value={stats.active_30d}
             emblem="trophy"
-            sub={`${stats.total_users > 0 ? Math.round((stats.active_30d / stats.total_users) * 100) : 0}% des users`}
+            sub={`${stats.total_users > 0 ? Math.round((stats.active_30d / stats.total_users) * 100) : 0}% des utilisateurs`}
           />
         </div>
 
@@ -159,9 +159,9 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
               <TrendingUp size={13} /> Taux d&apos;engagement
             </p>
             {[
-              { label: "Retention 24h", val: stats.total_users > 0 ? Math.round((stats.active_24h / stats.total_users) * 100) : 0, color: "bg-green-400" },
-              { label: "Retention 7j",  val: stats.total_users > 0 ? Math.round((stats.active_7d  / stats.total_users) * 100) : 0, color: "bg-blue-400"  },
-              { label: "Retention 30j", val: stats.total_users > 0 ? Math.round((stats.active_30d / stats.total_users) * 100) : 0, color: "bg-indigo-400"},
+              { label: "Rétention 24h", val: stats.total_users > 0 ? Math.round((stats.active_24h / stats.total_users) * 100) : 0, color: "bg-green-400" },
+              { label: "Rétention 7j",  val: stats.total_users > 0 ? Math.round((stats.active_7d  / stats.total_users) * 100) : 0, color: "bg-blue-400"  },
+              { label: "Rétention 30j", val: stats.total_users > 0 ? Math.round((stats.active_30d / stats.total_users) * 100) : 0, color: "bg-indigo-400"},
             ].map(({ label, val, color }) => (
               <div key={label} className="mb-2">
                 <div className="flex justify-between text-xs mb-1">
@@ -182,8 +182,8 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
             </p>
             <div className="space-y-2.5">
               {[
-                { label: "Abonnés actifs", value: stats.active_subs, total: stats.total_users, color: "text-green-600" },
-                { label: "Avec localisation GPS", value: stats.users_with_gps, total: stats.total_users, color: "text-blue-600" },
+                { label: "Abonnés payants", value: stats.active_subs, total: stats.total_users, color: "text-green-600" },
+                { label: "Avec position estimée", value: stats.users_with_gps, total: stats.total_users, color: "text-blue-600" },
                 { label: "Comptes suspendus", value: stats.banned_users, total: stats.total_users, color: "text-red-500" },
               ].map(({ label, value, total, color }) => (
                 <div key={label} className="flex items-center justify-between text-xs">

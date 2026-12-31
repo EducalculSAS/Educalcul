@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { findStripeCustomer } from "@/lib/stripeCustomer";
 import { ensurePlanPrice } from "@/lib/stripeCatalog";
 import { stopSubscription } from "@/lib/replaceSubscription";
+import { recordPayment } from "@/lib/stripePayment";
 import { periodDays } from "@/lib/billingPeriods";
 import { mustSucceed } from "@/lib/mustSucceed";
 import { errMessage } from "@/lib/safeError";
@@ -33,6 +34,7 @@ export async function setBilledSubscription({ authId, email, planId }: { authId:
   const oldSubId = current?.stripe_subscription_id ?? null;
   let newSubId: string | null = null;
   let periodEnd: string | null = null;
+  let firstInvoice: string | null = null;
   if (Number(plan.price) > 0) {
     if (!customerId) return { ok: false, error: "Aucun client Stripe trouvé pour cet utilisateur : impossible de créer un abonnement payant réel." };
     try {
@@ -48,6 +50,8 @@ export async function setBilledSubscription({ authId, email, planId }: { authId:
         ...(card ? { default_payment_method: typeof card === "string" ? card : card.id } : {}),
       });
       newSubId = created.id;
+      const invoice = created.latest_invoice;
+      firstInvoice = typeof invoice === "string" ? invoice : invoice?.id ?? null;
       periodEnd = subscriptionPeriodEnd(created);
     } catch (e) {
       console.error("Could not create new Stripe subscription:", errMessage(e));
@@ -78,6 +82,14 @@ export async function setBilledSubscription({ authId, email, planId }: { authId:
   if (error) {
     await rollback();
     return { ok: false, error: `Base non mise à jour : ${error.message}.${newSubId ? " Vérifiez dans Stripe s'il faut rembourser le prélèvement." : ""}` };
+  }
+  // Pas de page de paiement ici, et le webhook ignore la première facture : e-mail, facture et has_paid posés maintenant.
+  if (firstInvoice) {
+    try {
+      await recordPayment(await stripe.invoices.retrieve(firstInvoice), newSubId);
+    } catch (e) {
+      console.error("Premier paiement non enregistré :", newSubId, errMessage(e));
+    }
   }
   return { ok: true, planName: plan.name, stripeLinked: !!newSubId };
 }

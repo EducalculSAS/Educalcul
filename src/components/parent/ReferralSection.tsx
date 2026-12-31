@@ -5,7 +5,6 @@ import { Copy, Users } from "lucide-react";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import SectionTitle from "@/components/SectionTitle";
-import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
 import { useToast } from "@/components/Toast";
 import { copyText } from "@/lib/copyText";
@@ -50,7 +49,7 @@ export default function ReferralSection({ referral: myReferralCode }: { referral
             </div>
           </div>
         ) : (
-          <div className="flex justify-center py-6"><LoaderDots /></div>
+          <p className="text-sm text-red-700">Votre code n&apos;a pas pu être créé. Rechargez la page dans quelques instants.</p>
         )}
       </div>
 
@@ -58,27 +57,16 @@ export default function ReferralSection({ referral: myReferralCode }: { referral
       <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-6">
         <SectionTitle emblem="family">Mes filleuls</SectionTitle>
         <p className="text-sm text-gray-500 mb-4">Personnes qui ont utilisé votre code.</p>
-        {!myReferralCode ? (
-          <div className="flex justify-center py-6"><LoaderDots /></div>
-        ) : (myReferralCode.uses?.length ?? 0) === 0 ? (
+        {(myReferralCode?.uses?.length ?? 0) === 0 ? (
           <div className="text-center py-8 text-gray-400">
             <Emblem3D kind="family" size={72} className="mx-auto mb-3" />
             <p className="text-sm">Personne n&apos;a encore utilisé votre code.</p>
           </div>
         ) : (
           <ul className="space-y-3">
-            {(myReferralCode.uses ?? []).map((u) => (
+            {(myReferralCode?.uses ?? []).map((u) => (
               <li key={u.id} className="flex items-center justify-between gap-3 py-2 border-b border-[rgba(197,161,72,0.25)] last:border-0">
-                <div>
-                  <p className="font-semibold text-gray-800 text-sm">
-                    {u.users?.first_name || u.users?.last_name
-                      ? `${u.users.first_name ?? ""} ${u.users.last_name ?? ""}`.trim()
-                      : u.users?.email ?? "Utilisateur"}
-                  </p>
-                  {u.users?.email && (u.users.first_name || u.users.last_name) && (
-                    <p className="text-xs text-gray-400">{u.users.email}</p>
-                  )}
-                </div>
+                <p className="font-semibold text-gray-800 text-sm">{u.users?.first_name || "Un filleul"}</p>
                 <span className="text-xs text-gray-400 shrink-0">
                   {u.used_at ? new Date(u.used_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "—"}
                 </span>

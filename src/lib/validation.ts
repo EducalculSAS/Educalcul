@@ -47,8 +47,8 @@ export function validateString(value: unknown, maxLength: number = 5000): string
 export function validateName(name: unknown, maxLength: number = 100): string | null {
   const validated = validateString(name, maxLength);
   if (!validated) return null;
-  // Allow only letters, spaces, hyphens, apostrophes
-  if (!/^[a-zA-ZÀ-ÿ\s\-']+$/.test(validated)) return null;
+  // Lettres de toute langue (œ compris), espaces, traits d'union, points et apostrophes (’ est celle des iPhone).
+  if (!/^[\p{L}\p{M}\s\-'’.]+$/u.test(validated)) return null;
   return validated;
 }
 

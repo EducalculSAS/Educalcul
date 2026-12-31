@@ -162,7 +162,7 @@ export default function LegalPageView({ data }: { data: LegalPageData | null }) 
 
         {/* STICKY NAV */}
         {data && (
-          <div className="sticky top-[var(--header-h)] z-30 bg-[var(--greek-cream)] border-b border-gray-200"
+          <div className="md:sticky md:top-[var(--header-h)] z-30 bg-[var(--greek-cream)] border-b border-gray-200"
             style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
             <div className="container mx-auto px-6 max-w-4xl">
               <nav className="flex flex-wrap gap-1 py-3">

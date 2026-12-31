@@ -26,7 +26,7 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const trimmed = cleanChatMessages(body.messages).slice(-8);
-    if (!trimmed.length) return NextResponse.json({ message: "Pose-moi ta question !" });
+    if (!trimmed.length) return NextResponse.json({ message: "Posez-moi votre question !" });
 
     const userTurnCount = trimmed.filter(m => m.role === "user").length;
 

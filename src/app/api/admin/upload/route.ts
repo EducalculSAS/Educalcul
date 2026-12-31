@@ -26,8 +26,8 @@ export async function POST(request: Request) {
     // Réservé aux admins (images de contenu). Les avatars ne s'envoient plus :
     // chacun choisit parmi ceux proposés par le site (voir AvatarPicker).
     const me = await getAuthenticatedUser(request);
-    if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (me.role !== "admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (!me) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
+    if (me.role !== "admin") return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
 
     // ✓ HIGH PRIORITY FIX: Rate limiting on file upload
     const ip = getClientIp(request);
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const rl = await rateLimitWithBackoff(`upload:${ip}`, config.maxAttempts, config.windowMs);
     if (!rl.allowed) {
       return NextResponse.json(
-        { error: "Too many uploads. Please try again later." },
+        { error: "Trop d'envois, réessayez dans un instant." },
         { status: 429 }
       );
     }
@@ -45,11 +45,11 @@ export async function POST(request: Request) {
     const rawFolder = (formData.get("folder") as string) || "uploads";
 
     if (!file) {
-      return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
+      return NextResponse.json({ error: "Aucun fichier reçu" }, { status: 400 });
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: "File too large (max 20 MB)" }, { status: 413 });
+      return NextResponse.json({ error: "Fichier trop lourd (20 Mo maximum)" }, { status: 413 });
     }
 
     // ✓ HIGH PRIORITY FIX: Folder validation - prevent directory traversal.
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
         .filter((seg) => seg.length > 0)
         .join("/") || "uploads";
     if (!isValidUrlPath(folder)) {
-      return NextResponse.json({ error: "Invalid folder name" }, { status: 400 });
+      return NextResponse.json({ error: "Nom de dossier invalide" }, { status: 400 });
     }
 
     const filename = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
@@ -72,12 +72,12 @@ export async function POST(request: Request) {
     
     // ✓ SECURITY: Check both extension AND MIME type
     if (!ALLOWED_EXTENSIONS.has(ext)) {
-      return NextResponse.json({ error: "File type not allowed (extension)" }, { status: 415 });
+      return NextResponse.json({ error: "Type de fichier refusé (extension)" }, { status: 415 });
     }
 
     // ✓ HIGH PRIORITY FIX: Validate MIME type matches extension
     if (!ALLOWED_MIME_TYPES.has(file.type)) {
-      return NextResponse.json({ error: "File type not allowed (MIME)" }, { status: 415 });
+      return NextResponse.json({ error: "Type de fichier refusé (contenu)" }, { status: 415 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -92,13 +92,13 @@ export async function POST(request: Request) {
       .upload(objectPath, buffer, { contentType: file.type, upsert: false, cacheControl: "31536000" });
     if (uploadError) {
       console.error("[upload] storage error:", uploadError.message);
-      return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+      return NextResponse.json({ error: "L'envoi du fichier a échoué" }, { status: 500 });
     }
     const url = supabaseAdmin.storage.from("uploads").getPublicUrl(objectPath).data.publicUrl;
 
     return NextResponse.json({ success: true, url });
   } catch (error: unknown) {
     console.error("Upload error:", error);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ error: "L'envoi du fichier a échoué" }, { status: 500 });
   }
 }

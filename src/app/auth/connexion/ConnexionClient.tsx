@@ -6,25 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { supabase } from "@/lib/supabaseClient";
-import { resolveAuthDestination } from "@/lib/authRedirect";
+import { resolveAuthDestination, OAUTH_ERRORS, type OauthError } from "@/lib/authRedirect";
+import { authErrorText } from "@/lib/authErrors";
+import CheckMark from "@/components/ui/CheckMark";
 import { patchSignupSession } from "@/lib/signupSession";
 import { LogIn, Lock, AlertCircle, User, Eye, EyeOff } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { errMessage } from "@/lib/safeError";
 import { getSiteUrl } from "@/lib/siteUrl";
-
-/** Supabase Auth renvoie ses messages d'erreur en anglais quel que soit le
- * paramétrage — le reste de l'interface est en français, donc on traduit
- * les cas courants plutôt que d'exposer le texte brut. */
-function translateAuthError(message?: string): string {
-  if (!message) return "Une erreur est survenue lors de la connexion.";
-  const m = message.toLowerCase();
-  if (m.includes("invalid login credentials")) return "Email/identifiant ou mot de passe incorrect.";
-  if (m.includes("email not confirmed")) return "Adresse email non confirmée. Vérifiez votre boîte de réception.";
-  if (m.includes("too many requests")) return "Trop de tentatives. Réessayez dans quelques minutes.";
-  if (m.includes("user not found")) return "Aucun compte trouvé avec ces identifiants.";
-  return message;
-}
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -44,7 +33,7 @@ export default function ConnexionClient() {
   const [error, setError] = useState<string | null>(() => {
     const e = searchParams.get("error");
     if (e === "no_account") return "Aucun compte trouvé avec ce compte Google. Veuillez vous inscrire d'abord.";
-    if (e === "oauth") return searchParams.get("message") || "Erreur de connexion Google. Réessayez ou créez un compte.";
+    if (e === "oauth") return OAUTH_ERRORS[searchParams.get("message") as OauthError] ?? OAUTH_ERRORS.echec;
     if (searchParams.get("reason") === "timeout") return "Vous avez été déconnecté après une période d'inactivité. Reconnectez-vous.";
     // Retour du lien de vérification d'adresse (/api/auth/verify-email).
     const v = searchParams.get("email");
@@ -53,6 +42,7 @@ export default function ConnexionClient() {
     if (v === "trop-de-tentatives") return "Trop de tentatives. Réessayez dans une heure.";
     return null;
   });
+  const verified = searchParams.get("email") === "verifie";
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -95,10 +85,10 @@ export default function ConnexionClient() {
       // chaque connexion (comme un second facteur), on ne laisse donc pas
       // passer même en cas d'annulation — on déconnecte pour éviter qu'une
       // session mot-de-passe reste active sans avoir passé ce contrôle.
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
       setError(
         (err instanceof Error ? err.name : "") === "NotAllowedError"
-          ? "Vérification par clé d'accès annulée, recommence et confirme avec ton empreinte/Face ID."
+          ? "Vérification par clé d'accès annulée : une nouvelle tentative avec l'empreinte ou Face ID est nécessaire."
           : (errMessage(err) || "Échec de la vérification par clé d'accès.")
       );
       return false;
@@ -160,7 +150,7 @@ export default function ConnexionClient() {
         // incorrect (aucun indice qu'une restriction existe). Vérifié AVANT
         // d'agir sur quoi que ce soit d'autre.
         if (!ipCheck) {
-          await supabase.auth.signOut();
+          await supabase.auth.signOut({ scope: "local" });
           setError("Email/identifiant ou mot de passe incorrect.");
           setLoading(false);
           return;
@@ -184,7 +174,7 @@ export default function ConnexionClient() {
       }
       setLoading(false);
     } catch (err: unknown) {
-      setError(translateAuthError(errMessage(err)));
+      setError(authErrorText(err, "Une erreur est survenue lors de la connexion."));
       setLoading(false);
     }
   };
@@ -216,6 +206,13 @@ export default function ConnexionClient() {
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <p>{error}</p>
           </div>
+        )}
+
+        {verified && !error && (
+          <p className="flex items-start gap-2 px-4 py-3 mb-5 rounded-xl text-sm bg-green-50 text-green-700 border border-green-200">
+            <CheckMark className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            Adresse e-mail confirmée. Connectez-vous pour continuer.
+          </p>
         )}
 
         <form onSubmit={handleLogin} className="space-y-4">

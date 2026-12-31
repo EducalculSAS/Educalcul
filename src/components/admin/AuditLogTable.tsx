@@ -72,7 +72,7 @@ export default function AuditLogTable({
       const res = await fetch("/api/admin/audit-log/export", {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error();
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -82,6 +82,8 @@ export default function AuditLogTable({
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+    } catch {
+      alert("L'export du journal a échoué.");
     } finally {
       setExporting(false);
     }

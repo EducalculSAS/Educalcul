@@ -10,6 +10,7 @@ import { afterActivity } from "@/lib/parentAlerts";
 import { serverScore, clearGrades } from "@/lib/gradedAnswers";
 import { getContentAccess } from "@/lib/access/content";
 import { isPartialCourse } from "@/lib/access/lessons";
+import { attemptDetail } from "@/lib/reviewProgress";
 
 
 // GET: Fetch all activities for the current user
@@ -93,7 +94,7 @@ export async function POST(req: Request) {
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    const { type, userId, itemId, score, totalPoints, timeSpent, chapterIndex, status, scorePercent, lessonsCompleted, lessonCount, lastLessonId, lastChapterIndex, lastLessonIndex, lessonState } = body;
+    const { type, userId, itemId, score, totalPoints, timeSpent, chapterIndex, status, scorePercent, lessonsCompleted, lessonCount, lastLessonId, lastChapterIndex, lastLessonIndex, lessonState, detail } = body;
     let courseStatus = status;
 
     if (!type || !userId || !itemId) {
@@ -306,12 +307,13 @@ export async function POST(req: Request) {
           passed: safePassed,
           ...(manualGrading ? { pending: true } : {}),
           completed_at: new Date().toISOString(),
-          detail: prevProgress ? {
+          // Envoyé par le lecteur : progress_json peut ne pas être encore à jour à ce moment-là (repli).
+          detail: attemptDetail(detail) ?? (prevProgress ? {
             answers: prevProgress.answers || {},
             results: prevProgress.results || {},
             revealed: prevProgress.revealed || {},
             aiFeedback: prevProgress.aiFeedback || {},
-          } : undefined,
+          } : undefined),
         }];
       }
       result = await supabaseAdmin.from("user_exercise_attempts").upsert({
@@ -346,12 +348,12 @@ export async function POST(req: Request) {
           score_percent: safeScorePercent,
           passed: safePassed,
           completed_at: new Date().toISOString(),
-          detail: prevProgress ? {
+          detail: attemptDetail(detail) ?? (prevProgress ? {
             answers: prevProgress.answers || {},
             questionResults: prevProgress.questionResults || {},
             revealed: prevProgress.revealed || {},
             questionFeedbacks: prevProgress.questionFeedbacks || {},
-          } : undefined,
+          } : undefined),
         }];
       }
       result = await supabaseAdmin.from("user_quiz_attempts").upsert({

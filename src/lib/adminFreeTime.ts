@@ -13,7 +13,7 @@ export async function addFreeTime(authId: string, days: number): Promise<{ ok: t
     .select("status, stripe_subscription_id, current_period_end")
     .eq("user_id", authId)
     .maybeSingle());
-  if (!sub) return { ok: false, error: "No active subscription" };
+  if (!sub) return { ok: false, error: "Aucun abonnement sur ce compte" };
 
   let end: string;
   if (hasRunningStripeSubscription(sub)) {

@@ -107,7 +107,7 @@ export default async function CaliaPage() {
           />
         </PublicSection>
 
-        <PublicSection eyebrow="Ce que fait Calia" title="Quatre façons d'être aidé," highlight="une seule règle." intro="Comprendre plutôt que recopier : c'est l'élève qui trouve, Calia l'y amène.">
+        <PublicSection eyebrow="Ce que fait Calia" title="Trois façons d'être aidé," highlight="une seule règle." intro="Comprendre plutôt que recopier : c'est l'élève qui trouve, Calia l'y amène.">
           <div className="max-w-2xl mx-auto flex flex-col gap-5">
             {FEATURES.map((f, i) => (
               <FadeInSection key={f.title} delayMs={i * 80} className={`flex items-end gap-3 ${i % 2 ? "flex-row-reverse" : ""}`}>

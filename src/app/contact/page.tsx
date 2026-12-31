@@ -24,7 +24,7 @@ const INFO_ITEMS = [
   { icon: "mail" as const, title: "Email", desc: "contact@educalcul.com" },
   { icon: "clock" as const, title: "Réponse par e-mail", desc: "En général sous deux jours ouvrés" },
   { icon: "chat" as const, title: "En français", desc: "Les fondateurs vous répondent eux-mêmes" },
-  { icon: "shield" as const, title: "RGPD & confidentialité", desc: "Vos données ne sont jamais partagées" },
+  { icon: "shield" as const, title: "RGPD & confidentialité", desc: "Vos données ne sont jamais vendues" },
 ];
 
 export default function Contact() {

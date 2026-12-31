@@ -5,13 +5,30 @@ import { useState, useEffect } from "react";
 import { authHeaders } from "@/lib/authHeaders";
 import { ChevronDown, ChevronUp, GraduationCap, Loader2, AlertCircle, RotateCcw } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
-import GlassCloseButton from "@/components/ui/GlassCloseButton";
+import GlassDialog from "@/components/ui/GlassDialog";
 import { errMessage } from "@/lib/safeError";
 
 interface LastRun {
   id: number;
   run_at: string;
   undone_at: string | null;
+}
+
+function ConfirmPromotion({ title, onClose, onConfirm, children }: { title: string; onClose: () => void; onConfirm: () => void; children: React.ReactNode }) {
+  return (
+    <GlassDialog
+      title={title}
+      onClose={onClose}
+      footer={
+        <>
+          <GlassButton size="sm" variant="ghost" onClick={onClose}>Annuler</GlassButton>
+          <GlassButton size="sm" variant="danger" onClick={onConfirm}>Confirmer</GlassButton>
+        </>
+      }
+    >
+      <p className="text-sm text-gray-600">{children}</p>
+    </GlassDialog>
+  );
 }
 
 export default function GradePromotionPanel({ onChanged }: { onChanged: () => void }) {
@@ -123,7 +140,7 @@ export default function GradePromotionPanel({ onChanged }: { onChanged: () => vo
           ) : (
             <>
               <p className="text-sm text-gray-600 mb-4">
-                Chaque année à la date choisie, tous les comptes enfant avancent automatiquement d&apos;un niveau (CP → CE1 → … → Seconde, et Première → Terminale sur la même spécialité). Les élèves en Seconde devront choisir leur spécialité maths eux-mêmes, via un popup obligatoire à leur prochaine connexion. Les élèves déjà en Terminale sont marqués diplômés.
+                Chaque année à la date choisie, tous les comptes enfant avancent automatiquement d&apos;un niveau (CP → CE1 → … → Seconde, et Première → Terminale sur la même spécialité). Les élèves en Seconde, et en Première sans spécialité maths, devront choisir leur voie eux-mêmes, via un popup obligatoire à leur prochaine connexion. Les élèves déjà en Terminale sont marqués diplômés.
               </p>
 
               {message && (
@@ -135,7 +152,7 @@ export default function GradePromotionPanel({ onChanged }: { onChanged: () => vo
 
               <div className="flex flex-wrap items-end gap-3 mb-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 mb-1">Date déclencheur (jour/mois)</label>
+                  <label className="block text-xs font-semibold text-gray-500 mb-1">Date déclencheur (mois-jour, 09-01 = 1er septembre)</label>
                   <input
                     type="text"
                     value={date}
@@ -167,39 +184,15 @@ export default function GradePromotionPanel({ onChanged }: { onChanged: () => vo
       )}
 
       {showConfirm && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" style={{ background: "rgba(15,30,58,0.55)" }}>
-          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl p-6 border border-[rgba(197,161,72,0.25)]">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-bold text-[var(--greek-blue)]">Confirmer le passage de classe</h3>
-              <GlassCloseButton onClick={() => setShowConfirm(false)} variant="light" size="sm" />
-            </div>
-            <p className="text-sm text-gray-600 mb-6">
-              Tous les comptes enfant vont avancer d&apos;un niveau immédiatement, quelle que soit la date configurée. Une annulation reste possible juste après (bouton &quot;Annuler le dernier passage&quot;). Continuer ?
-            </p>
-            <div className="flex justify-end gap-2">
-              <GlassButton size="sm" variant="ghost" onClick={() => setShowConfirm(false)}>Annuler</GlassButton>
-              <GlassButton size="sm" variant="danger" onClick={runNow}>Confirmer</GlassButton>
-            </div>
-          </div>
-        </div>
+        <ConfirmPromotion title="Confirmer le passage de classe" onClose={() => setShowConfirm(false)} onConfirm={runNow}>
+          Tous les comptes enfant vont avancer d&apos;un niveau immédiatement, quelle que soit la date configurée. Une annulation reste possible juste après (bouton &quot;Annuler le dernier passage&quot;). Continuer ?
+        </ConfirmPromotion>
       )}
 
       {showUndoConfirm && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" style={{ background: "rgba(15,30,58,0.55)" }}>
-          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl p-6 border border-[rgba(197,161,72,0.25)]">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-bold text-[var(--greek-blue)]">Annuler le dernier passage</h3>
-              <GlassCloseButton onClick={() => setShowUndoConfirm(false)} variant="light" size="sm" />
-            </div>
-            <p className="text-sm text-gray-600 mb-6">
-              Tous les comptes touchés par le dernier passage de classe reviennent à leur niveau précédent. Les choix de spécialité déjà faits entre-temps par des élèves ne seront pas défaits. Continuer ?
-            </p>
-            <div className="flex justify-end gap-2">
-              <GlassButton size="sm" variant="ghost" onClick={() => setShowUndoConfirm(false)}>Annuler</GlassButton>
-              <GlassButton size="sm" variant="danger" onClick={undoLast}>Confirmer</GlassButton>
-            </div>
-          </div>
-        </div>
+        <ConfirmPromotion title="Annuler le dernier passage" onClose={() => setShowUndoConfirm(false)} onConfirm={undoLast}>
+          Tous les comptes touchés par le dernier passage de classe reviennent à leur niveau précédent. Les choix de spécialité déjà faits entre-temps par des élèves ne seront pas défaits. Continuer ?
+        </ConfirmPromotion>
       )}
     </div>
   );

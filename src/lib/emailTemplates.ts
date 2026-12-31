@@ -249,7 +249,7 @@ export function passwordChangedEmail(firstName: string) {
         ${hello(firstName)}
         ${p("Votre mot de passe Educalcul vient d'être modifié avec succès.")}
         ${notYou()}
-        ${small(`Action effectuée le ${now.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} à ${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`)}
+        ${small(`Action effectuée le ${now.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" })} à ${now.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" })}`)}
       `,
       cta: { label: "Accéder à mon compte", url: `${EMAIL_BASE_URL}/auth/connexion` },
     }),
@@ -354,25 +354,28 @@ export function signInMethodRemovedEmail(firstName: string, method: string) {
 
 export function dataExportRequestEmail(firstName: string, downloadUrl: string) {
   return {
-    subject: "Tes données Educalcul sont prêtes",
-    textPart: `Bonjour ${firstName},\n\nVoici le lien pour télécharger tes données (lien valable 24h) :\n\n${downloadUrl}\n\nSi tu n'es pas à l'origine de cette demande, ignore cet email.\n\nL'équipe Educalcul`,
+    subject: "Vos données Educalcul sont prêtes",
+    textPart: `Bonjour ${firstName},\n\nVoici le lien pour télécharger vos données (lien valable 24h) :\n\n${downloadUrl}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet email.\n\nL'équipe Educalcul`,
     htmlPart: buildEmailHtml({
-      title: "Tes données Educalcul",
-      preheader: "Lien de téléchargement de tes données",
+      title: "Vos données Educalcul",
+      preheader: "Lien de téléchargement de vos données",
       body: `
         ${hello(firstName)}
-        ${p("Comme demandé, voici le lien pour télécharger une copie de tes données (ton compte et ceux de tes enfants), au format JSON.")}
-        ${small("Ce lien est valable <strong>24 heures</strong> et à usage personnel. Si tu n'es pas à l'origine de cette demande, ignore cet email.")}
+        ${p("Comme demandé, voici le lien pour télécharger une copie de vos données (votre compte et ceux de vos enfants), au format JSON.")}
+        ${small("Ce lien est valable <strong>24 heures</strong> et à usage personnel. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.")}
       `,
       cta: { label: "Télécharger mes données", url: downloadUrl },
     }),
   };
 }
 
-export function welcomeEmail(firstName: string, confirmUrl: string, paid: boolean = true) {
-  const intro = paid
-    ? "Votre inscription et votre paiement ont bien été enregistrés."
-    : "Votre inscription sur l'offre Gratuite a bien été enregistrée.";
+export function welcomeEmail(firstName: string, confirmUrl: string, paid?: boolean) {
+  // Sans précision (nouveau lien demandé), on ne devine pas la formule.
+  const intro = paid === undefined
+    ? "Votre compte Educalcul a bien été créé."
+    : paid
+      ? "Votre inscription et votre paiement ont bien été enregistrés."
+      : "Votre inscription sur l'offre Gratuite a bien été enregistrée.";
   return {
     subject: "Confirmez votre compte Educalcul",
     textPart: `Bonjour ${firstName},\n\nMerci de rejoindre Educalcul ! Confirmez votre email (lien valable 24h) :\n\n${confirmUrl}\n\nL'équipe Educalcul`,
@@ -458,14 +461,14 @@ export function paymentSucceededEmail(firstName: string, amount: string, planNam
 export function paymentFailedEmail(firstName: string) {
   return {
     subject: "Problème avec votre paiement Educalcul",
-    textPart: `Bonjour ${firstName},\n\nNous n'avons pas pu encaisser votre paiement. Mettez à jour votre moyen de paiement pour conserver votre accès : ${SUB_URL}\n\nL'équipe Educalcul`,
+    textPart: `Bonjour ${firstName},\n\nNous n'avons pas pu encaisser votre paiement. Mettez à jour votre moyen de paiement pour retrouver votre accès. En attendant, vous êtes sur la formule Découverte : ${SUB_URL}\n\nL'équipe Educalcul`,
     htmlPart: buildEmailHtml({
       title: "Problème de paiement",
       preheader: "Mettez à jour votre moyen de paiement",
       body: `
         ${hello(firstName)}
         ${p("Nous n'avons pas pu encaisser le paiement de votre abonnement Educalcul.")}
-        ${emailCallout("Mettez à jour votre moyen de paiement pour conserver votre accès. Nous retenterons le prélèvement automatiquement.", "danger")}
+        ${emailCallout("Mettez à jour votre moyen de paiement pour retrouver votre accès. En attendant, vous êtes sur la formule Découverte. Nous retenterons le prélèvement automatiquement.", "danger")}
       `,
       cta: { label: "Mettre à jour mon paiement", url: SUB_URL },
     }),
@@ -661,7 +664,7 @@ L'équipe Educalcul`,
   };
 }
 
-/** Alerte parent : un enfant n'a plus rien fait depuis plusieurs jours (désactivable dans Profil > Alertes). */
+/** Alerte parent : un enfant n'a plus rien fait depuis plusieurs jours (désactivable dans Mon profil, carte « Alertes sur vos enfants »). */
 export function childInactiveEmail(firstName: string, childName: string, days: number) {
   const subject = `${childName} n'a pas travaillé depuis ${days} jours`;
   return {
@@ -672,7 +675,7 @@ ${childName} n'a rien fait sur Educalcul depuis ${days} jours. Un petit mot d'en
 
 Voir le suivi : ${EMAIL_BASE_URL}/parent/dashboard
 
-Vous pouvez régler ou couper cette alerte dans Profil > Alertes.
+Vous pouvez régler ou couper cette alerte dans Mon profil, carte « Alertes sur vos enfants ».
 
 L'équipe Educalcul`,
     htmlPart: buildEmailHtml({
@@ -682,7 +685,7 @@ L'équipe Educalcul`,
         ${hello(firstName)}
         ${p(`<strong>${escapeHtml(childName)}</strong> n'a rien fait sur Educalcul depuis <strong>${days} jours</strong>.`)}
         ${emailCallout("Un petit mot d'encouragement, ou un objectif plus léger pour la semaine (à régler dans le suivi de votre enfant), peut suffire à relancer la machine.", "warning")}
-        ${p("Vous pouvez régler ou couper cette alerte dans Profil &gt; Alertes.", true)}
+        ${p("Vous pouvez régler ou couper cette alerte dans Mon profil, carte « Alertes sur vos enfants ».", true)}
       `,
       cta: { label: "Voir le suivi", url: `${EMAIL_BASE_URL}/parent/dashboard` },
     }),

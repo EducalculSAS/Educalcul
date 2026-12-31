@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getContentAccess } from "@/lib/access/content";
 import { ArrowLeft } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
+import { reviewProgress } from "@/lib/reviewProgress";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { stripAnswers, fillEmptyContentJson } from "@/lib/exerciseContent";
 import ExerciseReviewClient from "@/components/child/ExerciseReviewClient";
@@ -34,7 +35,7 @@ export default async function ExerciseReviewPage({
       .maybeSingle(),
     supabaseAdmin
       .from("user_exercise_attempts")
-      .select("progress_json")
+      .select("progress_json, status, attempts_history")
       .eq("user_id", authUser.id)
       .eq("exercise_id", exerciseId)
       .maybeSingle(),
@@ -46,7 +47,7 @@ export default async function ExerciseReviewPage({
   const prepared = error || !exerciseData || hidden ? null : stripAnswers(fillEmptyContentJson(exerciseData));
   // Relations « vers un » : objet à l'exécution, annoncées en tableau par le typage de la requête.
   const exercise = prepared && { ...prepared, courses: one(prepared.courses), exercise_folders: one(prepared.exercise_folders) };
-  const progress = attemptRow?.progress_json || null;
+  const progress = reviewProgress(attemptRow);
 
   if (!exercise || !progress) {
     return (

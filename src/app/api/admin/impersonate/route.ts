@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import { cookies } from "next/headers";
 import { requireSuperAdmin } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
 
     const { data: target } = await supabaseAdmin
       .from("users")
-      .select("id, email, role, first_name, last_name, status, ban_reason")
+      .select("id, email, role, first_name, last_name, status, ban_reason, ban_until")
       .eq("id", targetUserId)
       .maybeSingle();
 
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
     if (target.role === "admin") {
       return Response.json({ error: "Impossible de se connecter en tant qu'un autre admin" }, { status: 400 });
     }
-    if (target.status === "inactive" || target.ban_reason) {
+    if (isBanned(target)) {
       return Response.json({ error: "Ce compte est suspendu" }, { status: 400 });
     }
     if (!target.email) return Response.json({ error: "Ce compte n'a pas d'email (probablement un profil enfant sans connexion propre)" }, { status: 400 });

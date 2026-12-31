@@ -8,6 +8,7 @@ import { chatWithAIPlain } from "@/lib/llm";
 import { getAuthenticatedUser, canActOnInternalId } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { getRules } from "@/lib/access/account";
+import { parisDay } from "@/lib/parisDate";
 
 export async function GET(req: Request) {
   try {
@@ -33,22 +34,19 @@ export async function GET(req: Request) {
 
     const cfg = RATE_LIMITS["parent:child-analysis"];
     const rl = await rateLimitWithBackoff(`parent:child-analysis:${me.authId}`, cfg.maxAttempts, cfg.windowMs);
-    if (!rl.allowed) return NextResponse.json({ error: "Trop de demandes, reessaie plus tard." }, { status: 429 });
+    if (!rl.allowed) return NextResponse.json({ error: "Trop de demandes, réessayez plus tard." }, { status: 429 });
 
     // Cache serveur (1x/jour, comme avant côté client) — plus de localStorage :
     // l'analyse contient des données sur un enfant, elle doit vivre côté
     // serveur (gérable/supprimable), pas indéfiniment sur l'appareil du parent.
-    const force = searchParams.get("force") === "1";
-    if (!force) {
-      const { data: cached } = await supabaseAdmin
-        .from("child_ai_analysis_cache")
-        .select("analysis, stats, generated_at")
-        .eq("child_id", childId)
-        .maybeSingle();
-      const isToday = cached && new Date(cached.generated_at).toDateString() === new Date().toDateString();
-      if (isToday) {
-        return NextResponse.json({ analysis: cached.analysis, stats: cached.stats, generatedAt: cached.generated_at, cached: true });
-      }
+    const { data: cached } = await supabaseAdmin
+      .from("child_ai_analysis_cache")
+      .select("analysis, stats, generated_at")
+      .eq("child_id", childId)
+      .maybeSingle();
+    // Un rapport par jour (jour de Paris, comme à l'écran) : tant qu'il date d'aujourd'hui, il est rendu tel quel.
+    if (cached && parisDay(cached.generated_at) === parisDay()) {
+      return NextResponse.json({ analysis: cached.analysis, stats: cached.stats, generatedAt: cached.generated_at, cached: true });
     }
 
     // Fetch child profile

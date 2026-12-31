@@ -6,7 +6,7 @@ const sent: { toEmail: string; subject: string; textPart: string; htmlPart: stri
 let mailOk = true;
 let rateAllowed = true;
 let knownId: string | null = "auth-1";
-const ACTION_LINK = "https://project.supabase.co/auth/v1/verify?token=xyz&type=recovery";
+const LINK = "/auth/update-password?token_hash=abc123";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabaseClient", () => ({
@@ -15,7 +15,7 @@ vi.mock("@/lib/supabaseClient", () => ({
     rpc: async () => ({ data: knownId, error: null }),
     auth: { admin: {
       getUserById: async () => ({ data: { user: { email: "paul@example.com", user_metadata: {} } }, error: null }),
-      generateLink: async () => ({ data: { properties: { action_link: ACTION_LINK } }, error: null }),
+      generateLink: async () => ({ data: { properties: { hashed_token: "abc123" } }, error: null }),
     } },
   },
 }));
@@ -36,13 +36,13 @@ beforeEach(() => {
 });
 
 describe("mot de passe oublié", () => {
-  it("compte connu : e-mail avec le lien de récupération, valable 1 h", async () => {
+  it("compte connu : e-mail avec notre lien à jeton (pas le lien « implicite » de Supabase), valable 1 h", async () => {
     const res = await call({ email: "  Paul@Example.com " });
     expect(res.status).toBe(200);
     expect(sent).toHaveLength(1);
     expect(sent[0].toEmail).toBe("paul@example.com");
-    expect(sent[0].textPart).toContain(ACTION_LINK);
-    expect(sent[0].htmlPart).toContain("token=xyz");
+    expect(sent[0].textPart).toContain(LINK);
+    expect(sent[0].htmlPart).toContain("token_hash=abc123");
     expect(sent[0].textPart).toContain("1h");
   });
   it("compte inconnu : même réponse, aucun e-mail (on ne révèle rien)", async () => {

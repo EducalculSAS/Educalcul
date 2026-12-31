@@ -34,7 +34,8 @@ export async function POST(req: Request) {
     }
 
     if (Object.keys(updates).length > 0) {
-      await supabaseAdmin.from("users").update(updates).eq("id", user.id);
+      const { error } = await supabaseAdmin.from("users").update(updates).eq("id", user.id);
+      if (error) throw error;
     }
 
     return NextResponse.json({ success: true });

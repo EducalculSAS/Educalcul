@@ -31,13 +31,13 @@ const WELCOME_DEFAULT: Message = {
   content: "Salut, comment puis-je t'aider ?",
 };
 
-// Mode support (page /child/support) : mêmes mots que le bot support parent.
+// Mode support (page /child/support) : des sujets qu'un élève peut régler (l'abonnement est chez le parent).
 const WELCOME_SUPPORT: Message = {
   role: "assistant",
-  content: "Bonjour, je suis **Calia**, votre assistante d'aide rapide. Posez-moi votre question ou choisissez un sujet ci-dessous.",
+  content: "Salut, je suis **Calia**, ton assistante d'aide rapide. Pose-moi ta question ou choisis un sujet ci-dessous.",
 };
 
-const SUPPORT_QUICK_SUGGESTIONS = ["Mot de passe oublié", "Gérer mon abonnement", "Ajouter un enfant", "Signaler un bug"];
+const SUPPORT_QUICK_SUGGESTIONS = ["Mot de passe oublié", "Où sont mes badges ?", "Un exercice ne s'ouvre pas", "Signaler un bug"];
 const DEFAULT_QUICK_SUGGESTIONS = ["Je ne comprends pas", "Donne-moi un indice"];
 
 export default function AITutor() {

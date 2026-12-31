@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthIdentityOnly } from "@/lib/apiAuth";
@@ -14,11 +15,11 @@ export async function POST(req: Request) {
 
     const { data: user } = await supabaseAdmin
       .from("users")
-      .select("id, role, status, ban_reason")
+      .select("id, role, status, ban_reason, ban_until")
       .eq("auth_id", identity.authId)
       .maybeSingle();
     if (!user) return NextResponse.json({ error: "Compte introuvable" }, { status: 404 });
-    if (user.status === "inactive" || user.ban_reason) return NextResponse.json({ error: "Compte suspendu" }, { status: 403 });
+    if (isBanned(user)) return NextResponse.json({ error: "Compte suspendu" }, { status: 403 });
 
     const config = RATE_LIMITS["2fa:verify"];
     const rl = await rateLimitWithBackoff(`2fa:verify:${user.id}`, config.maxAttempts, config.windowMs);

@@ -24,7 +24,7 @@ export async function POST(req: Request) {
       .eq("user_id", user.id)
       .eq("type", "registration")
       .maybeSingle();
-    if (!pending) return NextResponse.json({ error: "Aucune tentative d'enregistrement en cours, recommence." }, { status: 400 });
+    if (!pending) return NextResponse.json({ error: "Aucune tentative d'enregistrement en cours. Il faut recommencer." }, { status: 400 });
 
     const { rpID, origin } = getWebauthnRp(req);
 

@@ -165,7 +165,7 @@ export const FEATURES: FeatureDef[] = [
     apis: [{ prefix: "/api/create-checkout-session" }, { prefix: "/api/create-portal-session" }, { prefix: "/api/parent/sync-subscription" }] },
   { key: "referrals", group: "account", icon: "Gift", audience: "parents",
     label: "Parrainage", description: "Codes de parrainage et leur utilisation.",
-    apis: [{ prefix: "/api/parent/my-referral-code" }, { prefix: "/api/parent/validate-referral" }, { prefix: "/api/auth/use-referral" }] },
+    apis: [{ prefix: "/api/parent/validate-referral" }] },
 
   // ── Aide et contact ───────────────────────────────────────────
   { key: "support_tickets", group: "support", icon: "LifeBuoy", audience: "tous",

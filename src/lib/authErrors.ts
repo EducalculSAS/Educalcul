@@ -41,6 +41,34 @@ const CODES: Record<string, AuthFailure> = {
   user_banned: { message: "Ce compte est suspendu.", status: 403 },
 };
 
+/** Messages de Supabase Auth côté navigateur (anglais) traduits ; un message déjà français du site est gardé tel quel. */
+export function authErrorText(e: unknown, fallback: string): string {
+  const { code, message } = (e ?? {}) as { code?: unknown; message?: unknown };
+  if (isEmailTakenError(e)) return "Cette adresse e-mail est déjà utilisée.";
+  const known = CLIENT_CODES[String(code)] ?? CODES[String(code)]?.message;
+  if (known) return known;
+  const text = typeof message === "string" ? message : typeof e === "string" ? e : "";
+  const found = CLIENT_TEXTS.find(([pattern]) => pattern.test(text));
+  if (found) return found[1];
+  return isAuthApiError(e) ? fallback : text || fallback;
+}
+
+const CLIENT_CODES: Record<string, string> = {
+  invalid_credentials: "Email/identifiant ou mot de passe incorrect.",
+  email_not_confirmed: "Adresse email non confirmée. Vérifiez votre boîte de réception.",
+  single_identity_not_deletable: "Google est votre seul moyen de connexion : il ne peut pas être délié.",
+  identity_already_exists: "Ce compte Google est déjà lié à un autre compte.",
+  manual_linking_disabled: "La liaison avec Google est indisponible pour le moment.",
+  otp_expired: "Ce lien a expiré ou a déjà été utilisé. Refaites une demande.",
+};
+
+const CLIENT_TEXTS: [RegExp, string][] = [
+  [/invalid login credentials/i, CLIENT_CODES.invalid_credentials],
+  [/email not confirmed/i, CLIENT_CODES.email_not_confirmed],
+  [/too many requests|rate limit/i, "Trop de tentatives. Réessayez dans quelques minutes."],
+  [/failed to fetch|networkerror|load failed/i, "Connexion au serveur impossible. Vérifiez votre réseau et réessayez."],
+];
+
 /**
  * Message et code HTTP à renvoyer pour une erreur de Supabase Auth.
  * `context` : « create » (ajout d'un enfant) ou « edit » (changement de l'e-mail ou du mot de passe) ;

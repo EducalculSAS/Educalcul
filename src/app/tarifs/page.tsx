@@ -41,7 +41,7 @@ const SYM = [
 ];
 
 const MINI_FAQ = [
-  { q: "Puis-je changer de plan à tout moment ?", a: "Oui, vous pouvez passer à un plan supérieur ou inférieur à n'importe quel moment depuis votre espace parent. La nouvelle formule démarre tout de suite et remplace l'ancienne ; la période déjà payée n'est pas remboursée, le plus avantageux est donc de changer à la fin de la période." },
+  { q: "Puis-je changer de formule à tout moment ?", a: "Oui, vous pouvez passer à une formule supérieure ou inférieure à n'importe quel moment depuis votre espace parent. Une nouvelle formule payante démarre tout de suite et remplace l'ancienne ; la période déjà payée n'est pas remboursée, le plus avantageux est donc de changer à la fin de la période. Le passage à la formule gratuite prend effet à la fin de la période payée." },
   { q: "Y a-t-il un engagement de durée ?", a: "Non. Les abonnements sont sans engagement. Vous pouvez annuler à tout moment depuis votre compte, sans frais ni justification." },
   { q: "La période d'essai est-elle vraiment gratuite ?", a: "Oui. L'essai vaut pour un premier abonnement : pendant 7 jours vous avez accès à toute la formule choisie et rien n'est prélevé. Le moyen de paiement est enregistré à l'inscription ; si vous résiliez avant la fin de l'essai, vous ne payez rien." },
   { q: "Que se passe-t-il si je dépasse le nombre d'enfants autorisé ?", a: "La formule gratuite et Solo comprennent 1 enfant. Si vous quittez Family avec plusieurs enfants, leurs accès sont mis en pause : vous choisissez l'enfant à garder, et tous retrouvent l'accès si vous reprenez Family. Aucune donnée n'est effacée." },
@@ -58,7 +58,7 @@ export default async function Tarifs() {
 
   return (
     <div className="flex flex-col min-h-screen" style={{ background: "var(--greek-blue)" }}>
-      <JsonLd data={offersSchema(plans)} />
+      <JsonLd data={offersSchema(plans, signupsOpen)} />
       <Navbar />
       <main className="flex-grow pt-[64px]">
         {/* HERO — split, panneau droite garanties */}
@@ -87,7 +87,7 @@ export default async function Tarifs() {
                 <div className="rounded-2xl p-6" style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
                   <p className="text-sm font-semibold mb-1" style={{ color: "rgba(197,161,72,0.85)" }}>Pour commencer</p>
                   <p className="font-[family-name:var(--font-display)] font-bold mt-2" style={{ color: "var(--greek-gold)", fontSize: "2.8rem", lineHeight: 1 }}>0 €</p>
-                  <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.55)" }}>{signupsOpen ? "Accès immédiat à toutes les fonctionnalités : 7 jours sans frais" : "7 jours sans frais à l'ouverture des inscriptions"}</p>
+                  <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.55)" }}>{signupsOpen ? "Accès immédiat à toute la formule choisie : 7 jours sans frais" : "7 jours sans frais à l'ouverture des inscriptions"}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {["Sans engagement", "7 jours d'essai gratuit", "Annulable à tout moment", ...(signupsOpen ? ["Accès immédiat"] : [])].map((item, i) => (

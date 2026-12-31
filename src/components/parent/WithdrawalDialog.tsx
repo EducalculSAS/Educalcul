@@ -1,5 +1,6 @@
 "use client";
 
+import { formatEuros } from "@/lib/seo/pricing";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Undo2 } from "lucide-react";
@@ -43,6 +44,8 @@ export default function WithdrawalDialog({ authEmail, onWithdrawn, onClose }: {
       toastSuccess("Rétractation enregistrée. Un accusé de réception vous a été envoyé par email.");
       onWithdrawn();
       router.refresh();
+    } catch {
+      toastError("Erreur réseau : vérifiez votre connexion puis réessayez.");
     } finally {
       setWithdrawing(false);
     }
@@ -73,7 +76,7 @@ export default function WithdrawalDialog({ authEmail, onWithdrawn, onClose }: {
             <li>L’abonnement est arrêté immédiatement, aucun nouveau prélèvement n’aura lieu.</li>
             <li>
               {quote.refundCents
-                ? <>Remboursement de <strong className="text-[var(--greek-blue)]">{(quote.refundCents / 100).toFixed(2).replace(".", ",")} €</strong> au prorata de la période non utilisée, sous 5 à 10 jours ouvrés.</>
+                ? <>Remboursement de <strong className="text-[var(--greek-blue)]">{formatEuros(quote.refundCents / 100)} €</strong> au prorata de la période non utilisée, sous 5 à 10 jours ouvrés.</>
                 : "Aucun montant n'a été prélevé : il n'y a rien à rembourser."}
             </li>
             <li>Votre compte et la progression de vos enfants sont conservés.</li>

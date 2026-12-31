@@ -125,6 +125,7 @@ export default function AdminUsersClient({
       <UsersTable
         users={users}
         filteredUsers={filteredUsers}
+        currentAuthId={currentAuthId}
         onExport={(user) => setExportTarget([user])}
         onBan={setBanTarget}
         onDelete={setDeleteTarget}
@@ -138,7 +139,7 @@ export default function AdminUsersClient({
           users={exportTarget}
           title={exportTarget.length === 1
             ? `Profil de ${exportTarget[0].first_name} ${exportTarget[0].last_name}`
-            : `${exportTarget.length} utilisateurs sélectionnés`}
+            : `Liste de ${exportTarget.length} utilisateurs`}
           onClose={() => setExportTarget(null)}
         />
       )}
@@ -161,6 +162,7 @@ export default function AdminUsersClient({
         <DeleteUserModal
           user={deleteTarget}
           currentAuthId={currentAuthId}
+          childCount={users.filter((u) => String(u.parent_id) === String(deleteTarget.id)).length}
           onClose={() => setDeleteTarget(null)}
           onRemove={() => setUsers((prev) => prev.filter((u) => u.id !== deleteTarget.id))}
           onRestore={() => setUsers((prev) => [...prev, deleteTarget].sort((a, b) => b.created_at.localeCompare(a.created_at)))}

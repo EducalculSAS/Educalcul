@@ -10,6 +10,7 @@ import { SCHOOL_LEVELS } from "@/lib/constants";
 import { hasSpecialtyChoice, sanitizeExtraLevels } from "@/lib/specialties";
 import { setBilledSubscription } from "@/lib/adminBilledSubscription";
 import { addFreeTime } from "@/lib/adminFreeTime";
+import { locksSelfOut, SELF_ERROR } from "@/lib/adminSelf";
 
 const VALID_GRADE_LEVELS = new Set(SCHOOL_LEVELS.map((l) => l.value));
 
@@ -24,16 +25,16 @@ export async function GET(req: Request) {
 
     // ✓ SECURITY: Validate numeric ID format
     if (!id || !isValidNumericId(id)) {
-      return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
+      return NextResponse.json({ error: "Identifiant de compte invalide" }, { status: 400 });
     }
 
     const detail = await fetchAdminUserDetail(id);
-    if (!detail) return NextResponse.json({ error: "User not found" }, { status: 404 });
+    if (!detail) return NextResponse.json({ error: "Compte introuvable" }, { status: 404 });
 
     return NextResponse.json(detail);
   } catch (err: unknown) {
     console.error("[user-detail] Error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Erreur interne, réessayez." }, { status: 500 });
   }
 }
 
@@ -49,10 +50,13 @@ export async function PUT(req: Request) {
     const id = searchParams.get("id");
     
     if (!id || !isValidNumericId(id)) {
-      return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
+      return NextResponse.json({ error: "Identifiant de compte invalide" }, { status: 400 });
     }
 
     const { first_name, last_name, email, role, admin_level, status, grade_level } = await req.json();
+    if (Number(id) === admin.id && locksSelfOut({ role, status, admin_level })) {
+      return NextResponse.json({ error: SELF_ERROR }, { status: 403 });
+    }
     if (role === "child" && !VALID_GRADE_LEVELS.has(grade_level)) {
       return NextResponse.json({ error: "Niveau scolaire invalide" }, { status: 400 });
     }
@@ -74,7 +78,7 @@ export async function PUT(req: Request) {
     
     if (error) {
       console.error("[user-detail-put] Database error:", error);
-      return NextResponse.json({ error: "Failed to update user" }, { status: 500 });
+      return NextResponse.json({ error: "La mise à jour du compte a échoué" }, { status: 500 });
     }
 
     // ✓ SECURITY: Log admin action
@@ -90,7 +94,7 @@ export async function PUT(req: Request) {
     return NextResponse.json(data);
   } catch (err: unknown) {
     console.error("[user-detail-put] Error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Erreur interne, réessayez." }, { status: 500 });
   }
 }
 
@@ -103,7 +107,7 @@ export async function PATCH(req: Request) {
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const id = new URL(req.url).searchParams.get("id");
-    if (!id || !isValidNumericId(id)) return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
+    if (!id || !isValidNumericId(id)) return NextResponse.json({ error: "Identifiant de compte invalide" }, { status: 400 });
 
     const body = await req.json().catch(() => ({}));
     const { data: user } = await supabaseAdmin.from("users").select("id, role, grade_level").eq("id", id).maybeSingle();
@@ -111,7 +115,7 @@ export async function PATCH(req: Request) {
 
     const extra_levels = sanitizeExtraLevels(user.grade_level, body?.extra_levels);
     const { error } = await supabaseAdmin.from("users").update({ extra_levels }).eq("id", id);
-    if (error) return NextResponse.json({ error: "Failed to update user" }, { status: 500 });
+    if (error) return NextResponse.json({ error: "La mise à jour du compte a échoué" }, { status: 500 });
 
     await auditLog({
       action: AuditAction.USER_UPDATED,
@@ -124,7 +128,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ extra_levels });
   } catch (err: unknown) {
     console.error("[user-detail-patch] Error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Erreur interne, réessayez." }, { status: 500 });
   }
 }
 
@@ -140,7 +144,7 @@ export async function POST(req: Request) {
     const id = searchParams.get("id");
     
     if (!id || !isValidNumericId(id)) {
-      return NextResponse.json({ error: "Invalid user ID" }, { status: 400 });
+      return NextResponse.json({ error: "Identifiant de compte invalide" }, { status: 400 });
     }
 
     const { action, payload } = await req.json();
@@ -150,7 +154,11 @@ export async function POST(req: Request) {
       .single();
 
     if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
+      return NextResponse.json({ error: "Compte introuvable" }, { status: 404 });
+    }
+
+    if (action === "ban" && user.id === admin.id) {
+      return NextResponse.json({ error: SELF_ERROR }, { status: 403 });
     }
 
     if (action === "toggle_2fa") {
@@ -179,7 +187,7 @@ export async function POST(req: Request) {
       
       await supabaseAdmin.from("users").update({ 
         status: "inactive",
-        ban_reason: validateString(payload?.reason, 500) || "Account suspended by admin",
+        ban_reason: validateString(payload?.reason, 500) || "Votre compte a été suspendu par un administrateur.",
         ban_until: banUntil,
       }).eq("id", id);
       
@@ -230,7 +238,7 @@ export async function POST(req: Request) {
       const title = validateString(payload?.title, 500);
       const content = validateString(payload?.content, 10000);
       if (!title || !content) {
-        return NextResponse.json({ error: "Invalid title or content" }, { status: 400 });
+        return NextResponse.json({ error: "Titre ou message manquant" }, { status: 400 });
       }
       await supabaseAdmin.from("admin_notifications").insert({ 
         user_id: id, 
@@ -254,7 +262,7 @@ export async function POST(req: Request) {
     if (action === "set_plan") {
       const planId = payload?.plan_id?.toString();
       if (!planId || !isValidNumericId(planId)) {
-        return NextResponse.json({ error: "Invalid plan_id" }, { status: 400 });
+        return NextResponse.json({ error: "Formule invalide" }, { status: 400 });
       }
 
       // Un élève rattaché dépend de l'abonnement de son parent (voir resolveSubscriptionOwner).
@@ -321,7 +329,7 @@ export async function POST(req: Request) {
     if (action === "add_free_time") {
       const days = Number(payload?.days);
       if (!days || isNaN(days) || !Number.isInteger(days) || Math.abs(days) > 3650) {
-        return NextResponse.json({ error: "Invalid days value" }, { status: 400 });
+        return NextResponse.json({ error: "Nombre de jours invalide" }, { status: 400 });
       }
 
       const owner = await resolveSubscriptionOwner(user);
@@ -344,7 +352,7 @@ export async function POST(req: Request) {
     if (action === "delete_post") {
       const postId = payload?.post_id;
       if (!postId || !isValidNumericId(postId)) {
-        return NextResponse.json({ error: "Invalid post_id" }, { status: 400 });
+        return NextResponse.json({ error: "Sujet invalide" }, { status: 400 });
       }
       await supabaseAdmin.from("forum_posts").delete().eq("id", postId);
 
@@ -362,7 +370,7 @@ export async function POST(req: Request) {
     if (action === "delete_comment") {
       const commentId = payload?.comment_id;
       if (!commentId || !isValidNumericId(commentId)) {
-        return NextResponse.json({ error: "Invalid comment_id" }, { status: 400 });
+        return NextResponse.json({ error: "Commentaire invalide" }, { status: 400 });
       }
       await supabaseAdmin.from("forum_comments").delete().eq("id", commentId);
 
@@ -380,7 +388,7 @@ export async function POST(req: Request) {
     if (action === "dismiss_report") {
       const reportId = payload?.report_id;
       if (!reportId || !isValidNumericId(reportId)) {
-        return NextResponse.json({ error: "Invalid report_id" }, { status: 400 });
+        return NextResponse.json({ error: "Signalement invalide" }, { status: 400 });
       }
       await supabaseAdmin.from("forum_reports").update({ status: "dismissed" }).eq("id", reportId);
 
@@ -397,7 +405,7 @@ export async function POST(req: Request) {
     if (action === "review_report") {
       const reportId = payload?.report_id;
       if (!reportId || !isValidNumericId(reportId)) {
-        return NextResponse.json({ error: "Invalid report_id" }, { status: 400 });
+        return NextResponse.json({ error: "Signalement invalide" }, { status: 400 });
       }
       await supabaseAdmin.from("forum_reports").update({ status: "reviewed" }).eq("id", reportId);
 
@@ -412,9 +420,9 @@ export async function POST(req: Request) {
 
       return NextResponse.json({ success: true });
     }
-    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+    return NextResponse.json({ error: "Action inconnue" }, { status: 400 });
   } catch (err: unknown) {
     console.error("[user-detail-post] Error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Erreur interne, réessayez." }, { status: 500 });
   }
 }

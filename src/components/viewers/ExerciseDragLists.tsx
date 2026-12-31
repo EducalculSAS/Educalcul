@@ -623,7 +623,8 @@ export function NumberLinePoint({
   correctness?: { correct: boolean; correctValue: number } | null;
 }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [value, setValue] = useState<number>(savedValue ?? min + (max - min) / 2);
+  // Rien n'est placé tant que l'élève n'a pas touché la droite : sinon le point paraît répondu alors qu'il ne l'est pas.
+  const [value, setValue] = useState<number | null>(savedValue ?? null);
 
   const clampToStep = (raw: number) => {
     const snapped = Math.round((raw - min) / step) * step + min;
@@ -632,7 +633,7 @@ export function NumberLinePoint({
   };
   const valueFromClientX = (clientX: number): number => {
     const el = trackRef.current;
-    if (!el) return value;
+    if (!el) return value ?? min;
     const r = el.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
     return clampToStep(min + ratio * (max - min));
@@ -651,7 +652,7 @@ export function NumberLinePoint({
 
   const ticks: number[] = [];
   for (let t = min; t <= max + 1e-9; t += step) ticks.push(Math.round(t / step) * step);
-  const pct = ((value - min) / (max - min)) * 100;
+  const pct = value === null ? null : ((value - min) / (max - min)) * 100;
   const correctPct = correctness ? ((correctness.correctValue - min) / (max - min)) * 100 : null;
 
   return (
@@ -678,14 +679,14 @@ export function NumberLinePoint({
             title="Bonne réponse"
           />
         )}
-        <div
+        {pct !== null && <div
           className={`liquid-glass-btn glass-choice glass-bead !absolute top-1/2 w-8 h-8 rounded-full ${disabled ? "" : "cursor-grab active:cursor-grabbing"}`}
           style={{ left: `${pct}%`, transform: "translate(-50%, -50%)", "--bead": correctness ? (correctness.correct ? "#16a34a" : "#dc2626") : "#c5a148" } as React.CSSProperties}
-        />
+        />}
       </div>
       <div className="flex justify-between text-xs text-gray-400 mt-4">
         <span>{min.toLocaleString("fr-FR")}</span>
-        <span className="font-bold text-[var(--greek-blue)]">{value.toLocaleString("fr-FR")}</span>
+        <span className="font-bold text-[var(--greek-blue)]">{value !== null ? value.toLocaleString("fr-FR") : disabled ? "Pas de réponse" : "Touche la droite"}</span>
         <span>{max.toLocaleString("fr-FR")}</span>
       </div>
     </div>

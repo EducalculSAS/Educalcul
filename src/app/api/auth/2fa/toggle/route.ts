@@ -14,7 +14,7 @@ export async function POST(req: Request) {
 
     const cfg = RATE_LIMITS["2fa:toggle"];
     const rl = await rateLimitWithBackoff(`2fa:toggle:${me.authId}`, cfg.maxAttempts, cfg.windowMs);
-    if (!rl.allowed) return NextResponse.json({ error: "Trop de tentatives, reessaie plus tard." }, { status: 429 });
+    if (!rl.allowed) return NextResponse.json({ error: "Trop de tentatives. Nouvel essai possible plus tard." }, { status: 429 });
 
     const { enabled } = await req.json();
     if (typeof enabled !== "boolean") {

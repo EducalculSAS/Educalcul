@@ -264,6 +264,11 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
         }),
       });
       const result = await resp.json();
+      // Refus du serveur (session expirée, quota, contenu fermé) : ce n'est pas une réponse fausse.
+      if (!resp.ok && !result.unavailable) {
+        updateState(ex.id, { status: "unavailable", feedback: resp.status === 401 ? "Ta connexion a expiré : recharge la page." : result.error || "Correction indisponible, réessaie." });
+        return;
+      }
       if (result.unavailable) {
         // Panne d'infra, pas une vraie réponse fausse : ne pas pénaliser
         // l'élève (pas d'incrément d'attempts, réponse conservée).

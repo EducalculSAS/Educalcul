@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getContentAccess } from "@/lib/access/content";
 import { ArrowLeft } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
+import { reviewProgress } from "@/lib/reviewProgress";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { stripAnswers } from "@/lib/quizContent";
 import QuizReviewClient from "@/components/child/QuizReviewClient";
@@ -25,7 +26,7 @@ export default async function QuizReviewPage({
       .maybeSingle(),
     supabaseAdmin
       .from("user_quiz_attempts")
-      .select("progress_json")
+      .select("progress_json, status, attempts_history")
       .eq("user_id", authUser.id)
       .eq("quiz_id", quizId)
       .maybeSingle(),
@@ -35,7 +36,7 @@ export default async function QuizReviewPage({
   // elle suit donc les mêmes verrous (brouillon, formule) que la page de départ.
   const hidden = !!quizData && authUser.role !== "admin" && (quizData.status !== "published" || !(await getContentAccess(authUser.authId)).canQuiz(quizData));
   const quiz = error || !quizData || hidden ? null : stripAnswers(quizData);
-  const progress = attemptRow?.progress_json || null;
+  const progress = reviewProgress(attemptRow);
 
   if (!quiz || !progress) {
     return (

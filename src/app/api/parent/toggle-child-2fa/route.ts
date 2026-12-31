@@ -34,7 +34,7 @@ export async function POST(req: Request) {
       .eq("token_hash", hashTwoFactorValue(verificationToken))
       .maybeSingle();
     if (!session || new Date(session.expires_at) < new Date() || Date.now() - Date.parse(session.created_at) > 10 * 60_000) {
-      return NextResponse.json({ error: "Vérification expirée, recommence." }, { status: 400 });
+      return NextResponse.json({ error: "Vérification expirée, recommencez." }, { status: 400 });
     }
 
     const { data: child } = await supabaseAdmin

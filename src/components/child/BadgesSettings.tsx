@@ -63,6 +63,7 @@ export default function BadgesSettings({
   }, [router]);
 
   const toggleFeatured = (badgeId: number) => {
+    if (!featuredBadges.includes(badgeId) && !featuredBadges.includes(null)) return toast.info("3 badges au maximum : retires-en un d'abord.");
     setFeaturedBadges((prev) => {
       if (prev.includes(badgeId)) return prev.map((b) => (b === badgeId ? null : b));
       const empty = prev.findIndex((b) => b === null);

@@ -5,6 +5,7 @@ import { stripe } from "@/lib/stripe";
 import { legacyPeriodField } from "@/lib/stripePeriod";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sendEmail } from "@/lib/mailer";
+import { formatEuros } from "@/lib/seo/pricing";
 import { recordError } from "@/lib/errorLog";
 import { withdrawalConfirmedEmail } from "@/lib/emailTemplates";
 
@@ -136,7 +137,8 @@ export async function withdraw(authId: string): Promise<{ ok: true; refundCents:
   const { data: parent } = await supabaseAdmin.from("users").select("first_name, email").eq("auth_id", authId).maybeSingle();
   if (parent?.email) {
     const when = new Date(record.requested_at).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" });
-    const amount = refunded > 0 ? `${(refunded / 100).toFixed(2).replace(".", ",")} €` : null;
+    const due = refunds.reduce((s, r) => s + r.amount, 0);
+    const amount = due > 0 ? `${formatEuros(due / 100)} €${refunded < due ? " (en cours de traitement)" : ""}` : null;
     await sendEmail({
       toEmail: parent.email,
       toName: parent.first_name || "",

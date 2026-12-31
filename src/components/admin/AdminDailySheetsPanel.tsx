@@ -6,6 +6,7 @@ import { authHeaders } from "@/lib/authHeaders";
 import { parisDay } from "@/lib/parisDate";
 import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { RULES_BY_GAME_TYPE, GAME_TYPES, type MinigameType, type AnswerType } from "@/lib/minigames/gameTypes";
 
 type Question = { prompt: string; answer: number | string };
@@ -30,6 +31,10 @@ function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, 
 }) {
   const [editing, setEditing] = useState<Question[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
+
+  const failure = async (res: Response | null, fallback: string) => (await res?.json().catch(() => null))?.error || fallback;
 
   const questions = editing ?? sheet?.questions ?? [];
   const dirty = editing !== null;
@@ -42,35 +47,38 @@ function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, 
   const save = async () => {
     if (!sheet || !editing) return;
     setBusy(true);
+    setError(null);
     try {
       const headers = await authHeaders();
       const res = await fetch(`/api/admin/minigames/daily-sheets/${sheet.id}`, {
         method: "PATCH",
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify({ questions: editing }),
-      });
-      if (res.ok) {
+      }).catch(() => null);
+      if (res?.ok) {
         await onChanged();
         setEditing(null);
-      }
+      } else setError(await failure(res, "L'enregistrement a échoué."));
     } finally {
       setBusy(false);
     }
   };
 
   const regenerate = async () => {
+    if (sheet && !(await confirm("Régénérer remplace les 5 questions de ce palier, retouches comprises. Continuer ?"))) return;
     setBusy(true);
+    setError(null);
     try {
       const headers = await authHeaders();
       const res = await fetch("/api/admin/minigames/daily-sheets", {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify({ gameType, palierCode, date, tier: "free" }),
-      });
-      if (res.ok) {
+      }).catch(() => null);
+      if (res?.ok) {
         await onChanged();
         setEditing(null);
-      }
+      } else setError(await failure(res, "La génération a échoué."));
     } finally {
       setBusy(false);
     }
@@ -94,6 +102,8 @@ function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, 
           </GlassButton>
         </div>
       </div>
+
+      {error && <p role="alert" className="text-xs text-red-600 mb-2">{error}</p>}
 
       {questions.length === 0 ? (
         <p className="text-xs text-gray-400 py-2">Pas encore généré pour ce jour.</p>
@@ -155,7 +165,7 @@ export default function AdminDailySheetsPanel({ gameType }: { gameType: Minigame
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <p className="text-sm text-gray-500">
-          Contenu du jour par palier, généré automatiquement chaque nuit, modifiable ici si besoin.
+          Contenu du jour par palier, généré automatiquement chaque soir, modifiable ici si besoin.
           Les <Lock className="inline w-3 h-3 -mt-0.5" style={{ color: "var(--greek-gold)" }} /> {config.freeQuestionCount + 1}ᵉ à 5ᵉ questions sont réservées au premium.
         </p>
         <input

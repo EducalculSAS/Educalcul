@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     if (error) return NextResponse.json({ error: sanitizeErrorMessage(error.message) }, { status: 500 });
 
     const downloadUrl = `${EMAIL_BASE_URL}/api/parent/export-data/download?token=${token}`;
-    const tmpl = dataExportRequestEmail(user.first_name || "là", downloadUrl);
+    const tmpl = dataExportRequestEmail(user.first_name || "", downloadUrl);
     const result = await sendEmail({ toEmail: user.email, toName: user.first_name || "Utilisateur", ...tmpl });
     if (!result.success) {
       return NextResponse.json({ error: "Impossible d'envoyer l'email. Réessayez dans quelques instants." }, { status: 500 });

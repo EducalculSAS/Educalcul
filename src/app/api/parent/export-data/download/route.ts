@@ -26,7 +26,7 @@ export async function GET(req: Request) {
       .maybeSingle();
 
     if (!claimed || new Date(claimed.expires_at) < new Date()) {
-      return NextResponse.json({ error: "Ce lien est invalide, a déjà été utilisé, ou a expiré. Refais une demande depuis ton profil." }, { status: 400 });
+      return NextResponse.json({ error: "Ce lien est invalide, a déjà été utilisé, ou a expiré. Refaites une demande depuis votre profil." }, { status: 400 });
     }
     const request = claimed;
 

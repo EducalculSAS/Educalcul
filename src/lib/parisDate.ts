@@ -36,3 +36,10 @@ export function formatParisDayMonth(value: string | number | Date, { time = fals
   const base = `${pad ? two(day) : day} ${MONTHS[month - 1]}`;
   return time ? `${base} ${two(hour)}:${two(minute)}` : base;
 }
+
+/** Dernière seconde d'un jour AAAA-MM-JJ à Paris (heure d'été ou d'hiver) : « expire le » comprend ce jour. */
+export function endOfParisDay(day: string): string {
+  const summer = new Date(`${day}T23:59:59+02:00`);
+  const winter = new Date(`${day}T23:59:59+01:00`);
+  return (parisDay(winter) === day ? winter : summer).toISOString();
+}

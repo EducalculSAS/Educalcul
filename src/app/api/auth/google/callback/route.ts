@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
+import type { OauthError } from "@/lib/authRedirect";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { GOOGLE_STATE_COOKIE, googleStateMatches } from "@/lib/googleOAuthState";
 
 /** Redirection vers la page de connexion avec un message ; le cookie `state` est toujours effacé (usage unique). */
-function backToLogin(origin: string, message: string) {
-  const res = NextResponse.redirect(`${origin}/auth/connexion?error=oauth&message=${encodeURIComponent(message)}`);
+function backToLogin(origin: string, code: OauthError) {
+  const res = NextResponse.redirect(`${origin}/auth/connexion?error=oauth&message=${code}`);
   res.cookies.delete({ name: GOOGLE_STATE_COOKIE, path: "/api/auth/google" });
   res.headers.set("Cache-Control", "no-store");
   return res;
@@ -20,11 +20,11 @@ export async function GET(req: NextRequest) {
 
   const redirectUri = `${origin}/api/auth/google/callback`;
 
-  if (errorParam || !code) return backToLogin(origin, errorParam || "Connexion Google annulée.");
+  if (errorParam || !code) return backToLogin(origin, "annule");
 
   // Protection CSRF : le `state` renvoyé par Google doit être celui posé dans le cookie par /api/auth/google/start.
   if (!googleStateMatches(req.cookies.get(GOOGLE_STATE_COOKIE)?.value, searchParams.get("state"))) {
-    return backToLogin(origin, "Connexion Google expirée ou invalide. Recommence depuis la page de connexion.");
+    return backToLogin(origin, "expire");
   }
 
   try {
@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
       if (!existing) {
         const ageMs = Date.now() - new Date(data.user.created_at).getTime();
         if (ageMs < 120_000) await supabaseAdmin.auth.admin.deleteUser(data.user.id).catch(() => {});
-        return backToLogin(origin, "Les inscriptions sont momentanément fermées. Reviens bientôt.");
+        return backToLogin(origin, "ferme");
       }
     }
 
@@ -78,6 +78,6 @@ export async function GET(req: NextRequest) {
     return res;
   } catch (err: unknown) {
     console.error("[auth/google/callback] error:", err);
-    return backToLogin(origin, sanitizeErrorMessage(errMessage(err) || String(err)));
+    return backToLogin(origin, "echec");
   }
 }

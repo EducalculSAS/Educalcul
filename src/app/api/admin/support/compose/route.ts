@@ -6,6 +6,8 @@ import { buildEmailHtml } from "@/lib/emailTemplates";
 import { requireRole } from "@/lib/apiAuth";
 import { notify } from "@/lib/notify";
 import { supportLinkForAuthId } from "@/lib/supportLink";
+import { SITE_URL } from "@/lib/seo/site";
+import { fillParentVariables } from "@/lib/emailVariables";
 
 export async function POST(req: Request) {
   try {
@@ -13,11 +15,18 @@ export async function POST(req: Request) {
     const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { subject, message, toEmail, toName, userId } = await req.json();
+    const body = await req.json();
+    const { toEmail, toName, userId } = body;
+    let { subject, message } = body;
 
     if (!subject || !message || !toEmail) {
       return NextResponse.json({ error: "Champs requis manquants" }, { status: 400 });
     }
+
+    const [first_name, ...rest] = String(toName || "").split(" ");
+    const recipient = { email: toEmail, first_name, last_name: rest.join(" ") };
+    subject = fillParentVariables(subject, recipient);
+    message = fillParentVariables(message, recipient);
 
     // 1. Créer le ticket support (marqué comme initié par l'admin)
     const { data: ticket, error: ticketErr } = await supabaseAdmin
@@ -42,8 +51,8 @@ export async function POST(req: Request) {
     // 2. Ajouter la réponse admin initiale dans ticket_replies
     await supabaseAdmin.from("ticket_replies").insert({
       ticket_id: ticket.id,
-      admin_name: "Equipe Educalcul",
-      author_name: "Equipe Educalcul",
+      admin_name: "Équipe Educalcul",
+      author_name: "Équipe Educalcul",
       reply_message: message,
       is_admin: true,
       replied_at: new Date().toISOString(),
@@ -61,12 +70,12 @@ export async function POST(req: Request) {
 
     const link = await supportLinkForAuthId(userId);
 
-    await sendEmail({
+    const sent = await sendEmail({
       toEmail,
       toName: toName || toEmail,
       subject,
       textPart: message,
-      htmlPart: buildEmailHtml({ title: subject, body: htmlBody, cta: { label: "Voir le message", url: `https://project-fz32e2.vercel.app${link}` } }),
+      htmlPart: buildEmailHtml({ title: subject, body: htmlBody, cta: { label: "Voir le message", url: `${SITE_URL}${link}` } }),
       fromEmail: "support@educalcul.com",
       fromName: "Support Educalcul",
     });
@@ -76,7 +85,11 @@ export async function POST(req: Request) {
       await notify({ userId, type: "message", title: subject, body: message.slice(0, 80), link });
     }
 
-    return NextResponse.json({ success: true, ticketId: ticket.id });
+    return NextResponse.json({
+      success: true,
+      ticketId: ticket.id,
+      ...(sent.success ? {} : { warning: "Ticket créé, mais l'e-mail n'est pas parti." }),
+    });
   } catch (err: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(err)) }, { status: 500 });
   }

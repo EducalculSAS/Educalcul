@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import type { NextRequest } from "next/server";
 import { ipMatchesCidr } from "@/lib/adminIpAllowlist";
 import { getClientIp } from "@/lib/ipGeo";
@@ -35,7 +36,7 @@ export async function getAuthUserId(token: string): Promise<string | null> {
 export async function getRole(authId: string): Promise<{ role: string; id: number; adminLevel: string | null; requires2FA: boolean } | null> {
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/users?auth_id=eq.${encodeURIComponent(authId)}&select=id,role,status,ban_reason,admin_level,two_factor_enabled,has_passkey`,
+      `${SUPABASE_URL}/rest/v1/users?auth_id=eq.${encodeURIComponent(authId)}&select=id,role,status,ban_reason,ban_until,admin_level,two_factor_enabled,has_passkey`,
       { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } }
     );
     if (!res.ok) return null;
@@ -44,7 +45,7 @@ export async function getRole(authId: string): Promise<{ role: string; id: numbe
     if (!row) return null;
     // Même garde qu'apiAuth.ts : un JWT valide ne suffit pas si le compte a
     // été banni depuis son émission.
-    if (row.status === "inactive" || row.ban_reason) return null;
+    if (isBanned(row)) return null;
     if (!row.role) return null;
     // Même règle que getAuthenticatedUser.
     const requires2FA = row.role === "admin" || !!row.two_factor_enabled || !!row.has_passkey;

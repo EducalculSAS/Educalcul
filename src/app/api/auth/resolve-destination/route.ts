@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthIdentityOnly } from "@/lib/apiAuth";
@@ -23,12 +24,12 @@ export async function GET(req: Request) {
 
     const { data: user } = await supabaseAdmin
       .from("users")
-      .select("id, role, status, ban_reason, first_name, two_factor_enabled, has_passkey")
+      .select("id, role, status, ban_reason, ban_until, first_name, two_factor_enabled, has_passkey")
       .eq("auth_id", identity.authId)
       .maybeSingle();
 
     if (!user) return NextResponse.json({ dest: "no_account" });
-    if (user.status === "inactive" || user.ban_reason) return NextResponse.json({ dest: "banned" });
+    if (isBanned(user)) return NextResponse.json({ dest: "banned" });
     if (!user.first_name) return NextResponse.json({ dest: "incomplete" });
 
     const dashboard = getDashboardPath(user.role);

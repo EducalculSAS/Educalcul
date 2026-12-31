@@ -101,7 +101,7 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
     : allMenuItems;
 
   const handleLogout = async () => {
-    try { await trackLogout(); await supabase.auth.signOut(); } catch (e) { console.error(e); }
+    try { await trackLogout(); await supabase.auth.signOut({ scope: "local" }); } catch (e) { console.error(e); }
     localStorage.clear();
     router.push("/auth/connexion");
   };

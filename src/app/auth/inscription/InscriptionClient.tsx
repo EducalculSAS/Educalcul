@@ -15,6 +15,8 @@ import { Mail, Lock, User, AlertCircle, Gift, ArrowRight, ArrowLeft, Eye, EyeOff
 import GlassButton from "@/components/ui/GlassButton";
 import { errMessage } from "@/lib/safeError";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { benefitText, type CodeBenefit } from "@/lib/referralCode";
+import { signupNameError } from "@/lib/personName";
 
 /* ── Google SVG ── */
 const GoogleIcon = () => (
@@ -85,7 +87,21 @@ export default function Inscription() {
   const [referralCode, setReferralCode]     = useState("");
   const [referralValidating, setReferralValidating] = useState(false);
   const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid">("idle");
+  const [benefit, setBenefit] = useState<CodeBenefit | null>(null);
   const [cguAccepted, setCguAccepted]       = useState(false);
+
+  /* ── Validation code parrainage ── */
+  const validateReferral = async (code: string) => {
+    if (!code.trim()) { setReferralStatus("idle"); return; }
+    setReferralValidating(true);
+    try {
+      const res  = await fetch("/api/parent/validate-referral", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+      const data = await res.json();
+      setBenefit(data.valid ? data.benefit : null);
+      setReferralStatus(data.valid ? "valid" : "invalid");
+    } catch { setReferralStatus("invalid"); }
+    finally { setReferralValidating(false); }
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -96,7 +112,7 @@ export default function Inscription() {
         if (d.firstName)     setFirstName(d.firstName);
         if (d.lastName)      setLastName(d.lastName);
         if (d.email)         setEmail(d.email);
-        if (d.referralCode)  { setReferralCode(d.referralCode); setReferralStatus("valid"); }
+        if (d.referralCode)  { setReferralCode(d.referralCode); void validateReferral(d.referralCode); }
       }
     })();
   }, []);
@@ -116,6 +132,7 @@ export default function Inscription() {
     if (s === 0) {
       if (!firstName.trim()) return "Veuillez entrer votre prénom.";
       if (!lastName.trim())  return "Veuillez entrer votre nom.";
+      return signupNameError(firstName) ?? signupNameError(lastName);
     }
     if (s === 1) {
       if (!email.trim())          return "Veuillez entrer votre email.";
@@ -142,18 +159,6 @@ export default function Inscription() {
   };
 
   const handleBack = () => { if (step > 0) goTo(step - 1); };
-
-  /* ── Validation code parrainage ── */
-  const validateReferral = async (code: string) => {
-    if (!code.trim()) { setReferralStatus("idle"); return; }
-    setReferralValidating(true);
-    try {
-      const res  = await fetch("/api/parent/validate-referral", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
-      const data = await res.json();
-      setReferralStatus(data.valid ? "valid" : "invalid");
-    } catch { setReferralStatus("invalid"); }
-    finally { setReferralValidating(false); }
-  };
 
   /* ── Google ── */
   const handleGoogleLogin = async () => {
@@ -269,7 +274,7 @@ export default function Inscription() {
             {!referralValidating && referralStatus === "invalid" && <AlertCircle className="w-4 h-4 text-red-400" />}
           </span>
         </div>
-        {referralStatus === "valid"   && <p className="text-xs text-green-600 font-medium mt-1"><CheckMark className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Code valide : une semaine gratuite en plus de l&apos;essai</p>}
+        {referralStatus === "valid" && benefit && <p className="text-xs text-green-600 font-medium mt-1"><CheckMark className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Code valide : {benefitText(benefit)}</p>}
         {referralStatus === "invalid" && <p className="text-xs text-red-400 mt-1">Code invalide ou expiré</p>}
       </div>
 
@@ -340,6 +345,14 @@ export default function Inscription() {
         )}
 
         {/* Contenu étape — fade + slide up, même style que connexion */}
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (step < TOTAL - 1) void handleNext();
+            else if (cguAccepted && !loading) void handleRegister();
+          }}
+        >
         <div
           key={step}
           style={{ animation: "stepFadeUp 0.35s ease forwards" }}
@@ -363,12 +376,12 @@ export default function Inscription() {
           )}
 
           {step < TOTAL - 1 ? (
-            <GlassButton onClick={handleNext} variant="navy" size="sm">
+            <GlassButton type="submit" variant="navy" size="sm">
               Suivant <ArrowRight className="w-4 h-4" />
             </GlassButton>
           ) : (
             <GlassButton
-              onClick={handleRegister}
+              type="submit"
               variant="navy"
               size="sm"
               disabled={loading || !cguAccepted}
@@ -377,6 +390,7 @@ export default function Inscription() {
             </GlassButton>
           )}
         </div>
+        </form>
 
         {/* Séparateur + Google — uniquement sur l'étape 1 */}
         {step === 0 && (

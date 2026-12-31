@@ -104,7 +104,7 @@ export async function POST(req: Request) {
         .eq("user_id", child.id)
         .eq("type", "registration")
         .maybeSingle();
-      if (!pending) return NextResponse.json({ error: "Aucune tentative d'enregistrement en cours, recommence." }, { status: 400 });
+      if (!pending) return NextResponse.json({ error: "Aucune tentative d'enregistrement en cours, recommencez." }, { status: 400 });
 
       const { rpID, origin } = getWebauthnRp(req);
       const verification = await verifyRegistrationResponse({

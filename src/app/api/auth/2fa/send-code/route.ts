@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import { NextResponse } from "next/server";
 import { realEmail } from "@/lib/childEmail";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -21,11 +22,11 @@ export async function POST(req: Request) {
 
     const { data: user } = await supabaseAdmin
       .from("users")
-      .select("id, role, first_name, email, parent_id, status, ban_reason")
+      .select("id, role, first_name, email, parent_id, status, ban_reason, ban_until")
       .eq("auth_id", identity.authId)
       .maybeSingle();
     if (!user) return NextResponse.json({ error: "Compte introuvable" }, { status: 404 });
-    if (user.status === "inactive" || user.ban_reason) return NextResponse.json({ error: "Compte suspendu" }, { status: 403 });
+    if (isBanned(user)) return NextResponse.json({ error: "Compte suspendu" }, { status: 403 });
 
     // Un admin avec TOTP confirmé utilise le code de son application
     // d'authentification, jamais un envoi par email — même si ce endpoint
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
     const config = RATE_LIMITS["2fa:send"];
     const rl = await rateLimitWithBackoff(`2fa:send:${user.id}`, config.maxAttempts, config.windowMs);
     if (!rl.allowed) {
-      return NextResponse.json({ error: "Trop de demandes, réessaie dans quelques minutes." }, { status: 429 });
+      return NextResponse.json({ error: "Trop de demandes. Nouvel essai possible dans quelques minutes." }, { status: 429 });
     }
 
     const code = generateTwoFactorCode();
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
       const result = await sendEmail({ toEmail, toName: user.first_name || "Utilisateur", ...tmpl });
       if (!result.success) {
         console.error("[2fa/send-code] email non envoyé:", result.error);
-        return NextResponse.json({ error: "Impossible d'envoyer l'email. Réessaie dans quelques instants." }, { status: 500 });
+        return NextResponse.json({ error: "Impossible d'envoyer l'e-mail pour le moment. Nouvel essai possible dans quelques instants." }, { status: 500 });
       }
     }
 

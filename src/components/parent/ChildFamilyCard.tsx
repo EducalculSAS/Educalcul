@@ -17,13 +17,14 @@ const fmtDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(
  * utilisé par l'aperçu de l'accueil.
  */
 export default function ChildFamilyCard({ entry, variant }: { entry: FamilyEntry; variant: "overview" | "manage" }) {
-  const { child, stats, summary, prefs } = entry;
+  const { child, stats, summary, prefs, paused } = entry;
   const manage = variant === "manage";
   const id = String(child.id);
   const inactive = summary.daysSinceActive !== null && summary.daysSinceActive >= 4;
 
-  const status =
-    summary.daysSinceActive === null
+  const status = paused
+    ? { text: "En pause", dot: "#94a3b8" }
+    : summary.daysSinceActive === null
       ? { text: "Pas encore commencé", dot: "#94a3b8" }
       : summary.daysSinceActive === 0
         ? { text: "Actif aujourd'hui", dot: "#4ade80" }
@@ -76,7 +77,7 @@ export default function ChildFamilyCard({ entry, variant }: { entry: FamilyEntry
               </GlassButton>
               <div className="flex gap-1.5 shrink-0">
                 <EditChildButton childId={id} />
-                <DeleteChildButton childId={id} />
+                <DeleteChildButton childId={id} childName={child.first_name ?? "cet enfant"} />
               </div>
             </div>
           </div>

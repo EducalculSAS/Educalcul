@@ -1,5 +1,6 @@
 "use client";
 
+import { endDateLabel } from "@/lib/subscriptionRule";
 import { useEffect, useState } from "react";
 
 import PageHero from "@/components/PageHero";
@@ -26,11 +27,12 @@ export default function ParentCalendarClient({
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         const sub = d?.subscription;
-        if (!alive || sub?.status !== "active" || !sub.current_period_end) return;
+        const label = sub?.status === "active" ? endDateLabel(sub) : null;
+        if (!alive || !label) return;
         setSubscriptionEvent({
           id: "virtual-subscription",
-          title: sub.cancel_at_period_end ? "Fin de l'abonnement" : "Renouvellement de l'abonnement",
-          description: "Échéance de votre abonnement Educalcul.",
+          title: label.event,
+          description: "Échéance de votre formule Educalcul.",
           event_type: "abonnement",
           start_date: String(sub.current_period_end).slice(0, 10),
           isVirtual: true,

@@ -18,6 +18,7 @@ const loadQuizViewer = () => import("@/components/viewers/QuizViewer");
 const QuizViewer = dynamic(loadQuizViewer, { ssr: false, loading: () => <AppLoader /> });
 import AppLoader from "@/components/AppLoader";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
+import { passThreshold } from "@/lib/scorePercent";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { FullscreenViewer, useReaderOpen, DetailBackButton, ContentHero, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
@@ -46,8 +47,10 @@ export default function QuizDetailClient({
 
   const [quiz] = useState(initialQuiz);
   const [started, setStarted] = useReaderOpen();
-  const attemptsHistory = isPreview ? [] : initialAttemptsHistory;
-  const alreadyCompleted = isPreview ? false : initialAlreadyCompleted;
+  // Quiz terminés depuis l'ouverture de la page : ajoutés aux essais enregistrés (relus seulement au rechargement).
+  const [sessionAttempts, setSessionAttempts] = useState<{ score_percent: number; passed: boolean; completed_at: string }[]>([]);
+  const attemptsHistory = isPreview ? [] : [...initialAttemptsHistory, ...sessionAttempts];
+  const alreadyCompleted = !isPreview && (initialAlreadyCompleted || sessionAttempts.length > 0);
   const [attemptKey, setAttemptKey] = useState(0);
   const [forceNewAttempt, setForceNewAttempt] = useState(false);
   const [openCorrection, setOpenCorrection] = useState(false);
@@ -89,8 +92,9 @@ export default function QuizDetailClient({
           openCorrection={openCorrection}
           bestScorePercent={attemptsHistory.length > 0 ? Math.max(...attemptsHistory.map((a) => a.score_percent ?? 0)) : undefined}
           onBack={() => setStarted(false)}
-          onComplete={(score, total, timeSpent) => {
-            console.info(`Quiz completed: ${score}/${total} in ${timeSpent}s`);
+          onComplete={(score, total) => {
+            const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+            setSessionAttempts((l) => [...l, { score_percent: pct, passed: total > 0 && pct >= passThreshold(quiz.min_score_percent), completed_at: new Date().toISOString() }]);
           }}
         />
       </FullscreenViewer>
@@ -153,6 +157,7 @@ export default function QuizDetailClient({
                   limitReached={!!quiz.max_attempts && attemptsHistory.length >= quiz.max_attempts}
                   label={alreadyCompleted ? "Recommencer le quiz" : "Démarrer le quiz"}
                   onStart={() => {
+                    setOpenCorrection(false);
                     setForceNewAttempt(alreadyCompleted);
                     if (alreadyCompleted) setAttemptKey((k) => k + 1);
                     setStarted(true);

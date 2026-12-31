@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { headers, cookies } from "next/headers";
@@ -40,7 +41,7 @@ export default async function AdminLayout({
   const [{ data: userData, error }, { data: twoFactorSession }, ipAllowed] = await Promise.all([
     supabaseAdmin
       .from("users")
-      .select("id, role, status, ban_reason, admin_level, two_factor_totp(confirmed_at)")
+      .select("id, role, status, ban_reason, ban_until, admin_level, two_factor_totp(confirmed_at)")
       .eq("auth_id", authId)
       .maybeSingle(),
     twoFactorToken
@@ -75,7 +76,7 @@ export default async function AdminLayout({
     );
   }
   if (!userData || userData.role !== "admin") redirect("/dashboard");
-  if (userData.status === "inactive" || userData.ban_reason) redirect("/auth/banned");
+  if (isBanned(userData)) redirect("/auth/banned");
 
   // Une vraie page admin ne se rend jamais tant qu'on impersonne encore (la
   // session active serait alors celle de la cible, qui échouerait le check

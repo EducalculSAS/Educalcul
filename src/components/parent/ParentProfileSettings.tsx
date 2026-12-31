@@ -12,15 +12,18 @@ import AvatarPicker from "@/components/AvatarPicker";
 import { useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, Save, AlertCircle, Trash2, Phone } from "lucide-react";
+import { Lock, Mail, Save, AlertCircle, Trash2 } from "lucide-react";
 import { validatePassword } from "@/lib/validation";
 import { updateMyProfile } from "@/lib/updateMyProfile";
 import TwoFactorToggle from "@/components/TwoFactorToggle";
 import WebAuthnCard from "@/components/WebAuthnCard";
 import UserSessionsList from "@/components/UserSessionsList";
 import GlassButton from "@/components/ui/GlassButton";
+import GlassDialog from "@/components/ui/GlassDialog";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { errMessage } from "@/lib/safeError";
+import { authErrorText } from "@/lib/authErrors";
+import { passwordRefusal } from "@/lib/passwordRefusal";
 
 /** Réglages du profil parent : informations, sécurité, notifications, comptes
  * liés, export RGPD et suppression de compte — toutes des mutations, donc
@@ -35,7 +38,7 @@ export default function ParentProfileSettings({
   initialChildrenCount,
   children,
 }: {
-  initialFormData: { firstName: string; lastName: string; email: string; phone: string; avatar: string };
+  initialFormData: { firstName: string; lastName: string; email: string; avatar: string };
   equippedBorder?: string | null;
   initialNotifications: { notif_weekly_reports: boolean; notif_offers_news: boolean };
   initialGoogleLinked: boolean;
@@ -76,6 +79,11 @@ export default function ParentProfileSettings({
     if (!r.ok) setFormData((f) => ({ ...f, avatar: previous }));
     else router.refresh();
     setMessage(r.ok ? { type: "success", text: "Avatar mis à jour." } : { type: "error", text: r.error || "Échec de la mise à jour." });
+  };
+
+  const closeDeleteModal = () => {
+    setShowDeleteModal(false);
+    setDeleteStep(1);
   };
 
   const handleDeleteAccount = async () => {
@@ -143,12 +151,7 @@ export default function ParentProfileSettings({
         setMessage({ type: "success", text: "Profil mis à jour avec succès." });
       }
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Une erreur est survenue.";
-      setMessage({
-        type: "error",
-        text: errorMessage,
-      });
+      setMessage({ type: "error", text: authErrorText(error, "Le profil n'a pas pu être mis à jour.") });
     } finally {
       setSaving(false);
     }
@@ -164,14 +167,7 @@ export default function ParentProfileSettings({
       });
       if (error) throw error;
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Erreur lors de la liaison avec Google.";
-      setMessage({
-        type: "error",
-        text: errorMessage,
-      });
+      setMessage({ type: "error", text: authErrorText(error, "Erreur lors de la liaison avec Google.") });
     }
   };
 
@@ -198,14 +194,7 @@ export default function ParentProfileSettings({
         text: "Compte Google délié avec succès.",
       });
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Erreur lors de la dissociation du compte.";
-      setMessage({
-        type: "error",
-        text: errorMessage,
-      });
+      setMessage({ type: "error", text: authErrorText(error, "Erreur lors de la dissociation du compte.") });
     }
   };
 
@@ -237,6 +226,9 @@ export default function ParentProfileSettings({
     }
 
     try {
+      const refused = await passwordRefusal(passwordData.newPassword);
+      if (refused) throw new Error(refused);
+
       const { data: { user: currentUser } } = await supabase.auth.getUser();
       if (!currentUser?.email) throw new Error("Session invalide.");
 
@@ -271,14 +263,7 @@ export default function ParentProfileSettings({
       });
       setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Erreur lors de la mise à jour du mot de passe.";
-      setMessage({
-        type: "error",
-        text: errorMessage,
-      });
+      setMessage({ type: "error", text: authErrorText(error, "Erreur lors de la mise à jour du mot de passe.") });
     } finally {
       setSaving(false);
     }
@@ -350,24 +335,6 @@ export default function ParentProfileSettings({
                     }
                     className="w-full px-3 py-2 border border-[rgba(197,161,72,0.25)] rounded-lg focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-[var(--greek-blue)]"
                     required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Téléphone (facultatif)
-                </label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) =>
-                      setFormData({ ...formData, phone: e.target.value })
-                    }
-                    className="w-full pl-10 pr-3 py-2 border border-[rgba(197,161,72,0.25)] rounded-lg focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-[var(--greek-blue)]"
-                    placeholder="+33 6 12 34 56 78"
                   />
                 </div>
               </div>
@@ -594,7 +561,7 @@ export default function ParentProfileSettings({
                     const res = await fetch("/api/parent/export-data", { method: "POST", headers: { Authorization: `Bearer ${session.access_token}` } });
                     const data = await res.json();
                     if (!res.ok) throw new Error(data.error);
-                    setMessage({ type: "success", text: "Un email avec le lien de téléchargement vient de t'être envoyé." });
+                    setMessage({ type: "success", text: "Un email avec le lien de téléchargement vient de vous être envoyé." });
                   } catch (err: unknown) {
                     setMessage({ type: "error", text: errMessage(err) || "Erreur lors de l'envoi." });
                   } finally {
@@ -631,96 +598,64 @@ export default function ParentProfileSettings({
         </div>
       </div>
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            {hasActiveSubscription ? (
-              <>
-                <div className="bg-amber-500 px-6 py-5 text-white">
-                  <h3 className="text-xl font-bold flex items-center gap-2">
-                    <AlertCircle className="w-5 h-5" />
-                    Action requise
-                  </h3>
-                </div>
-                <div className="px-6 py-6">
-                  <p className="text-gray-700 mb-4 font-semibold">
-                    Vous avez un abonnement actif.
+        <GlassDialog
+          title={hasActiveSubscription ? "Action requise" : deleteStep === 1 ? "Supprimer mon compte" : "Dernière confirmation"}
+          onClose={closeDeleteModal}
+          footer={
+            <>
+              <GlassButton onClick={closeDeleteModal} variant="ghost" size="sm">
+                {hasActiveSubscription ? "Fermer" : "Annuler"}
+              </GlassButton>
+              {hasActiveSubscription ? (
+                <GlassButton href="/parent/subscription" variant="navy" size="sm">
+                  Gérer l&apos;abonnement
+                </GlassButton>
+              ) : deleteStep === 1 ? (
+                <GlassButton onClick={() => setDeleteStep(2)} variant="danger" size="sm">
+                  Continuer
+                </GlassButton>
+              ) : (
+                <GlassButton onClick={handleDeleteAccount} variant="danger" size="sm" disabled={saving}>
+                  {saving ? <LoaderDots /> : <Trash2 className="w-4 h-4" />}
+                  Supprimer définitivement
+                </GlassButton>
+              )}
+            </>
+          }
+        >
+          {hasActiveSubscription ? (
+            <>
+              <p className="text-gray-700 mb-4 font-semibold">Vous avez un abonnement actif.</p>
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
+                Vous devez d&apos;abord <strong>annuler votre abonnement</strong> depuis la page Abonnement avant de pouvoir supprimer votre compte.
+              </div>
+            </>
+          ) : deleteStep === 1 ? (
+            <>
+              <p className="text-gray-700 mb-4">Êtes-vous sûr de vouloir supprimer définitivement votre compte ?</p>
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 space-y-1.5">
+                <p>• Votre compte parent sera supprimé</p>
+                {childrenCount > 0 && (
+                  <p className="font-semibold">
+                    • {childrenCount > 1 ? `${childrenCount} comptes enfants associés seront supprimés` : "1 compte enfant associé sera supprimé"}
                   </p>
-                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
-                    Vous devez d&apos;abord <strong>annuler votre abonnement</strong> depuis la page Abonnement avant de pouvoir supprimer votre compte.
-                  </div>
+                )}
+                <p>• Toutes les données de progression seront perdues</p>
+                <p>• Cette action est irréversible</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-gray-700 mb-3 font-semibold">Cette action est irréversible. Êtes-vous absolument certain ?</p>
+              {childrenCount > 0 && (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700 mb-3">
+                  {childrenCount > 1 ? `Les ${childrenCount} comptes enfants seront définitivement supprimés.` : "Le compte enfant sera définitivement supprimé."}
                 </div>
-                <div className="px-6 pb-6 flex gap-3 justify-end">
-                  <GlassButton onClick={() => { setShowDeleteModal(false); setDeleteStep(1); }} variant="ghost" size="sm">
-                    Fermer
-                  </GlassButton>
-                  <GlassButton href="/parent/subscription" variant="navy" size="sm">
-                    Gérer l&apos;abonnement
-                  </GlassButton>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="bg-red-600 px-6 py-5 text-white">
-                  <h3 className="text-xl font-bold flex items-center gap-2">
-                    <AlertCircle className="w-5 h-5" />
-                    {deleteStep === 1 ? "Supprimer mon compte" : "Dernière confirmation"}
-                  </h3>
-                </div>
-                <div className="px-6 py-6">
-                  {deleteStep === 1 ? (
-                    <>
-                      <p className="text-gray-700 mb-4">
-                        Êtes-vous sûr de vouloir supprimer définitivement votre compte ?
-                      </p>
-                      <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 space-y-1.5">
-                        <p>• Votre compte parent sera supprimé</p>
-                        {childrenCount > 0 && (
-                          <p className="font-semibold">• {childrenCount} compte{childrenCount > 1 ? "s" : ""} enfant{childrenCount > 1 ? "s" : ""} associé{childrenCount > 1 ? "s" : ""} sera{childrenCount > 1 ? "ont" : ""} supprimé{childrenCount > 1 ? "s" : ""}</p>
-                        )}
-                        <p>• Toutes les données de progression seront perdues</p>
-                        <p>• Cette action est irréversible</p>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-gray-700 mb-3 font-semibold">
-                        Cette action est irréversible. Êtes-vous absolument certain ?
-                      </p>
-                      {childrenCount > 0 && (
-                        <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700 mb-3">
-                          Les {childrenCount} compte{childrenCount > 1 ? "s" : ""} enfant{childrenCount > 1 ? "s" : ""} seront définitivement supprimés.
-                        </div>
-                      )}
-                      <p className="text-sm text-gray-500">
-                        Il n&apos;y a aucun moyen de récupérer vos données après la suppression.
-                      </p>
-                    </>
-                  )}
-                </div>
-                <div className="px-6 pb-6 flex gap-3 justify-end">
-                  <GlassButton onClick={() => { setShowDeleteModal(false); setDeleteStep(1); }} variant="ghost" size="sm">
-                    Annuler
-                  </GlassButton>
-                  {deleteStep === 1 ? (
-                    <GlassButton onClick={() => setDeleteStep(2)} variant="danger" size="sm">
-                      Continuer
-                    </GlassButton>
-                  ) : (
-                    <GlassButton
-                      onClick={handleDeleteAccount}
-                      variant="danger"
-                      size="sm"
-                      disabled={saving}
-                    >
-                      {saving ? <LoaderDots /> : <Trash2 className="w-4 h-4" />}
-                      Supprimer définitivement
-                    </GlassButton>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
+              )}
+              <p className="text-sm text-gray-500">Il n&apos;y a aucun moyen de récupérer vos données après la suppression.</p>
+            </>
+          )}
+        </GlassDialog>
       )}
     </>
   );

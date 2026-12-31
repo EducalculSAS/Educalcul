@@ -1,6 +1,7 @@
 "use client";
 
-import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
+import { CheckMarkIcon } from "@/components/ui/CheckMark";
+import { useToast } from "@/components/Toast";
 import Emblem3D from "@/components/Emblem3D";
 import type { LucideIcon } from "lucide-react";
 import LoaderDots from "@/components/LoaderDots";
@@ -24,6 +25,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: Lucide
   "En cours":  { label: "En cours",  color: "bg-orange-100 text-orange-700", icon: AlertCircle },
   "Répondu":   { label: "Répondu",   color: "bg-purple-100 text-purple-700", icon: CheckMarkIcon },
   "Résolu":    { label: "Résolu",    color: "bg-green-100 text-green-700",   icon: CheckMarkIcon },
+  "En attente": { label: "En attente", color: "bg-amber-100 text-amber-700", icon: Clock },
   // legacy
   open:        { label: "Ouvert",    color: "bg-blue-100 text-blue-700",    icon: Clock },
   in_progress: { label: "En cours",  color: "bg-orange-100 text-orange-700", icon: AlertCircle },
@@ -35,13 +37,15 @@ const labelCls = "block text-xs font-semibold text-gray-600 mb-1.5";
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-export default function SupportPage({ role }: { role: "child" | "parent" }) {
+/** Support de l'élève (le parent a sa propre page, components/parent/SupportTickets). */
+export default function SupportPage() {
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [submitting, setSubmitting] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const toast = useToast();
   const [form, setForm] = useState({ subject: "", message: "" });
   const [userInfo, setUserInfo] = useState<{ authId: string; email?: string; first_name?: string; last_name?: string } | null>(null);
   const [replyText, setReplyText] = useState<Record<number, string>>({});
@@ -52,91 +56,91 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
   // tuteur maths, mêmes limites/textes que le bot support parent — uniquement
   // pendant qu'on est sur cette page.
   useEffect(() => {
-    if (role !== "child") return;
     setPageContext({ page: "support" });
     return () => clearContext();
-  }, [role, setPageContext, clearContext]);
+  }, [setPageContext, clearContext]);
 
   useEffect(() => {
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-      const u = await getMyProfile<{ first_name?: string; last_name?: string; email?: string }>();
-      setUserInfo({ ...u, authId: user.id, email: u?.email || user.email });
-      const res = await fetch(`/api/support?userId=${user.id}`);
-      if (res.ok) setTickets(await res.json());
-      setLoading(false);
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("session");
+        const u = await getMyProfile<{ first_name?: string; last_name?: string; email?: string }>();
+        setUserInfo({ ...u, authId: user.id, email: u?.email || user.email });
+        const res = await fetch(`/api/support?userId=${user.id}`);
+        if (!res.ok) throw new Error(`support-${res.status}`);
+        setTickets(await res.json());
+      } catch {
+        setLoadFailed(true);
+      } finally {
+        setLoading(false);
+      }
     })();
   }, []);
 
   const submitTicket = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userInfo) return;
+    if (!userInfo) return toast.error("Impossible d'envoyer pour le moment : recharge la page.");
     setSubmitting(true);
-    const res = await fetch("/api/support", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId: userInfo.authId,
-        userEmail: userInfo.email,
-        userName: `${userInfo.first_name || ""} ${userInfo.last_name || ""}`.trim(),
-        subject: form.subject,
-        message: form.message,
-      }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setToast("Message envoyé. Un admin vous répondra bientôt.");
-      setTimeout(() => setToast(null), 4000);
+    try {
+      const res = await fetch("/api/support", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: userInfo.authId,
+          userEmail: userInfo.email,
+          userName: `${userInfo.first_name || ""} ${userInfo.last_name || ""}`.trim(),
+          subject: form.subject,
+          message: form.message,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return toast.error(data.error || "Envoi impossible.");
+      toast.success("Message envoyé. L'équipe te répondra bientôt.");
       setShowForm(false);
       setForm({ subject: "", message: "" });
       setTickets((list) => [{ ...data, replies: [] }, ...list]);
-    } else {
-      setToast(`Erreur : ${data.error || "Envoi impossible"}`);
-      setTimeout(() => setToast(null), 5000);
+    } catch {
+      toast.error("Envoi impossible : vérifie ta connexion puis réessaie.");
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
   };
 
   const handleReply = async (ticketId: number) => {
     const msg = replyText[ticketId]?.trim();
-    if (!msg || !userInfo) return;
+    if (!msg || !userInfo || sending !== null) return;
     setSending(ticketId);
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { setSending(null); return; }
-    const res = await fetch("/api/parent/support/reply", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-      body: JSON.stringify({ ticketId, message: msg }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return toast.error("Ta connexion a expiré : recharge la page.");
+      const res = await fetch("/api/parent/support/reply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ ticketId, message: msg }),
+      });
+      const data = await res.json();
+      if (!res.ok) return toast.error(data.error || "Envoi impossible.");
       setReplyText(prev => ({ ...prev, [ticketId]: "" }));
       setTickets((list) => list.map((t) => t.id === ticketId
         ? { ...t, status: "En attente", replies: [...(t.replies || []), data.reply] }
         : t));
-    } else {
-      setToast(`Erreur : ${data.error || "Envoi impossible"}`);
-      setTimeout(() => setToast(null), 5000);
+    } catch {
+      toast.error("Envoi impossible : vérifie ta connexion puis réessaie.");
+    } finally {
+      setSending(null);
     }
-    setSending(null);
   };
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)] pb-12">
-      {toast && (
-        <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2 text-white ${toast.startsWith("Erreur") ? "bg-red-600" : "bg-green-600"}`}>
-          <CheckMark size={16} /> {toast}
-        </div>
-      )}
-
       {/* Hero */}
       <PageHero
-        back={{ href: role === "child" ? "/child/dashboard" : "/parent/dashboard", label: "Tableau de bord" }}
+        back={{ href: "/child/dashboard", label: "Tableau de bord" }}
         emblem="mail"
         title="Support"
         badge="Aide"
-        subtitle={role === "child" ? "Écris à l'équipe, on te répond rapidement." : "Contactez notre équipe, nous vous répondons rapidement."}
+        subtitle="Écris à l'équipe, on te répond rapidement."
         width="4xl"
       />
 
@@ -156,11 +160,11 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
             <form onSubmit={submitTicket} className="space-y-4">
               <div>
                 <label className={labelCls}>Sujet *</label>
-                <input value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} className={inputCls} placeholder="Ex : Je n'arrive pas à accéder à mes exercices" required />
+                <input value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} className={inputCls} placeholder="Ex : Je n'arrive pas à accéder à mes exercices" required minLength={5} maxLength={500} />
               </div>
               <div>
                 <label className={labelCls}>Message *</label>
-                <textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className={inputCls + " h-32 resize-none"} placeholder="Décrivez votre problème en détail..." required />
+                <textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className={inputCls + " h-32 resize-none"} placeholder="Explique ton problème en détail (20 caractères au moins)" required minLength={20} />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <GlassButton onClick={() => setShowForm(false)} variant="ghost" size="sm">Annuler</GlassButton>
@@ -185,6 +189,8 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
           </div>
           {loading ? (
             <div className="flex justify-center py-12 text-[var(--greek-blue)]"><LoaderDots size="md" /></div>
+          ) : loadFailed ? (
+            <p className="text-sm text-red-600 text-center py-8">Impossible de charger tes messages : recharge la page.</p>
           ) : tickets.length === 0 ? (
             <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] p-10 text-center text-gray-400">
               <Emblem3D kind="chat" size={72} className="mx-auto mb-3" />
@@ -219,7 +225,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
                       <div className="border-t border-[rgba(197,161,72,0.25)] p-5 space-y-4">
                         {/* Message original */}
                         <div className="bg-gray-50 rounded-xl p-4">
-                          <p className="text-xs font-semibold text-gray-400 mb-2">Votre message</p>
+                          <p className="text-xs font-semibold text-gray-400 mb-2">Ton message</p>
                           <p className="text-sm text-gray-700 whitespace-pre-wrap">{ticket.message}</p>
                         </div>
                         {/* Réponses */}
@@ -229,7 +235,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
                               <div key={r.id} className={`flex ${r.is_admin ? "justify-start" : "justify-end"}`}>
                                 <div className={`max-w-[85%] rounded-xl p-4 ${r.is_admin ? "bg-[var(--greek-blue)]/5 border border-[var(--greek-blue)]/10" : "bg-[var(--greek-blue)] text-white"}`}>
                                   <div className="flex items-center justify-between gap-3 mb-2">
-                                    <span className={`text-xs font-bold ${r.is_admin ? "text-[var(--greek-blue)]" : "text-white/80"}`}>{r.is_admin ? (r.admin_name || "Support Educalcul") : "Vous"}</span>
+                                    <span className={`text-xs font-bold ${r.is_admin ? "text-[var(--greek-blue)]" : "text-white/80"}`}>{r.is_admin ? (r.admin_name || "Support Educalcul") : "Toi"}</span>
                                     <span className={`text-xs ${r.is_admin ? "text-gray-400" : "text-white/60"}`}>{(r.replied_at ? new Date(r.replied_at) : new Date()).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
                                   </div>
                                   <p className={`text-sm whitespace-pre-wrap ${r.is_admin ? "text-gray-700" : "text-white"}`}>{r.reply_message}</p>
@@ -249,7 +255,7 @@ export default function SupportPage({ role }: { role: "child" | "parent" }) {
                               value={replyText[ticket.id] || ""}
                               onChange={e => setReplyText(prev => ({ ...prev, [ticket.id]: e.target.value }))}
                               onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleReply(ticket.id); } }}
-                              placeholder="Votre réponse..."
+                              placeholder="Ta réponse..."
                               rows={2}
                               className="flex-1 px-4 py-3 border border-gray-300 rounded-xl text-sm resize-none focus:outline-none focus:border-[var(--greek-blue)] bg-white"
                             />

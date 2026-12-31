@@ -192,6 +192,7 @@ export default function ExerciseDetailClient({
                   limitReached={limitReached}
                   label={completedBefore ? "Recommencer l'exercice" : "Commencer l'exercice"}
                   onStart={() => {
+                    setOpenCorrection(false);
                     setForceNewAttempt(completedBefore);
                     if (completedBefore) setAttemptKey((k) => k + 1);
                     setStarted(true);

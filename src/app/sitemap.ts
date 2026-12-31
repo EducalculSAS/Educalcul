@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { LEVEL_PAGES, LEVEL_PAGES_UPDATED } from "@/lib/seo/levels";
 import { SEO_UPDATED } from "@/lib/seo/site";
+import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 
 const BASE = "https://educalcul.com";
 
@@ -25,9 +26,13 @@ const PAGES: { path: string; updated?: string; changeFrequency: "weekly" | "mont
   { path: "/cgv", changeFrequency: "yearly", priority: 0.2 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 21600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Inscriptions coupées : la page d'inscription n'a rien à faire dans les moteurs de recherche.
+  const signupsOpen = await fetchSignupsOpen();
   return [
-    ...PAGES.map((p) => ({
+    ...PAGES.filter((p) => signupsOpen || p.path !== "/auth/inscription").map((p) => ({
       url: `${BASE}${p.path}`,
       ...(p.updated ? { lastModified: new Date(`${p.updated}T00:00:00Z`) } : {}),
       changeFrequency: p.changeFrequency,

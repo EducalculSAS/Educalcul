@@ -4,18 +4,21 @@ import { FakeDb } from "@/test/fakeDb";
 const db = new FakeDb();
 const calls: string[] = [];
 let createFails = false;
+const recorded: string[] = [];
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/stripePayment", () => ({ recordPayment: async (i: { id: string }, subId: string) => { recorded.push(`${i.id} ${subId}`); } }));
 vi.mock("@/lib/supabaseClient", () => ({ supabaseAdmin: { from: (t: string) => db.from(t) } }));
 vi.mock("@/lib/stripe", () => ({
   stripe: {
+    invoices: { retrieve: async (id: string) => ({ id }) },
     subscriptions: {
       retrieve: async (id: string) => ({ id, status: "active", items: { data: [{ current_period_end: 1_900_000_000 }] } }),
       update: async (id: string, p: { trial_end: number }) => { calls.push(`update ${id} ${p.trial_end}`); },
       create: async () => {
         if (createFails) throw new Error("carte refusée");
         calls.push("create");
-        return { id: "sub_new" };
+        return { id: "sub_new", latest_invoice: "in_1" };
       },
       cancel: async (id: string) => { calls.push(`cancel ${id}`); },
     },
@@ -39,6 +42,7 @@ beforeEach(() => {
   db.tables = {};
   db.unique = { subscriptions: "user_id" };
   calls.length = 0;
+  recorded.length = 0;
   createFails = false;
   db.rows("subscription_plans").push({ id: 3, name: "Solo", price: 9, billing_interval: "month", features: { ai_access: "limited", ai_daily_limit: 10 } });
   db.rows("subscriptions").push({ id: 1, user_id: "auth-1", plan_id: "3", status: "active", stripe_subscription_id: "sub_1", current_period_end: "2020-01-01T00:00:00.000Z" });
@@ -65,6 +69,8 @@ describe("formule facturée par l'admin", () => {
     expect((await setBilledSubscription({ authId: "auth-1", planId: 3 })).ok).toBe(true);
     expect(calls).toEqual(["create", "cancel sub_1"]);
     expect(row().stripe_subscription_id).toBe("sub_new");
+    // Le webhook ignore la première facture : sans cela, ni e-mail ni has_paid.
+    expect(recorded).toEqual(["in_1 sub_new"]);
   });
 });
 

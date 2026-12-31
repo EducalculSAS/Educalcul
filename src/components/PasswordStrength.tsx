@@ -13,6 +13,9 @@ function getStrength(p: string): { score: number; label: string; color: string }
   if (/[0-9]/.test(p)) score++;
   if (/[^A-Za-z0-9]/.test(p)) score++;
 
+  // Sous 10 caractères le mot de passe sera refusé : jamais mieux que « Faible ».
+  if (p.length < 10) score = Math.min(score, 2);
+
   if (score <= 1) return { score: 1, label: "Très faible", color: "bg-red-500" };
   if (score === 2) return { score: 2, label: "Faible", color: "bg-orange-400" };
   if (score === 3) return { score: 3, label: "Moyen", color: "bg-yellow-400" };

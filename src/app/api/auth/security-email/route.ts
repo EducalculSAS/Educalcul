@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { getAuthenticatedUser } from "@/lib/apiAuth";
+import { getAuthIdentityOnly } from "@/lib/apiAuth";
+import { realEmail } from "@/lib/childEmail";
 import { sendEmail } from "@/lib/mailer";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
 import {
@@ -15,13 +16,15 @@ type EventType = "password_changed" | "email_changed" | "method_linked" | "metho
 
 export async function POST(req: NextRequest) {
   try {
-    const me = await getAuthenticatedUser(req);
+    // Identité seule : après une réinitialisation ou à l'inscription Google, la 2FA ou le profil ne sont pas encore là.
+    // Cette route n'écrit qu'à l'adresse du compte lui-même.
+    const me = await getAuthIdentityOnly(req);
     if (!me) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
     // Chaque appel envoie un vrai e-mail : sans plafond, une boucle depuis un
     // compte connecté suffisait à épuiser le quota d'envoi quotidien du site
     // (et plus aucun e-mail — codes 2FA, réinitialisations — ne partait).
-    const rl = await rateLimitWithBackoff(`security-email:${me.id}`, 6, 60 * 60 * 1000);
+    const rl = await rateLimitWithBackoff(`security-email:${me.authId}`, 6, 60 * 60 * 1000);
     if (!rl.allowed) return NextResponse.json({ success: false }, { status: 429 });
 
     const body = await req.json().catch(() => ({}));
@@ -36,11 +39,11 @@ export async function POST(req: NextRequest) {
     const { data: profile } = await supabaseAdmin
       .from("users")
       .select("first_name, email")
-      .eq("id", me.id)
+      .eq("auth_id", me.authId)
       .maybeSingle();
 
     const firstName = profile?.first_name || "Utilisateur";
-    const toEmail = profile?.email || "";
+    const toEmail = realEmail(profile?.email) || realEmail(me.email) || "";
     if (!toEmail) return NextResponse.json({ success: false });
 
     let tmpl: { subject: string; textPart: string; htmlPart: string };

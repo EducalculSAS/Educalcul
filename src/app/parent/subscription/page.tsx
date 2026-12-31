@@ -77,7 +77,8 @@ export default async function SubscriptionPage({
     if (existing) {
       const { data: uses } = await supabaseAdmin
         .from("referral_uses")
-        .select("id, used_at, used_by_user_id, users:used_by_user_id(first_name, last_name, email)")
+        // Prénom seul : le nom et l'e-mail d'un filleul ne regardent pas son parrain.
+        .select("id, used_at, used_by_user_id, users:used_by_user_id(first_name)")
         .eq("referral_code_id", existing.id)
         .order("used_at", { ascending: false });
       referralCode = { ...existing, uses: uses || [] };
@@ -102,7 +103,8 @@ export default async function SubscriptionPage({
   }
 
   // Les formules retirées de la vente comptent aussi : on nomme celle qui s'est terminée.
-  const currentPlan = currentPlanOf(subDetails.subscription, plansData || []);
+  const shown = currentPlanOf(subDetails.subscription, plansData || []);
+  const currentPlan = { ...shown, plan_name: plansData?.find((p) => String(p.id) === String(shown.plan_id))?.name ?? null };
 
   return (
     <SubscriptionClient

@@ -39,10 +39,11 @@ export interface SubscriberStatus {
 const DAY = 86_400_000;
 const UNPAID = ["past_due", "unpaid", "incomplete"];
 
-/** Essai : rien encore payé et une période pas plus longue que l'essai de la formule. */
+/** Essai : rien encore payé et moins d'un mois (essai de la formule, semaine de parrainage comprise). */
 function isTrial(sub: SubscriptionRow, plan: PlanInfo | undefined): boolean {
-  if (sub.has_paid || !plan?.trial_days || !sub.current_period_start || !sub.current_period_end) return false;
-  return Date.parse(sub.current_period_end) - Date.parse(sub.current_period_start) <= (plan.trial_days + 1) * DAY;
+  if (sub.has_paid || !sub.current_period_start || !sub.current_period_end) return false;
+  const limit = Math.max((plan?.trial_days ?? 0) + 1, 27);
+  return Date.parse(sub.current_period_end) - Date.parse(sub.current_period_start) <= limit * DAY;
 }
 
 export function subscriberStatus(sub: SubscriptionRow, plan: PlanInfo | undefined, now = Date.now()): SubscriberStatus {

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatEuros } from "@/lib/seo/pricing";
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import AppLink from "@/components/AppLink";
@@ -33,7 +34,7 @@ export default function SubscriberDialog({ row, plans, actions, onClose }: { row
   ];
 
   const bill = async () => {
-    if (!(await confirm(`Créer un vrai abonnement Stripe « ${chosen?.name} » pour ${row.name} ? Sa carte sera débitée de ${Number(chosen?.price)} €.`))) return;
+    if (!(await confirm(`Créer un vrai abonnement Stripe « ${chosen?.name} » pour ${row.name} ? Sa carte sera débitée de ${formatEuros(Number(chosen?.price))} €.`))) return;
     onClose();
     void actions.bill(row, planId);
   };

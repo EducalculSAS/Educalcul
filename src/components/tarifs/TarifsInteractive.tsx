@@ -1,182 +1,21 @@
 "use client";
 
 import CheckMark from "@/components/ui/CheckMark";
+import PlanDialog from "@/components/tarifs/PlanDialog";
+import ComparisonTable, { type CompareItem } from "@/components/tarifs/ComparisonTable";
+import { formatEuros } from "@/lib/seo/pricing";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { X, Star, ArrowRight, Sparkles, Info } from "lucide-react";
+import { Star, ArrowRight, Sparkles } from "lucide-react";
 import type { Plan } from "@/lib/plans";
 import { FEATURE_ROWS, featureValue, intervalLabel } from "@/lib/planFeatures";
 import GlassButton from "@/components/ui/GlassButton";
-import SignupButton from "@/components/public/SignupButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { DEFAULT_PERIODS, type BillingPeriod } from "@/lib/billingPeriods";
 import { DEFAULT_VISIBILITY, type PricingLayout, type PricingVisibility } from "@/lib/pricingConfig";
 import PeriodChips from "@/components/PeriodChips";
 import { groupPlans, type PlanGroup } from "@/lib/planGroups";
-
-/* Une colonne du comparateur. */
-interface CompareItem {
-  key: string; // plan-<id>
-  name: string;
-  price: number;
-  billing_interval: string;
-  features: Record<string, boolean | number | string | null>;
-}
-
-
-/* ─── Plan detail modal ─── */
-function PlanModal({ plan, onClose, signupsOpen }: { plan: Plan; onClose: () => void; signupsOpen: boolean }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setVisible(true));
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("keydown", onKey);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function handleClose() {
-    setVisible(false);
-    setTimeout(onClose, 260);
-  }
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
-      style={{
-        background: visible ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0)",
-        backdropFilter: visible ? "blur(4px)" : "none",
-        transition: "background 0.26s, backdrop-filter 0.26s",
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
-    >
-      <div
-        className="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden"
-        style={{
-          opacity: visible ? 1 : 0,
-          transform: visible
-            ? "translateY(0) scale(1)"
-            : "translateY(32px) scale(0.97)",
-          transition: "opacity 0.26s, transform 0.26s",
-        }}
-      >
-        <div className="sm:hidden w-10 h-1 bg-gray-200 rounded-full mx-auto mt-3 mb-1" />
-
-        <div
-          className="px-8 pt-6 pb-7 text-center relative"
-          style={{ background: "var(--greek-blue)" }}
-        >
-          <div className="absolute top-4 right-4">
-            <GlassCloseButton onClick={handleClose} variant="dark" size="sm" />
-          </div>
-          {plan.promo_description && (
-            <div
-              className="inline-flex items-center gap-1 text-xs font-bold mb-3"
-              style={{ color: "var(--greek-gold)" }}
-            >
-              <Sparkles className="w-3 h-3" />
-              {plan.promo_description}
-            </div>
-          )}
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-white mb-1">
-            {plan.name}
-          </h2>
-          {plan.description && (
-            <p className="text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
-              {plan.description}
-            </p>
-          )}
-          <div className="mt-5 flex items-end justify-center gap-1">
-            <span className="font-[family-name:var(--font-display)] text-5xl font-bold text-white">
-              {Number(plan.price) === 0 ? "Gratuit" : `${plan.price}€`}
-            </span>
-            {Number(plan.price) > 0 && (
-              <span
-                className="text-sm mb-2"
-                style={{ color: "rgba(255,255,255,0.55)" }}
-              >
-                {intervalLabel(plan.billing_interval)}
-              </span>
-            )}
-          </div>
-          {plan.trial_days > 0 && (
-            <div
-              className="inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold"
-              style={{
-                background: "rgba(197,161,72,0.18)",
-                color: "var(--greek-gold)",
-              }}
-            >
-              {plan.trial_days} jours d&apos;essai gratuit
-            </div>
-          )}
-        </div>
-
-        <div className="px-8 py-6">
-          <ul className="space-y-3 mb-6">
-            {FEATURE_ROWS.map((row) => {
-              const { label, included } = featureValue(row.key, plan);
-              return (
-                <li key={row.key} className="flex items-center gap-3">
-                  <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${included ? "bg-[rgba(197,161,72,0.12)]" : "bg-gray-50"}`}
-                  >
-                    {included ? (
-                      <CheckMark
-                        className="w-3 h-3"
-                       
-                        aria-label="Inclus" />
-                    ) : (
-                      <X
-                        className="w-3 h-3 text-gray-300"
-                        aria-label="Non inclus"
-                      />
-                    )}
-                  </div>
-                  <span
-                    className={`text-sm flex-1 ${included ? "text-[var(--text-dark)]" : "text-gray-300"}`}
-                  >
-                    {row.label}
-                  </span>
-                  {included && label !== "Inclus" && (
-                    <span
-                      className="text-xs font-semibold"
-                      style={{ color: "var(--greek-gold)" }}
-                    >
-                      {label}
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          <SignupButton
-            open={signupsOpen}
-            variant="gold"
-            fullWidth
-            className="font-[family-name:var(--font-display)] font-bold text-sm"
-          >
-            <span className="inline-flex items-center gap-2">
-              {Number(plan.price) === 0
-                ? "Commencer gratuitement"
-                : "Choisir ce plan"}
-              <ArrowRight className="w-4 h-4" />
-            </span>
-          </SignupButton>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ─── Fiche d'une formule avec le choix de la durée dedans (présentation « par formule ») ─── */
 function PlanGroupCard({ group, autoPopular, allowPopular, hideCompare, cardsVisible, onOpen, comparePlanIds, onToggleCompare }: {
@@ -246,7 +85,7 @@ export function PlansGrid({
     const anyGroupFlagged = paidGroups.some((g) => g.plans.some((p) => p.features?.popular === true));
     // Plusieurs formules mises en avant : seule la dernière (la plus complète) garde le badge.
     const badgeKey = [...paidGroups].reverse().find((g) => g.plans.some((p) => p.features?.popular === true))?.key;
-    if (groups.length === 0) return <p className="text-center text-[var(--text-muted)] py-20">Aucun plan disponible pour le moment.</p>;
+    if (groups.length === 0) return <p className="text-center text-[var(--text-muted)] py-20">Aucune formule disponible pour le moment.</p>;
     return (
       <div className={`grid grid-cols-1 gap-8 ${groups.length === 2 ? "md:grid-cols-2 max-w-3xl mx-auto" : groups.length === 1 ? "max-w-md mx-auto" : "md:grid-cols-3"}`}>
         {groups.map((g, idx) => (
@@ -273,7 +112,7 @@ export function PlansGrid({
         <GlassSegmentedControl options={periods.map((p) => ({ id: p.id, label: p.label }))} value={interval} onChange={setInterval} size="sm" />
       </div>
       {list.length === 0 ? (
-        <p className="text-center text-[var(--text-muted)] py-20">Aucun plan disponible pour le moment.</p>
+        <p className="text-center text-[var(--text-muted)] py-20">Aucune formule disponible pour le moment.</p>
       ) : (
         <div className={`grid grid-cols-1 gap-8 ${list.length === 2 ? "md:grid-cols-2 max-w-3xl mx-auto" : list.length === 1 ? "max-w-md mx-auto" : "md:grid-cols-3"}`}>
           {list.map((plan, idx) => (
@@ -385,7 +224,7 @@ function PlanCard({
         <div className="px-7 py-6 text-center border-b border-[var(--greek-border)]">
           <div className="flex items-end justify-center gap-1">
             <span className="font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--greek-blue)]">
-              {Number(plan.price) === 0 ? "Gratuit" : `${plan.price}€`}
+              {Number(plan.price) === 0 ? "Gratuit" : `${formatEuros(Number(plan.price))} €`}
             </span>
             {Number(plan.price) > 0 && (
               <span className="text-sm text-[var(--text-muted)] mb-1.5">
@@ -445,165 +284,6 @@ function PlanCard({
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-/* ─── Comparison table (driven by generic CompareItem list) ─── */
-function ComparisonTable({
-  items,
-  onRemove,
-}: {
-  items: CompareItem[];
-  onRemove: (key: string) => void;
-}) {
-  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-  const [tip, setTip] = useState<string | null>(null);
-
-  return (
-    <div className="overflow-x-auto overflow-y-hidden rounded-2xl border border-gray-100 shadow-sm">
-      <table className="w-full min-w-[560px] border-collapse">
-        <thead>
-          <tr>
-            <th
-              className="sticky top-0 z-20 text-left px-6 py-5 text-xs font-semibold"
-              style={{
-                background: "var(--greek-blue)",
-                color: "rgba(255,255,255,0.55)",
-                width: "34%",
-              }}
-            >
-              Fonctionnalité
-            </th>
-            {items.map((item) => (
-              <th
-                key={item.key}
-                className="sticky top-0 z-20 text-center px-4 py-0"
-                style={{ background: "var(--greek-blue)", minWidth: 150 }}
-              >
-                <div className="py-5 relative">
-                  <GlassCloseButton variant="dark" size="sm" className="absolute top-2 right-2" onClick={() => onRemove(item.key)} aria-label="Retirer de la comparaison" />
-                  <div
-                    className="font-bold text-sm"
-                    style={{ color: "rgba(255,255,255,0.9)" }}
-                  >
-                    {item.name}
-                  </div>
-                  <div className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold text-white">
-                    {Number(item.price) === 0
-                      ? "Gratuit"
-                      : `${item.price.toFixed(2)}€`}
-                    {Number(item.price) > 0 && (
-                      <span
-                        className="text-xs font-normal ml-0.5"
-                        style={{ color: "rgba(255,255,255,0.55)" }}
-                      >
-                        {intervalLabel(item.billing_interval)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </th>
-            ))}
-          </tr>
-        </thead>
-
-        <tbody>
-          {FEATURE_ROWS.map((row, rIdx) => (
-            <tr
-              key={row.key}
-              onMouseEnter={() => setHoveredRow(rIdx)}
-              onMouseLeave={() => setHoveredRow(null)}
-              style={{
-                background:
-                  hoveredRow === rIdx
-                    ? "rgba(197,161,72,0.04)"
-                    : rIdx % 2 === 0
-                      ? "white"
-                      : "var(--greek-cream)",
-              }}
-            >
-              <td
-                className="px-6 py-4 border-b"
-                style={{ borderColor: "var(--greek-border)" }}
-              >
-                <div className="flex items-center gap-2">
-                  <span
-                    className="text-sm font-medium"
-                    style={{ color: "var(--greek-blue)" }}
-                  >
-                    {row.label}
-                  </span>
-                  {row.tip && (
-                    <button
-                      onMouseEnter={() => setTip(row.tip!)}
-                      onMouseLeave={() => setTip(null)}
-                      className="relative"
-                    >
-                      <Info className="w-3.5 h-3.5 text-gray-300 hover:text-gray-400 transition-colors" />
-                      {tip === row.tip && (
-                        <div
-                          className="absolute left-5 bottom-0 z-30 w-52 px-3 py-2 text-xs rounded-xl shadow-xl pointer-events-none"
-                          style={{
-                            background: "var(--greek-blue)",
-                            color: "rgba(255,255,255,0.8)",
-                          }}
-                        >
-                          {row.tip}
-                        </div>
-                      )}
-                    </button>
-                  )}
-                </div>
-              </td>
-
-              {items.map((item) => {
-                const { label, included } = featureValue(row.key, item);
-                return (
-                  <td
-                    key={item.key}
-                    className="px-4 py-4 text-center border-b"
-                    style={{ borderColor: "var(--greek-border)" }}
-                  >
-                    {included ? (
-                      label === "Inclus" ? (
-                        <div className="flex justify-center">
-                          <div
-                            className="w-6 h-6 rounded-full flex items-center justify-center"
-                            style={{ background: "rgba(197,161,72,0.12)" }}
-                          >
-                            <CheckMark
-                              className="w-3.5 h-3.5"
-                             
-                              aria-label="Inclus" />
-                          </div>
-                        </div>
-                      ) : (
-                        <span
-                          className="text-xs font-semibold px-2 py-1 rounded-lg"
-                          style={{
-                            background: "rgba(197,161,72,0.08)",
-                            color: "var(--text-dark)",
-                          }}
-                        >
-                          {label}
-                        </span>
-                      )
-                    ) : (
-                      <div className="flex justify-center">
-                        <X
-                          className="w-4 h-4 text-gray-200"
-                          aria-label="Non inclus"
-                        />
-                      </div>
-                    )}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }
@@ -698,6 +378,10 @@ export default function TarifsInteractive({
               />
           </>
 
+          {visibility.comparator && compareItems.length === 1 && (
+            <p role="status" className="mt-8 text-center text-sm text-[var(--text-muted)]">Cochez une deuxième formule pour comparer.</p>
+          )}
+
           {visibility.comparator && compareItems.length >= 2 && (
             <div className="mt-16">
               <div className="text-center mb-8">
@@ -727,7 +411,7 @@ export default function TarifsInteractive({
       </section>
 
       {selectedPlan && (
-        <PlanModal plan={selectedPlan} signupsOpen={signupsOpen} onClose={() => setSelectedPlan(null)} />
+        <PlanDialog plan={selectedPlan} signupsOpen={signupsOpen} onClose={() => setSelectedPlan(null)} />
       )}
     </>
   );

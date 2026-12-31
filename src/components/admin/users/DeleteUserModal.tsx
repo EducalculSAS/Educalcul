@@ -1,15 +1,17 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
+import { orphanWarning } from "./orphanWarning";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassDialog from "@/components/ui/GlassDialog";
 import type { User } from "./types";
 
 export default function DeleteUserModal({
-  user, currentAuthId, onClose, onRemove, onRestore,
+  user, currentAuthId, childCount, onClose, onRemove, onRestore,
 }: {
   user: User;
   currentAuthId: string;
+  childCount: number;
   onClose: () => void;
   onRemove: () => void;
   onRestore: () => void;
@@ -43,6 +45,7 @@ export default function DeleteUserModal({
         Supprimer définitivement le compte de <strong>{user.first_name} {user.last_name}</strong> ({user.email}) ?
         <br /><span className="text-red-500 font-medium">Cette action est irréversible.</span>
       </p>
+      {childCount > 0 && <p className="text-sm text-amber-700 mt-3">{orphanWarning(childCount)}</p>}
     </GlassDialog>
   );
 }

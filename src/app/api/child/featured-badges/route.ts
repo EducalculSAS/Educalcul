@@ -25,7 +25,8 @@ export async function POST(req: Request) {
       .slice(0, 3)
       .filter((id) => Number.isInteger(id) && ownedIds.has(id));
 
-    await supabaseAdmin.from("users").update({ featured_badges: valid }).eq("id", user.id);
+    const { error } = await supabaseAdmin.from("users").update({ featured_badges: valid }).eq("id", user.id);
+    if (error) throw error;
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(err)) }, { status: 500 });

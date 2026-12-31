@@ -99,7 +99,9 @@ export default function DailyMinigameGame({ gameType, day, initialStreak, initia
   };
 
   const goToNext = (value: number | string | null) => {
-    const next = value === null ? answersRef.current : [...answersRef.current, { index: currentIndex, value }];
+    // Envoi final en échec puis retenté : la nouvelle réponse remplace l'ancienne (le serveur garde la première).
+    const others = answersRef.current.filter((a) => a.index !== currentIndex);
+    const next = value === null ? others : [...others, { index: currentIndex, value }];
     answersRef.current = next;
     setInputValue("");
     setInputError(null);
@@ -115,7 +117,7 @@ export default function DailyMinigameGame({ gameType, day, initialStreak, initia
     const raw = inputValue.trim();
     if (raw === "") { setInputError(answerType === "number" ? "Écris un nombre, ou passe la question." : "Écris une réponse, ou passe la question."); return; }
     if (answerType === "number") {
-      const value = Number(raw.replace(",", "."));
+      const value = Number(raw.replace(",", ".").replace("−", "-"));
       if (!Number.isFinite(value)) { setInputError("Ce n'est pas un nombre."); return; }
       goToNext(value);
     } else {
@@ -179,7 +181,8 @@ export default function DailyMinigameGame({ gameType, day, initialStreak, initia
             id="minigame-answer"
             ref={inputRef}
             type="text"
-            inputMode={answerType === "number" ? "decimal" : "text"}
+            // Pas « decimal » : sur iPhone ce clavier n'a pas de signe moins.
+            inputMode="text"
             autoComplete="off"
             autoFocus
             value={inputValue}

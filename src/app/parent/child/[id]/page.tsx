@@ -1,15 +1,15 @@
-import { successRate, averagePercent } from "@/lib/scorePercent";
+import { averagePercent, FINISHED_ATTEMPT } from "@/lib/scorePercent";
 import CheckMark from "@/components/ui/CheckMark";
 import { redirect } from "next/navigation";
 import { getLevelLabel } from "@/lib/constants";
 import { one } from "@/lib/relations";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
-import { ArrowLeft, Award, BookOpen, TrendingUp, Gamepad2 } from "lucide-react";
+import { Award, BookOpen, TrendingUp, Gamepad2 } from "lucide-react";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getRules } from "@/lib/access/account";
 import ChildReportTabs from "@/components/parent/ChildReportTabs";
-import GlassButton from "@/components/ui/GlassButton";
+import PageHero from "@/components/PageHero";
 import ChildControls from "@/components/parent/ChildControls";
 import ChildStudyTime from "@/components/parent/ChildStudyTime";
 import { loadStudyRows, loadStudyTitles } from "@/lib/studyTimeStore";
@@ -52,15 +52,29 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
   // La parenté est vérifiée avant de lire quoi que ce soit sur l'enfant.
   if (!child || child.parent_id !== authUser.id) redirect("/parent/children");
 
-  const [prefs, activity, { data: quizzes }, { data: exercises }, { data: courseProgress }, { data: minigameSessions }, studyRows] = await Promise.all([
+  // Les listes de l'historique sont bornées ; les chiffres des cartes, eux, comptent tout.
+  const countRows = (table: "user_exercise_attempts" | "user_quiz_attempts" | "user_course_progress" | "minigame_sessions") =>
+    supabaseAdmin.from(table).select("id", { count: "exact", head: true }).eq("user_id", childId);
+
+  const [prefs, activity, { data: quizzes }, { data: exercises }, { data: courseProgress }, { data: minigameSessions }, studyRows, counts, { data: quizScores }] = await Promise.all([
     getChildPrefs(Number(childId)),
     loadActivity(Number(childId)),
-    supabaseAdmin.from("user_quiz_attempts").select("id, completed_at, score, total_points, score_percent, passed, quizzes(title)").eq("user_id", childId).order("completed_at", { ascending: false }).limit(30),
-    supabaseAdmin.from("user_exercise_attempts").select("id, attempted_at, passed, exercises(title, difficulty_level, subject)").eq("user_id", childId).order("attempted_at", { ascending: false }).limit(30),
+    supabaseAdmin.from("user_quiz_attempts").select("id, completed_at, score, total_points, score_percent, passed, quizzes(title)").eq("user_id", childId).or(FINISHED_ATTEMPT).order("completed_at", { ascending: false }).limit(30),
+    supabaseAdmin.from("user_exercise_attempts").select("id, attempted_at, passed, exercises(title, difficulty_level, subject)").eq("user_id", childId).or(FINISHED_ATTEMPT).order("attempted_at", { ascending: false }).limit(30),
     supabaseAdmin.from("user_course_progress").select("id, created_at, course_id, courses(title, subject)").eq("user_id", childId).order("created_at", { ascending: false }).limit(20),
     supabaseAdmin.from("minigame_sessions").select("id, game_type, score, max_score, completed_at").eq("user_id", childId).eq("status", "completed").order("completed_at", { ascending: false }).limit(30),
     loadStudyRows([Number(childId)]),
+    Promise.all([
+      countRows("user_exercise_attempts").or(FINISHED_ATTEMPT),
+      countRows("user_exercise_attempts").not("passed", "is", null),
+      countRows("user_exercise_attempts").eq("passed", true),
+      countRows("user_quiz_attempts").or(FINISHED_ATTEMPT),
+      countRows("minigame_sessions").eq("status", "completed"),
+      countRows("user_course_progress"),
+    ]),
+    supabaseAdmin.from("user_quiz_attempts").select("score_percent").eq("user_id", childId).not("score_percent", "is", null).limit(1000),
   ]);
+  const [exercisesDone, exercisesGraded, exercisesPassed, quizzesTaken, minigamesPlayed, coursesSeen] = counts.map((c) => c.count ?? 0);
   const studyTitles = await loadStudyTitles(studyRows ?? []);
   const summary = summarize(activity, prefs);
 
@@ -99,12 +113,13 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
   allActivities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const stats = {
-    avgScore: averagePercent(quizzes ?? []) ?? 0,
-    totalActivities: allActivities.length,
-    quizzesTaken: quizzes?.length || 0,
-    exercisesDone: exercises?.length || 0,
-    successRate: successRate(exercises ?? []) ?? 0,
-    minigamesPlayed: minigameSessions?.length || 0,
+    avgScore: averagePercent(quizScores ?? []) ?? 0,
+    totalActivities: exercisesDone + quizzesTaken + coursesSeen + minigamesPlayed,
+    quizzesTaken,
+    exercisesDone,
+    exercisesPassed,
+    successRate: exercisesGraded ? Math.round((exercisesPassed / exercisesGraded) * 100) : null,
+    minigamesPlayed,
   };
 
   const subjectStats = Object.entries(subjectMap).map(([subject, v]) => ({ subject, ...v })).sort((a, b) => b.total - a.total);
@@ -112,39 +127,30 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)] pb-12">
-      {/* Hero Header */}
-      <div className="bg-[var(--greek-blue)] text-white pt-8 md:pt-12 pb-12 px-4 rounded-b-[40px] shadow-lg mb-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-[var(--greek-gold)]/10 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl" />
-        <div className="container mx-auto max-w-6xl relative z-10">
-          <div className="mb-6">
-            <GlassButton href="/parent/children" variant="light" size="sm">
-              <ArrowLeft className="w-4 h-4" /> Mes enfants
-            </GlassButton>
-          </div>
-          <div className="flex items-center gap-5">
+      <PageHero
+        back={{ href: "/parent/children", label: "Mes enfants" }}
+        title={
+          <>
             <span className="rounded-[30%] bg-white p-0.5 shadow-lg shrink-0">
               <AvatarWithBorder avatar={child.avatar} equippedBorder={child.equipped_border} name={child.first_name} size="lg" label="" />
             </span>
-            <div>
-              <h1 className="text-3xl md:text-4xl font-[family-name:var(--font-display)] font-bold">
-                {child.first_name} {child.last_name}
-              </h1>
-              <div className="flex items-center gap-3 mt-1">
-                <span className="bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold px-3 py-1 rounded-full">{child.grade_level ? getLevelLabel(child.grade_level) : "Classe non choisie"}</span>
-                {child.child_username && <span className="text-white/60 text-sm">@{child.child_username}</span>}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+            <span className="min-w-0 break-words">{child.first_name} {child.last_name}</span>
+          </>
+        }
+        subtitle={
+          <span className="flex items-center gap-3">
+            <span className="bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold px-3 py-1 rounded-full">{child.grade_level ? getLevelLabel(child.grade_level) : "Classe non choisie"}</span>
+            {child.child_username && <span className="text-sm">@{child.child_username}</span>}
+          </span>
+        }
+      />
 
       <div className="container mx-auto max-w-6xl px-4">
         {/* Stats cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           {[
             { label: "Exercices", value: stats.exercisesDone, icon: <BookOpen className="w-5 h-5" />, color: "bg-orange-50 text-orange-600" },
-            { label: "Réussite aux exercices", value: stats.exercisesDone > 0 ? `${stats.successRate} %` : "—", icon: <CheckMark className="w-5 h-5" />, color: "bg-green-50 text-green-600" },
+            { label: "Réussite aux exercices", value: stats.successRate === null ? "—" : `${stats.successRate} %`, icon: <CheckMark className="w-5 h-5" />, color: "bg-green-50 text-green-600" },
             { label: "Quiz", value: stats.quizzesTaken, icon: <Award className="w-5 h-5" />, color: "bg-purple-50 text-purple-600" },
             { label: "Score moyen aux quiz", value: stats.quizzesTaken > 0 ? `${stats.avgScore} %` : "—", icon: <TrendingUp className="w-5 h-5" />, color: "bg-blue-50 text-blue-600" },
             { label: "Mini-jeux", value: stats.minigamesPlayed, icon: <Gamepad2 className="w-5 h-5" />, color: "bg-pink-50 text-pink-600" },

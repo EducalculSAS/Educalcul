@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { Award, BookOpen, Activity, Sparkles, RotateCcw, Lock, CalendarClock, Gamepad2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
-import { formatParisDayMonth } from "@/lib/parisDate";
+import { formatParisDayMonth, parisDay } from "@/lib/parisDate";
 
 interface ActivityItem {
   id: string;
@@ -84,7 +84,7 @@ export default function ChildReportTabs({
   childId: string;
   childFirstName: string;
   activities: ActivityItem[];
-  stats: { totalActivities: number; quizzesTaken: number; exercisesDone: number; successRate: number; avgScore: number };
+  stats: { totalActivities: number; quizzesTaken: number; exercisesDone: number; exercisesPassed: number; avgScore: number };
   subjectStats: { subject: string; correct: number; total: number }[];
   hasSub: boolean;
 }) {
@@ -94,21 +94,27 @@ export default function ChildReportTabs({
   const [analysisStats, setAnalysisStats] = useState<{ totalEx: number; totalQuiz: number; totalCourses: number; successRate: number; avgQuizScore: number | null } | null>(null);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [canRegenerate, setCanRegenerate] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const loadAnalysis = async (force = false) => {
+  const loadAnalysis = async () => {
     if (analysisLoading) return;
     setAnalysisLoading(true);
+    setError(null);
     try {
-      const res = await fetch(`/api/parent/child-analysis?childId=${childId}${force ? "&force=1" : ""}`);
-      const data = await res.json();
+      const res = await fetch(`/api/parent/child-analysis?childId=${childId}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "L'analyse a échoué, réessayez plus tard.");
+        return;
+      }
       setAnalysis(data.analysis);
       setAnalysisStats(data.stats);
       setGeneratedAt(data.generatedAt);
       // Déjà généré aujourd'hui (repris du cache serveur) → pas de nouvelle
       // génération avant demain, comme avant.
-      setCanRegenerate(!(data.generatedAt && new Date(data.generatedAt).toDateString() === new Date().toDateString()));
+      setCanRegenerate(!(data.generatedAt && parisDay(data.generatedAt) === parisDay()));
     } catch {
-      setAnalysis("Erreur lors de l'analyse. Vérifiez que l'IA est disponible.");
+      setError("L'analyse a échoué, réessayez plus tard.");
     } finally {
       setAnalysisLoading(false);
     }
@@ -151,7 +157,7 @@ export default function ChildReportTabs({
             <div className="px-6 py-4 border-b border-[rgba(197,161,72,0.25)]">
               <h2 className="text-xl font-bold text-[var(--greek-blue)] flex items-center gap-2">
                 <Emblem3D kind="calendar" size={28} float={false} />
-                Historique d&apos;activité ({activities.length})
+                Dernières activités
               </h2>
             </div>
             <div className="divide-y divide-[var(--greek-gold)]/10 max-h-[600px] overflow-y-auto">
@@ -185,6 +191,7 @@ export default function ChildReportTabs({
                 <Emblem3D kind="target" size={28} float={false} />
                 Réussite par matière
               </h2>
+              <p className="text-xs text-gray-500 -mt-2 mb-3">Sur les 30 derniers exercices.</p>
               {subjectStats.length === 0 ? (
                 <p className="text-sm text-gray-400 italic">Aucune donnée disponible</p>
               ) : subjectStats.map((s) => {
@@ -217,7 +224,7 @@ export default function ChildReportTabs({
               </h2>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between"><span className="text-gray-500">Total activités</span><span className="font-bold text-gray-800">{stats.totalActivities}</span></div>
-                <div className="flex justify-between"><span className="text-gray-500">Exercices réussis</span><span className={`font-bold ${Math.round(stats.exercisesDone * stats.successRate / 100) > 0 ? "text-green-600" : "text-gray-800"}`}>{Math.round(stats.exercisesDone * stats.successRate / 100)} / {stats.exercisesDone}</span></div>
+                <div className="flex justify-between"><span className="text-gray-500">Exercices réussis</span><span className={`font-bold ${stats.exercisesPassed > 0 ? "text-green-600" : "text-gray-800"}`}>{stats.exercisesPassed} / {stats.exercisesDone}</span></div>
                 <div className="flex justify-between"><span className="text-gray-500">Quiz complétés</span><span className="font-bold text-gray-800">{stats.quizzesTaken}</span></div>
                 {stats.avgScore > 0 && <div className="flex justify-between"><span className="text-gray-500">Score moyen quiz</span><span className={`font-bold ${stats.avgScore >= 70 ? "text-green-600" : stats.avgScore >= 50 ? "text-orange-500" : "text-red-500"}`}>{stats.avgScore}%</span></div>}
               </div>
@@ -235,7 +242,7 @@ export default function ChildReportTabs({
                 Fonctionnalité Premium
               </h3>
               <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-                L&apos;analyse IA d&apos;Calia est disponible avec un abonnement actif. Passez à un plan supérieur pour obtenir des rapports personnalisés sur la progression de {childFirstName}.
+                L&apos;analyse IA de Calia est disponible avec un abonnement actif. Passez à un plan supérieur pour obtenir des rapports personnalisés sur la progression de {childFirstName}.
               </p>
               <GlassButton href="/parent/subscription" variant="navy" size="sm">
                 <Sparkles className="w-4 h-4" />
@@ -258,7 +265,7 @@ export default function ChildReportTabs({
                       </span>
                     )}
                     <GlassButton
-                      onClick={() => loadAnalysis(true)}
+                      onClick={() => loadAnalysis()}
                       disabled={analysisLoading || !canRegenerate}
                       variant="ghost"
                       size="sm"
@@ -270,6 +277,7 @@ export default function ChildReportTabs({
                 </div>
 
                 <div className="p-6">
+                  {error && !analysisLoading && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
                   {analysisLoading ? (
                     <div className="flex flex-col items-center justify-center py-16 gap-4">
                       <Emblem3D kind="sparkles" size={64} />
@@ -322,7 +330,7 @@ export default function ChildReportTabs({
                     <span className="text-sm font-bold text-[var(--greek-blue)]">À propos de l&apos;analyse</span>
                   </div>
                   <p className="text-xs text-gray-600 leading-relaxed">
-                    L&apos;analyse est générée par Calia, l&apos;IA d&apos;Educalcul. Elle est basée sur les 30 dernières activités de {childFirstName}.
+                    L&apos;analyse est générée par Calia, l&apos;IA d&apos;Educalcul. Elle est basée sur les derniers résultats de {childFirstName} : 30 exercices, 20 quiz et 10 cours au plus.
                   </p>
                 </div>
               </div>

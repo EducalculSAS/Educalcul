@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_PERIOD_MONTHS, ONE_TIME, defaultPeriodLabel, isValidPeriodId, type BillingPeriod } from "@/lib/billingPeriods";
+import { MAX_PERIOD_MONTHS, defaultPeriodLabel, isValidPeriodId, type BillingPeriod } from "@/lib/billingPeriods";
 import { FIELD, LABEL } from "../shared";
 import { CUSTOM_PERIOD, type PlanForm } from "./planForm";
 
@@ -15,7 +15,6 @@ export default function PeriodField({ form, set, periods }: { form: PlanForm; se
       <select id="plan-period" value={form.billing_interval} onChange={(e) => set({ billing_interval: e.target.value })} className={FIELD}>
         {periods.map((p) => <option key={p.id} value={p.id}>{p.label} ({every(p.months)})</option>)}
         {hidden && <option value={form.billing_interval}>{defaultPeriodLabel(form.billing_interval)} (période masquée)</option>}
-        <option value={ONE_TIME}>Paiement unique</option>
         <option value={CUSTOM_PERIOD}>Autre durée…</option>
       </select>
       {form.billing_interval === CUSTOM_PERIOD && (

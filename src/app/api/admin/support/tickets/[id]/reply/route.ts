@@ -36,13 +36,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     if (replyError) return NextResponse.json({ error: sanitizeErrorMessage(replyError.message) }, { status: 500 });
 
-    // 2. Update updated_at only (status change is manual)
+    // 2. Le ticket passe en « Répondu », comme l'écran l'annonce.
     const { error: updateError } = await supabaseAdmin
       .from('support_tickets')
-      .update({ updated_at: new Date().toISOString() })
+      .update({ status: 'Répondu', updated_at: new Date().toISOString() })
       .eq('id', id);
 
     if (updateError) return NextResponse.json({ error: sanitizeErrorMessage(updateError.message) }, { status: 500 });
+
+    let warning: string | undefined;
 
     // 3. Envoyer email UNIQUEMENT pour les tickets publics (contact form) —
     // les utilisateurs connectés voient déjà la réponse via la cloche de notif.
@@ -69,6 +71,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
       if (!result.success) {
         console.error("Email non envoyé:", result.error);
+        warning = "Réponse enregistrée, mais l'e-mail n'est pas parti : prévenez la personne autrement.";
       }
     }
 
@@ -82,7 +85,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       await notify({ userId: ticketData.user_id, type: "support_reply", title: "Réponse à votre message", body: message.slice(0, 80), link });
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, warning });
   } catch (error: unknown) {
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(error)) }, { status: 500 });
   }

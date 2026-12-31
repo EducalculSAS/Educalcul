@@ -134,6 +134,12 @@ export async function POST(request: Request) {
       if (linkError) throw linkError;
     }
 
+    // La fiche ne change qu'après la connexion : une adresse refusée ne doit pas rester affichée.
+    if (newEmail) {
+      const { error: emailError } = await supabaseAdmin.from("users").update({ email: removeEmail && isInternalEmail(newEmail) ? null : newEmail }).eq("id", childId);
+      if (emailError) throw emailError;
+    }
+
     return NextResponse.json({ success: true, action }, { status: 200 });
 
   } catch (error: unknown) {

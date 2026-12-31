@@ -1,4 +1,5 @@
 import type { EmblemKind } from "@/components/Emblem3D";
+import { parisDay } from "@/lib/parisDate";
 
 export type GameKey = "mathador" | "calcul_mental" | "enigmes" | "suites" | "langues";
 
@@ -104,10 +105,19 @@ export function shareText(game: GameInfo, opts: { date: string; score: number; m
   return lines.join("\n");
 }
 
-/** Secondes avant la prochaine fiche (minuit UTC : le jour d'une fiche est compté en temps universel, comme côté serveur). */
+/** Secondes avant la prochaine fiche : elle change à minuit, heure de Paris (parisDay), comme côté serveur. */
 export function secondsToNextSheet(now: Date = new Date()): number {
-  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  return Math.max(0, Math.round((next - now.getTime()) / 1000));
+  const today = parisDay(now);
+  // Première seconde (à la minute près) qui tombe le lendemain à Paris, changements d'heure compris.
+  let low = 0;
+  let high = 26 * 60;
+  const base = now.getTime() - (now.getTime() % 60_000);
+  while (high - low > 1) {
+    const mid = (low + high) >> 1;
+    if (parisDay(base + mid * 60_000) === today) low = mid;
+    else high = mid;
+  }
+  return Math.max(0, Math.round((base + high * 60_000 - now.getTime()) / 1000));
 }
 
 /** « 5 h 12 min », « 48 min ». */

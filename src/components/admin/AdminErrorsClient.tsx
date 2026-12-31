@@ -38,19 +38,21 @@ export default function AdminErrorsClient() {
   const [rows, setRows] = useState<ErrorRow[] | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/admin/errors${tab === "resolved" ? "?resolved=1" : ""}`);
-    const data = await res.json().catch(() => ({}));
-    setRows(res.ok ? data.errors ?? [] : []);
+    const res = await fetch(`/api/admin/errors${tab === "resolved" ? "?resolved=1" : ""}`).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    setFailed(!res?.ok);
+    setRows(data?.errors ?? []);
   }, [tab]);
 
   useEffect(() => {
     let alive = true;
     fetch(`/api/admin/errors${tab === "resolved" ? "?resolved=1" : ""}`)
       .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }))
-      .then(({ ok, data }) => { if (alive) setRows(ok ? data.errors ?? [] : []); })
-      .catch(() => { if (alive) setRows([]); });
+      .then(({ ok, data }) => { if (alive) { setFailed(!ok); setRows(data.errors ?? []); } })
+      .catch(() => { if (alive) { setFailed(true); setRows([]); } });
     return () => { alive = false; };
   }, [tab]);
 
@@ -84,6 +86,10 @@ export default function AdminErrorsClient() {
 
       {rows === null ? (
         <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-[var(--greek-blue)]" /></div>
+      ) : failed ? (
+        <p role="alert" className="bg-red-50 border border-red-200 text-red-700 rounded-[20px] p-6 text-center">
+          La liste des erreurs n&apos;a pas pu être chargée. Réessayez dans un instant.
+        </p>
       ) : rows.length === 0 ? (
         <div className="bg-white rounded-[20px] border border-dashed border-[rgba(197,161,72,0.4)] p-10 text-center">
           <Emblem3D kind="check" size={72} className="mx-auto mb-3" />

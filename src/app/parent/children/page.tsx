@@ -7,13 +7,15 @@ import ChildFamilyCard from "@/components/parent/ChildFamilyCard";
 import { loadFamily } from "@/lib/familyOverview";
 import GlassButton from "@/components/ui/GlassButton";
 import { getChildLimit } from "@/lib/childLimit";
+import { getDisabledFeatures } from "@/lib/featureFlags";
 
 export default async function ManageChildrenPage() {
   const authUser = await getServerUser();
   if (!authUser) redirect("/auth/connexion");
   if (authUser.role !== "parent") redirect("/dashboard");
 
-  const [children, limit] = await Promise.all([loadFamily(authUser.id), getChildLimit(authUser)]);
+  const [children, limit, disabled] = await Promise.all([loadFamily(authUser.id), getChildLimit(authUser), getDisabledFeatures()]);
+  const canAddChild = !disabled.has("add_child");
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)]">
@@ -24,7 +26,7 @@ export default async function ManageChildrenPage() {
         badge="Gestion"
         subtitle="Gérez les profils et les accès de vos enfants."
         actions={
-          limit.canAdd ? (
+          !canAddChild ? undefined : limit.canAdd ? (
             <GlassButton href="/parent/add-child" variant="gold">
               <PlusCircle className="w-5 h-5" />
               Ajouter un enfant
@@ -49,9 +51,11 @@ export default async function ManageChildrenPage() {
               Commencez par ajouter un profil pour votre enfant afin de suivre ses
               progrès et lui donner accès aux cours.
             </p>
-            <GlassButton href="/parent/add-child" variant="navy">
-              <PlusCircle className="w-4 h-4" /> Ajouter mon premier enfant
-            </GlassButton>
+            {canAddChild && (
+              <GlassButton href="/parent/add-child" variant="navy">
+                <PlusCircle className="w-4 h-4" /> Ajouter mon premier enfant
+              </GlassButton>
+            )}
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

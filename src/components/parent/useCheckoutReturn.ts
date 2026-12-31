@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { useToast } from "@/components/Toast";
@@ -12,11 +12,23 @@ export function useCheckoutReturn(isNewSignup: boolean, signupData: SignupData |
   const searchParams = useSearchParams();
   const { error: toastError, success: toastSuccess } = useToast();
 
+  // Tant que l'inscription se termine, la page ne doit pas reproposer de créer le compte ni de payer.
+  const [failed, setFailed] = useState(false);
+  const finishing = isNewSignup && searchParams.get("success") === "1" && !!searchParams.get("session_id") && !failed;
+
   // Sync subscription after Stripe checkout
   useEffect(() => {
     const success = searchParams.get("success");
     const sessionId = searchParams.get("session_id");
-    if (success !== "1" || !sessionId) return;
+    if (success !== "1") return;
+    // Passage à la formule gratuite d'un abonné : pas de session Stripe, il ne reste qu'à confirmer.
+    if (!sessionId) {
+      if (!isNewSignup) {
+        toastSuccess("Changement de formule enregistré.");
+        router.replace("/parent/subscription");
+      }
+      return;
+    }
 
     (async () => {
       try {
@@ -61,7 +73,9 @@ export function useCheckoutReturn(isNewSignup: boolean, signupData: SignupData |
                 router.replace("/auth/connexion");
               }
             } else {
-              console.error("Failed to create account:", await createUserRes.json().catch(() => ({})));
+              const failure = await createUserRes.json().catch(() => ({}));
+              toastError(failure.error || "Le compte n'a pas pu être créé. Réessayez dans quelques minutes.");
+              setFailed(true);
             }
             return;
           }
@@ -86,7 +100,7 @@ export function useCheckoutReturn(isNewSignup: boolean, signupData: SignupData |
             await new Promise(r => setTimeout(r, 1500));
           }
           if (!ready) {
-            toastError("Paiement reçu, la finalisation prend plus de temps que prévu, vérifiez vos emails dans quelques minutes.");
+            toastError("Paiement reçu. La finalisation prend plus de temps que prévu : vérifiez vos e-mails dans quelques minutes.");
             return;
           }
 
@@ -114,16 +128,21 @@ export function useCheckoutReturn(isNewSignup: boolean, signupData: SignupData |
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) return;
 
-        await fetch("/api/parent/sync-subscription", {
+        const res = await fetch("/api/parent/sync-subscription", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId, authId: user.id }),
         });
+        if (res.ok) toastSuccess("Votre abonnement est à jour.");
+        else toastError("La mise à jour de votre abonnement n'a pas abouti. Rechargez la page dans quelques minutes.");
         router.replace("/parent/subscription");
       } catch (error) {
         console.error("Error syncing subscription:", error);
+        toastError("La finalisation n'a pas abouti. Rechargez la page.");
       }
     })();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- les fonctions de notification sont stables ; l'effet ne doit réagir qu'à la navigation
   }, [searchParams, isNewSignup, signupData, router]);
+
+  return finishing;
 }

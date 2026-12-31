@@ -5,6 +5,7 @@ import GlassButton from "@/components/ui/GlassButton";
 import GlassDialog from "@/components/ui/GlassDialog";
 import LoaderDots from "@/components/LoaderDots";
 import { useToast } from "@/components/Toast";
+import { formatEuros } from "@/lib/seo/pricing";
 import { periodSuffix } from "@/lib/billingPeriods";
 
 export type Offer = {
@@ -17,21 +18,23 @@ export type Offer = {
   body: { planId: number };
 };
 
-const euros = (n: number) => `${n.toFixed(2).replace(".", ",").replace(",00", "")} €`;
-
 /** Récapitulatif et accord avant Stripe : la seule fenêtre entre le choix d'une formule payante et le paiement. */
-export default function CheckoutDialog({ offer, user, replaces, freeDays, discount, onClose }: {
+export default function CheckoutDialog({ offer, user, replaces, losesFreeDays, freeDays, discount, onClose }: {
   offer: Offer;
   user: { id: string; email: string | null };
   /** Le parent a déjà un abonnement : la nouvelle formule le remplace. */
   replaces: boolean;
+  /** Essai ou accès offert en cours : ce qu'il en reste disparaît. */
+  losesFreeDays: boolean;
   freeDays: number;
   discount: number;
   onClose: () => void;
 }) {
   const { error: toastError } = useToast();
   const [paying, setPaying] = useState(false);
-  const price = euros(offer.price);
+  // Même arrondi au centime que le serveur.
+  const price = `${formatEuros(Math.round(offer.price * (100 - discount)) / 100)} €`;
+  const trial = offer.trialDays + freeDays > 0;
 
   const pay = async () => {
     setPaying(true);
@@ -62,7 +65,7 @@ export default function CheckoutDialog({ offer, user, replaces, freeDays, discou
         <>
           <GlassButton onClick={onClose} variant="ghost" size="sm" disabled={paying}>Annuler</GlassButton>
           <GlassButton onClick={pay} variant="navy" size="sm" disabled={paying}>
-            {paying ? <LoaderDots /> : offer.trialDays + freeDays > 0 ? `Commencer l'essai, puis payer ${price}` : `Payer ${price}`}
+            {paying ? <LoaderDots /> : trial ? `Commencer l'essai, puis payer ${price}` : `Payer ${price}`}
           </GlassButton>
         </>
       }
@@ -75,8 +78,9 @@ export default function CheckoutDialog({ offer, user, replaces, freeDays, discou
           <li>Renouvellement automatique jusqu’à résiliation.</li>
           {offer.trialDays > 0 && <li>{offer.trialDays} jours d’essai gratuit : rien n’est prélevé avant la fin de l’essai.</li>}
           {freeDays > 0 && <li>Parrainage : {freeDays} jours offerts, ajoutés avant le premier prélèvement.</li>}
-          {discount > 0 && <li>Réduction parrainage de {discount} % appliquée au paiement.</li>}
+          {discount > 0 && <li>Réduction de {discount} % appliquée : {price} au lieu de {formatEuros(offer.price)} €.</li>}
           {replaces && <li>La nouvelle formule démarre tout de suite et remplace l’ancienne. La période déjà payée n’est pas remboursée.</li>}
+          {losesFreeDays && <li>Les jours gratuits qu’il vous reste sont perdus{trial ? "." : " : le premier prélèvement a lieu tout de suite."}</li>}
         </ul>
         <p className="text-xs text-gray-500">
           En payant, vous demandez l’accès immédiat au service (<a href="/cgv" target="_blank" className="underline">CGV</a>).

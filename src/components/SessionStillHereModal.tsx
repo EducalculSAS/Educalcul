@@ -92,8 +92,8 @@ export default function SessionStillHereModal() {
           <Emblem3D kind="clock" size={64} />
           <h2 className="text-lg font-semibold text-slate-800">Toujours là ?</h2>
           <p className="text-sm text-slate-600">
-            Tu seras déconnecté dans <span className="font-bold text-[var(--greek-blue)]">{secondsLeft}s</span> par
-            inactivité. Bouge la souris ou clique pour rester connecté.
+            Déconnexion pour inactivité dans <span className="font-bold text-[var(--greek-blue)]">{secondsLeft}s</span>.
+            Un mouvement de souris ou un clic suffit pour rester connecté.
           </p>
           <GlassButton onClick={() => armRef.current()} variant="navy" fullWidth className="mt-2">
             Je suis toujours là

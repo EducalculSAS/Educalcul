@@ -23,7 +23,7 @@ import TwoFactorToggle from "@/components/TwoFactorToggle";
 import WebAuthnCard from "@/components/WebAuthnCard";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import { CALIA_VOICES, DEFAULT_CALIA_VOICE, isCaliaVoice, type CaliaVoiceId } from "@/lib/caliaVoices";
-import { errMessage } from "@/lib/safeError";
+import { authErrorText } from "@/lib/authErrors";
 
 const GoogleIcon = () => (
   <svg className="w-6 h-6" viewBox="0 0 24 24">
@@ -102,7 +102,7 @@ export default function ChildProfileSettings({
     try {
       const { error } = await supabase.auth.linkIdentity({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback` } });
       if (error) throw error;
-    } catch (err: unknown) { setMessage({ type: "error", text: errMessage(err) }); }
+    } catch (err: unknown) { setMessage({ type: "error", text: authErrorText(err, "La liaison avec Google a échoué.") }); }
   };
 
   const handleUnlinkGoogle = async () => {
@@ -114,7 +114,7 @@ export default function ChildProfileSettings({
       if (error) throw error;
       setGoogleLinked(false);
       setMessage({ type: "success", text: "Compte Google délié." });
-    } catch (err: unknown) { setMessage({ type: "error", text: errMessage(err) }); }
+    } catch (err: unknown) { setMessage({ type: "error", text: authErrorText(err, "La liaison avec Google a échoué.") }); }
   };
 
 

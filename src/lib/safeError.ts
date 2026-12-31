@@ -8,19 +8,20 @@
  * Sanitize error message to prevent leaking database schema or sensitive info
  */
 export function sanitizeErrorMessage(message: string): string {
+  if (isEmailTakenError({ message })) return "Cette adresse e-mail est déjà utilisée.";
   // Remove PostgreSQL error details
   if (message.includes("duplicate key") || message.includes("unique")) {
-    return "This resource already exists";
+    return "Cet élément existe déjà.";
   }
   if (message.includes("foreign key")) {
-    return "Invalid reference";
+    return "Référence invalide.";
   }
   if (message.includes("not found")) {
-    return "Resource not found";
+    return "Élément introuvable.";
   }
 
   // Return generic message for any other database error
-  return "Operation failed";
+  return "L'opération a échoué. Réessayez.";
 }
 
 /**

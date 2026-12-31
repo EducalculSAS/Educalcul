@@ -12,6 +12,7 @@ import { getDashboardPath } from "@/lib/authRedirect";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import dynamic from "next/dynamic";
 import GlassButton from "@/components/ui/GlassButton";
+import SignupButton from "@/components/public/SignupButton";
 import { LiquidSleep } from "@/components/ui/LiquidGlass";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { Menu, X } from "lucide-react";
@@ -145,7 +146,7 @@ export default function Navbar() {
   const handleSignOut = async () => {
     try {
       await trackLogout();
-      await (await loadSupabase()).auth.signOut();
+      await (await loadSupabase()).auth.signOut({ scope: "local" });
     } catch (e) {
       console.error(e);
     }
@@ -275,8 +276,13 @@ export default function Navbar() {
                 <DropdownLink href="/auth/connexion" onClick={() => setIsOpen(false)}>
                   Connexion
                 </DropdownLink>
-                <GlassButton
-                    href="/auth/inscription"
+                {user && userRole ? (
+                  <DropdownLink href={getDashboardPath(userRole)} onClick={() => setIsOpen(false)}>
+                    Tableau de bord
+                  </DropdownLink>
+                ) : (
+                  <SignupButton
+                    open={features.isOn("signups")}
                     onClick={() => setIsOpen(false)}
                     variant="gold"
                     fullWidth
@@ -284,7 +290,8 @@ export default function Navbar() {
                     className="font-[family-name:var(--font-display)]"
                   >
                     S&apos;inscrire
-                  </GlassButton>
+                  </SignupButton>
+                )}
               </>
             ) : user && isAppPage ? (
               <>

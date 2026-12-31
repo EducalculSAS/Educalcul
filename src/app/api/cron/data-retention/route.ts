@@ -85,7 +85,9 @@ export async function GET(req: Request) {
     if (!p.inactivity_warned_at || staleWarning) {
       if (!p.email) continue;
       const tmpl = inactivityWarningEmail(p.first_name || "", frDate(new Date(now + 30 * DAY)));
-      await sendEmail({ toEmail: p.email, toName: p.first_name || "", ...tmpl });
+      const sent = await sendEmail({ toEmail: p.email, toName: p.first_name || "", ...tmpl });
+      // La date déclenche la suppression 30 jours plus tard : jamais sans avertissement parti.
+      if (!sent.success) continue;
       await supabaseAdmin.from("users").update({ inactivity_warned_at: new Date(now).toISOString() }).eq("id", p.id);
       report.inactivityWarnings++;
     } else if (new Date(p.inactivity_warned_at).getTime() < now - 30 * DAY) {

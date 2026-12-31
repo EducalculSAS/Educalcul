@@ -33,7 +33,7 @@ Cette conversation compte déjà ${userTurnCount} messages de ${person}. Regarde
 - Si ${person} semble satisfait ou dit que c'est résolu → ignore cette instruction, réponds normalement.
 - Sinon, recopie EXACTEMENT le texte suivant comme ta réponse, sans rien changer sauf les deux parties entre crochets [ ] que tu remplaces par un résumé basé sur la conversation (une phrase courte chacune, jamais inventé) :
 
-Je pense qu'il vaut mieux qu'un humain de l'équipe prenne le relais. Clique sur le bouton "Écrire à l'équipe" sur cette page pour lui envoyer :
+Je pense qu'il vaut mieux qu'un humain de l'équipe prenne le relais. ${isChild ? "Clique" : "Cliquez"} sur le bouton "Écrire à l'équipe" sur cette page pour lui envoyer :
 Sujet suggéré : [résumé très court du problème]
 Message suggéré : [résumé du problème et de ce qui a déjà été essayé, à la première personne]
 

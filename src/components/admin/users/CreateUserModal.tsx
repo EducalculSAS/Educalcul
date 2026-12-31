@@ -1,5 +1,6 @@
 "use client";
 
+import { formatEuros } from "@/lib/seo/pricing";
 import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -115,7 +116,7 @@ export default function CreateUserModal({
                   <option value="">Aucun (plan gratuit)</option>
                   {plans.map(p => (
                     <option key={p.id} value={p.id}>
-                      {p.name} : {Number(p.price).toFixed(2)} € / {periodUnit(p.billing_interval)}
+                      {p.name} : {formatEuros(Number(p.price))} € / {periodUnit(p.billing_interval)}
                     </option>
                   ))}
                 </select>

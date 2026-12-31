@@ -13,7 +13,7 @@ export default function LogoutPage() {
   useEffect(() => {
     const handleLogout = async () => {
       await trackLogout();
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
       router.push("/");
       router.refresh(); // Force refresh to update server components/navbar state if needed
     };

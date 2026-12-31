@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sendEmail } from "@/lib/mailer";
 import { buildEmailHtml, EMAIL_BASE_URL } from "@/lib/emailTemplates";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
+import { escapeHtml } from "@/lib/validation";
 
 export async function POST(req: Request) {
   try {
@@ -61,25 +62,27 @@ async function handleForgotPassword(req: Request) {
   const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
     type: "recovery",
     email: authUser.user.email,
-    options: { redirectTo: `${EMAIL_BASE_URL}/auth/update-password` },
   });
 
-  if (linkErr || !linkData?.properties?.action_link) {
+  if (linkErr || !linkData?.properties?.hashed_token) {
     console.error("[forgot-password] generateLink error:", linkErr?.message);
     return NextResponse.json({ success: true });
   }
+
+  // Notre propre lien : celui de Supabase ouvre une session « implicite » que le client (PKCE) refuse.
+  const link = `${EMAIL_BASE_URL}/auth/update-password?token_hash=${encodeURIComponent(linkData.properties.hashed_token)}`;
 
   // Envoyer à l'email entré par l'utilisateur (pas forcément l'email principal)
   const result = await sendEmail({
     toEmail: entered,
     toName: firstName,
     subject: "Réinitialisation de votre mot de passe",
-    textPart: `Bonjour ${firstName},\n\nRéinitialisez votre mot de passe :\n${linkData.properties.action_link}\n\nLien valable 1h.\n\nL'équipe Educalcul`,
+    textPart: `Bonjour ${firstName},\n\nRéinitialisez votre mot de passe :\n${link}\n\nLien valable 1h.\n\nL'équipe Educalcul`,
     htmlPart: buildEmailHtml({
       title: "Réinitialisation du mot de passe",
       preheader: "Réinitialisez votre mot de passe Educalcul",
       body: `
-        <p style="margin:0 0 16px;">Bonjour <strong>${firstName}</strong>,</p>
+        <p style="margin:0 0 16px;">Bonjour <strong>${escapeHtml(firstName)}</strong>,</p>
         <p style="margin:0 0 16px;">Vous avez demandé la réinitialisation de votre mot de passe Educalcul.</p>
         <p style="margin:0 0 24px;font-size:13px;color:#6b7280;">Ce lien est valable <strong>1 heure</strong> et ne peut être utilisé qu'une seule fois.</p>
         <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin:0 0 20px;">
@@ -90,7 +93,7 @@ async function handleForgotPassword(req: Request) {
           </tr>
         </table>
       `,
-      cta: { label: "Réinitialiser mon mot de passe", url: linkData.properties.action_link },
+      cta: { label: "Réinitialiser mon mot de passe", url: link },
     }),
   });
 

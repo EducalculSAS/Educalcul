@@ -1,6 +1,7 @@
 import { Download } from "lucide-react";
 import SectionTitle from "@/components/SectionTitle";
 import GlassButton from "@/components/ui/GlassButton";
+import { formatEuros } from "@/lib/seo/pricing";
 import { formatDateFr } from "@/lib/formatDate";
 import type { BillingInvoice } from "@/lib/parentSubscriptionDetails";
 
@@ -23,7 +24,7 @@ export default function BillingHistory({ billingHistory }: { billingHistory: Bil
               {billingHistory.map((bill) => (
                 <tr key={bill.id} className="border-b border-[rgba(197,161,72,0.25)]">
                   <td className="py-4 text-gray-800">{formatDateFr(bill.date)}</td>
-                  <td className="py-4 text-gray-800 font-medium">{bill.amount}€</td>
+                  <td className="py-4 text-gray-800 font-medium">{formatEuros(bill.amount)} €</td>
                   <td className="py-4">
                     <span className={`px-3 py-1 rounded-full text-xs font-bold ${bill.status === "paid" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
                       {bill.status === "paid" ? "Payé" : bill.status}

@@ -4,6 +4,7 @@ import { getClientIp } from "@/lib/apiAuth";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
 import { getRequestSiteUrl } from "@/lib/siteUrl";
 import { hashVerifyToken, markEmailVerified } from "@/lib/emailVerification";
+import { getServerUser } from "@/lib/supabase/server";
 
 /** Lien reçu par e-mail : confirme l'adresse du compte parent, puis ouvre l'espace parent (ou la connexion). */
 export async function GET(req: Request) {
@@ -25,6 +26,7 @@ export async function GET(req: Request) {
   if (!row.email_verify_expires_at || new Date(row.email_verify_expires_at) < new Date()) return fail("lien-expire");
 
   await markEmailVerified(row.id);
-  // Connecté : l'espace parent s'ouvre ; sinon le layout renvoie vers la connexion.
-  return NextResponse.redirect(`${base}/parent/dashboard?email=verifie`);
+  // Connecté : l'espace parent s'ouvre ; sinon la connexion annonce que l'adresse est confirmée.
+  const signedIn = await getServerUser();
+  return NextResponse.redirect(`${base}${signedIn ? "/parent/dashboard" : "/auth/connexion?email=verifie"}`);
 }

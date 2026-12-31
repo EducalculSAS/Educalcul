@@ -10,6 +10,7 @@ import PlanChooser, { type ChooserPlan } from "@/components/PlanChooser";
 import { DEFAULT_PRICING_CONFIG, type PricingConfig } from "@/lib/pricingConfig";
 import GlassButton from "@/components/ui/GlassButton";
 import { periodSuffix } from "@/lib/billingPeriods";
+import { formatEuros } from "@/lib/seo/pricing";
 
 interface Plan extends ChooserPlan {
   is_active: boolean;
@@ -22,6 +23,8 @@ export default function SelectPlan() {
   const router = useRouter();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [backTo, setBackTo] = useState("/auth/inscription");
   const [processingKey, setProcessingKey] = useState<string | number | null>(null);
   const [pricingConfig, setPricingConfig] = useState<PricingConfig>(DEFAULT_PRICING_CONFIG);
 
@@ -30,6 +33,7 @@ export default function SelectPlan() {
       const s = await getSignupSession();
       const stored = s.data;
       const signupMode = s.mode;
+      if (signupMode === "google") setBackTo("/auth/inscription/complete-google");
 
       // Le mot de passe n'est jamais persisté côté serveur ni en stockage
       // navigateur (voir pendingSignupPassword.ts) : s'il a été perdu
@@ -43,12 +47,15 @@ export default function SelectPlan() {
     })();
 
     fetch("/api/admin/subscriptions")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
       .then((data) => {
         setPlans((data || []).filter((p: Plan) => p.is_active));
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        setLoadFailed(true);
+        setLoading(false);
+      });
 
     fetch("/api/pricing-config")
       .then((r) => r.json())
@@ -68,8 +75,8 @@ export default function SelectPlan() {
     Number(plan.price) === 0
       ? "Commencer gratuitement"
       : plan.trial_days > 0
-      ? "Essai gratuit · Payer"
-      : `Payer ${plan.price}€${intervalLabel(plan.billing_interval)}`;
+      ? "Commencer l'essai gratuit"
+      : `Payer ${formatEuros(Number(plan.price))} €${intervalLabel(plan.billing_interval)}`;
 
   if (loading) {
     return (
@@ -87,8 +94,11 @@ export default function SelectPlan() {
           <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--greek-blue)] font-bold mb-2">
             Choisir votre formule
           </h1>
-          <p className="text-gray-600">Choisissez une formule</p>
         </div>
+
+        {loadFailed && (
+          <p className="text-center text-red-600 text-sm mb-6">Les formules n&apos;ont pas pu être chargées. Rechargez la page.</p>
+        )}
 
         <PlanChooser
           plans={plans}
@@ -99,7 +109,7 @@ export default function SelectPlan() {
         />
 
         <div className="text-center mt-8">
-          <GlassButton onClick={() => router.push("/auth/inscription")} variant="ghost" size="sm">
+          <GlassButton onClick={() => router.push(backTo)} variant="ghost" size="sm">
             <ArrowLeft className="w-4 h-4" /> Retour à l&apos;inscription
           </GlassButton>
         </div>

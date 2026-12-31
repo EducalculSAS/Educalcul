@@ -8,7 +8,6 @@ import { validatePassword, isValidEmail } from "@/lib/validation";
 import { internalChildEmail, isInternalEmail, USERNAME_TAKEN_MESSAGE } from "@/lib/childEmail";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { SCHOOL_LEVELS } from "@/lib/constants";
-import { hasActiveSubscription } from "@/lib/subscriptionGate";
 import { getChildLimit, childLimitMessage } from "@/lib/childLimit";
 import { personNameError, usernameError } from "@/lib/personName";
 
@@ -19,13 +18,6 @@ export async function POST(request: Request) {
     const requester = await requireRole(request, ["parent", "admin"]);
     if (!requester) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Un parent sans abonnement actif ne peut pas créer d'enfant — même s'il
-    // a contourné le verrou côté client (parent/layout.tsx) en appelant cette
-    // route directement. Les admins ne sont pas concernés.
-    if (requester.role === "parent" && !(await hasActiveSubscription(requester.authId))) {
-      return NextResponse.json({ error: "Un abonnement actif est requis pour ajouter un enfant." }, { status: 403 });
     }
 
     // Adresse e-mail du parent pas encore confirmée : pas de profil enfant.
@@ -130,6 +122,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, user: { id: created.user.id } }, { status: 200 });
   } catch (error: unknown) {
     console.error("[create-child] server error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Une erreur est survenue. Réessayez dans quelques minutes." }, { status: 500 });
   }
 }

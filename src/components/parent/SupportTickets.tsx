@@ -28,6 +28,9 @@ interface Ticket {
   replies: Reply[];
 }
 
+/** Lien destiné à l'équipe (demande de niveau) : le parent n'a pas à le relire. */
+const ADMIN_LINK_LINE = /\n?Fiche élève : \/admin\/\S+/;
+
 const inputCls = "w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
 const labelCls = "block text-xs font-semibold text-gray-600 mb-1.5";
 
@@ -55,7 +58,7 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
     const form = newForm;
     const now = new Date().toISOString();
     const tempId = -Date.now();
-    setTickets((list) => [{ id: tempId, ...form, status: "En attente", created_at: now, updated_at: now, replies: [] }, ...list]);
+    setTickets((list) => [{ id: tempId, ...form, status: "Ouvert", created_at: now, updated_at: now, replies: [] }, ...list]);
     setShowForm(false);
     setNewForm({ subject: "", message: "" });
     setToast("Ticket envoyé. Un admin vous répondra bientôt.");
@@ -156,11 +159,11 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
           <form onSubmit={submitNewTicket} className="space-y-4">
             <div>
               <label className={labelCls}>Sujet *</label>
-              <input value={newForm.subject} onChange={(e) => setNewForm({ ...newForm, subject: e.target.value })} className={inputCls} placeholder="Ex : Je n'arrive pas à accéder à mon abonnement" required />
+              <input value={newForm.subject} onChange={(e) => setNewForm({ ...newForm, subject: e.target.value })} className={inputCls} placeholder="Ex : Je n'arrive pas à accéder à mon abonnement" required minLength={5} maxLength={500} />
             </div>
             <div>
               <label className={labelCls}>Message *</label>
-              <textarea value={newForm.message} onChange={(e) => setNewForm({ ...newForm, message: e.target.value })} className={inputCls + " h-32 resize-none"} placeholder="Décrivez votre problème en détail..." required />
+              <textarea value={newForm.message} onChange={(e) => setNewForm({ ...newForm, message: e.target.value })} className={inputCls + " h-32 resize-none"} placeholder="Décrivez votre problème en détail..." required minLength={20} />
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <GlassButton onClick={() => setShowForm(false)} variant="ghost" size="sm">Annuler</GlassButton>
@@ -176,7 +179,7 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
         <div className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] p-12 text-center shadow-sm">
           <div className="mb-4"><Emblem3D kind="mail" size={88} /></div>
           <p className="text-gray-600 font-medium">Aucun message pour le moment</p>
-          <p className="text-gray-500 text-sm mt-1">L&apos;équipe Educalcul vous contactera ici si besoin</p>
+          <p className="text-gray-500 text-sm mt-1">Écrivez-nous avec le bouton ci-dessus : les réponses arrivent ici.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -210,9 +213,9 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
                         return (
                           <div className={`flex ${fromTeam ? "justify-start" : "justify-end"}`}>
                             <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${fromTeam ? "bg-[var(--greek-cream)] border border-[rgba(197,161,72,0.25)] rounded-tl-sm" : "bg-[var(--greek-blue)] text-white rounded-tr-sm"}`}>
-                              <p className={`text-xs font-semibold mb-1 ${fromTeam ? "text-[var(--greek-gold)]" : "text-white/70"}`}>{fromTeam ? "Equipe Educalcul" : "Vous"}</p>
+                              <p className={`text-xs font-semibold mb-1 ${fromTeam ? "text-[var(--greek-gold)]" : "text-white/70"}`}>{fromTeam ? "Équipe Educalcul" : "Vous"}</p>
                               <p className={`text-sm leading-relaxed whitespace-pre-wrap ${fromTeam ? "text-gray-700" : "text-white"}`}>
-                                {ticket.message.replace("[Message de l'équipe Educalcul]\n\n", "")}
+                                {ticket.message.replace("[Message de l'équipe Educalcul]\n\n", "").replace(ADMIN_LINK_LINE, "")}
                               </p>
                               <p className={`text-xs mt-1.5 ${fromTeam ? "text-gray-400" : "text-white/50 text-right"}`}>
                                 {formatParisDayMonth(ticket.created_at, { time: true, pad: false })}
@@ -225,7 +228,7 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
                       {allReplies.map((reply) => (
                         <div key={reply.id} className={`flex ${reply.is_admin ? "justify-start" : "justify-end"}`}>
                           <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${reply.is_admin ? "bg-[var(--greek-cream)] border border-[rgba(197,161,72,0.25)] rounded-tl-sm" : "bg-[var(--greek-blue)] text-white rounded-tr-sm"}`}>
-                            {reply.is_admin && <p className="text-xs font-semibold text-[var(--greek-gold)] mb-1">{reply.author_name || "Equipe Educalcul"}</p>}
+                            {reply.is_admin && <p className="text-xs font-semibold text-[var(--greek-gold)] mb-1">{reply.author_name || "Équipe Educalcul"}</p>}
                             <p className={`text-sm leading-relaxed whitespace-pre-wrap ${reply.is_admin ? "text-gray-700" : "text-white"}`}>{reply.reply_message}</p>
                             <p className={`text-xs mt-1.5 ${reply.is_admin ? "text-gray-400" : "text-white/50 text-right"}`}>
                               {formatParisDayMonth(reply.replied_at, { time: true, pad: false })}

@@ -33,14 +33,15 @@ const avg = (values: number[]) => (values.length ? Math.round(values.reduce((a, 
 
 const WEEKS = 8;
 
-function observation(first: string, b: Omit<Bulletin, "comment">): string {
+export function observation(first: string, b: Omit<Bulletin, "comment">): string {
   const parts: string[] = [];
   const perWeek = b.weeks.map((w) => w.activities);
   const recent = perWeek.slice(-2).reduce((a, c) => a + c, 0);
   const before = perWeek.slice(-4, -2).reduce((a, c) => a + c, 0);
   if (b.kpis.activities === 0) return `${first} n'a pas encore d'activité sur la période : un premier exercice suffit pour démarrer le suivi.`;
   parts.push(`${first} a fait ${b.kpis.activities} activité${b.kpis.activities > 1 ? "s" : ""} sur ${b.kpis.activeDays} jour${b.kpis.activeDays > 1 ? "s" : ""} actif${b.kpis.activeDays > 1 ? "s" : ""} ces ${WEEKS} dernières semaines.`);
-  if (recent > before * 1.2 + 1) parts.push("Le rythme est en hausse ces deux dernières semaines.");
+  if (recent === 0) parts.push("Aucune activité ces deux dernières semaines : un petit exercice suffit pour reprendre.");
+  else if (recent > before * 1.2 + 1) parts.push("Le rythme est en hausse ces deux dernières semaines.");
   else if (recent + 1 < before * 0.7) parts.push("Le rythme a ralenti ces deux dernières semaines : un objectif plus léger peut aider à reprendre.");
   else parts.push("Le rythme est régulier.");
   if (b.kpis.streak >= 3) parts.push(`Série en cours : ${b.kpis.streak} jours de suite.`);

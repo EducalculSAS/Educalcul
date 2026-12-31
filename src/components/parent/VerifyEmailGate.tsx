@@ -26,7 +26,7 @@ export default function VerifyEmailGate({ email }: { email: string }) {
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- déconnexion : rechargement complet pour repartir d'un état vide
     window.location.href = "/auth/connexion";
   };

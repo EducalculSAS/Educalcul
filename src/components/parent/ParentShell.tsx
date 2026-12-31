@@ -57,7 +57,9 @@ export default function ParentShell({
           <HeaderStrip>
             <div role="status" className="mx-auto max-w-3xl flex items-center gap-3 renew-banner rounded-2xl sm:rounded-full border border-[rgba(197,161,72,0.35)] pl-4 pr-1.5 py-1.5 shadow-md">
               <p className="text-xs sm:text-sm text-[var(--greek-blue)] flex-1 min-w-0">
-                <strong>{subscription === "past_due" ? "Paiement à régler." : "Abonnement terminé."}</strong> <span className="hidden sm:inline">Vos enfants ont accès à la formule Découverte en attendant.</span><span className="sm:hidden">Formule Découverte en attendant.</span>
+                <strong>{subscription === "past_due" ? "Paiement à régler." : "Abonnement terminé."}</strong> {seats?.blocked.length
+                  ? <span>{seats.needsChoice ? "La formule Découverte ne comprend pas tous vos enfants : choisissez qui garde l'accès." : "La formule Découverte ne comprend pas tous vos enfants : les autres sont en pause."}</span>
+                  : <><span className="hidden sm:inline">Vos enfants ont accès à la formule Découverte en attendant.</span><span className="sm:hidden">Formule Découverte en attendant.</span></>}
               </p>
               <GlassButton href="/parent/subscription" variant="navy" size="sm" className="whitespace-nowrap">{subscription === "past_due" ? "Régler" : "Renouveler"}</GlassButton>
               <GlassCloseButton onClick={() => { setRenewDismissed(true); try { sessionStorage.setItem("renew-banner-dismissed", "1"); } catch {} }} aria-label="Masquer" size="sm" />

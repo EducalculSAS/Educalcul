@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -69,13 +70,13 @@ export const getServerUser = cache(async (): Promise<ServerUser | null> => {
 
   const { data: row } = await supabaseAdmin
     .from("users")
-    .select("id, role, parent_id, status, ban_reason")
+    .select("id, role, parent_id, status, ban_reason, ban_until")
     .eq("auth_id", authUser.id)
     .maybeSingle();
   if (!row) return null;
   // Même garde que getAuthenticatedUser : un compte banni garde un JWT
   // Supabase valide jusqu'à expiration.
-  if (row.status === "inactive" || row.ban_reason) return null;
+  if (isBanned(row)) return null;
 
   return { authId: authUser.id, id: row.id, role: row.role, parentId: row.parent_id };
 });

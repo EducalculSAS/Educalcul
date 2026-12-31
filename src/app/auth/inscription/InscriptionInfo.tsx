@@ -10,8 +10,9 @@ export default function InscriptionInfo() {
       <div>
         <h2 className="text-base font-bold text-[var(--greek-blue)] mb-2">7 jours gratuits, sans engagement</h2>
         <p>
-          Le compte est créé par un parent, qui ajoute ensuite son ou ses enfants. L&apos;essai dure 7 jours, sans engagement :
-          à la fin, vous choisissez une formule ou vous arrêtez simplement.
+          Le compte est créé par un parent, qui ajoute ensuite son ou ses enfants. Vous choisissez votre formule et enregistrez
+          une carte ; sans résiliation avant la fin des 7 jours d&apos;essai, le premier prélèvement a lieu. L&apos;essai est réservé
+          au premier abonnement ; la formule gratuite ne demande pas de carte.
         </p>
       </div>
       <div>

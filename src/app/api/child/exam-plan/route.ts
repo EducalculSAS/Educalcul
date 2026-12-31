@@ -29,7 +29,7 @@ export async function POST(req: Request) {
         const date = addDays(week.start, s.day);
         if (date < today || date >= prefs.examDate) continue;
         const courseMatch = /\/child\/cours\/(\d+)$/.exec(s.href);
-        rows.push({ ...base, title: s.title.slice(0, 120), description: `${info.label} · semaine ${week.index + 1} : ${week.title}. Lien : ${s.href}`, event_type: s.kind === "rest" ? "event" : "revision", start_date: date, course_id: courseMatch ? Number(courseMatch[1]) : null });
+        rows.push({ ...base, title: s.title.slice(0, 120), description: `${info.label} · semaine ${week.index + 1} : ${week.title}.`, event_type: s.kind === "rest" ? "event" : "revision", start_date: date, course_id: courseMatch ? Number(courseMatch[1]) : null });
       }
     }
     rows.push({ ...base, title: info.label.slice(0, 120), description: "Le grand jour.", event_type: "controle", start_date: prefs.examDate, course_id: null });

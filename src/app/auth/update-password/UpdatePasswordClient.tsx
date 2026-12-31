@@ -1,14 +1,15 @@
 "use client";
 
 import Emblem3D from "@/components/Emblem3D";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import LoaderDots from "@/components/LoaderDots";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { Lock, AlertCircle } from "lucide-react";
 import { validatePassword } from "@/lib/validation";
 import GlassButton from "@/components/ui/GlassButton";
-import { errMessage } from "@/lib/safeError";
+import { authErrorText } from "@/lib/authErrors";
+import { passwordRefusal } from "@/lib/passwordRefusal";
 
 export default function UpdatePassword() {
   const [password, setPassword] = useState("");
@@ -18,8 +19,12 @@ export default function UpdatePassword() {
   >("idle");
   const [message, setMessage] = useState("");
   const router = useRouter();
+  // Jeton du lien reçu par e-mail ; il n'est consommé qu'à la validation (les antivirus ouvrent les liens).
+  const tokenRef = useRef<string | null>(null);
 
   useEffect(() => {
+    tokenRef.current ??= new URLSearchParams(window.location.search).get("token_hash");
+    if (tokenRef.current) return;
     // Le lien de récupération établit la session à partir du fragment de l'URL
     // (#access_token…) de façon ASYNCHRONE. On écoute l'événement d'auth et on
     // ne redirige vers la connexion qu'après un délai si AUCUNE session n'est
@@ -59,11 +64,30 @@ export default function UpdatePassword() {
     setMessage("");
 
     try {
+      const refused = await passwordRefusal(password);
+      if (refused) throw new Error(refused);
+
+      // Ouvre la session du compte visé par le lien, même si un autre compte est connecté ici.
+      if (tokenRef.current) {
+        const { error: linkError } = await supabase.auth.verifyOtp({ token_hash: tokenRef.current, type: "recovery" });
+        if (linkError) throw linkError;
+        tokenRef.current = null;
+        window.history.replaceState(null, "", window.location.pathname);
+      } else if (!(await supabase.auth.getSession()).data.session) {
+        throw new Error("Ce lien a expiré. Refaites une demande depuis « Mot de passe oublié ».");
+      }
+
       const { error } = await supabase.auth.updateUser({
         password: password,
       });
 
       if (error) throw error;
+
+      void fetch("/api/auth/security-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event: "password_changed" }),
+      }).catch(console.error);
 
       setStatus("success");
       setMessage("Votre mot de passe a été mis à jour avec succès.");
@@ -74,10 +98,7 @@ export default function UpdatePassword() {
       }, 3000);
     } catch (err: unknown) {
       setStatus("error");
-      setMessage(
-        errMessage(err) ||
-          "Une erreur est survenue lors de la mise à jour du mot de passe."
-      );
+      setMessage(authErrorText(err, "Une erreur est survenue lors de la mise à jour du mot de passe."));
     }
   };
 
@@ -129,7 +150,7 @@ export default function UpdatePassword() {
                     className="w-full pl-10 pr-4 py-3 border border-[rgba(197,161,72,0.3)] rounded-lg focus:outline-none focus:border-[var(--greek-blue)] focus:ring-1 focus:ring-[var(--greek-blue)]/30 transition-colors"
                     placeholder="••••••••"
                     required
-                    minLength={6}
+                    minLength={10}
                     disabled={status === "loading"}
                   />
                 </div>
@@ -154,7 +175,7 @@ export default function UpdatePassword() {
                     className="w-full pl-10 pr-4 py-3 border border-[rgba(197,161,72,0.3)] rounded-lg focus:outline-none focus:border-[var(--greek-blue)] focus:ring-1 focus:ring-[var(--greek-blue)]/30 transition-colors"
                     placeholder="••••••••"
                     required
-                    minLength={6}
+                    minLength={10}
                     disabled={status === "loading"}
                   />
                 </div>

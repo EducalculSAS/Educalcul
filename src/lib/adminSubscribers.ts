@@ -1,7 +1,7 @@
 import "server-only";
 import { selectAllPages } from "@/lib/selectAllPages";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import type { SubscriptionRow } from "@/lib/subscriberStatus";
+import { subscriberStatus, type SubscriptionRow } from "@/lib/subscriberStatus";
 
 export interface Subscriber extends SubscriptionRow {
   id: number;
@@ -9,6 +9,23 @@ export interface Subscriber extends SubscriptionRow {
   created_at: string | null;
   user: { id: number; first_name: string | null; last_name: string | null; email: string | null; role: string } | null;
   children: number;
+}
+
+/** « Abonnés payants » des tableaux de bord : même règle qu'Admin > Abonnements (ni offerts, ni essais, ni échus). */
+export async function countPayingSubscribers(): Promise<number> {
+  const [subs, plans] = await Promise.all([
+    selectAllPages<SubscriptionRow & { plan_id: string }>((from, to) =>
+      supabaseAdmin
+        .from("subscriptions")
+        .select("plan_id, status, current_period_start, current_period_end, stripe_subscription_id, cancel_at_period_end, has_paid")
+        .order("id")
+        .range(from, to),
+    ),
+    supabaseAdmin.from("subscription_plans").select("id, price, trial_days"),
+  ]);
+  if (plans.error) throw plans.error;
+  const byId = new Map((plans.data ?? []).map((p) => [String(p.id), p]));
+  return subs.filter((s) => subscriberStatus(s, byId.get(String(s.plan_id))).kind === "payant").length;
 }
 
 type UserRow = NonNullable<Subscriber["user"]> & { auth_id: string };

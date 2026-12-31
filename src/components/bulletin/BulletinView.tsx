@@ -24,7 +24,7 @@ function WeeklyChart({ weeks }: { weeks: Bulletin["weeks"] }) {
         return (
           <g key={w.label + i}>
             <rect x={x} y={H - h} width={barW} height={Math.max(h, w.activities > 0 ? 3 : 0)} rx="6" fill="#c5a148" opacity="0.85" />
-            <text x={x + barW / 2} y={H - h - 5} textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f1e3a">{w.activities || ""}</text>
+            <text x={x + barW / 2} y={H - h - 5} textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor" className="text-[var(--greek-blue)]">{w.activities || ""}</text>
             <text x={x + barW / 2} y={H + 16} textAnchor="middle" fontSize="10" fill="#64748b">{w.label}</text>
             <text x={x + barW / 2} y={H + 32} textAnchor="middle" fontSize="11" fontWeight="700" fill={w.avgScore === null ? "#cbd5e1" : w.avgScore >= 70 ? "#15803d" : w.avgScore >= 50 ? "#b45309" : "#dc2626"}>{w.avgScore === null ? "–" : `${w.avgScore} %`}</text>
           </g>

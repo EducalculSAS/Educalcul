@@ -3,6 +3,7 @@ import { readJsonBody } from "@/lib/apiJson";
 import { sanitizeErrorMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole } from "@/lib/apiAuth";
+import { WEEKLY_REPORT_KEY } from "@/lib/emailVariables";
 
 // GET — list all templates
 export async function GET(req: Request) {
@@ -71,8 +72,8 @@ export async function DELETE(req: Request) {
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await readJsonBody(req);
-  const { data: tmpl } = await supabaseAdmin.from("email_templates").select("is_deletable").eq("id", id).single();
-  if (!tmpl?.is_deletable)
+  const { data: tmpl } = await supabaseAdmin.from("email_templates").select("is_deletable, key").eq("id", id).single();
+  if (!tmpl?.is_deletable || tmpl.key === WEEKLY_REPORT_KEY)
     return NextResponse.json({ error: "Ce template système ne peut pas être supprimé" }, { status: 403 });
 
   const { error } = await supabaseAdmin.from("email_templates").delete().eq("id", id);

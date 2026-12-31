@@ -1,6 +1,7 @@
 "use client";
 
 import { CALIA_OPTICS, LiquidLayer } from "@/components/ui/LiquidGlass";
+import { demoOutcome } from "@/lib/caliaDemo";
 import { renderUserText } from "@/lib/katexLoader";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -14,7 +15,7 @@ const QUICK_SUGGESTIONS = ["Je ne comprends pas", "Donne-moi un indice"];
 
 import SignupButton from "@/components/public/SignupButton";
 
-type Msg = { from: "user" | "ai" | "cta"; text: string };
+type Msg = { from: "user" | "ai"; text: string };
 type ApiMsg = { role: "user" | "assistant"; content: string };
 const INITIAL_MSG: Msg = {
   from: "ai",
@@ -40,32 +41,12 @@ function CaliaChat({
   useEffect(() => {
     fetch("/api/calia-demo")
       .then((r) => r.json())
-      .then((data) => {
-        if (data.limitReached && !limitReached) {
-          setLimitReached(true);
-          setMessages((prev) =>
-            prev.some((m) => m.from === "cta")
-              ? prev
-              : [...prev, { from: "cta", text: "" }],
-          );
-        } else if (!data.limitReached && limitReached) {
-          setLimitReached(false);
-          setMessages((prev) => prev.filter((m) => m.from !== "cta"));
-        }
-      })
+      .then((data) => data.limitReached && setLimitReached(true))
       .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const historyRef = useRef<ApiMsg[]>(
-    messages
-      .filter((m) => m.from === "user" || m.from === "ai")
-      .map((m) => ({
-        role: m.from === "user" ? "user" : "assistant",
-        content: m.text,
-      })),
-  );
+  const historyRef = useRef<ApiMsg[]>([{ role: "assistant", content: INITIAL_MSG.text }]);
   const handleSend = async () => {
     const trimmed = input.trim();
     if (!trimmed || typing || limitReached) return;
@@ -82,28 +63,12 @@ function CaliaChat({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: historyRef.current }),
       });
-      const data = await res.json();
-      if (res.status === 403) {
-        setMessages((prev) =>
-          prev.some((m) => m.from === "cta")
-            ? prev
-            : [...prev, { from: "cta", text: "" }],
-        );
-        setTyping(false);
-        return;
+      const { reply, limitReached: over } = demoOutcome(res.status, await res.json());
+      if (over) setLimitReached(true);
+      if (reply) {
+        historyRef.current = [...historyRef.current, { role: "assistant", content: reply }];
+        setMessages((prev) => [...prev, { from: "ai", text: reply }]);
       }
-      const aiText: string =
-        data.reply || "Je n'ai pas pu te répondre, essaie à nouveau.";
-      historyRef.current = [
-        ...historyRef.current,
-        { role: "assistant", content: aiText },
-      ];
-      if (data.limitReached) setLimitReached(true);
-      setMessages((prev) => {
-        const next: Msg[] = [...prev, { from: "ai" as const, text: aiText }];
-        if (data.limitReached) next.push({ from: "cta", text: "" });
-        return next;
-      });
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -154,7 +119,7 @@ function CaliaChat({
             Calia
           </p>
           <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.55)" }}>
-            Tutrice IA · Maths
+            Tuteur IA · Maths
           </p>
         </div>
         <GlassCloseButton onClick={onClose} variant="dark" size="sm" />
@@ -164,9 +129,7 @@ function CaliaChat({
         className="flex-1 min-h-0 overflow-y-auto px-3 py-3 flex flex-col gap-2.5"
         style={{ scrollbarWidth: "none" }}
       >
-        {messages
-          .filter((m) => m.from !== "cta")
-          .map((msg, i) => (
+        {messages.map((msg, i) => (
             <div
               key={i}
               className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}
@@ -300,13 +263,13 @@ export default function CaliaChatDemo({ signupsOpen = true }: { signupsOpen?: bo
             <span style={{ color: "var(--greek-gold-text)", fontWeight: 600 }}>
               Calia
             </span>{" "}
-            est prête à vous aider.
+            est prête à t&apos;aider.
             <br />
             <span
               className="text-xs"
               style={{ color: "var(--text-muted)" }}
             >
-              Posez une vraie question de maths
+              Pose-lui une vraie question de maths
             </span>
           </div>
           {/* La même bulle que dans l'espace élève, en plus grand. */}
@@ -326,7 +289,7 @@ export default function CaliaChatDemo({ signupsOpen = true }: { signupsOpen?: bo
             className="text-xs"
             style={{ color: "var(--text-muted)" }}
           >
-            Cliquez pour ouvrir le chat
+            Clique pour ouvrir le chat
           </p>
         </div>
       )}

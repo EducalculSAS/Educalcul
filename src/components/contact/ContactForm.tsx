@@ -4,7 +4,7 @@ import Emblem3D from "@/components/Emblem3D";
 import { Send, AlertCircle } from "lucide-react";
 import LoaderDots from "@/components/LoaderDots";
 import { useEffect, useRef, useState } from "react";
-import { SUBJECTS } from "@/lib/contactSubjects";
+import { SUBJECTS, contactContent } from "@/lib/contactSubjects";
 import GlassButton from "@/components/ui/GlassButton";
 
 const inputClass = "w-full px-4 py-3 rounded-xl text-sm border border-gray-200 bg-white text-[var(--text-dark)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--greek-blue)] focus:ring-1 focus:ring-[var(--greek-blue)] transition-colors";
@@ -33,11 +33,11 @@ export default function ContactForm() {
     try {
       if (!formData.name || !formData.email || !formData.subjectType || !formData.message)
         throw new Error("Tous les champs sont obligatoires.");
-      const subject = formData.subjectType === "Autre" ? (formData.customSubject || "Autre") : formData.subjectType;
+      const content = contactContent(formData.subjectType, formData.customSubject, formData.message);
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: formData.name, email: formData.email, subject, message: formData.message, website: trap, elapsedMs: Date.now() - openedAt.current }),
+        body: JSON.stringify({ name: formData.name, email: formData.email, ...content, website: trap, elapsedMs: Date.now() - openedAt.current }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur lors de l'envoi.");

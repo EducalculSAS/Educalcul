@@ -56,6 +56,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ valid: true });
   } catch (err: unknown) {
     console.error("[validate-signup] Error:", err);
-    return NextResponse.json({ valid: false, error: "Internal server error" });
+    return NextResponse.json({ valid: false, error: "La vérification a échoué. Réessayez dans quelques instants." });
   }
 }

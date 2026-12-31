@@ -5,12 +5,10 @@ import { ArrowRight, ChevronDown, BookOpen, ExternalLink } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { LEVEL_PAGES } from "@/lib/seo/levels";
 import { PROGRAMMES_NATIONAUX, type ProgrammeEntry } from "@/lib/programmes-nationaux";
-import katex from "katex";
-import "katex/dist/katex.min.css";
 import type { DbProgrammePdf } from "@/lib/programmePdfs";
 import { GOTO_LEVEL_EVENT } from "./LevelPicker";
 import { getClientCookie } from "@/lib/clientCookie";
-import { PDF_LINKS } from "@/lib/programmePdfLinks";
+import { programmeLinks } from "@/lib/programmePdfLinks";
 
 const LEVEL_GROUPS = [
   {
@@ -54,18 +52,8 @@ const LEVEL_GROUPS = [
 ];
 
 
-function renderNotion(text: string): string {
-  return text.replace(/\$([^$]+)\$/g, (_, math) => {
-    try {
-      return katex.renderToString(math, { throwOnError: false, displayMode: false });
-    } catch {
-      return math;
-    }
-  });
-}
-
-function LevelCard({ prog, color, isOpen, onToggle, dbPdf, isMine }: { prog: ProgrammeEntry; color: string; isOpen: boolean; onToggle: () => void; dbPdf?: DbProgrammePdf; isMine?: boolean }) {
-  const pdfs = PDF_LINKS[prog.level] || [];
+function LevelCard({ prog, color, bg, isOpen, onToggle, dbPdf, isMine }: { prog: ProgrammeEntry; color: string; bg: string; isOpen: boolean; onToggle: () => void; dbPdf?: DbProgrammePdf; isMine?: boolean }) {
+  const pdfs = programmeLinks(prog.level, dbPdf);
   const levelPage = LEVEL_PAGES.find((l) => l.appLevel === prog.level);
   return (
     <div
@@ -82,7 +70,7 @@ function LevelCard({ prog, color, isOpen, onToggle, dbPdf, isMine }: { prog: Pro
             {prog.label}
           </span>
           {isMine && (
-            <span className="font-[family-name:var(--font-display)] text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: `${color}1a`, color }}>
+            <span className="font-[family-name:var(--font-display)] text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: bg, color }}>
               Mon niveau
             </span>
           )}
@@ -106,7 +94,7 @@ function LevelCard({ prog, color, isOpen, onToggle, dbPdf, isMine }: { prog: Pro
                   {theme.notions.map((n) => (
                     <li key={n} className="flex items-start gap-2 text-sm" style={{ color: "var(--text-muted)" }}>
                       <span className="mt-1.5 w-1 h-1 rounded-full flex-shrink-0" style={{ background: color }} />
-                      <span dangerouslySetInnerHTML={{ __html: renderNotion(n) }} />
+                      <span>{n}</span>
                     </li>
                   ))}
                 </ul>
@@ -119,13 +107,13 @@ function LevelCard({ prog, color, isOpen, onToggle, dbPdf, isMine }: { prog: Pro
                   Voir le programme de {levelPage.short} <ArrowRight className="w-4 h-4" />
                 </GlassButton>
               </div>
-            ) : (pdfs.length > 0 || dbPdf) && (
+            ) : pdfs.length > 0 && (
               <div className="pt-4 border-t space-y-2" style={{ borderColor: "var(--greek-border)" }}>
                 <p className="text-xs font-bold mb-3" style={{ color: "var(--text-muted)" }}>
-                  Programme officiel
+                  Texte officiel
                 </p>
                 {pdfs.map((pdf) => (
-                  <GlassButton key={pdf.url} href={dbPdf?.file_url || pdf.url} external variant="outline" size="sm" className="mr-2">
+                  <GlassButton key={pdf.url} href={pdf.url} external variant="outline" size="sm" className="mr-2">
                     <BookOpen size={14} />
                     {pdf.label}
                     <ExternalLink size={12} />
@@ -225,6 +213,7 @@ export default function LevelGroupsList({ dbPdfs }: { dbPdfs: Record<string, DbP
                       <LevelCard
                         prog={prog}
                         color={group.color}
+                        bg={group.bg}
                         isOpen={openLevel === prog.level}
                         onToggle={() => setOpenLevel(openLevel === prog.level ? null : prog.level)}
                         dbPdf={dbPdfs[prog.level]}

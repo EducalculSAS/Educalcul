@@ -15,7 +15,3 @@ export async function subscriptionState(authId: string): Promise<"ok" | "past_du
   if (!subs?.length || subs.some((sub) => isSubscriptionLive(sub))) return "ok";
   return subs.some((sub) => sub.status === "past_due") ? "past_due" : "ended";
 }
-
-export async function hasActiveSubscription(authId: string): Promise<boolean> {
-  return (await subscriptionState(authId)) === "ok";
-}

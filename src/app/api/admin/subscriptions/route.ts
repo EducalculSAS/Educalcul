@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { revalidatePublicPages } from "@/lib/revalidatePublic";
-import { isValidPeriodId, ONE_TIME } from "@/lib/billingPeriods";
+import { isValidPeriodId } from "@/lib/billingPeriods";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireSuperAdmin } from "@/lib/apiAuth";
 import { syncPlanToStripe, removePlanFromStripe } from "@/lib/stripeCatalog";
+import { isOngoing } from "@/lib/planDeletion";
 
 // GET — formules proposées (page d'inscription, publique). L'admin reçoit les siennes avec sa page.
 export async function GET() {
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    if (body.billing_interval && body.billing_interval !== ONE_TIME && !isValidPeriodId(String(body.billing_interval))) {
+    if (body.billing_interval && !isValidPeriodId(String(body.billing_interval))) {
       return NextResponse.json({ error: "Période de facturation inconnue." }, { status: 400 });
     }
     const {
@@ -91,7 +92,7 @@ export async function PUT(req: Request) {
     if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
     // Colonne supprimée (elle ne servait à rien) : un ancien onglet d'admin qui l'enverrait encore ne doit pas faire échouer l'enregistrement.
     delete (fields as Record<string, unknown>).duration_months;
-    if (fields.billing_interval && fields.billing_interval !== ONE_TIME && !isValidPeriodId(String(fields.billing_interval))) {
+    if (fields.billing_interval && !isValidPeriodId(String(fields.billing_interval))) {
       return NextResponse.json({ error: "Période de facturation inconnue." }, { status: 400 });
     }
 
@@ -122,15 +123,16 @@ export async function DELETE(req: Request) {
     const id = searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
-    const { count } = await supabaseAdmin
+    const { data: subs, error: subsError } = await supabaseAdmin
       .from("subscriptions")
-      .select("id", { count: "exact", head: true })
-      .eq("plan_id", id)
-      .eq("status", "active");
+      .select("status, current_period_start, current_period_end, stripe_subscription_id, cancel_at_period_end, has_paid")
+      .eq("plan_id", id);
+    if (subsError) return NextResponse.json({ error: sanitizeErrorMessage(subsError.message) }, { status: 500 });
+    const count = (subs ?? []).filter((s) => isOngoing(s)).length;
 
-    if (count && count > 0) {
+    if (count > 0) {
       return NextResponse.json(
-        { error: `Impossible de supprimer : ${count} abonné(s) actif(s) sur ce plan.` },
+        { error: `Impossible de supprimer : ${count} abonnement(s) non terminé(s) sur cette formule (actifs, impayés ou résiliés encore en cours).` },
         { status: 400 }
       );
     }

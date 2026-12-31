@@ -3,14 +3,12 @@ import { unverifiedParentResponse } from "@/lib/emailVerification";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser, canActOnInternalId } from "@/lib/apiAuth";
-import { isValidEmail } from "@/lib/validation";
 import { personNameError, usernameError } from "@/lib/personName";
-import { isInternalEmail } from "@/lib/childEmail";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { applySpecialtyChoice } from "@/lib/specialties";
 
-/** Édite les champs de profil d'un enfant (le changement d'email/mot de passe
- * côté Auth reste géré par /api/update-child-auth). Avant : `supabase.from
+/** Édite les champs de profil d'un enfant (l'e-mail et le mot de passe
+ * sont gérés par /api/update-child-auth). Avant : `supabase.from
  * ("users").update()` depuis EditChildForm, RLS-only. */
 export async function PATCH(req: Request) {
   try {
@@ -48,14 +46,6 @@ export async function PATCH(req: Request) {
       const avatar = sanitizeAvatar(body.avatar);
       if (avatar === null) return NextResponse.json({ error: "Avatar invalide" }, { status: 400 });
       patch.avatar = avatar;
-    }
-    // E-mail facultatif : une chaîne vide retire l'adresse de l'enfant.
-    if (typeof body.email === "string") {
-      const email = body.email.trim();
-      if (email && (!isValidEmail(email) || isInternalEmail(email))) {
-        return NextResponse.json({ error: "Adresse email invalide" }, { status: 400 });
-      }
-      patch.email = email || null;
     }
     // Voie en maths au lycée (Première / Terminale, option maths expertes) :
     // mêmes règles que le choix fait par l'élève (voir specialties.ts).

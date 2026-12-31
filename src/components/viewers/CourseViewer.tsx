@@ -89,7 +89,6 @@ export interface CourseViewerProps {
     thumbnail_url?: string | null;
   };
   onComplete?: () => void;
-  onChapterComplete?: (chapterIndex: number) => void;
   onBack?: () => void;
   /** Affiché sous une barre qui porte déjà le titre et la croix : pas de second bouton retour ni de titre répété. */
   embedded?: boolean;
@@ -98,7 +97,7 @@ export interface CourseViewerProps {
   saved?: SavedProgress | null;
 }
 
-export default function CourseViewer({ course, onComplete, onChapterComplete, onBack, embedded = false, reviewMode, saved }: CourseViewerProps) {
+export default function CourseViewer({ course, onComplete, onBack, embedded = false, reviewMode, saved }: CourseViewerProps) {
   // Calia se pose au-dessus de la barre « Précédent / Suivant » au lieu de la recouvrir.
   const caliaFloorRef = useCaliaFloor();
   const { setPageContext } = useAITutor();
@@ -253,11 +252,6 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
       courseContent: lessonContent, // CURRENT LESSON ONLY, not full course
     });
 
-    console.info("📚 AI Context Updated with Current Lesson:", {
-      courseTitle: course.title,
-      lessonTitle: currentLesson.title,
-      contentLength: lessonContent.length,
-    });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- seuls les champs listés comptent ; l'objet entier change d'identité sans que le contenu change
   }, [course.title, currentChapterIndex, currentLessonIndex, setPageContext, chapters]);
 
@@ -490,11 +484,9 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
     if (currentLessonIndex < currentChapter.lessons.length - 1) {
       setCurrentLessonIndex(currentLessonIndex + 1);
     } else if (currentChapterIndex < chapters.length - 1) {
-      if (onChapterComplete) onChapterComplete(currentChapterIndex);
       setCurrentChapterIndex(currentChapterIndex + 1);
       setCurrentLessonIndex(0);
     } else if (!hasLocked) {
-      if (onChapterComplete) onChapterComplete(currentChapterIndex);
       const finalCompleted = new Set(completedLessons);
       if (currentLesson) finalCompleted.add(currentLesson.id);
       saveProgress('completed', currentChapterIndex, finalCompleted);
@@ -797,7 +789,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                            <div className="text-center">
                              <Emblem3D kind="video" size={80} onDark className="mx-auto mb-4" />
                              <p>Vidéo non disponible ou lien invalide</p>
-                             <a href={currentLesson.content} target="_blank" rel="noopener noreferrer" className="text-[var(--greek-blue)] hover:underline mt-2 block text-sm">
+                             <a href={currentLesson.content} target="_blank" rel="noopener noreferrer" className="text-white underline mt-2 block text-sm">
                                 Ouvrir le lien original
                              </a>
                            </div>
@@ -941,7 +933,7 @@ export default function CourseViewer({ course, onComplete, onChapterComplete, on
                   <Play className="w-8 h-8 text-[var(--greek-gold)] ml-1" />
                 </div>
                 <h3 className="text-xl font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)] mb-2">Prêt à commencer ?</h3>
-                <p>Sélectionnez une leçon dans le menu de gauche.</p>
+                <p>Choisis une leçon dans le menu de gauche.</p>
               </div>
             )}
           </div>

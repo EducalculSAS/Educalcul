@@ -1,5 +1,6 @@
 "use client";
 
+import { formatEuros } from "@/lib/seo/pricing";
 import CheckMark from "@/components/ui/CheckMark";
 import { useState, useEffect, type DragEvent, type ReactNode } from "react";
 import LoaderDots from "@/components/LoaderDots";
@@ -198,7 +199,7 @@ function PlanCard({ plan, popular, cta, onChoose, processing, isCurrent, drag, t
         <div className="px-7 py-6 text-center border-b border-[var(--greek-border)]">
           <div className="flex items-end justify-center gap-1">
             <span className="font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--greek-blue)]">
-              {isFree ? "Gratuit" : `${plan.price}€`}
+              {isFree ? "Gratuit" : `${formatEuros(Number(plan.price))} €`}
             </span>
             {!isFree && <span className="text-sm text-[var(--text-muted)] mb-1.5">{intervalLabel(plan.billing_interval)}</span>}
           </div>

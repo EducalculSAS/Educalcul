@@ -45,7 +45,7 @@ export default function SupportChatbot() {
         }),
       });
       const data = await res.json();
-      setMessages((prev) => [...prev, { from: "bot", text: data.message || "Désolée, je n'ai pas pu répondre. Notre équipe peut vous aider via un ticket." }]);
+      setMessages((prev) => [...prev, { from: "bot", text: data.message || data.reason || "Désolée, je n'ai pas pu répondre. Notre équipe peut vous aider via un ticket." }]);
     } catch {
       setMessages((prev) => [...prev, { from: "bot", text: "Désolée, une erreur est survenue. Notre équipe peut vous aider via un ticket." }]);
     } finally {

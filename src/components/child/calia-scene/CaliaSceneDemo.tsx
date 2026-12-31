@@ -290,11 +290,11 @@ export default function CaliaSceneDemo({
         blob = await synth[i];
       } catch (err) {
         if (gen !== speechGenRef.current) return;
-        // Pas de voix du navigateur : on s'arrête là, et seul ce qui a
-        // réellement été dit reste affiché.
+        // Sans voix, tout le texte s'affiche : la bulle ne doit pas rester vide (et les gestes partent).
         console.warn("[Calia] voix Azure indisponible.", err);
         stopReveal();
         setSpeaking(false);
+        setShownWords(null);
         return;
       }
       if (gen !== speechGenRef.current) return;
@@ -312,7 +312,11 @@ export default function CaliaSceneDemo({
       });
       stopReveal();
       // Coupée (l'élève reprend la parole, arrêt) : le texte s'arrête où la voix s'est arrêtée.
-      if (!ok) return;
+      // Lecture refusée ou en échec, sans coupure : tout le texte s'affiche.
+      if (!ok) {
+        if (gen === speechGenRef.current) { setSpeaking(false); setShownWords(null); }
+        return;
+      }
       setShownWords(to);
     }
     if (gen === speechGenRef.current) { setSpeaking(false); setShownWords(null); }
@@ -554,6 +558,11 @@ export default function CaliaSceneDemo({
     }
   };
 
+  // La reconnaissance vocale et le minuteur de silence vivent plus longtemps qu'un rendu : ils passent par cette ref
+  // pour envoyer le tour avec la leçon affichée maintenant.
+  const sendTurnRef = useRef(sendTurn);
+  useEffect(() => { sendTurnRef.current = sendTurn; });
+
   // Tableau deplacable : le header sert de poignee (Pointer Events, sur le
   // meme modele que DrawingCanvas — setPointerCapture + touch-action:none),
   // applique en `transform` comme le cluster avatar, mais sans retour
@@ -626,6 +635,11 @@ export default function CaliaSceneDemo({
       setError(speechErrorMessage("not-allowed"));
       return;
     }
+    // Séance fermée pendant la demande d'accès au micro : rien ne doit démarrer.
+    if (!sessionActiveRef.current) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
     startVolumeMonitor(stream, () => {
       if (audioRef.current && !audioRef.current.paused) {
         // L'élève reprend la parole : on coupe la phrase en cours ET celles qui attendaient leur tour.
@@ -652,7 +666,7 @@ export default function CaliaSceneDemo({
         else interimText += chunk;
       }
       setInterim(interimText);
-      if (finalText.trim()) sendTurn(finalText.trim());
+      if (finalText.trim()) sendTurnRef.current(finalText.trim());
     };
     recognition.onerror = (e) => {
       const code = e?.error;
@@ -733,13 +747,16 @@ export default function CaliaSceneDemo({
         pauseForInactivity();
         return;
       }
-      void sendTurn("(l'eleve n'a rien dit depuis un moment : continue le cours sans l'attendre, passe a la suite)", true);
+      void sendTurnRef.current("(l'eleve n'a rien dit depuis un moment : continue le cours sans l'attendre, passe a la suite)", true);
     }, SILENCE_MS);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRunning, speaking, voiceBusy, loading, interim, error, boardWriteOpen, boardDraft, textFallback]);
 
-  useEffect(() => () => { recognitionRef.current?.abort?.(); window.speechSynthesis?.cancel(); stopVolumeMonitor(); clearHighlight(); }, [stopVolumeMonitor]);
+  // Cours fermé pendant la séance : même arrêt complet que le bouton (micro, voix, bouton Calia rendu au reste du site).
+  const stopRef = useRef(stop);
+  useEffect(() => { stopRef.current = stop; });
+  useEffect(() => () => { if (sessionActiveRef.current) stopRef.current(); }, []);
 
   const submitTextFallback = () => {
     const text = textFallback.trim();

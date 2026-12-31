@@ -16,14 +16,15 @@ export default function AuthCallback() {
     const hash = window.location.hash;
     if (hash && hash.includes('error=')) {
       const params = new URLSearchParams(hash.substring(1));
-      const errorDescription = params.get('error_description') || 'Erreur inconnue';
-      router.push(`/auth/connexion?error=oauth&message=${encodeURIComponent(errorDescription.replace(/\+/g, ' '))}`);
+      router.push(`/auth/connexion?error=oauth&message=${params.get('error') === 'access_denied' ? 'annule' : 'echec'}`);
       return;
     }
 
     // La résiliation de l'écoute d'authentification doit remonter jusqu'au nettoyage de l'effet : renvoyée depuis une fonction async,
     // elle se perdait dans une promesse oubliée et l'abonnement restait actif après avoir quitté la page.
     let unsubscribe: (() => void) | null = null;
+    // Page ouverte directement ou lien périmé : aucune session n'arrivera, on ne laisse pas tourner sans fin.
+    let giveUp: ReturnType<typeof setTimeout> | undefined;
     const handleAuth = async (): Promise<void> => {
       // Flow OAuth Google maison : tokens transmis dans le hash par /api/auth/google/callback
       if (hash && hash.includes('access_token=')) {
@@ -47,6 +48,7 @@ export default function AuthCallback() {
           }
         });
         unsubscribe = () => subscription.unsubscribe();
+        giveUp = setTimeout(() => router.replace('/auth/connexion'), 8000);
         return;
       }
 
@@ -54,9 +56,14 @@ export default function AuthCallback() {
     };
 
     const handleSession = async (session: Session) => {
+      clearTimeout(giveUp);
 
       // Méthode unique : resolveAuthDestination gère ban + role + first_name
-      const dest = await resolveAuthDestination(session?.access_token);
+      const dest = await resolveAuthDestination(session?.access_token).catch(() => null);
+      if (dest === null) {
+        router.push('/auth/connexion?error=oauth&message=echec');
+        return;
+      }
 
       if (dest === 'banned') {
         router.push('/auth/banned');
@@ -95,12 +102,12 @@ export default function AuthCallback() {
       }
 
       // Fallback : déconnecter et erreur
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: 'local' });
       router.push('/auth/connexion?error=no_account');
     };
 
     handleAuth();
-    return () => { unsubscribe?.(); };
+    return () => { unsubscribe?.(); clearTimeout(giveUp); };
   }, [router]);
 
   return <AppLoader />;

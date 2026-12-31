@@ -1,3 +1,4 @@
+import { isBanned } from "@/lib/accountBan";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthIdentityOnly } from "@/lib/apiAuth";
@@ -18,7 +19,7 @@ export async function GET(req: Request) {
       .maybeSingle();
 
     if (!data) return NextResponse.json({ banned: false });
-    const banned = data.status === "inactive" || !!data.ban_reason;
+    const banned = isBanned(data);
     return NextResponse.json({
       banned,
       first_name: data.first_name,

@@ -151,9 +151,9 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
     setPurging(true);
     try {
       const res = await fetch("/api/admin/support/purge", { method: "DELETE" });
-      if (!res.ok) throw new Error("Erreur lors de la purge");
+      if (!res.ok) throw new Error("Erreur lors de la suppression des archives");
       const data = await res.json();
-      showNotification("success", `Purge terminée : ${data.deletedCount} tickets supprimés.`);
+      showNotification("success", `Archives supprimées : ${data.deletedCount} ticket${data.deletedCount > 1 ? "s" : ""}.`);
       void fetchTickets("archived");
     } catch (error: unknown) {
       showNotification("error", errMessage(error));
@@ -179,7 +179,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur lors de l'envoi");
-      showNotification("success", "Réponse envoyée avec succès");
+      showNotification(data.warning ? "error" : "success", data.warning || "Réponse envoyée avec succès");
       setReplyMessage("");
       await fetchDetails(selected.id);
     } catch (error: unknown) {
@@ -211,7 +211,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
               {viewMode === "archived" && (
                 <GlassButton size="sm" variant="danger" disabled={purging} onClick={handlePurge}>
                   <Trash2 size={16} />
-                  Purger anciens
+                  Supprimer les archives
                 </GlassButton>
               )}
             </>

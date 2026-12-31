@@ -1,7 +1,7 @@
 import CheckMark from "@/components/ui/CheckMark";
 import { plainMath } from "@/lib/plainMath";
 import Image from "next/image";
-import { Play, Lock, XCircle } from "lucide-react";
+import { Play, Lock, XCircle, Clock } from "lucide-react";
 import MathText from "@/components/MathText";
 import GlassButton from "@/components/ui/GlassButton";
 import { DIFFICULTY_LABELS, DIFFICULTY_TONES, normalizeDifficulty } from "@/lib/difficultyLevels";
@@ -33,7 +33,8 @@ export default function ContentCard({
   const difficulty = normalizeDifficulty(difficultyLevel);
   const isPassed = progress?.status === "passed";
   const isFailed = progress?.status === "failed";
-  const isDone = isPassed || isFailed;
+  const isPending = progress?.status === "pending";
+  const isDone = isPassed || isFailed || isPending;
   return (
     <div
       className={`group bg-white rounded-[20px] shadow-sm border-2 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full animate-fade-bounce ${locked ? "opacity-75" : ""} ${DIFFICULTY_TONES[difficulty].border}`}
@@ -44,9 +45,9 @@ export default function ContentCard({
           <Image src={thumbnailSrc} alt={plainMath(title)} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-110 transition-transform duration-500" />
         ) : null}
         {isDone && progress && (
-          <div className={`absolute top-4 left-4 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${isPassed ? "bg-green-500 text-white" : "bg-red-500 text-white"}`}>
-            {isPassed ? <CheckMark className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
-            {isPassed ? `Réussi ${progress.score}%` : `Échoué ${progress.score}%`}
+          <div className={`absolute top-4 left-4 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${isPassed ? "bg-green-500 text-white" : isPending ? "bg-amber-100 text-amber-800" : "bg-red-500 text-white"}`}>
+            {isPassed ? <CheckMark className="w-3 h-3" /> : isPending ? <Clock className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+            {isPassed ? `Réussi ${progress.score}%` : isPending ? "En attente de correction" : `Échoué ${progress.score}%`}
             {progress.attempts > 0 && ` · ${progress.attempts} tentative${progress.attempts > 1 ? "s" : ""}`}
           </div>
         )}

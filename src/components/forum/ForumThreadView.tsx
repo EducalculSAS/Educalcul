@@ -4,6 +4,7 @@ import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import { useRef, useState } from "react";
 import { ArrowLeft, Bell, BellOff, Flag, Link2, Lock, LockOpen, Pencil, Pin, PinOff, Send, Trash2, Eye } from "lucide-react";
+import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { useToast } from "@/components/Toast";
@@ -90,7 +91,7 @@ export default function ForumThreadView({
     );
   }
 
-  if (!thread) return null;
+  if (!thread) return <div className="appear-late flex justify-center py-12 text-[var(--greek-blue)]"><LoaderDots size="md" /></div>;
 
   const solution = thread.solved_comment_id ? thread.comments.find((c) => c.id === thread.solved_comment_id) : null;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { isBanned } from "@/lib/accountBan";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getMyProfile } from "@/lib/updateMyProfile";
@@ -9,10 +10,10 @@ export default function PresenceTracker() {
   const router = useRouter();
 
   useEffect(() => {
-    void getMyProfile<{ status?: string; ban_reason?: string | null }>()
+    void getMyProfile<{ status?: string; ban_reason?: string | null; ban_until?: string | null }>()
       .catch(() => null)
       .then((user) => {
-        if (user?.status === "inactive" || user?.ban_reason) router.push("/auth/banned");
+        if (user && isBanned(user)) router.push("/auth/banned");
       });
   }, [router]);
 

@@ -10,6 +10,8 @@ import { getSignupSession, patchSignupSession, type SignupData, type SelectedPla
 import { AlertCircle, Gift, Pencil, User, Mail, ArrowLeft } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { periodSuffix } from "@/lib/billingPeriods";
+import { benefitText, type CodeBenefit } from "@/lib/referralCode";
+import { formatEuros } from "@/lib/seo/pricing";
 
 const intervalLabel = periodSuffix;
 
@@ -28,7 +30,29 @@ export default function RecapClient() {
   const [referralCode, setReferralCode] = useState("");
   const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid">("idle");
   const [referralValidating, setReferralValidating] = useState(false);
+  const [benefit, setBenefit] = useState<CodeBenefit | null>(null);
   const [signupMode, setSignupMode] = useState<string>("email");
+
+  const validateReferral = async (code: string) => {
+    if (!code.trim()) { setReferralStatus("idle"); return false; }
+    setReferralValidating(true);
+    try {
+      const res = await fetch("/api/parent/validate-referral", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      setBenefit(data.valid ? data.benefit : null);
+      setReferralStatus(data.valid ? "valid" : "invalid");
+      return !!data.valid;
+    } catch {
+      setReferralStatus("invalid");
+      return false;
+    } finally {
+      setReferralValidating(false);
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -52,31 +76,14 @@ export default function RecapClient() {
       setSelectedPlan(s.selectedPlan);
       if (s.data.referralCode) {
         setReferralCode(s.data.referralCode);
-        setReferralStatus("valid");
+        void validateReferral(s.data.referralCode);
       }
       setLoading(false);
     })();
   }, [router]);
 
-  const validateReferral = async (code: string) => {
-    if (!code.trim()) { setReferralStatus("idle"); return; }
-    setReferralValidating(true);
-    try {
-      const res = await fetch("/api/parent/validate-referral", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
-      });
-      const data = await res.json();
-      setReferralStatus(data.valid ? "valid" : "invalid");
-    } catch {
-      setReferralStatus("invalid");
-    } finally {
-      setReferralValidating(false);
-    }
-  };
-
   const isFree = selectedPlan?.price === 0;
+  const percent = referralStatus === "valid" ? benefit?.percent ?? 0 : 0;
 
   const confirmAndPay = async () => {
     if (processing || !signupData || !selectedPlan) return;
@@ -84,7 +91,14 @@ export default function RecapClient() {
     setError(null);
 
     try {
-      const rc = referralStatus === "valid" ? referralCode.trim().toUpperCase() : null;
+      // Code tapé puis clic direct sur « Confirmer » : on attend la vérification au lieu de l'ignorer.
+      const typed = referralCode.trim().toUpperCase();
+      if (typed && referralStatus !== "valid" && !(await validateReferral(typed))) {
+        setError("Code de parrainage invalide ou expiré : corrigez-le ou effacez-le.");
+        setProcessing(false);
+        return;
+      }
+      const rc = typed || null;
       const updatedData = { ...signupData, referralCode: rc };
       await patchSignupSession({ data: updatedData });
 
@@ -193,7 +207,7 @@ export default function RecapClient() {
           <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--greek-blue)] font-bold mb-2">
             Vérifiez vos informations
           </h1>
-          <p className="text-gray-600">Dernière étape avant le paiement, corrigez si besoin</p>
+          <p className="text-gray-600">Dernière étape, corrigez si besoin</p>
         </div>
 
         {error && (
@@ -209,7 +223,7 @@ export default function RecapClient() {
             <h2 className="font-bold text-[var(--greek-blue)] flex items-center gap-2">
               <User className="w-4 h-4 text-[var(--greek-gold)]" /> Vos informations
             </h2>
-            <GlassButton onClick={() => router.push("/auth/inscription")} variant="ghost" size="sm">
+            <GlassButton onClick={() => router.push(signupMode === "google" ? "/auth/inscription/complete-google" : "/auth/inscription")} variant="ghost" size="sm">
               <Pencil className="w-3 h-3" /> Modifier
             </GlassButton>
           </div>
@@ -237,7 +251,9 @@ export default function RecapClient() {
               <p className="text-green-600 font-medium">{selectedPlan.trial_days} jours d&apos;essai gratuit</p>
             )}
             <p className="text-xl font-bold text-[var(--greek-blue)] mt-3">
-              {selectedPlan.price === 0 ? "Gratuit" : <>{selectedPlan.price}€<span className="text-sm font-normal">{intervalLabel(selectedPlan.billing_interval)}</span></>}
+              {selectedPlan.price === 0 ? "Gratuit" : <>
+                  {percent > 0 && <s className="text-base font-normal text-gray-400 mr-2">{formatEuros(Number(selectedPlan.price))} €</s>}
+                  {formatEuros(Math.round(selectedPlan.price * (100 - percent)) / 100)} €<span className="text-sm font-normal">{intervalLabel(selectedPlan.billing_interval)}</span></>}
             </p>
           </div>
         </div>
@@ -273,8 +289,8 @@ export default function RecapClient() {
               {!referralValidating && referralStatus === "invalid" && <AlertCircle className="w-4 h-4 text-red-500" />}
             </div>
           </div>
-          {referralStatus === "valid" && (
-            <p className="text-xs text-green-600 font-medium mt-2"><CheckMark className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Code valide : son avantage s&apos;applique au paiement (une semaine gratuite en plus pour un code de parrainage)</p>
+          {referralStatus === "valid" && benefit && (
+            <p className="text-xs text-green-600 font-medium mt-2"><CheckMark className="w-3.5 h-3.5 inline -mt-0.5" aria-hidden="true" /> Code valide : {benefitText(benefit)}</p>
           )}
           {referralStatus === "invalid" && (
             <p className="text-xs text-red-500 mt-2">Code invalide ou expiré</p>
@@ -286,6 +302,8 @@ export default function RecapClient() {
             ? <><LoaderDots /> Traitement…</>
             : isFree
             ? "Confirmer et créer mon compte"
+            : selectedPlan.trial_days > 0
+            ? "Confirmer et commencer l'essai"
             : "Confirmer et payer"}
         </GlassButton>
 

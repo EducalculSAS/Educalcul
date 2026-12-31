@@ -7,7 +7,7 @@ import type { BillingInvoice } from "@/lib/parentSubscriptionDetails";
 
 /** Code de parrainage du parent, avec ses utilisations (et le filleul qui l'a utilisé). */
 export interface ReferralCodeWithUses extends Row<"referral_codes"> {
-  uses?: (Row<"referral_uses"> & { users?: { first_name: string | null; last_name: string | null; email: string } | null })[];
+  uses?: (Row<"referral_uses"> & { users?: { first_name: string | null } | null })[];
 }
 /** Abonnement du parent, ou un abonnement vide « gratuit » quand il n'en a pas. */
 export type CurrentSubscription = Partial<Omit<Row<"subscriptions">, "plan_id">> & {
@@ -17,6 +17,9 @@ export type CurrentSubscription = Partial<Omit<Row<"subscriptions">, "plan_id">>
   ended_at?: string | null;
   ended_plan_id?: string | null;
   ended_plan_name?: string | null;
+  /** Nom de la formule en cours, même retirée de la vente. */
+  plan_name?: string | null;
+  free_period?: "essai" | "offert" | null;
 };
 import PageHero from "@/components/PageHero";
 import PageLoader from "@/components/PageLoader";
@@ -35,6 +38,7 @@ import PlanChooser, { toChooserPlans } from "@/components/PlanChooser";
 import { type PricingConfig } from "@/lib/pricingConfig";
 import { getSignupSession, patchSignupSession, clearSignupSession, type SignupData } from "@/lib/signupSession";
 import { useConfirm } from "@/components/ConfirmDialog";
+import { freePlanWarning, isOfferedAccess } from "@/lib/subscriptionRule";
 
 export interface SubscriptionPlan {
   id: number;
@@ -104,12 +108,10 @@ function SubscriptionPageContent({
   const [pricingConfig] = useState<PricingConfig>(initialPricingConfig);
   const confirm = useConfirm();
   const running = !!currentPlan?.stripe_subscription_id && ["active", "trialing", "past_due"].includes(currentPlan.status);
-  const confirmFree = async () =>
-    !running || confirm("Votre formule actuelle reste active jusqu'à la fin de la période déjà payée, puis vous passez à la formule gratuite. Aucun nouveau prélèvement n'aura lieu.", {
-      title: "Passer à la formule gratuite",
-      confirmLabel: "Continuer",
-      danger: false,
-    });
+  const confirmFree = async () => {
+    const warning = freePlanWarning(currentPlan);
+    return !warning || confirm(warning, { title: "Passer à la formule gratuite", confirmLabel: "Continuer", danger: isOfferedAccess(currentPlan) });
+  };
 
   useEffect(() => {
     if (isNewSignup) {
@@ -142,7 +144,7 @@ function SubscriptionPageContent({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNewSignup, authId]);
 
-  useCheckoutReturn(isNewSignup, signupData);
+  const finishing = useCheckoutReturn(isNewSignup, signupData);
 
   /** Formule choisie : la fenêtre de commande si elle est payante ; sinon (gratuite, inscription) directement le serveur. */
   const handleSubscribe = async (planId: number) => {
@@ -215,16 +217,16 @@ function SubscriptionPageContent({
       {/* Hero Header */}
       <PageHero
         emblem="crown"
-        title={isNewSignup ? "Choisir un plan" : "Mon abonnement"}
+        title={isNewSignup ? "Choisir une formule" : "Mon abonnement"}
         badge="Formule"
-        subtitle={isNewSignup ? "Finalisez votre inscription en choisissant un plan." : "Gérez votre formule et accédez à vos factures."}
+        subtitle={isNewSignup ? "Finalisez votre inscription en choisissant une formule." : "Gérez votre formule et accédez à vos factures."}
       />
 
       <div className="container mx-auto px-4 pb-12 max-w-6xl">
         {!isNewSignup && (
           <CurrentSubscriptionCard
             currentPlan={currentPlan}
-            planName={plans.find((p) => String(p.id) === String(currentPlan?.plan_id))?.name || (currentPlan?.plan_id ? "Plan actif" : "Gratuit")}
+            planName={currentPlan?.plan_name || "Découverte (gratuite)"}
             canWithdraw={canWithdraw}
             authEmail={authEmail}
             onResume={resume}
@@ -234,7 +236,12 @@ function SubscriptionPageContent({
         {!isNewSignup && <ReferralRewards freeDays={referralFreeDays} discount={pendingDiscount} trialEligible={trialEligible} />}
 
         {/* Pricing Plans */}
-        {isNewSignup ? (
+        {finishing ? (
+          <div role="status" className="max-w-2xl mx-auto mb-12 bg-white rounded-[20px] p-8 shadow-sm border border-[rgba(197,161,72,0.25)] text-center">
+            <PageLoader className="h-16" />
+            <p className="text-gray-600">Nous finalisons votre compte, un instant…</p>
+          </div>
+        ) : isNewSignup ? (
           selectedPlan && (
             <SignupPlanCard
               plan={selectedPlan}
@@ -259,7 +266,7 @@ function SubscriptionPageContent({
         )}
 
         {offer && user && (
-          <CheckoutDialog offer={offer} user={user} replaces={running} freeDays={referralFreeDays} discount={pendingDiscount} onClose={() => setOffer(null)} />
+          <CheckoutDialog offer={offer} user={user} replaces={running} losesFreeDays={!!currentPlan?.free_period || isOfferedAccess(currentPlan)} freeDays={referralFreeDays} discount={pendingDiscount} onClose={() => setOffer(null)} />
         )}
 
         {!isNewSignup && <BillingHistory billingHistory={initialBillingHistory} />}

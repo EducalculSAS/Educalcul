@@ -15,7 +15,7 @@ import { answerList, type AnswerMap, type AnswerValue } from "@/types/answers";
 import { extractExerciseContent } from "@/lib/exerciseContextText";
 import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { ArrowRight, ArrowLeft, Loader2, Lock, Lightbulb } from "lucide-react";
+import { ArrowRight, ArrowLeft, AlertTriangle, Lock, Lightbulb } from "lucide-react";
 import type { Page, Block } from "@/components/admin/ExerciseBuilder";
 import FigureInputs from "@/components/viewers/FigureInputs";
 import SlotHtml from "@/components/viewers/SlotHtml";
@@ -34,6 +34,7 @@ import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import "katex/dist/katex.min.css";
 import { passThreshold } from "@/lib/scorePercent";
+import { plural } from "@/lib/plural";
 import { blockMaxPoints, itemTotal } from "@/lib/exerciseScoring";
 import { fetchMiniComment } from "@/lib/miniComment";
 import ReadAloudButton from "@/components/ReadAloudButton";
@@ -184,7 +185,7 @@ export default function ExerciseViewer({
   }, []);
   const [adminComments] = useState<Record<string, string>>(() => initialProgress?.adminComments || {});
   const [adminEditedAnswers] = useState<AnswerMap>(() => initialProgress?.adminEditedAnswers || {});
-  const { saveTimeSpent, timeTotal } = useExerciseProgress({
+  const { saveTimeSpent, timeTotal, restored } = useExerciseProgress({
     exerciseId: exercise.id, reviewMode, forceNewAttempt, openCorrection, screenCount: screens.length,
     state: { answers, submittedBlocks, results, aiFeedback, revealed, score, exerciseCompleted, blockModes, currentScreenIndex, hintsShown, inlineText },
     restore: { setAnswers, setSubmittedBlocks, setResults, setAiFeedback, setRevealed, setScore, setExerciseCompleted, setBlockModes, setCurrentScreenIndex, setShowReview, setHintsShown, setInlineText },
@@ -248,7 +249,7 @@ export default function ExerciseViewer({
   /** Barème de la copie, sans les questions non notées. */
   const notedTotal = (rev = revealed) => gradedTotal(pages.flatMap((p) => p.blocks).map((b) => ({ key: b.id, points: b.points || 0 })), rev);
 
-  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints = notedTotal()) => {
+  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints = notedTotal(), detail?: Record<string, unknown>) => {
     const isPreview = isVirtualExercise(exercise.id);
     if (isPreview) return;
 
@@ -270,6 +271,7 @@ export default function ExerciseViewer({
           status,
           scorePercent,
           passed,
+          detail,
         })
       });
     } catch (e) {
@@ -353,7 +355,7 @@ export default function ExerciseViewer({
       pct = gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 100;
     }
     const didPass = pct >= passThreshold(exercise.min_score_percent);
-    saveProgress('completed', totalScore, pct, didPass, tp);
+    saveProgress('completed', totalScore, pct, didPass, tp, { answers, results: newResults, revealed: newRevealed, aiFeedback: newAiFeedback });
     
     // Legacy onComplete for the parent
     if (onComplete) {
@@ -488,9 +490,9 @@ export default function ExerciseViewer({
                         text={`${block.content || block.title || ""}${block.options?.length && block.type !== "fill_in_the_blank" ? `. ${block.options.map((o, i) => `Choix ${i + 1} : ${o}`).join(". ")}` : ""}`}
                       />
                     )}
-                    {block.points && (
+                    {!!block.points && (
                       <span className="text-xs font-bold bg-[var(--greek-gold)]/20 text-[var(--greek-bronze)] border border-[rgba(197,161,72,0.25)] px-2 py-1 rounded-full">
-                        {block.points} pts
+                        {plural(block.points, "pt")}
                       </span>
                     )}
                   </div>
@@ -537,7 +539,7 @@ export default function ExerciseViewer({
                 )}
 
                 {/* Interactive Elements */}
-                <div className="mt-4">
+                <div className="mt-4" key={String(restored)}>
                   {block.type === "text_input" && <TextInputAnswer blockModes={blockModes} block={block} setBlockModes={setBlockModes} isSubmitted={isSubmitted} inlineResolved={inlineResolved} answer={answer} handleBlockAnswerChange={handleBlockAnswerChange} answers={answers} mathfieldRefs={mathfieldRefs} isCorrect={shownCorrect} inline={inline} exercise={exercise} verifyTextBlock={verifyTextBlock} />}
 
                   {(block.type === "single_choice" ||
@@ -775,11 +777,8 @@ export default function ExerciseViewer({
           className="mx-4 mb-24 md:mb-3 p-3 rounded-xl flex items-start gap-2 shrink-0"
           style={{ background: "#fffbeb", color: "#92400e" }}
         >
-          <Loader2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <p className="text-sm">
-            <span className="font-semibold">Correction indisponible.</span>{" "}
-            {gradingError} Tes réponses sont conservées, tu peux revalider.
-          </p>
+          <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <p className="text-sm">{gradingError} Tes réponses sont conservées, tu peux revalider.</p>
         </div>
       )}
 
@@ -811,19 +810,9 @@ export default function ExerciseViewer({
                 : openCorrection
                 ? onBack || (() => {})
                 : () => {
+                    // La copie est déjà enregistrée à la validation : revenir à l'écran de fin, sans nouvel essai.
                     setShowReview(false);
                     setExerciseCompleted(true);
-                    const tp = notedTotal();
-                    let pct: number;
-                    if (tp > 0) {
-                      pct = Math.round((score / tp) * 100);
-                    } else {
-                      const gradableCount = Object.keys(results).length;
-                      const correctCount = Object.values(results).filter(Boolean).length;
-                      pct = gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 100;
-                    }
-                    const didPass = pct >= passThreshold(exercise.min_score_percent);
-                    saveProgress('completed', score, pct, didPass);
                   }
               : currentScreenIndex < screens.length - 1
               ? handleNextPage

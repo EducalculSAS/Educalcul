@@ -125,8 +125,8 @@ export async function reorderFolders(type: ContentFolderType, orderedIds: number
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ orderedIds }),
-  });
-  return res.ok;
+  }).catch(() => null);
+  return !!res?.ok;
 }
 
 /** Ce que contient un dossier (compté par le serveur), ou `null` si la lecture échoue. */

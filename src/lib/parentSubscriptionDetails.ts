@@ -125,7 +125,8 @@ export async function fetchParentSubscriptionDetails(userId: string) {
   // 2. La base suit Stripe (renouvellement, résiliation), au cas où le webhook ne serait pas arrivé.
   if (subscription.stripe_subscription_id) {
     try {
-      const fields = subscriptionFields(await stripe.subscriptions.retrieve(subscription.stripe_subscription_id));
+      const live = await stripe.subscriptions.retrieve(subscription.stripe_subscription_id);
+      const fields = subscriptionFields(live);
       const time = (d?: string | null) => (d ? Date.parse(d) : 0);
       if (
         fields.status !== subscription.status ||
@@ -136,6 +137,7 @@ export async function fetchParentSubscriptionDetails(userId: string) {
         await supabaseAdmin.from("subscriptions").update(fields).eq("id", subscription.id);
         subscription = { ...subscription, ...fields };
       }
+      if (live.status === "trialing") subscription = { ...subscription, free_period: live.metadata?.free_time === "true" ? "offert" : "essai" };
     } catch (err) {
       // Introuvable ou panne : on montre ce que la base sait (la synchronisation des échéances tranche).
       console.error("[subscription-details] lecture Stripe impossible :", err instanceof Error ? err.message : "erreur");

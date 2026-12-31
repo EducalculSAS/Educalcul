@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getClientIp } from "@/lib/apiAuth";
 import { runAfterResponse } from "@/lib/background";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -7,17 +7,7 @@ import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { sendEmail } from "@/lib/mailer";
 import { buildEmailHtml } from "@/lib/emailTemplates";
 import { escapeHtml } from "@/lib/htmlEscape";
-
-const SUBJECTS = [
-  "Question sur les abonnements",
-  "Problème technique",
-  "Problème de compte",
-  "Question pédagogique",
-  "Demande de partenariat",
-  "Signaler un contenu",
-  "Suggestion d'amélioration",
-  "Autre",
-];
+import { SUBJECTS } from "@/lib/contactSubjects";
 
 export async function POST(req: Request) {
   try {

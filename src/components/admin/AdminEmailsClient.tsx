@@ -20,13 +20,13 @@ import {
   Clock,
   Users,
   Calendar,
-  X,
 } from "lucide-react";
 import { buildEmailHtml } from "@/lib/emailTemplates";
 import { useConfirm } from "@/components/ConfirmDialog";
+import { fillParentVariables, WEEKLY_REPORT_KEY } from "@/lib/emailVariables";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
-import GlassIconButton from "@/components/ui/GlassIconButton";
+import GlassDialog from "@/components/ui/GlassDialog";
 
 interface EmailTemplate {
   id: number;
@@ -65,6 +65,17 @@ const SCHEDULE_OPTIONS = [
   { value: "weekly", label: "Chaque semaine (lundi)" },
   { value: "monthly", label: "Chaque mois (1er)" },
 ];
+
+const PARENT_VARIABLES = ["firstName", "name", "email"];
+const SYSTEM_VARIABLES = ["firstName", "name", "newEmail", "method", "subject", "message", "reply"];
+
+function VariableHint({ names }: { names: string[] }) {
+  return (
+    <p className="text-xs text-gray-400 mb-2 font-mono bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
+      Variables : <span className="text-[var(--greek-blue)]">{names.map((n) => `{{${n}}}`).join(" · ")}</span>
+    </p>
+  );
+}
 
 /** Templates email : la liste initiale (templates + utilisateurs du site)
  * arrive déjà chargée du serveur ; toutes les mutations (créer, modifier,
@@ -162,7 +173,8 @@ export default function AdminEmailsClient({
       });
       setSaving(false);
       if (res.ok) {
-        showToast("Message envoyé et ticket créé");
+        const { warning } = await res.json();
+        showToast(warning || "Message envoyé et ticket créé", !warning);
         setCreateOpen(false);
         setNewForm({ name: "", subject: "", body: "", target: "all", schedule: "", specificEmail: "", selectedUserId: "" });
         setUserSearch("");
@@ -274,6 +286,9 @@ export default function AdminEmailsClient({
         )}
       </div>
 
+      {tmpl.key === WEEKLY_REPORT_KEY ? (
+        <p className="text-sm text-gray-500">Envoyé automatiquement chaque lundi avec les chiffres de chaque enfant : rien à modifier ni à envoyer ici.</p>
+      ) : (
       <div className="flex items-center gap-2 flex-wrap">
         <GlassButton size="sm" variant="outline" onClick={() => setPreviewTmpl(tmpl)}>
           <Eye className="w-3.5 h-3.5" /> Aperçu
@@ -297,6 +312,7 @@ export default function AdminEmailsClient({
           />
         </div>
       </div>
+      )}
     </div>
   );
 
@@ -351,31 +367,18 @@ export default function AdminEmailsClient({
           title: previewTmpl.subject,
           preheader: previewTmpl.subject,
           logoBaseUrl: origin,
-          body: previewTmpl.body
-            .replace(/\{\{firstName\}\}/g, "Marie")
-            .replace(/\{\{name\}\}/g, "Marie Dupont")
+          body: fillParentVariables(previewTmpl.body, { email: "marie@gmail.com", first_name: "Marie", last_name: "Dupont" })
             .replace(/\{\{newEmail\}\}/g, "marie.dupont@gmail.com")
             .replace(/\{\{method\}\}/g, "Google")
             .replace(/\{\{subject\}\}/g, "Question abonnement")
             .replace(/\{\{message\}\}/g, "Bonjour, j'ai une question sur mon abonnement...")
-            .replace(/\{\{email\}\}/g, "marie@gmail.com")
             .replace(/\{\{reply\}\}/g, "Bonjour, merci pour votre message. Voici notre réponse..."),
         });
         return (
-        <div className="fixed inset-0 z-[1060] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[95vh] flex flex-col">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
-              <div>
-                <h3 className="font-bold text-[var(--greek-blue)]">{previewTmpl.name}</h3>
-                <p className="text-xs text-gray-400 mt-0.5">Sujet : {previewTmpl.subject}</p>
-              </div>
-              <GlassIconButton icon={X} onClick={() => setPreviewTmpl(null)} color="gray" aria-label="Fermer" />
-            </div>
-            <div className="flex-1 overflow-hidden rounded-b-2xl">
-              <iframe srcDoc={previewHtml} className="w-full h-full border-0" style={{ minHeight: "600px" }} title="Aperçu email" />
-            </div>
-          </div>
-        </div>
+          <GlassDialog title={previewTmpl.name} onClose={() => setPreviewTmpl(null)} wide>
+            <p className="text-xs text-gray-400 mb-3">Sujet : {previewTmpl.subject}</p>
+            <iframe srcDoc={previewHtml} className="w-full h-[60dvh] border-0 rounded-xl" title="Aperçu email" />
+          </GlassDialog>
         );
       })()}
 
@@ -388,18 +391,25 @@ export default function AdminEmailsClient({
           logoBaseUrl: origin,
         });
         return (
-        <div className="fixed inset-0 z-[1060] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[95vh] flex flex-col">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
-              <h3 className="font-bold text-[var(--greek-blue)]">{editTmpl.name}</h3>
-              <div className="flex items-center gap-3">
-                <GlassSegmentedControl size="sm" options={[{ id: "content", label: "Contenu" }, { id: "html", label: "HTML complet" }]} value={editTab} onChange={(id) => setEditTab(id as typeof editTab)} />
-                <GlassIconButton icon={X} onClick={() => setEditTmpl(null)} color="gray" aria-label="Fermer" />
-              </div>
+          <GlassDialog
+            title={editTmpl.name}
+            onClose={() => setEditTmpl(null)}
+            wide
+            footer={
+              <>
+                <GlassButton size="sm" variant="ghost" onClick={() => setEditTmpl(null)}>Annuler</GlassButton>
+                <GlassButton size="sm" variant="navy" disabled={saving} onClick={handleSave}>
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckMark className="w-4 h-4" />}
+                  Sauvegarder
+                </GlassButton>
+              </>
+            }
+          >
+            <div className="mb-4">
+              <GlassSegmentedControl size="sm" options={[{ id: "content", label: "Contenu" }, { id: "html", label: "HTML complet" }]} value={editTab} onChange={(id) => setEditTab(id as typeof editTab)} />
             </div>
-
             {editTab === "content" ? (
-              <div className="overflow-auto flex-1 p-6 space-y-4">
+              <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-bold text-[var(--greek-blue)] mb-1">Nom</label>
                   <input value={editForm.name} onChange={e => setEditForm({ ...editForm, name: e.target.value })}
@@ -407,6 +417,9 @@ export default function AdminEmailsClient({
                 </div>
                 <div>
                   <label className="block text-sm font-bold text-[var(--greek-blue)] mb-1">Sujet de l&apos;email</label>
+                  {editTmpl.key === "weekly_report" && (
+                    <p className="mb-2 text-xs text-amber-700">L&apos;envoi automatique du lundi est composé avec les chiffres de chaque enfant : l&apos;objet et le texte saisis ici n&apos;y sont pas repris.</p>
+                  )}
                   <input value={editForm.subject} onChange={e => setEditForm({ ...editForm, subject: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-[var(--greek-blue)]" />
                 </div>
@@ -434,44 +447,53 @@ export default function AdminEmailsClient({
                   <label className="block text-sm font-bold text-[var(--greek-blue)] mb-1">
                     Corps HTML
                   </label>
-                  <div className="text-xs text-gray-400 mb-2 font-mono bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
-                    Variables : <span className="text-[var(--greek-blue)]">{`{{firstName}}`}</span> · <span className="text-[var(--greek-blue)]">{`{{name}}`}</span> · <span className="text-[var(--greek-blue)]">{`{{newEmail}}`}</span> · <span className="text-[var(--greek-blue)]">{`{{method}}`}</span> · <span className="text-[var(--greek-blue)]">{`{{subject}}`}</span> · <span className="text-[var(--greek-blue)]">{`{{message}}`}</span> · <span className="text-[var(--greek-blue)]">{`{{reply}}`}</span>
-                  </div>
+                  <VariableHint names={editTmpl.type === "campaign" ? PARENT_VARIABLES : SYSTEM_VARIABLES} />
                   <textarea value={editForm.body} onChange={e => setEditForm({ ...editForm, body: e.target.value })}
                     rows={12}
                     className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-mono resize-y focus:outline-none focus:border-[var(--greek-blue)] leading-relaxed" />
                 </div>
               </div>
             ) : (
-              <div className="flex-1 overflow-auto bg-gray-950 p-5">
+              <div className="bg-gray-950 rounded-xl p-5">
                 <div className="flex items-center gap-2 mb-3">
                   <p className="text-xs text-gray-400">HTML complet généré, modifiez le corps dans l&apos;onglet <strong className="text-gray-300">Contenu</strong> pour changer le rendu</p>
                 </div>
                 <pre className="text-xs text-green-300 font-mono whitespace-pre-wrap break-all leading-relaxed select-all">{fullHtml}</pre>
               </div>
             )}
-
-            <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3 shrink-0">
-              <GlassButton size="sm" variant="ghost" onClick={() => setEditTmpl(null)}>Annuler</GlassButton>
-              <GlassButton size="sm" variant="navy" disabled={saving} onClick={handleSave}>
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckMark className="w-4 h-4" />}
-                Sauvegarder
-              </GlassButton>
-            </div>
-          </div>
-        </div>
+          </GlassDialog>
         );
       })()}
 
       {/* ── MODAL ENVOI ── */}
       {sendTmpl && (
-        <div className="fixed inset-0 z-[1060] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-md">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h3 className="font-bold text-[var(--greek-blue)]">Envoyer : {sendTmpl.name}</h3>
-              <GlassIconButton icon={X} onClick={() => setSendTmpl(null)} color="gray" size="sm" aria-label="Fermer" />
-            </div>
-            <div className="p-6 space-y-4">
+        <GlassDialog
+          title={`Envoyer : ${sendTmpl.name}`}
+          onClose={() => setSendTmpl(null)}
+          footer={
+            <>
+              <GlassButton size="sm" variant="ghost" onClick={() => setSendTmpl(null)}>
+                {sendResult ? "Fermer" : "Annuler"}
+              </GlassButton>
+              {!sendResult && (
+                <GlassButton
+                  size="sm"
+                  variant="navy"
+                  disabled={
+                    sending ||
+                    (sendForm.target === "specific_user" && !sendForm.selectedUserId) ||
+                    (sendForm.target === "custom_email" && !sendForm.specificEmail)
+                  }
+                  onClick={handleSend}
+                >
+                  {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                  {sending ? "Envoi..." : "Envoyer"}
+                </GlassButton>
+              )}
+            </>
+          }
+        >
+          <div className="space-y-4">
               {sendResult ? (
                 <div className="text-center py-4">
                   <Emblem3D kind="check" size={72} className="mx-auto mb-3" />
@@ -526,40 +548,36 @@ export default function AdminEmailsClient({
                   </div>
                 </>
               )}
-            </div>
-            <div className="px-6 pb-6 flex justify-end gap-3">
-              <GlassButton size="sm" variant="ghost" onClick={() => setSendTmpl(null)}>
-                {sendResult ? "Fermer" : "Annuler"}
-              </GlassButton>
-              {!sendResult && (
-                <GlassButton
-                  size="sm"
-                  variant="navy"
-                  disabled={
-                    sending ||
-                    (sendForm.target === "specific_user" && !sendForm.selectedUserId) ||
-                    (sendForm.target === "custom_email" && !sendForm.specificEmail)
-                  }
-                  onClick={handleSend}
-                >
-                  {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                  {sending ? "Envoi..." : "Envoyer"}
-                </GlassButton>
-              )}
-            </div>
           </div>
-        </div>
+        </GlassDialog>
       )}
 
       {/* ── MODAL CRÉATION ── */}
       {createOpen && (
-        <div className="fixed inset-0 z-[1060] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 modal-overlay">
-          <div className="bg-white/90 backdrop-blur-[24px] backdrop-saturate-[1.4] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h3 className="font-bold text-[var(--greek-blue)]">Nouveau</h3>
-              <GlassIconButton icon={X} onClick={() => setCreateOpen(false)} color="gray" size="sm" aria-label="Fermer" />
-            </div>
-            <div className="overflow-auto flex-1 p-6 space-y-4">
+        <GlassDialog
+          title="Nouveau"
+          onClose={() => setCreateOpen(false)}
+          wide
+          footer={
+            <>
+              <GlassButton size="sm" variant="ghost" onClick={() => setCreateOpen(false)}>Annuler</GlassButton>
+              {(() => {
+                const isPersonal = ["specific_user","custom_email"].includes(newForm.target);
+                const disabled = saving || !newForm.subject || !newForm.body
+                  || (isPersonal && newForm.target === "specific_user" && !newForm.selectedUserId)
+                  || (isPersonal && newForm.target === "custom_email" && !newForm.specificEmail)
+                  || (!isPersonal && !newForm.name);
+                return (
+                  <GlassButton size="sm" variant="navy" disabled={disabled} onClick={handleCreate}>
+                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : isPersonal ? <Send className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    {isPersonal ? "Envoyer le message" : "Créer le template"}
+                  </GlassButton>
+                );
+              })()}
+            </>
+          }
+        >
+          <div className="space-y-4">
               {/* Nom uniquement pour les campagnes */}
               {!["specific_user","custom_email"].includes(newForm.target) && (
                 <div>
@@ -633,32 +651,13 @@ export default function AdminEmailsClient({
                 <label className="block text-sm font-bold text-[var(--greek-blue)] mb-1">
                   Contenu HTML
                 </label>
-                <div className="text-xs text-gray-400 mb-2 font-mono bg-gray-50 px-3 py-2 rounded-lg border border-gray-200">
-                  Variables : <span className="text-[var(--greek-blue)]">{`{{firstName}}`}</span> · <span className="text-[var(--greek-blue)]">{`{{name}}`}</span> · <span className="text-[var(--greek-blue)]">{`{{email}}`}</span>
-                </div>
+                <VariableHint names={PARENT_VARIABLES} />
                 <textarea value={newForm.body} onChange={e => setNewForm({ ...newForm, body: e.target.value })}
                   rows={8} placeholder="<p>Bonjour {{firstName}},</p><p>...</p>"
                   className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-mono resize-y focus:outline-none focus:border-[var(--greek-blue)]" />
               </div>
-            </div>
-            <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
-              <GlassButton size="sm" variant="ghost" onClick={() => setCreateOpen(false)}>Annuler</GlassButton>
-              {(() => {
-                const isPersonal = ["specific_user","custom_email"].includes(newForm.target);
-                const disabled = saving || !newForm.subject || !newForm.body
-                  || (isPersonal && newForm.target === "specific_user" && !newForm.selectedUserId)
-                  || (isPersonal && newForm.target === "custom_email" && !newForm.specificEmail)
-                  || (!isPersonal && !newForm.name);
-                return (
-                  <GlassButton size="sm" variant="navy" disabled={disabled} onClick={handleCreate}>
-                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : isPersonal ? <Send className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                    {isPersonal ? "Envoyer le message" : "Créer le template"}
-                  </GlassButton>
-                );
-              })()}
-            </div>
           </div>
-        </div>
+        </GlassDialog>
       )}
 
       {/* Toast */}

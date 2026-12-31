@@ -1,5 +1,6 @@
 "use client";
 
+import { isBanned } from "@/lib/accountBan";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
@@ -29,9 +30,9 @@ export default function ParentGuest({ children }: { children: React.ReactNode })
         router.replace("/auth/connexion");
         return;
       }
-      const profile = await getMyProfile<{ status?: string; ban_reason?: string | null }>();
+      const profile = await getMyProfile<{ status?: string; ban_reason?: string | null; ban_until?: string | null }>();
       if (cancelled) return;
-      router.replace(profile && (profile.status === "inactive" || profile.ban_reason) ? "/auth/banned" : "/dashboard");
+      router.replace(profile && isBanned(profile) ? "/auth/banned" : "/dashboard");
     })();
     return () => { cancelled = true; };
   }, [open, router]);
