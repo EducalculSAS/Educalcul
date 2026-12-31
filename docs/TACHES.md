@@ -42,6 +42,10 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 ## Maths complémentaires et Première enseignement scientifique (brouillons, testés)
 - Publier après un coup d'œil de Ruben (cours 1820 à 1843).
 
+## Primaire (brouillons)
+- CP : 16 cours écrits (ids 1844 à 1859). Rendu à l'écran non vérifié ; cp-01 (1844) non relu par un second agent ; dans cp-15 (1858), les quadrillages illustrent mal « devant/derrière » et « gauche/droite ».
+- Restent CE1, CE2, CM1, CM2 (`docs/generation/prim/GUIDE.md`).
+
 ## Après le passage à 8 exercices et 2 quiz par cours (fait sur tous les cours sauf le 1701)
 - Quiz refaits (2 par cours, avec choix multiples) non relus par un second agent.
 - Exercices ajoutés non relus par un second agent, rendu à l'écran non vérifié.
