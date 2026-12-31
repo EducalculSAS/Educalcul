@@ -8,6 +8,9 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben
+- Note figée : un premier essai raté ne devient jamais « réussi » (badges et parcours compris) ; dire s'il faut permettre de se rattraper.
+- Compte enfant avec e-mail : créé confirmé sans preuve (un parent peut occuper l'adresse d'un tiers).
+- Gratuit en 3ème et 4ème : aucun quiz jouable (les quiz ouverts sont sur des cours en brouillon).
 - Fonctions coupées en base (inscriptions, ajout d'enfant, Calia, support, rapport IA) alors que le site les promet : les activer avant d'ouvrir.
 - Parrainage et codes en % : la remise s'applique à toutes les échéances, l'écran parle du « prochain » abonnement.
 - Clé d'accès perdue : aucune solution de repli pour le parent.
@@ -37,6 +40,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Sujets d'examen : les 4 exercices de brevet (20570 à 20573) sont prêts mais en brouillon ; la page Examens reste vide tant qu'ils ne sont pas publiés.
 
 ## À tester en réel
+- Erreurs React #418 de novembre-décembre sur `/` : une cause corrigée (année du pied de page), le reste non expliqué ; surveiller Admin > Erreurs.
 - Nouveaux parcours d'e-mail : confirmation à l'inscription, lien expiré, Google sur un compte jamais confirmé (le mot de passe posé par un tiers doit disparaître), mot de passe oublié d'un enfant par pseudo.
 - Espaces testés à l'écran avec des comptes de test ; pas essayés : envoi d'un ticket, post au forum, Calia, mini-jeux autres que Mathador, usurpation de compte, écritures admin sur le contenu.
 - « Exercice depuis une photo » : une vraie photo, jamais essayée avec la vraie IA.
