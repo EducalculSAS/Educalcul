@@ -35,7 +35,7 @@ export function FullscreenViewer({ isPreview, onClose, children }: {
   children: ReactNode;
 }) {
   const close = () => { if (isPreview) { window.close(); } else { onClose(); } };
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   useScrollLock();
   return (
     <div className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] z-50 bg-white flex flex-col overflow-clip">
