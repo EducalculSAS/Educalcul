@@ -1,4 +1,5 @@
 import type { Block } from "@/components/admin/ExerciseBuilder";
+import { seededShuffle } from "@/lib/seededShuffle";
 
 /** Page de contenu telle que stockée : une liste de blocs (forme libre tant qu'elle n'est pas vérifiée). */
 interface StoredPage { blocks?: unknown; [key: string]: unknown }
@@ -33,23 +34,6 @@ export function dedupeBlockIds(pages: unknown): unknown {
 // sensible : elle retire les champs qui révèlent la bonne réponse avant
 // qu'un contenu n'atteigne un élève. Toute modification doit rester
 // cohérente entre les deux usages.
-
-// Mélange déterministe (seedé par une chaîne), miroir de celui utilisé côté
-// client (ExerciseViewer) pour l'affichage — garantit un ordre stable.
-function seededShuffle<T>(arr: T[], seed: string): T[] {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  const rand = () => {
-    h = (h * 1664525 + 1013904223) >>> 0;
-    return h / 4294967296;
-  };
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
 
 // Retire les champs qui révèlent la réponse correcte d'un bloc avant de
 // renvoyer l'exercice à un lecteur non-admin (élève). Pour "matching"/"ordering",

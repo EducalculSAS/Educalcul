@@ -9,11 +9,7 @@ import { currentPlanOf } from "@/lib/currentPlan";
 import { isTrialEligible } from "@/lib/trialEligibility";
 import { canWithdraw } from "@/lib/withdrawal";
 import SubscriptionClient from "@/components/parent/SubscriptionClient";
-
-function generateReferralCode(length = 8) {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-}
+import { generateReferralCode } from "@/lib/referralCode";
 
 export default async function SubscriptionPage({
   searchParams,

@@ -1,16 +1,11 @@
 "use client";
 
 import CheckMark from "@/components/ui/CheckMark";
+import { jsonAuthHeaders } from "@/lib/authHeaders";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { CalendarPlus } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
-import { supabase } from "@/lib/supabaseClient";
-
-async function headers(): Promise<Record<string, string>> {
-  const { data: { session } } = await supabase.auth.getSession();
-  return { "Content-Type": "application/json", ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}) };
-}
 
 /** Choix de la date d'examen et ajout du parcours au calendrier. */
 export default function ExamControls({ examDate, suggestedDate, suggestedLabel, canSchedule }: { examDate: string | null; suggestedDate: string | null; suggestedLabel: string; canSchedule: boolean }) {
@@ -26,7 +21,7 @@ export default function ExamControls({ examDate, suggestedDate, suggestedLabel, 
     setDate(value);
     // Année tapée au clavier : « 0002 », « 0020 »… On attend qu'elle soit complète.
     if (value && value < "2000") return;
-    const res = await fetch("/api/child/goals", { method: "PATCH", headers: await headers(), body: JSON.stringify({ examDate: value || null }) });
+    const res = await fetch("/api/child/goals", { method: "PATCH", headers: await jsonAuthHeaders(), body: JSON.stringify({ examDate: value || null }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { setDate(saved.current); return setError(data.error || "Enregistrement impossible."); }
     saved.current = value;
@@ -38,7 +33,7 @@ export default function ExamControls({ examDate, suggestedDate, suggestedLabel, 
     setError("");
     setMessage("");
     try {
-      const res = await fetch("/api/child/exam-plan", { method: "POST", headers: await headers(), body: "{}" });
+      const res = await fetch("/api/child/exam-plan", { method: "POST", headers: await jsonAuthHeaders(), body: "{}" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Ajout impossible.");
       setMessage(`${data.added} rendez-vous ajoutés à ton calendrier.`);

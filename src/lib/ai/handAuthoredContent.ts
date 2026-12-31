@@ -28,6 +28,7 @@ import type { Chapter } from "@/components/admin/CourseBuilder";
 import type { Page } from "@/components/admin/ExerciseBuilder";
 import type { Question } from "@/components/admin/QuizBuilder";
 import { z } from "zod";
+import { escapeHtml as escapeString } from "@/lib/htmlEscape";
 import { isRecord, parseList } from "@/lib/validate";
 import { questionSchema } from "@/lib/schemas";
 import {
@@ -36,6 +37,8 @@ import {
   type StructuredCourseBlock,
 } from "@/lib/ai/structuredContent";
 import { compileCourseBlock, compileStructuredRichText } from "@/lib/ai/compiler";
+
+const escapeHtml = (value: unknown) => escapeString(String(value ?? ""));
 
 export type CompileResult<T> = { content: T; warnings: string[] };
 
@@ -56,15 +59,6 @@ interface RawBlock {
 interface RawQuestion {
   id?: unknown; type?: unknown; text?: unknown; figure?: unknown; points?: unknown; explanation?: unknown; group_id?: unknown; group_intro?: unknown;
   correctAnswer?: unknown; options?: unknown;
-}
-
-function escapeHtml(value: unknown): string {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 /** Texte brut avec `$...$` → HTML échappé, LaTeX conservé tel quel (KaTeX côté client). */

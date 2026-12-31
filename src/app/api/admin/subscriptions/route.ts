@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePublicPages } from "@/lib/revalidatePublic";
 import { isValidPeriodId } from "@/lib/billingPeriods";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
+import { selectAllPages } from "@/lib/selectAllPages";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireSuperAdmin } from "@/lib/apiAuth";
 import { syncPlanToStripe, removePlanFromStripe } from "@/lib/stripeCatalog";
@@ -123,12 +124,16 @@ export async function DELETE(req: Request) {
     const id = searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
-    const { data: subs, error: subsError } = await supabaseAdmin
-      .from("subscriptions")
-      .select("status, current_period_start, current_period_end, stripe_subscription_id, cancel_at_period_end, has_paid")
-      .eq("plan_id", id);
-    if (subsError) return NextResponse.json({ error: sanitizeErrorMessage(subsError.message) }, { status: 500 });
-    const count = (subs ?? []).filter((s) => isOngoing(s)).length;
+    // Paginé : au-delà de 1000 abonnements, un abonné en cours pouvait échapper au décompte.
+    const subs = await selectAllPages((from, to) =>
+      supabaseAdmin
+        .from("subscriptions")
+        .select("status, current_period_start, current_period_end, stripe_subscription_id, cancel_at_period_end, has_paid")
+        .eq("plan_id", id)
+        .order("id")
+        .range(from, to),
+    );
+    const count = subs.filter((s) => isOngoing(s)).length;
 
     if (count > 0) {
       return NextResponse.json(

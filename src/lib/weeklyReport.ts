@@ -1,5 +1,5 @@
 import "server-only";
-import { selectAllPages } from "@/lib/selectAllPages";
+import { selectAllPages, selectByIds } from "@/lib/selectAllPages";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sendInBatches } from "@/lib/emailCampaign";
 import { weeklyReportEmail, type WeeklyChildStats } from "@/lib/emailTemplates";
@@ -48,9 +48,9 @@ export async function sendWeeklyReports(now = new Date(), opts: { onlyEmails?: s
   if (!parents.length) return { parents: 0, sent: 0, failed: 0, skipped: 0 };
 
   const parentIds = parents.map((p) => p.id);
-  const children = await selectAllPages<Child>((from, to) =>
+  const children = await selectByIds<number, Child>(parentIds, (ids, from, to) =>
     supabaseAdmin.from("users").select("id, parent_id, first_name, child_username")
-      .eq("role", "child").in("parent_id", parentIds).order("id").range(from, to),
+      .eq("role", "child").in("parent_id", ids).order("id").range(from, to),
   );
   const childIds = children.map((c) => c.id);
   if (!childIds.length) return { parents: parents.length, sent: 0, failed: 0, skipped: parents.length };
@@ -58,18 +58,18 @@ export async function sendWeeklyReports(now = new Date(), opts: { onlyEmails?: s
   const week = periodBounds("7", parisDay(now));
   const [study, exos, quizzes, courses, badges] = await Promise.all([
     loadStudyRows(childIds, week.from),
-    selectAllPages<{ user_id: number; score_percent: number | null; passed: boolean | null }>((from, to) =>
+    selectByIds<number, { user_id: number; score_percent: number | null; passed: boolean | null }>(childIds, (ids, from, to) =>
       supabaseAdmin.from("user_exercise_attempts").select("user_id, score_percent, passed")
-        .in("user_id", childIds).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
-    selectAllPages<{ user_id: number; score_percent: number | null }>((from, to) =>
+        .in("user_id", ids).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
+    selectByIds<number, { user_id: number; score_percent: number | null }>(childIds, (ids, from, to) =>
       supabaseAdmin.from("user_quiz_attempts").select("user_id, score_percent")
-        .in("user_id", childIds).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
-    selectAllPages<{ user_id: number }>((from, to) =>
+        .in("user_id", ids).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
+    selectByIds<number, { user_id: number }>(childIds, (ids, from, to) =>
       supabaseAdmin.from("user_course_progress").select("user_id")
-        .in("user_id", childIds).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
-    selectAllPages<{ user_id: number; badges: { name: string } | { name: string }[] | null }>((from, to) =>
+        .in("user_id", ids).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
+    selectByIds<number, { user_id: number; badges: { name: string } | { name: string }[] | null }>(childIds, (ids, from, to) =>
       supabaseAdmin.from("user_badges").select("user_id, badges(name)")
-        .in("user_id", childIds).gte("earned_at", since).order("id").range(from, to)),
+        .in("user_id", ids).gte("earned_at", since).order("id").range(from, to)),
   ]);
 
   const statsFor = (c: Child): WeeklyChildStats => {

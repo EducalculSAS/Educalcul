@@ -7,6 +7,7 @@ import { caliaSessionSummarySchema } from "@/lib/ai/schemas";
 import { mergeCaliaSessionSummary } from "@/lib/calia/studentProfile";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { hasAIAccess } from "@/lib/access/quota";
+import { cleanChatMessages } from "@/lib/chatMessages";
 
 // Genere UNE FOIS, en fin de session (pas a chaque tour) — met a jour la
 // memoire pedagogique partagee entre Calia en classe (admin-only pour
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "history est requis" }, { status: 400 });
     }
 
-    const historyText = (history as { role: string; content: string }[])
+    const historyText = cleanChatMessages(history)
       .slice(-30)
       .map((h) => `${h.role === "user" ? "Eleve" : "Calia"}: ${h.content}`)
       .join("\n");

@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sendEmail } from "@/lib/mailer";
 import { buildEmailHtml, EMAIL_BASE_URL } from "@/lib/emailTemplates";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
-import { escapeHtml } from "@/lib/validation";
+import { escapeHtml } from "@/lib/htmlEscape";
 
 export async function POST(req: Request) {
   try {

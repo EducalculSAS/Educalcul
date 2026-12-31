@@ -1,6 +1,7 @@
 import "server-only";
 import { addDays, parisDay } from "@/lib/parisDate";
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { selectByIds } from "@/lib/selectAllPages";
 import { DEFAULT_CHILD_PREFS, getChildPrefs, getChildPrefsMany, getReviewDays, type ChildPrefs } from "@/lib/studentStore";
 
 /**
@@ -65,21 +66,20 @@ export async function loadActivityMany(childIds: number[], days = 70): Promise<M
     if (!a.last || t.toISOString() > a.last) a.last = t.toISOString();
   };
 
-  const attemptRows = async (table: "user_exercise_attempts" | "user_quiz_attempts") => {
-    const { data } = await supabaseAdmin
-      .from(table)
-      .select("user_id, completed_at, status, attempts_history")
-      .in("user_id", childIds)
-      .gte("completed_at", since)
-      .limit(5000);
-    return (data ?? []) as (AttemptRow & { user_id: number })[];
-  };
+  // Paginé : la tâche du matin lit cent élèves à la fois, bien au-delà des 1000 lignes d'un select.
+  const attemptRows = (table: "user_exercise_attempts" | "user_quiz_attempts") =>
+    selectByIds(childIds, (ids, from, to) =>
+      supabaseAdmin.from(table).select("user_id, completed_at, status, attempts_history")
+        .in("user_id", ids).gte("completed_at", since).order("id").range(from, to),
+    ) as Promise<(AttemptRow & { user_id: number })[]>;
 
   const [exo, quiz, courses, games, srsStates] = await Promise.all([
     attemptRows("user_exercise_attempts"),
     attemptRows("user_quiz_attempts"),
-    supabaseAdmin.from("user_course_progress").select("user_id, completed_at").in("user_id", childIds).gte("completed_at", since).limit(5000),
-    supabaseAdmin.from("minigame_sessions").select("user_id, completed_at").in("user_id", childIds).eq("status", "completed").gte("completed_at", since).limit(5000),
+    selectByIds(childIds, (ids, from, to) =>
+      supabaseAdmin.from("user_course_progress").select("user_id, completed_at").in("user_id", ids).gte("completed_at", since).order("id").range(from, to)),
+    selectByIds(childIds, (ids, from, to) =>
+      supabaseAdmin.from("minigame_sessions").select("user_id, completed_at").in("user_id", ids).eq("status", "completed").gte("completed_at", since).order("id").range(from, to)),
     getReviewDays(childIds, parisDay(since)),
   ]);
 
@@ -88,8 +88,8 @@ export async function loadActivityMany(childIds: number[], days = 70): Promise<M
     if (history.length) history.forEach((h) => bump(row.user_id, h));
     else if (row.status === "completed") bump(row.user_id, row.completed_at);
   }
-  for (const c of courses.data ?? []) bump(c.user_id, c.completed_at);
-  for (const g of games.data ?? []) bump(g.user_id, g.completed_at);
+  for (const c of courses) bump(c.user_id, c.completed_at);
+  for (const g of games) bump(g.user_id, g.completed_at);
   for (const id of childIds) {
     const a = result.get(id)!;
     for (const [day, n] of Object.entries(srsStates.get(id) ?? {})) {

@@ -4,11 +4,7 @@ import { selectAllPages } from "@/lib/selectAllPages";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireSuperAdmin } from "@/lib/apiAuth";
-
-function generateCode(length = 8) {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-}
+import { generateReferralCode } from "@/lib/referralCode";
 
 /** Une date seule (champ « Expire le ») vaut jusqu'au soir, heure de Paris. */
 const validUntil = (v: string | null | undefined) => (!v ? null : /^\d{4}-\d{2}-\d{2}$/.test(v) ? endOfParisDay(v) : v);
@@ -46,7 +42,7 @@ export async function POST(req: Request) {
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    const code = body.code?.trim().toUpperCase() || generateCode();
+    const code = body.code?.trim().toUpperCase() || generateReferralCode();
 
     const payload = {
       code,

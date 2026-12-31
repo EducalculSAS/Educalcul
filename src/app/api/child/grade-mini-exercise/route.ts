@@ -38,8 +38,10 @@ export async function POST(req: Request) {
   // Seul un mini-exercice d'un cours ouvert à l'élève est corrigé : énoncé et réponse viennent de la base.
   // (L'admin corrige aussi un aperçu pas encore enregistré.)
   if (me.role !== "admin") {
-    const { data: course } = await supabaseAdmin.from("courses").select("content_json").eq("id", Number(courseId) || 0).eq("status", "published").maybeSingle();
-    const access = await getContentAccess(me.authId);
+    const [{ data: course }, access] = await Promise.all([
+      supabaseAdmin.from("courses").select("content_json").eq("id", Number(courseId) || 0).eq("status", "published").maybeSingle(),
+      getContentAccess(me.authId),
+    ]);
     // Seules les leçons ouvertes sont fouillées.
     const open = access.canCourse(courseId as string);
     const found = open ? findMiniExercise(limitLessons(course?.content_json as never, access.rules.lessons_per_course), String(question ?? "")) : null;

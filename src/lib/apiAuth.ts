@@ -125,6 +125,11 @@ export async function requireSuperAdmin(req: Request): Promise<AuthenticatedUser
   return user;
 }
 
+/** Admin qui peut agir sur le compte d'un autre : un « support » est limité aux tickets et au forum, même hors /api/admin. */
+export function isFullAdmin(me: Pick<AuthenticatedUser, "role" | "adminLevel">): boolean {
+  return me.role === "admin" && me.adminLevel !== "support";
+}
+
 /**
  * True if `me` may read/act on the account identified by `targetAuthId` (a Supabase
  * auth UUID): the account itself, an admin, or the parent of that account.
@@ -134,7 +139,7 @@ export async function requireSuperAdmin(req: Request): Promise<AuthenticatedUser
 export async function canActOnAuthId(me: AuthenticatedUser, targetAuthId: string): Promise<boolean> {
   if (!targetAuthId) return false;
   if (me.authId === targetAuthId) return true;
-  if (me.role === "admin") return true;
+  if (isFullAdmin(me)) return true;
   if (me.role === "parent") {
     const { data } = await supabaseAdmin
       .from("users")
@@ -151,7 +156,7 @@ export async function canActOnAuthId(me: AuthenticatedUser, targetAuthId: string
 export async function canActOnInternalId(me: AuthenticatedUser, targetInternalId: number): Promise<boolean> {
   if (!Number.isFinite(targetInternalId)) return false;
   if (me.id === targetInternalId) return true;
-  if (me.role === "admin") return true;
+  if (isFullAdmin(me)) return true;
   if (me.role === "parent") {
     const { data } = await supabaseAdmin
       .from("users")

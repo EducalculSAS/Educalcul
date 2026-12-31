@@ -5,15 +5,11 @@ export interface DbProgrammePdf {
   file_name: string;
 }
 
-/**
- * Partagé entre la route /api/programmes et la page /programmes (rendu
- * serveur) : évite un aller-retour client vers notre propre API pour
- * récupérer des PDF qui ne changent presque jamais.
- */
+/** PDF des programmes, chargés par le serveur pour la page /programmes. */
 export async function fetchProgrammePdfs(): Promise<Record<string, DbProgrammePdf>> {
   const { data, error } = await supabaseAdmin
     .from("programme_pdfs")
-    .select("*")
+    .select("level, file_url, file_name")
     .order("level");
   if (error || !data) return {};
 

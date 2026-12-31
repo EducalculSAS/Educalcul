@@ -15,10 +15,22 @@ import {
   Hash,
   Table2,
   Superscript,
-  type LucideIcon,
+  type LucideProps,
 } from "lucide-react";
+import type { ComponentType } from "react";
 
-const FOLDER_ICONS: { name: string; Icon: LucideIcon }[] = [
+function Num123Icon({ size = 24, ...props }: LucideProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...props}>
+      <text x="12" y="16.5" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor" fillOpacity="1" stroke="none">
+        123
+      </text>
+    </svg>
+  );
+}
+
+/** Icônes proposées à l'admin pour un dossier, et affichées à l'élève. */
+export const FOLDER_ICONS: { name: string; Icon: ComponentType<LucideProps> }[] = [
   { name: "folder", Icon: Folder },
   { name: "book", Icon: BookOpen },
   { name: "calculator", Icon: Calculator },
@@ -35,9 +47,10 @@ const FOLDER_ICONS: { name: string; Icon: LucideIcon }[] = [
   { name: "numbers", Icon: Hash },
   { name: "table", Icon: Table2 },
   { name: "exponent", Icon: Superscript },
+  { name: "123", Icon: Num123Icon },
 ];
 
-export const getFolderIcon = (iconName?: string | null): LucideIcon => {
+export const getFolderIcon = (iconName?: string | null): ComponentType<LucideProps> => {
   const found = FOLDER_ICONS.find((i) => i.name === iconName);
   return found ? found.Icon : Folder;
 };

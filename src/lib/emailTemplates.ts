@@ -1,5 +1,5 @@
 import { formatDuration } from "@/lib/studyTime";
-import { escapeHtml } from "@/lib/validation";
+import { escapeHtml } from "@/lib/htmlEscape";
 
 // URL de base — utilisée pour les liens et le logo dans les emails envoyés
 export const EMAIL_BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://educalcul.com";

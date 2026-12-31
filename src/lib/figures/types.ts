@@ -7,8 +7,6 @@
  * sombre), modifiée dans l'admin et vérifiée contre l'énoncé (`check.ts`) à tout moment.
  */
 
-export const EDUFIG_VERSION = 1;
-
 /** Couleurs disponibles, traduites en couleurs du site (encre bleu nuit, or, etc.). */
 export type FigTone = "ink" | "accent" | "blue" | "green" | "red" | "gray";
 export const FIG_TONES: FigTone[] = ["ink", "accent", "blue", "green", "red", "gray"];

@@ -1,6 +1,7 @@
 "use client";
 
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
+import AppLink from "@/components/AppLink";
 import Emblem3D from "@/components/Emblem3D";
 import { useCallback, useEffect, useState } from "react";
 import { Bug, ChevronDown, Globe, Loader2, RotateCcw, Server } from "lucide-react";
@@ -128,7 +129,7 @@ export default function AdminErrorsClient() {
                 {open && (
                   <div className="px-4 pb-4 space-y-2">
                     {e.user_agent && <p className="text-xs text-[var(--text-muted)] break-words">Navigateur : {e.user_agent}</p>}
-                    {e.user_id && <p className="text-xs text-[var(--text-muted)]">Utilisateur : <a className="underline" href={`/admin/users/detail?id=${e.user_id}`}>fiche n°{e.user_id}</a></p>}
+                    {e.user_id && <p className="text-xs text-[var(--text-muted)]">Utilisateur : <AppLink className="underline" href={`/admin/users/detail?id=${e.user_id}`}>fiche n°{e.user_id}</AppLink></p>}
                     <pre className="text-[11px] leading-relaxed bg-[#0f1e3a] text-white/85 rounded-xl p-3 overflow-x-auto max-h-72">{e.stack || "(pas de trace)"}</pre>
                   </div>
                 )}

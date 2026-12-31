@@ -42,57 +42,6 @@ export function drawTrack(
   ctx.restore()
 }
 
-export function drawLabel(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  cx: number,
-  cy: number,
-  size: number,
-  color: string,
-  weight = 600,
-) {
-  ctx.font = `${weight} ${size}px ${fontFamily()}`
-  ctx.fillStyle = color
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(text, cx, cy + size * 0.04)
-}
-
-const pathCache = new Map<string, Path2D>()
-
-/** Strokes one of the Icon set's 24 × 24 glyphs centered at (cx, cy). */
-export function drawIcon(
-  ctx: CanvasRenderingContext2D,
-  shape: { paths: string[]; circles?: [number, number, number][] },
-  cx: number,
-  cy: number,
-  size: number,
-  color: string,
-  strokeWidth = 2,
-) {
-  ctx.save()
-  ctx.translate(cx - size / 2, cy - size / 2)
-  ctx.scale(size / 24, size / 24)
-  ctx.strokeStyle = color
-  ctx.lineWidth = strokeWidth
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  for (const [x, y, r] of shape.circles ?? []) {
-    ctx.beginPath()
-    ctx.arc(x, y, r, 0, Math.PI * 2)
-    ctx.stroke()
-  }
-  for (const d of shape.paths) {
-    let p = pathCache.get(d)
-    if (!p) {
-      p = new Path2D(d)
-      pathCache.set(d, p)
-    }
-    ctx.stroke(p)
-  }
-  ctx.restore()
-}
-
 /** Scales the slider's spatial optics (designed for a 120-unit lens) to another lens height. */
 export function scaleOptics<T extends { refraction: number; restRefraction: number; bevelWidth: number; shadowSoftness: number; shadowOffset: number }>(
   o: T,

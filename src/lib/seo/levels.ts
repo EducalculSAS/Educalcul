@@ -306,10 +306,6 @@ export const LEVEL_PAGES: LevelPage[] = [
 
 export const LEVEL_BY_SLUG: Record<string, LevelPage> = Object.fromEntries(LEVEL_PAGES.map((l) => [l.slug, l]));
 
-export function levelsOfCycle(cycle: Cycle): LevelPage[] {
-  return LEVEL_PAGES.filter((l) => l.cycle === cycle);
-}
-
 export function chapterCount(level: LevelPage): number {
   return level.domains.reduce((n, d) => n + d.chapters.length, 0);
 }

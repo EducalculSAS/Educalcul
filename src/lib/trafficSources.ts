@@ -3,8 +3,6 @@
  * Gemini, Claude), réseaux sociaux ou autres sites. Sert à mesurer la visibilité auprès des IA (GEO).
  * Seule la CATÉGORIE (ou le nom du site référent) est comptée, jamais d'information sur la personne.
  */
-export const AI_SOURCES = ["chatgpt", "perplexity", "copilot", "gemini", "claude"] as const;
-
 const HOST_RULES: [RegExp, string][] = [
   [/(^|\.)(chatgpt\.com|chat\.openai\.com|openai\.com)$/, "chatgpt"],
   [/(^|\.)perplexity\.ai$/, "perplexity"],

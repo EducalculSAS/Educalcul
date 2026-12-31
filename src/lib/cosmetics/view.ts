@@ -1,4 +1,4 @@
-import { BORDERS, COLORS, MISSIONS, STAT_LABEL, missionsForBorder, missionsForColor, type MissionStat, type MissionStats } from "@/lib/cosmetics/catalog";
+import { BORDERS, COLORS, STAT_LABEL, missionsForBorder, missionsForColor, type MissionStat, type MissionStats } from "@/lib/cosmetics/catalog";
 import { evaluateMission } from "@/lib/cosmetics/missions";
 import type { Unlocked } from "@/lib/cosmetics/entitlements";
 
@@ -116,4 +116,3 @@ export function countByFilter(cards: CosmeticCard[]): Record<SourceFilter, numbe
   return { all: cards.length, mission: filterCards(cards, "mission").length, subscription: filterCards(cards, "subscription").length, owned: filterCards(cards, "owned").length };
 }
 
-export const MISSION_COUNT = MISSIONS.length;

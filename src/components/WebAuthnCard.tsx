@@ -1,12 +1,12 @@
 "use client";
 
 import CheckMark from "@/components/ui/CheckMark";
+import { authHeaders } from "@/lib/authHeaders";
 import SectionTitle from "@/components/SectionTitle";
 import GlassSwitch from "@/components/ui/GlassSwitch";
 import LoaderDots from "@/components/LoaderDots";
 import { useEffect, useState } from "react";
 import { startRegistration } from "@simplewebauthn/browser";
-import { supabase } from "@/lib/supabaseClient";
 import { Trash2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -32,13 +32,8 @@ export default function WebAuthnCard() {
   const [error, setError] = useState<string | null>(null);
   const [supported, setSupported] = useState(true);
 
-  const authHeader = async (): Promise<Record<string, string>> => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return session ? { Authorization: `Bearer ${session.access_token}` } : {};
-  };
-
   const refetch = async () => {
-    const res = await fetch("/api/auth/webauthn/status", { headers: await authHeader() });
+    const res = await fetch("/api/auth/webauthn/status", { headers: await authHeaders() });
     const data = await res.json();
     if (res.ok) setCredentials(data.credentials || []);
   };
@@ -46,7 +41,6 @@ export default function WebAuthnCard() {
   useEffect(() => {
     setSupported(typeof window !== "undefined" && !!window.PublicKeyCredential);
     refetch().finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const enable = async () => {
@@ -55,7 +49,7 @@ export default function WebAuthnCard() {
     try {
       const optionsRes = await fetch("/api/auth/webauthn/register/options", {
         method: "POST",
-        headers: await authHeader(),
+        headers: await authHeaders(),
       });
       const options = await optionsRes.json();
       if (!optionsRes.ok) throw new Error(options.error || "Erreur");
@@ -76,7 +70,7 @@ export default function WebAuthnCard() {
 
       const verifyRes = await fetch("/api/auth/webauthn/register/verify", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(await authHeader()) },
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ response: attResp, deviceLabel }),
       });
       const verifyData = await verifyRes.json();
@@ -100,7 +94,7 @@ export default function WebAuthnCard() {
     try {
       const res = await fetch(`/api/auth/webauthn/credentials/${id}`, {
         method: "DELETE",
-        headers: await authHeader(),
+        headers: await authHeaders(),
       });
       if (!res.ok) throw new Error((await res.json()).error || "Erreur");
       setCredentials((prev) => prev.filter((c) => c.id !== id));
@@ -121,7 +115,7 @@ export default function WebAuthnCard() {
     }
     if (!window.confirm("Supprimer toutes les clés d'accès enregistrées ? La connexion se fera ensuite sans clé d'accès.")) return;
     setError(null);
-    const headers = await authHeader();
+    const headers = await authHeaders();
     const removed: string[] = [];
     for (const c of credentials) {
       const res = await fetch(`/api/auth/webauthn/credentials/${c.id}`, { method: "DELETE", headers }).catch(() => null);

@@ -14,9 +14,11 @@ export async function POST(req: Request) {
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     if (me.role !== "child") return NextResponse.json({ error: "Réservé aux élèves." }, { status: 403 });
 
-    const prefs = await getChildPrefs(me.id);
+    const [prefs, { data: user }] = await Promise.all([
+      getChildPrefs(me.id),
+      supabaseAdmin.from("users").select("grade_level, onboarding_quiz_score").eq("id", me.id).maybeSingle(),
+    ]);
     if (!prefs.examDate) return NextResponse.json({ error: "Choisis d'abord la date de ton examen." }, { status: 400 });
-    const { data: user } = await supabaseAdmin.from("users").select("grade_level, onboarding_quiz_score").eq("id", me.id).maybeSingle();
     const plan = await buildExamPlan({ id: me.id, gradeLevel: user?.grade_level ?? null, placementScore: user?.onboarding_quiz_score ?? null }, prefs.examDate);
     if (plan.past) return NextResponse.json({ error: "Cette date est passée." }, { status: 400 });
 

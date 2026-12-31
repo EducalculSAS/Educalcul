@@ -3,7 +3,8 @@
 import GlassChoice from "@/components/ui/GlassChoice";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { useEscapeKey } from "@/lib/useEscapeKey";
-import { COURSE_FOLDER_COLORS as FOLDER_COLORS, FOLDER_ICONS } from "@/components/admin/folderStyle";
+import { COURSE_FOLDER_COLORS as FOLDER_COLORS } from "@/components/admin/folderStyle";
+import { FOLDER_ICONS } from "@/lib/folderIcons";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import GlassButton from "@/components/ui/GlassButton";
 import { type Folder } from "@/components/admin/AdminCoursesClient";

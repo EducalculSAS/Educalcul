@@ -8,6 +8,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben
+- Sécurité : inscription gratuite confirmée sans vérifier l'adresse (un tiers peut poser un mot de passe avant la connexion Google du vrai propriétaire) ; réponse libre renvoyable après correction (note écrasée) ; e-mail d'enfant non confirmé ; le support répond à l'e-mail envoyé par le navigateur.
 - Fonctions coupées en base (inscriptions, ajout d'enfant, Calia, support, rapport IA) alors que le site les promet : les activer avant d'ouvrir.
 - Parrainage et codes en % : la remise s'applique à toutes les échéances, l'écran parle du « prochain » abonnement.
 - Clé d'accès perdue : aucune solution de repli pour le parent.
@@ -39,6 +40,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Sujets d'examen : les 4 exercices de brevet (20570 à 20573) sont prêts mais en brouillon ; la page Examens reste vide tant qu'ils ne sont pas publiés.
 
 ## À tester en réel
+- Espaces parent, élève et admin jamais testés à l'écran : il faut des comptes de test (création refusée à l'IA par le mode auto).
 - « Exercice depuis une photo » : une vraie photo, jamais essayée avec la vraie IA.
 - **Stripe (mode test)** : achat, changement de formule, résiliation, fin de période, renouvellement et rétractation vérifiés. Reste : carte refusée, essai de 7 jours, inscription Google payante. Le site et le webhook doivent utiliser le même compte Stripe. Pour ouvrir : clés réelles et webhook créé en mode réel.
 - Arrivée des e-mails sur une vraie boîte ; connexion Google.

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { selectAllPages, selectByIds } from "@/lib/selectAllPages";
 
 /**
  * Accès aux tables des fonctions d'engagement (migration student_engagement_tables) : objectifs et règles
@@ -204,8 +205,9 @@ const itemFromRow = (r: SrsRow): SrsItem => ({ kind: r.kind, ref: r.ref, block: 
 export const srsKey = (kind: SrsKind, ref: string, block: string) => `${kind}:${ref}:${block}`;
 
 export async function getSrsItems(userId: number): Promise<SrsItem[]> {
-  const { data } = await supabaseAdmin.from("srs_items").select(SRS_COLUMNS).eq("user_id", userId).limit(2000);
-  return ((data ?? []) as SrsRow[]).map(itemFromRow);
+  const rows = await selectAllPages((from, to) =>
+    supabaseAdmin.from("srs_items").select(SRS_COLUMNS).eq("user_id", userId).order("kind").order("ref").order("block").range(from, to));
+  return (rows as SrsRow[]).map(itemFromRow);
 }
 
 /** Les questions du carnet parmi une liste de clés (une seule requête par séance de correction). */
@@ -242,10 +244,9 @@ export async function bumpReviewDay(userId: number, day: string, n: number): Pro
 export async function getReviewDays(userIds: number[], sinceDay: string): Promise<Map<number, Record<string, number>>> {
   const out = new Map<number, Record<string, number>>();
   for (const id of userIds) out.set(id, {});
-  for (let i = 0; i < userIds.length; i += 200) {
-    const { data } = await supabaseAdmin.from("student_review_days").select("user_id, day, count").in("user_id", userIds.slice(i, i + 200)).gte("day", sinceDay);
-    for (const r of data ?? []) out.get(r.user_id as number)![r.day as string] = r.count as number;
-  }
+  const rows = await selectByIds(userIds, (ids, from, to) =>
+    supabaseAdmin.from("student_review_days").select("user_id, day, count").in("user_id", ids).gte("day", sinceDay).order("user_id").order("day").range(from, to));
+  for (const r of rows) out.get(r.user_id as number)![r.day as string] = r.count as number;
   return out;
 }
 
@@ -308,15 +309,15 @@ export async function setAlertPrefs(parentId: number, p: ParentAlertPrefs): Prom
 export async function exportStudentData(userId: number): Promise<Record<string, unknown>> {
   const [prefs, srs, reviewDays, meta, alertPrefs] = await Promise.all([
     supabaseAdmin.from("student_prefs").select("daily_goal, weekly_target, quiet_enabled, quiet_start, quiet_end, exam_date").eq("user_id", userId).maybeSingle(),
-    supabaseAdmin.from("srs_items").select("kind, ref, block, box, due, misses, last_day").eq("user_id", userId),
-    supabaseAdmin.from("student_review_days").select("day, count").eq("user_id", userId).order("day"),
+    selectAllPages((from, to) => supabaseAdmin.from("srs_items").select("kind, ref, block, box, due, misses, last_day").eq("user_id", userId).order("kind").order("ref").order("block").range(from, to)),
+    selectAllPages((from, to) => supabaseAdmin.from("student_review_days").select("day, count").eq("user_id", userId).order("day").range(from, to)),
     supabaseAdmin.from("student_meta").select("srs_mastered").eq("user_id", userId).maybeSingle(),
     supabaseAdmin.from("parent_alert_prefs").select("inactivity, inactivity_days, chapter, goals, email").eq("user_id", userId).maybeSingle(),
   ]);
   const out: Record<string, unknown> = {};
   if (prefs.data) out.objectifs_et_regles = prefs.data;
-  if (srs.data?.length) out.cahier_d_erreurs = srs.data;
-  if (reviewDays.data?.length) out.seances_a_revoir = reviewDays.data;
+  if (srs.length) out.cahier_d_erreurs = srs;
+  if (reviewDays.length) out.seances_a_revoir = reviewDays;
   if (meta.data && meta.data.srs_mastered) out.questions_maitrisees = meta.data.srs_mastered;
   if (alertPrefs.data) out.reglages_alertes = alertPrefs.data;
   return out;

@@ -278,7 +278,12 @@ export const config = {
   // Chaque requête qui passe ici lance une fonction Vercel (temps de calcul facturé, 4 h/mois sur l'offre gratuite) :
   // on écarte tout ce qui n'a rien à contrôler : fichiers statiques de toute sorte et le script de démarrage du thème
   // (/api/boot-script), demandé à CHAQUE affichage de page.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/boot-script$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|json|mjs|js|css|map|woff|woff2|mp3|mp4|webm|pdf)$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|api/boot-script$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|json|mjs|js|css|map|woff|woff2|mp3|mp4|webm|pdf)$).*)",
+    // Gardés même quand l'adresse finit comme un fichier (/api/admin/…/x.json) : le filtre ci-dessus les laisserait passer.
+    "/api/admin/:path*",
+    "/(admin|parent|child)/:path*",
+  ],
 };
 
 export default proxy;

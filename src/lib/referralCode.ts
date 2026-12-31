@@ -27,3 +27,9 @@ export const codeBenefit = (code: CodeRow): CodeBenefit => ({
 });
 
 export const benefitText = (b: CodeBenefit) => (b.referral ? "une semaine gratuite en plus de l'essai" : `-${b.percent} % sur le prix`);
+
+/** Nouveau code, sans les caractères qu'on confond (I, O, 0, 1). */
+export function generateReferralCode(length = 8): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+}

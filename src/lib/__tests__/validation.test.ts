@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isValidEmail, isValidUUID, escapeHtml } from "@/lib/validation";
+import { isValidEmail, isValidUUID } from "@/lib/validation";
+import { escapeHtml } from "@/lib/htmlEscape";
 
 describe("validation", () => {
   it("valide les e-mails", () => {

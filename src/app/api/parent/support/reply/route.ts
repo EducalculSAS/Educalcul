@@ -2,14 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
+import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
+import { validateString } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
   try {
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
+    const cfg = RATE_LIMITS["support:ticket"];
+    if (!(await rateLimitWithBackoff(`support:reply:${me.authId}`, cfg.maxAttempts, cfg.windowMs)).allowed) {
+      return NextResponse.json({ error: "Trop de messages, réessayez dans quelques minutes." }, { status: 429 });
+    }
+
     const { ticketId, message } = await req.json();
-    if (!ticketId || !message?.trim()) {
+    if (!ticketId || !validateString(message, 10000)) {
       return NextResponse.json({ error: "Champs requis manquants" }, { status: 400 });
     }
 
@@ -35,7 +42,7 @@ export async function POST(req: NextRequest) {
       ticket_id: ticketId,
       admin_name: authorName,
       author_name: authorName,
-      reply_message: message.trim(),
+      reply_message: (message as string).trim(),
       is_admin: false,
       replied_at: new Date().toISOString(),
     }).select().single();

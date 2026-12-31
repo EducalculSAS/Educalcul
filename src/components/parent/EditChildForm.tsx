@@ -1,6 +1,7 @@
 "use client";
 
 import CheckMark from "@/components/ui/CheckMark";
+import { authHeaders } from "@/lib/authHeaders";
 import GlassSwitch from "@/components/ui/GlassSwitch";
 import LoaderDots from "@/components/LoaderDots";
 import PageHero from "@/components/PageHero";
@@ -187,13 +188,8 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
     return () => clearTimeout(t);
   }, [twoFACooldown]);
 
-  const authHeader = async (): Promise<Record<string, string>> => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return session ? { Authorization: `Bearer ${session.access_token}` } : {};
-  };
-
   const refetchWebauthn = async () => {
-    const res = await fetch(`/api/parent/child-webauthn?childId=${childId}`, { headers: await authHeader() });
+    const res = await fetch(`/api/parent/child-webauthn?childId=${childId}`, { headers: await authHeaders() });
     const data = await res.json();
     if (res.ok) setWebauthnCreds(data.credentials || []);
   };
@@ -213,7 +209,7 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
     try {
       const optionsRes = await fetch("/api/parent/child-webauthn", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(await authHeader()) },
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ childId, action: "options" }),
       });
       const options = await optionsRes.json();
@@ -232,7 +228,7 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
 
       const verifyRes = await fetch("/api/parent/child-webauthn", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(await authHeader()) },
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ childId, action: "verify", response: attResp, deviceLabel }),
       });
       const verifyData = await verifyRes.json();
@@ -254,7 +250,7 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
     try {
       const res = await fetch("/api/parent/child-webauthn", {
         method: "DELETE",
-        headers: { "Content-Type": "application/json", ...(await authHeader()) },
+        headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ childId, credentialId }),
       });
       if (!res.ok) throw new Error((await res.json()).error || "Erreur");

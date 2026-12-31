@@ -69,10 +69,3 @@ export function findEduFigs(html: string): { html: string; fig: EduFig; index: n
   return out;
 }
 
-/** Redessine toutes les figures d'un contenu (après un changement de moteur ou de style). */
-export function rerenderEduFigs(html: string): string {
-  return html.replace(EDUFIG_RE, (whole, attr: string) => {
-    const fig = decodeFigAttr(attr);
-    return fig ? eduFigHtml(fig) : whole;
-  });
-}

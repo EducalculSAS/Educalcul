@@ -63,20 +63,6 @@ export function validateUsername(username: unknown, maxLength: number = 50): str
   return validated;
 }
 
-/**
- * Sanitize string for safe HTML/JSON output (basic)
- * For full protection, use a library like DOMPurify on client or sanitize-html on server
- */
-export function escapeHtml(text: string): string {
-  const map: Record<string, string> = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;',
-  };
-  return text.replace(/[&<>"']/g, char => map[char]);
-}
 
 /**
  * Validate URL path to prevent directory traversal

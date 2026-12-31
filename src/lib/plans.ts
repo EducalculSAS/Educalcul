@@ -12,11 +12,7 @@ export interface Plan {
   features: Record<string, boolean | number | string | null>;
 }
 
-/**
- * Partagé entre la route /api/plans (utilisée ailleurs pour du fetch client)
- * et la page /tarifs (rendu serveur) : évite le round-trip + le skeleton de
- * chargement pour la ressource la plus consultée avant un achat.
- */
+/** Formules actives, chargées par le serveur pour les pages publiques. */
 export const fetchActivePlans = cache(async (): Promise<Plan[]> => {
   const { data, error } = await supabaseAdmin
     .from("subscription_plans")

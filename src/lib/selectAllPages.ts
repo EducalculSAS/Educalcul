@@ -16,3 +16,16 @@ export async function selectAllPages<T>(
   }
   return rows;
 }
+
+/** Comme `selectAllPages` pour un filtre `.in()` : les identifiants partent par paquets (une longue liste fait une URL refusée). */
+export async function selectByIds<I, T>(
+  ids: I[],
+  page: (part: I[], from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const part = ids.slice(i, i + 200);
+    rows.push(...(await selectAllPages((from, to) => page(part, from, to))));
+  }
+  return rows;
+}

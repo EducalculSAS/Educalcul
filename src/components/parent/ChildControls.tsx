@@ -1,6 +1,7 @@
 "use client";
 
 import CheckMark from "@/components/ui/CheckMark";
+import { jsonAuthHeaders } from "@/lib/authHeaders";
 import Emblem3D from "@/components/Emblem3D";
 import { copyText } from "@/lib/copyText";
 import { useRef, useState } from "react";
@@ -10,7 +11,6 @@ import StreakFlame from "@/components/StreakFlame";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSwitch from "@/components/ui/GlassSwitch";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
-import { supabase } from "@/lib/supabaseClient";
 
 export interface ControlPrefs {
   dailyGoal: number;
@@ -27,11 +27,6 @@ export interface ControlSummary {
   weekTotal: number;
   weeklyTarget: number | null;
   daysSinceActive: number | null;
-}
-
-async function authHeaders(): Promise<Record<string, string>> {
-  const { data: { session } } = await supabase.auth.getSession();
-  return { "Content-Type": "application/json", ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}) };
 }
 
 /** Objectifs, repos et partage du suivi : tout ce qu'un parent règle pour un enfant, au même endroit. */
@@ -60,7 +55,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
         : {}),
     });
     try {
-      const res = await fetch("/api/parent/child-settings", { method: "PATCH", headers: await authHeaders(), body: JSON.stringify({ childId, ...body }) });
+      const res = await fetch("/api/parent/child-settings", { method: "PATCH", headers: await jsonAuthHeaders(), body: JSON.stringify({ childId, ...body }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Enregistrement impossible.");
       // Une réponse en retard n'écrase pas un réglage plus récent.
@@ -83,7 +78,7 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
       setTimeout(() => setSaved(""), 2000);
     }
     try {
-      const res = await fetch("/api/parent/share-child", { method: "POST", headers: await authHeaders(), body: JSON.stringify({ childId, action }) });
+      const res = await fetch("/api/parent/share-child", { method: "POST", headers: await jsonAuthHeaders(), body: JSON.stringify({ childId, action }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Action impossible.");
       if (action === "create") setShareUrl(data.url);

@@ -6,8 +6,6 @@ import type { ExerciseViewerProps, RevealInfo } from "@/components/viewers/Exerc
 import type { QuizViewerProps } from "@/components/viewers/QuizViewer";
 import type { AnswerMap } from "@/types/answers";
 
-const id = z.union([z.string(), z.number()]);
-
 /** Question de quiz stockée en JSON : seul l'identifiant est exigé, le reste est du contenu libre contrôlé par l'éditeur. */
 export const questionSchema = z.custom<Question>((v) => isRecord(v) && (typeof v.id === "string" || typeof v.id === "number"), "question sans identifiant");
 
@@ -43,7 +41,6 @@ export const badgeUnlockSchema = z.looseObject({
   unlocks_avatar_border: z.string().nullable().optional(),
   unlocks_name_animation: z.string().nullable().optional(),
 });
-export const idSchema = id;
 
 /** `exercises.category` : type d'exercice (relier, texte, vrai_faux…) ou « examen » (sujet d'examen), ou rien. */
 export const exerciseCategorySchema = z.string().regex(/^[a-z_]{1,40}$/).nullable();

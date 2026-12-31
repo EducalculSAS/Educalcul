@@ -32,7 +32,8 @@ export default function UnavailableScreen({
         <p className="text-base leading-relaxed text-[rgba(240,237,232,0.7)] mb-10 whitespace-pre-line">{message}</p>
         {kind === "feature" && (
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <GlassButton href="/dashboard" variant="gold">Retour à mon espace</GlassButton>
+            {/* L'accueil renvoie un membre connecté vers son espace ; /dashboard envoyait un visiteur à la connexion. */}
+            <GlassButton href="/" variant="gold">Retour à l&apos;accueil</GlassButton>
           </div>
         )}
         <p className="mt-10 text-xs text-[rgba(240,237,232,0.6)]">Cette page se rechargera d&apos;elle-même dès que ce sera de nouveau disponible.</p>

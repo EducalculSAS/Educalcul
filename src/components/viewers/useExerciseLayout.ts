@@ -1,23 +1,6 @@
 import { useMemo } from "react";
+import { seededShuffle } from "@/lib/seededShuffle";
 import type { Page } from "@/components/admin/ExerciseBuilder";
-
-// Mélange déterministe (seedé par une chaîne) pour que l'ordre affiché aux
-// élèves (association / mise en ordre) reste stable entre deux rendus tant
-// que l'exercice n'a pas changé, sans avoir à le persister séparément.
-function seededShuffle<T>(arr: T[], seed: string): T[] {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  const rand = () => {
-    h = (h * 1664525 + 1013904223) >>> 0;
-    return h / 4294967296;
-  };
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
 
 /**
  * Disposition des écrans de l'exercice et ordre mélangé (stable) des éléments à associer, remettre en ordre ou classer.

@@ -2,6 +2,7 @@
  
 
 import { useState, useEffect, useRef, useContext } from "react";
+import { defaultBlockFields } from "@/components/admin/builder/blockMeta";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
 import { Plus, ListPlus, ShieldCheck } from "lucide-react";
@@ -88,54 +89,6 @@ export interface Block {
   // mélangée, sans révéler la correspondance/l'ordre attendu.
   matchingOptions?: string[];
   shuffledItems?: string[];
-}
-
-// Défauts sensés par type — utilisés à la création d'un bloc pour que l'admin
-// n'ait jamais à reconfigurer un bloc vide avant de pouvoir travailler dessus.
-function defaultBlockFields(type: BlockType): Partial<Block> {
-  switch (type) {
-    case "qcm":
-    case "single_choice":
-    case "multiple_choice":
-      return { content: "", options: ["Option 1", "Option 2"], correctAnswer: ["Option 1"] };
-    case "true_false":
-      return { content: "", correctAnswer: "true" };
-    case "text_input":
-      return { content: "", correctAnswer: "" };
-    case "fill_in_the_blank":
-      return { content: "Complète : 3 + 5 = {{1}}", blanks: ["8"] };
-    case "matching":
-      return {
-        content: "",
-        pairs: [
-          { left: "Élément 1", right: "Correspondance 1" },
-          { left: "Élément 2", right: "Correspondance 2" },
-        ],
-      };
-    case "ordering":
-      return { content: "", items: ["Étape 1", "Étape 2", "Étape 3"] };
-    case "coding":
-      return { content: "", correctAnswer: "" };
-    case "impossible_search":
-      return { content: "", correctAnswer: "" };
-    case "categorize":
-      return {
-        content: "",
-        categories: ["Catégorie A", "Catégorie B"],
-        categoryItems: [
-          { text: "Élément 1", category: "Catégorie A" },
-          { text: "Élément 2", category: "Catégorie B" },
-        ],
-      };
-    case "number_line_point":
-      return { content: "", numberLineMin: 0, numberLineMax: 10, numberLineStep: 1, correctAnswer: "5" };
-    case "click_error":
-      return { content: "", steps: ["Étape 1", "Étape 2 (fausse)", "Étape 3"], correctAnswer: "1" };
-    case "image":
-      return { content: "" };
-    default:
-      return { content: "" };
-  }
 }
 
 /** Métadonnées qu'un éditeur de contenu peut proposer au formulaire qui l'entoure (titre, description, difficulté, durée). */
