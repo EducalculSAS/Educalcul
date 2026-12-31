@@ -3925,6 +3925,8 @@ export type Database = {
           theme_preference: string | null
           two_factor_enabled: boolean
           two_factor_locked_by_parent: boolean
+          kept_child_ids: number[] | null
+          kept_children_locked: boolean
           updated_at: string | null
           user_agent: string | null
         }
@@ -3991,6 +3993,8 @@ export type Database = {
           theme_preference?: string | null
           two_factor_enabled?: boolean
           two_factor_locked_by_parent?: boolean
+          kept_child_ids?: number[] | null
+          kept_children_locked?: boolean
           updated_at?: string | null
           user_agent?: string | null
         }
@@ -4057,6 +4061,8 @@ export type Database = {
           theme_preference?: string | null
           two_factor_enabled?: boolean
           two_factor_locked_by_parent?: boolean
+          kept_child_ids?: number[] | null
+          kept_children_locked?: boolean
           updated_at?: string | null
           user_agent?: string | null
         }

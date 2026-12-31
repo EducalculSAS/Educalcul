@@ -1,8 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { getLiveSubscription } from "@/lib/subscriptionLive";
-import { ADMIN_RULES, rulesFromPlan, type PlanRules } from "@/lib/access/rules";
+import { ADMIN_RULES, BLOCKED_RULES, type PlanRules } from "@/lib/access/rules";
+import { getPayerPlan } from "@/lib/access/plan";
+import { isChildBlocked } from "@/lib/access/childSeatsStore";
 
 export interface Account {
   id: number | null;
@@ -15,6 +16,7 @@ export interface Account {
   planName: string;
   isPaid: boolean;
   rules: PlanRules;
+  blocked: boolean;
 }
 
 /** Qui est ce compte et que lui ouvre sa formule aujourd'hui. Mémorisé le temps d'une page. */
@@ -32,21 +34,12 @@ export const getAccount = cache(async (authId: string): Promise<Account> => {
     extraLevels: user?.extra_levels ?? null,
     payerAuthId,
   };
-  if (user?.role === "admin") return { ...base, planId: null, planName: "Admin", isPaid: true, rules: ADMIN_RULES };
+  if (user?.role === "admin") return { ...base, planId: null, planName: "Admin", isPaid: true, rules: ADMIN_RULES, blocked: false };
 
-  const [sub, { data: plans }] = await Promise.all([
-    getLiveSubscription(payerAuthId),
-    supabaseAdmin.from("subscription_plans").select("id, name, price, features"),
-  ]);
-  const own = sub?.plan_id ? plans?.find((p) => p.id === Number(sub.plan_id)) : undefined;
-  const plan = own ?? plans?.find((p) => Number(p.price) === 0) ?? null;
-  return {
-    ...base,
-    planId: plan?.id ?? null,
-    planName: plan?.name ?? "Découverte",
-    isPaid: Number(plan?.price) > 0,
-    rules: rulesFromPlan(plan),
-  };
+  const plan = await getPayerPlan(payerAuthId);
+  // Enfant en trop pour la formule du parent : tout est fermé (voir childSeats.ts).
+  const blocked = user?.role === "child" && !!user.parent_id && (await isChildBlocked(user.id, user.parent_id));
+  return { ...base, ...plan, rules: blocked ? BLOCKED_RULES : plan.rules, blocked };
 });
 
 export async function getRules(authId: string): Promise<PlanRules> {

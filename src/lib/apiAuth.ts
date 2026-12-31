@@ -5,6 +5,10 @@ import { expireIfIdle } from "@/lib/sessionExpiry";
 import { decodeSessionIdFromAuthHeader } from "@/lib/deviceIdentity";
 import { verifySupabaseJwt } from "@/lib/supabaseJwt";
 import { getClientIp as getClientIpOrNull } from "@/lib/ipGeo";
+import { isChildBlocked } from "@/lib/access/childSeatsStore";
+
+/** Activités d'élève, refusées à un enfant dont l'accès est en pause (les routes de compte restent ouvertes). */
+const CHILD_ACTIVITY = /^\/api\/(child|calia|forum|calendar|support|placement-quiz)(\/|$)/;
 
 /** IP publique de l'appelant, telle que vue par Vercel (en-tête posé par la
  * plateforme, pas falsifiable depuis le client malgré le nom "forwarded"). */
@@ -86,6 +90,9 @@ async function authenticate(req: Request): Promise<AuthenticatedUser | null> {
   // direct à l'API avec le seul mot de passe passait.
   const requires2FA = row.role === "admin" || row.two_factor_enabled || row.has_passkey;
   if (requires2FA && (!session || session.user_id !== row.id || new Date(session.expires_at) < new Date())) return null;
+
+  if (row.role === "child" && row.parent_id && req.url && CHILD_ACTIVITY.test(new URL(req.url).pathname)
+    && (await isChildBlocked(row.id, row.parent_id))) return null;
 
   return { authId: identity.authId, id: row.id, role: row.role, parent_id: row.parent_id, adminLevel: row.admin_level };
 }

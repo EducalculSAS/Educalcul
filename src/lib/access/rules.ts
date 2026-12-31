@@ -44,6 +44,19 @@ export const FREE_RULES: PlanRules = {
   priority_support: false,
 };
 
+/** Élève dont l'accès est en pause (enfant en trop) : rien n'est ouvert. */
+export const BLOCKED_RULES: PlanRules = {
+  ...FREE_RULES,
+  courses_per_chapter: 0,
+  lessons_per_course: 0,
+  exercises_per_course: 0,
+  quizzes_per_course: 0,
+  reviews_per_day: 0,
+  minigames_per_day: 0,
+  calia_messages_per_day: 0,
+  ai_corrections_per_day: 0,
+};
+
 export const ADMIN_RULES: PlanRules = {
   courses_per_chapter: -1,
   lessons_per_course: -1,

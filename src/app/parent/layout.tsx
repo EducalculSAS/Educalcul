@@ -5,6 +5,7 @@ import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { subscriptionState } from "@/lib/subscriptionGate";
 import { syncEndedSubscriptions } from "@/lib/stripeSync";
+import { getFamilySeats } from "@/lib/access/childSeatsStore";
 import ParentShell from "@/components/parent/ParentShell";
 import ParentGuest from "@/components/parent/ParentGuest";
 import Navbar from "@/components/Navbar";
@@ -53,6 +54,9 @@ export default async function ParentLayout({ children }: { children: React.React
     );
   }
 
+  // Après la relecture Stripe ci-dessus, pour juger sur la formule à jour.
+  const seats = await getFamilySeats(user.id);
+
   return (
     <ParentShell
       authId={user.authId}
@@ -60,6 +64,7 @@ export default async function ParentLayout({ children }: { children: React.React
       showOnboarding={!profile?.onboarding_completed}
       showTour={!profile?.tour_completed}
       subscription={subscription}
+      seats={seats}
     >
       {children}
     </ParentShell>

@@ -13,6 +13,8 @@ import QuietGuard from "@/components/child/QuietGuard";
 import ContentShield from "@/components/child/ContentShield";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { getContentAccess } from "@/lib/access/content";
+import { getAccount } from "@/lib/access/account";
+import AccessPaused from "@/components/child/AccessPaused";
 import { getServerUser } from "@/lib/supabase/server";
 import { getChildPrefs, isQuietNow } from "@/lib/studentStats";
 
@@ -30,6 +32,8 @@ export default async function ChildLayout({ children }: { children: ReactNode })
   if (user?.role === "child") void getContentAccess(user.authId).catch(() => {});
   const prefs = user?.role === "child" ? await getChildPrefs(user.id) : null;
   const quiet = prefs ? isQuietNow(prefs) : false;
+  const account = user?.role === "child" ? await getAccount(user.authId) : null;
+  if (account?.blocked) return <AccessPaused planName={account.planName.split(" - ")[0]} />;
 
   return (
     <AITutorProvider>

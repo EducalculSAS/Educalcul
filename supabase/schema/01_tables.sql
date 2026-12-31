@@ -936,6 +936,8 @@ create table if not exists public.users (
   school_zone text default 'C'::text not null,
   two_factor_enabled boolean default false not null,
   needs_grade_choice boolean default false not null,
+  kept_child_ids bigint[],
+  kept_children_locked boolean default false not null,
   graduated_at timestamp with time zone,
   admin_level text,
   two_factor_locked_by_parent boolean default false not null,

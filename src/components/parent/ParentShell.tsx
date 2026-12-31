@@ -8,6 +8,8 @@ import Navbar from "@/components/Navbar";
 import AdminMessages from "@/components/AdminMessages";
 import HeaderStrip from "@/components/HeaderStrip";
 import ParentOnboarding from "@/components/onboarding/ParentOnboarding";
+import ChildSeatNotice from "@/components/parent/ChildSeatNotice";
+import type { FamilySeats } from "@/lib/access/childSeatsStore";
 import dynamic from "next/dynamic";
 
 const GuidedTour = dynamic(() => import("@/components/tour/GuidedTour"), { ssr: false });
@@ -24,6 +26,7 @@ export default function ParentShell({
   showOnboarding: showOnboardingInitial,
   showTour,
   subscription,
+  seats,
 }: {
   children: React.ReactNode;
   authId: string;
@@ -32,6 +35,7 @@ export default function ParentShell({
   /** Tutoriel guidé pas encore fait : il démarre une fois les conditions d'utilisation acceptées. */
   showTour: boolean;
   subscription: "ok" | "past_due" | "ended";
+  seats: FamilySeats | null;
 }) {
   const pathname = usePathname();
   const [showOnboarding, setShowOnboarding] = useState(showOnboardingInitial);
@@ -60,6 +64,7 @@ export default function ParentShell({
             </div>
           </HeaderStrip>
         )}
+        {seats && !showOnboarding && <ChildSeatNotice key={seats.blocked.join(",")} seats={seats} />}
         {children}
       </main>
       {showOnboarding && <ParentOnboarding firstName={firstName} authId={authId} onComplete={() => setShowOnboarding(false)} />}
