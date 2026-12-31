@@ -65,10 +65,10 @@ function safeRenderMath(source: string, displayMode: boolean): string {
   }
 }
 
-// Sautés tels quels : code, SVG, balises et attributs, formules mises de côté, entités, adresses. Sinon : un nombre
+// Sautés tels quels : code, SVG, balises et attributs, formules mises de côté, trous « ⟦1⟧ », entités, adresses. Sinon : un nombre
 // qui n'est pas collé à une lettre (« 5e », « 3ème », « CO2 » restent intacts).
 const SKIP_OR_NUMBER =
-  /<(code|pre|svg|textarea|style|script|option|math)\b[\s\S]*?<\/\1>|<\/?[a-zA-Z!](?:"[^"]*"|'[^']*'|[^'">])*>|@@EDUCALCUL_KATEX_\d+@@|&#?\w+;|(?:https?:\/\/|www\.)[^\s<]+|(?<![\p{L}\d_])\d+(?:[.,\u00a0\u202f ]\d+)*(?![\p{L}\d_])/gu;
+  /<(code|pre|svg|textarea|style|script|option|math)\b[\s\S]*?<\/\1>|<\/?[a-zA-Z!](?:"[^"]*"|'[^']*'|[^'">])*>|@@EDUCALCUL_KATEX_\d+@@|⟦\d+⟧|&#?\w+;|(?:https?:\/\/|www\.)[^\s<]+|(?<![\p{L}\d_])\d+(?:[.,\u00a0\u202f ]\d+)*(?![\p{L}\d_])/gu;
 
 /** Donne aux chiffres d'un contenu la police de KaTeX, sans appeler KaTeX (classe `.ef-num` de globals.css). */
 export function styleNumbers(html: string): string {

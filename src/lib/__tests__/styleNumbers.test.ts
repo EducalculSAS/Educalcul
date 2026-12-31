@@ -13,6 +13,9 @@ describe("chiffres à l'affichage", () => {
     const kept = '<h2 data-x="1 > 2"><code>12</code><svg><text>4</text></svg>&#39; https://a.fr/12</h2>';
     expect(styleNumbers(kept)).toBe(kept);
   });
+  it("laisse les trous intacts : sinon le champ de saisie disparaît", () => {
+    expect(renderLatexInHTML("3 + 5 = ⟦1⟧")).toBe(`${num("3")} + ${num("5")} = ⟦1⟧`);
+  });
   it("ne touche ni les formules ni les messages des élèves", () => {
     expect(renderLatexInHTML("$12$")).not.toContain("ef-num");
     expect(renderUserText("J'ai 12 ans")).not.toContain("ef-num");
