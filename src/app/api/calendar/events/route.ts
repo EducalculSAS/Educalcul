@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { addDays } from "@/lib/studentStats";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
-import { EVENT_COLUMNS, canAccessOwner, parseEventInput, resolveCalendarUser, safeZone } from "@/lib/calendarServer";
+import { EVENT_COLUMNS, canAccessOwner, parseEventInput, resolveCalendarUser, loadGlobalEvents } from "@/lib/calendarServer";
 
 const MAX_REPEAT = 20;
 
@@ -39,15 +39,7 @@ export async function GET(req: Request) {
     ]);
 
     const ownerZone = ownerZoneRes ? ownerZoneRes.data?.school_zone || "C" : requester.school_zone || "C";
-    const globalEvents = await selectAllPages((from, to) =>
-      supabaseAdmin
-        .from("global_calendar_events")
-        .select("id, title, description, event_type, start_date, end_date, zone")
-        .or(`zone.eq.all,zone.eq.${safeZone(ownerZone)}`)
-        .order("start_date", { ascending: true })
-        .order("id")
-        .range(from, to),
-    );
+    const globalEvents = await loadGlobalEvents(ownerZone);
 
     return NextResponse.json({ events, globalEvents, schoolZone: ownerZone });
   } catch (error: unknown) {

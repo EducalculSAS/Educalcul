@@ -6,10 +6,11 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { validateEmail } from "@/lib/validation";
 import { signupNameError } from "@/lib/personName";
-import { isProviderVerified, startEmailVerification, UNPROVEN_ACCOUNT } from "@/lib/emailVerification";
-import { sanitizeErrorMessage, errMessage, isEmailTakenError } from "@/lib/safeError";
+import { isProviderVerified, startEmailVerification } from "@/lib/emailVerification";
+import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { getAuthIdentityOnly } from "@/lib/apiAuth";
 import { CONSENT_REQUIRED } from "@/lib/legalConsent";
+import { createOrResumePendingSignup } from "@/lib/pendingSignup";
 
 export async function POST(req: NextRequest) {
   try {
@@ -100,33 +101,18 @@ export async function POST(req: NextRequest) {
       if (me.email) email = me.email;
     }
 
-    // Si pas d'auth existant -> créer l'utilisateur Supabase Auth (flow email/password)
+    // Pas de compte d'authentification : on le crée, ou on reprend une inscription abandonnée (paiement annulé).
     if (!authUserId) {
-      // Sans mot de passe envoyé : mot de passe aléatoire, à remplacer par « mot de passe oublié ».
-      const actualPassword =
-        password || randomBytes(24).toString("base64url");
-
-      const { data: authData, error: authError } =
-        await supabaseAdmin.auth.admin.createUser({
-          email,
-          password: actualPassword,
-          ...UNPROVEN_ACCOUNT,
-          user_metadata: {
-            first_name: validatedFirstName,
-            last_name: validatedLastName || "",
-            role,
-          },
-        });
-
-      if (authError || !authData.user) {
-        console.error("Auth creation error:", authError);
-        const error = isEmailTakenError(authError)
-          ? "Un compte existe déjà avec cette adresse. Connectez-vous ou utilisez « Mot de passe oublié »."
-          : "Le compte n'a pas pu être créé. Réessayez dans quelques minutes.";
-        return NextResponse.json({ error }, { status: 400 });
-      }
-
-      authUserId = authData.user.id;
+      email = email.trim().toLowerCase();
+      const created = await createOrResumePendingSignup({
+        email,
+        firstName: validatedFirstName,
+        lastName: validatedLastName,
+        // Sans mot de passe envoyé : mot de passe aléatoire, à remplacer par « mot de passe oublié ».
+        password: password || randomBytes(24).toString("base64url"),
+      });
+      if ("error" in created) return NextResponse.json({ error: created.error }, { status: 400 });
+      authUserId = created.authId;
     }
 
     // Créer la ligne dans public.users

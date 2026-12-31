@@ -78,8 +78,8 @@ export async function buildBulletin(childId: number): Promise<Bulletin | null> {
   const scoreEvents: { day: string; score: number }[] = [];
   const collect = (rows: Attempt[] | null) => {
     for (const row of rows ?? []) {
-      const history = (row.attempts_history ?? []).filter((h) => h?.completed_at && typeof h.score_percent === "number");
-      if (history.length) history.forEach((h) => scoreEvents.push({ day: parisDay(h.completed_at!), score: h.score_percent as number }));
+      // Avec un historique, seules ses notes comptent : un entraînement redaterait sinon la note enregistrée.
+      if (row.attempts_history?.length) row.attempts_history.forEach((h) => { if (h?.completed_at && typeof h.score_percent === "number") scoreEvents.push({ day: parisDay(h.completed_at), score: h.score_percent }); });
       else if (row.status === "completed" && typeof row.score_percent === "number" && row.completed_at) scoreEvents.push({ day: parisDay(row.completed_at), score: row.score_percent });
     }
   };

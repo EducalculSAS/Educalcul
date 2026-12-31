@@ -37,7 +37,7 @@ export default async function BulletinPage({ params }: { params: Promise<{ id: s
         @page { margin: 14mm; }
       }`}</style>
       <div className="bulletin-page">
-        <div className="no-print max-w-[820px] mx-auto mb-4 flex items-center justify-between gap-3">
+        <div className="no-print max-w-[820px] mx-auto mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <GlassButton href={back.href} variant="outline" size="sm">
             <ArrowLeft className="w-4 h-4" /> {back.label}
           </GlassButton>

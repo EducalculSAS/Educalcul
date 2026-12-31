@@ -176,7 +176,7 @@ export async function POST(req: Request) {
       if (fromServer) {
         // Temps limité : seuls les verdicts rendus pendant la tentative (début enregistré au premier envoi « en cours »,
         // plus 90 s de marge réseau) comptent ; une réponse corrigée après la fin du temps ne rapporte rien.
-        const window: { since?: Date; until?: Date } = {};
+        let until: Date | undefined;
         const limitMin = Number(item?.time_limit_minutes) > 0 ? Number(item?.time_limit_minutes) : 0;
         if (limitMin > 0) {
           const { data: cur } = await supabaseAdmin
@@ -185,13 +185,9 @@ export async function POST(req: Request) {
             .eq("user_id", internalId)
             .eq(type === "exercise" ? "exercise_id" : "quiz_id", itemId)
             .maybeSingle();
-          if (cur?.attempt_started_at) {
-            const started = new Date(cur.attempt_started_at);
-            window.since = started;
-            window.until = new Date(started.getTime() + limitMin * 60_000 + 90_000);
-          }
+          if (cur?.attempt_started_at) until = new Date(new Date(cur.attempt_started_at).getTime() + limitMin * 60_000 + 90_000);
         }
-        const graded = await serverScore(internalId, type, itemId, new Set(points.keys()), maxPoints, window);
+        const graded = await serverScore(internalId, type, itemId, new Set(points.keys()), maxPoints, until);
         safeScore = graded.score;
         for (const id of graded.ungraded) maxPoints -= points.get(id) ?? 0;
         nothingGraded = graded.ungraded.length > 0 && maxPoints <= 0;
@@ -240,6 +236,11 @@ export async function POST(req: Request) {
     }
 
     let result;
+    const finalDetail = status === "completed" ? attemptDetail(detail) : null;
+    // La copie montrée en correction : écrite ici avec la note, la route « progress » n'y touche plus ensuite.
+    const finalProgress = (previous: unknown) =>
+      finalDetail ? { progress_json: { ...(previous as object | null), ...finalDetail, score: safeScore } as never } : {};
+    let previousProgress: unknown = null;
     // Entraînement après un essai noté : l'essai rejoint l'historique, la note enregistrée ne change pas.
     const training = (attempts_history: unknown[]) => ({ status: "completed", completed_at: new Date().toISOString(), attempts_history: attempts_history as never, attempt_started_at: null });
     // Un cours qui passe à « terminé » pour la première fois : le parent en est prévenu (voir parentAlerts).
@@ -303,6 +304,7 @@ export async function POST(req: Request) {
         }
         const prevProgress = existing?.progress_json as { answers?: unknown; results?: unknown; revealed?: unknown; aiFeedback?: unknown } | undefined;
         noted = isNoted(existing);
+        previousProgress = prevProgress;
         attemptsHistory = [...(existing?.attempts_history || []), attemptEntry(noted, {
           score: safeScore,
           total_points: totalPoints || 0,
@@ -311,7 +313,7 @@ export async function POST(req: Request) {
           ...(manualGrading ? { pending: true } : {}),
           completed_at: new Date().toISOString(),
           // Envoyé par le lecteur : progress_json peut ne pas être encore à jour à ce moment-là (repli).
-          detail: attemptDetail(detail) ?? (prevProgress ? {
+          detail: finalDetail ?? (prevProgress ? {
             answers: prevProgress.answers || {},
             results: prevProgress.results || {},
             revealed: prevProgress.revealed || {},
@@ -320,7 +322,7 @@ export async function POST(req: Request) {
         })];
       }
       result = noted
-        ? await supabaseAdmin.from("user_exercise_attempts").update(training(attemptsHistory)).eq("user_id", internalId).eq("exercise_id", itemId)
+        ? await supabaseAdmin.from("user_exercise_attempts").update({ ...training(attemptsHistory), ...finalProgress(previousProgress) }).eq("user_id", internalId).eq("exercise_id", itemId)
         : await supabaseAdmin.from("user_exercise_attempts").upsert({
         user_id: internalId,
         exercise_id: itemId,
@@ -330,6 +332,7 @@ export async function POST(req: Request) {
         score_percent: safeScorePercent,
         passed: safePassed,
         completed_at: new Date().toISOString(),
+        ...finalProgress(previousProgress),
         ...(status === "completed" ? { attempts_history: attemptsHistory, attempt_started_at: null } : {}),
         ...(attemptStartedAt ? { attempt_started_at: attemptStartedAt } : {}),
       }, { onConflict: 'user_id, exercise_id' });
@@ -349,13 +352,14 @@ export async function POST(req: Request) {
         }
         const prevProgress = existing?.progress_json as { answers?: unknown; questionResults?: unknown; revealed?: unknown; questionFeedbacks?: unknown } | undefined;
         noted = isNoted(existing);
+        previousProgress = prevProgress;
         attemptsHistory = [...(existing?.attempts_history || []), attemptEntry(noted, {
           score: safeScore,
           total_points: totalPoints || 0,
           score_percent: safeScorePercent,
           passed: safePassed,
           completed_at: new Date().toISOString(),
-          detail: attemptDetail(detail) ?? (prevProgress ? {
+          detail: finalDetail ?? (prevProgress ? {
             answers: prevProgress.answers || {},
             questionResults: prevProgress.questionResults || {},
             revealed: prevProgress.revealed || {},
@@ -364,7 +368,7 @@ export async function POST(req: Request) {
         })];
       }
       result = noted
-        ? await supabaseAdmin.from("user_quiz_attempts").update(training(attemptsHistory)).eq("user_id", internalId).eq("quiz_id", itemId)
+        ? await supabaseAdmin.from("user_quiz_attempts").update({ ...training(attemptsHistory), ...finalProgress(previousProgress) }).eq("user_id", internalId).eq("quiz_id", itemId)
         : await supabaseAdmin.from("user_quiz_attempts").upsert({
         user_id: internalId,
         quiz_id: itemId,
@@ -375,6 +379,7 @@ export async function POST(req: Request) {
         score_percent: safeScorePercent,
         passed: safePassed,
         completed_at: new Date().toISOString(),
+        ...finalProgress(previousProgress),
         ...(status === "completed" ? { attempts_history: attemptsHistory, attempt_started_at: null } : {}),
         ...(attemptStartedAt ? { attempt_started_at: attemptStartedAt } : {}),
       }, { onConflict: 'user_id, quiz_id' });

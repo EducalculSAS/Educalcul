@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { saveAttemptProgress } from "@/lib/attemptProgress";
 import { getAuthenticatedUser, canActOnAuthId } from "@/lib/apiAuth";
 
 // GET: Fetch saved in-progress state (answers, results, feedback...) for an exercise
@@ -81,29 +82,7 @@ export async function POST(
       throw new Error(userError?.message || "User record not found");
     }
 
-    // Met à jour la progression sans écraser le score/statut d'une tentative déjà terminée
-    const { data: updated, error: updateError } = await supabaseAdmin
-      .from("user_exercise_attempts")
-      .update({ progress_json: progress })
-      .eq("user_id", userRecord.id)
-      .eq("exercise_id", id)
-      .select("id");
-
-    if (updateError) throw updateError;
-
-    if (!updated || updated.length === 0) {
-      const { error: insertError } = await supabaseAdmin
-        .from("user_exercise_attempts")
-        .insert({
-          user_id: userRecord.id,
-          exercise_id: id,
-          progress_json: progress,
-          score: 0,
-          total_points: 0,
-          status: "in_progress",
-        });
-      if (insertError) throw insertError;
-    }
+    await saveAttemptProgress("exercise", userRecord.id, id, progress);
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

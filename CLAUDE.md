@@ -3,7 +3,7 @@
 ## Interface : toujours les composants du site
 - Ne jamais créer un nouveau contrôle quand le site en a déjà un. Réutiliser :
   - `src/components/ui/GlassSegmentedControl.tsx` pour tout sélecteur à onglets / curseur (« slider » liquid glass) ;
-  - `GlassButton`, `GlassIconButton`, `GlassCloseButton`, `GlassSwitch`, `GlassCheckbox`, `GlassRange` (curseur), `GlassDialog` (fenêtres), `GlassPopover` (panneau qui sort de son bouton) ;
+  - `GlassButton`, `GlassIconButton`, `GlassCloseButton`, `GlassSwitch`, `GlassCheckbox`, `GlassDialog` (fenêtres), `GlassPopover` (panneau qui sort de son bouton) ;
   - `GlassMenu` (menu d'actions, « … » ou « Nouveau ») dès qu'il y aurait plus de deux boutons côte à côte : au plus l'action principale visible, le reste dans le menu (pas dans un tableau qui défile, il serait coupé) ;
   - champs de saisie : aucun style à écrire, la règle « Zones de texte verre » de `globals.css` s'applique dès qu'il y a une classe `rounded-*` (ou `.glass-field`) ;
   - `GlassChoice` pour tout ce qu'on choisit (réponse de quiz, étiquette à glisser, filtre, tuile, touche de clavier, pastille de couleur) : l'état passe par `tone`, jamais par des classes de couleur ; `GlassRadio` pour les boutons radio ;
@@ -110,3 +110,5 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 **Style** : `components/ui/Glass*`, moteur `components/liquid-glass`, thème `lib/theme.ts` (le sombre ne concerne que les espaces connectés).
 
 Tester en local sans secrets : `next build` demande `SUPABASE_SERVICE_ROLE` (pas `…_KEY`) et une base joignable, même fausse.
+
+Tester à l'écran les espaces connectés depuis le cloud : le proxy remplace le jeton de l'utilisateur par la clé de la base, il faut donc un petit relais local (hors dépôt) qui répond à `/auth/v1/user` d'après le `sub` du jeton. Comptes `test-audit-*@example.com`, aucun e-mail configuré, supprimés à la fin sans toucher au journal d'audit.

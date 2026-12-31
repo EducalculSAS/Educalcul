@@ -58,11 +58,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (ticket && to) {
       // Charger le template depuis la DB
       const { data: tmpl } = await supabaseAdmin.from("email_templates").select("subject,body").eq("key", "support_reply").single();
-      const firstName = escapeHtml(ticket.user_name?.split(" ")[0] || "Utilisateur");
+      const firstName = ticket.user_name?.split(" ")[0] || "Utilisateur";
+      const safeName = escapeHtml(firstName);
       const emailSubject = tmpl ? tmpl.subject.replace(/\{\{name\}\}/g, firstName) : `Re: ${ticket.subject} : Educalcul Support`;
       const bodyHtml = tmpl
-        ? tmpl.body.replace(/\{\{name\}\}/g, firstName).replace(/\{\{reply\}\}/g, message.replace(/\n/g, "<br>"))
-        : `<p>Bonjour ${firstName},</p><blockquote style="border-left:3px solid #c5a148;padding:12px 16px;background:#fffbeb;">${message.replace(/\n/g, "<br>")}</blockquote>`;
+        ? tmpl.body.replace(/\{\{name\}\}/g, safeName).replace(/\{\{reply\}\}/g, message.replace(/\n/g, "<br>"))
+        : `<p>Bonjour ${safeName},</p><blockquote style="border-left:3px solid #c5a148;padding:12px 16px;background:#fffbeb;">${message.replace(/\n/g, "<br>")}</blockquote>`;
       const emailHtml = buildEmailHtml({ title: emailSubject, body: bodyHtml, cta: { label: ticket.user_id ? "Voir le message" : "Nous contacter", url: `${SITE_URL}${link}` } });
       const emailText = `Bonjour ${firstName},\n\nNotre équipe a répondu à votre message :\n\n${message}\n\nL'équipe Educalcul`;
 

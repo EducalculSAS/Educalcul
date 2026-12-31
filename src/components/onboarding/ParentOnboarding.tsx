@@ -5,6 +5,7 @@ import Emblem3D from "@/components/Emblem3D";
 import Image from "next/image";
 import { useState } from "react";
 import { updateMyProfile } from "@/lib/updateMyProfile";
+import { useScrollLock } from "@/lib/useScrollLock";
 import { CGU_SECTIONS, CGU_VERSION } from "@/lib/cgu";
 import { Sparkles } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
@@ -19,6 +20,7 @@ export default function ParentOnboarding({ firstName, onComplete }: Props) {
   const [step, setStep] = useState<"cgu" | "welcome">("cgu");
   const [cguScrolled, setCguScrolled] = useState(false);
   const [saving, setSaving] = useState(false);
+  useScrollLock();
 
   const handleComplete = async () => {
     setSaving(true);
@@ -56,7 +58,7 @@ export default function ParentOnboarding({ firstName, onComplete }: Props) {
             </div>
 
             <div
-              className="flex-1 overflow-y-auto px-8 py-4 space-y-5"
+              className="flex-1 overflow-y-auto overscroll-contain px-8 py-4 space-y-5"
               onScroll={e => {
                 const el = e.currentTarget;
                 if (el.scrollTop + el.clientHeight >= el.scrollHeight - 20) setCguScrolled(true);

@@ -355,7 +355,7 @@ export default function ExerciseViewer({
       pct = gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 100;
     }
     const didPass = pct >= passThreshold(exercise.min_score_percent);
-    saveProgress('completed', totalScore, pct, didPass, tp, { answers, results: newResults, revealed: newRevealed, aiFeedback: newAiFeedback });
+    saveProgress('completed', totalScore, pct, didPass, tp, { answers, results: newResults, revealed: newRevealed, aiFeedback: newAiFeedback, submittedBlocks: [...newSubmitted], exerciseCompleted: true });
     
     // Legacy onComplete for the parent
     if (onComplete) {

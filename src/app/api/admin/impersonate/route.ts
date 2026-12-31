@@ -29,7 +29,7 @@ export async function POST(req: Request) {
 
     const { data: target } = await supabaseAdmin
       .from("users")
-      .select("id, email, role, first_name, last_name, status, ban_reason, ban_until")
+      .select("id, auth_id, email, role, first_name, last_name, status, ban_reason, ban_until")
       .eq("id", targetUserId)
       .maybeSingle();
 
@@ -41,6 +41,12 @@ export async function POST(req: Request) {
       return Response.json({ error: "Ce compte est suspendu" }, { status: 400 });
     }
     if (!target.email) return Response.json({ error: "Ce compte n'a pas d'email (probablement un profil enfant sans connexion propre)" }, { status: 400 });
+
+    // Le lien de connexion confirmerait une adresse que son propriétaire n'a jamais prouvée (voir emailVerification.ts).
+    const { data: auth } = target.auth_id ? await supabaseAdmin.auth.admin.getUserById(target.auth_id) : { data: null };
+    if (auth?.user?.app_metadata?.confirm_on_link && !auth.user.email_confirmed_at) {
+      return Response.json({ error: "Ce parent n'a pas encore confirmé son adresse e-mail." }, { status: 400 });
+    }
 
     const { data: link, error } = await supabaseAdmin.auth.admin.generateLink({
       type: "magiclink",

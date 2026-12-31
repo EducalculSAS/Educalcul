@@ -46,8 +46,8 @@ export default function BulletinView({ bulletin: b, shared = false }: { bulletin
   ];
 
   return (
-    <article className="bulletin-sheet bg-white text-[var(--text-dark,#1a1008)] mx-auto max-w-[820px] rounded-2xl border border-[rgba(197,161,72,0.3)] shadow-sm p-8 md:p-10">
-      <header className="flex items-start justify-between gap-6 border-b-2 border-[var(--greek-gold)] pb-5 mb-6">
+    <article className="bulletin-sheet bg-white text-[var(--text-dark,#1a1008)] mx-auto max-w-[820px] rounded-2xl border border-[rgba(197,161,72,0.3)] shadow-sm p-5 sm:p-8 md:p-10">
+      <header className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-6 border-b-2 border-[var(--greek-gold)] pb-5 mb-6">
         <div>
           <p className="text-sm font-semibold text-[var(--greek-gold)]">Educalcul · Bulletin de suivi</p>
           <h1 className="text-3xl font-[family-name:var(--font-display)] font-bold text-[var(--greek-blue)] mt-1">{b.child.firstName}</h1>
@@ -55,7 +55,7 @@ export default function BulletinView({ bulletin: b, shared = false }: { bulletin
             {b.child.gradeLevel ? getCatalogLevelLabel(b.child.gradeLevel) : "Niveau non défini"} · édité le {fmtDate(b.generatedAt)}
           </p>
         </div>
-        <p className="text-right text-xs text-gray-400 max-w-[190px]">Objectif : {b.goals.dailyGoal} activité{b.goals.dailyGoal > 1 ? "s" : ""} par jour{b.goals.weeklyTarget ? ` · cible semaine ${b.goals.weeklyTarget}` : ""}</p>
+        <p className="text-xs text-gray-400 sm:text-right sm:max-w-[190px]">Objectif : {b.goals.dailyGoal} activité{b.goals.dailyGoal > 1 ? "s" : ""} par jour{b.goals.weeklyTarget ? ` · cible semaine ${b.goals.weeklyTarget}` : ""}</p>
       </header>
 
       <section className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">

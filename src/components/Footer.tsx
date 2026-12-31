@@ -97,7 +97,8 @@ export default function Footer() {
 
         {/* Bottom */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>
+          {/* La page est rendue d'avance : au nouvel an, l'année du navigateur diffère de celle du serveur. */}
+          <p className="text-xs" style={{ color: "rgba(255,255,255,0.55)" }} suppressHydrationWarning>
             &copy; {currentYear} Educalcul. Tous droits réservés.
           </p>
         </div>

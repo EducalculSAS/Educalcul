@@ -67,12 +67,11 @@ export async function serverScore(
   itemId: string | number,
   validBlockIds: Set<string>,
   maxPoints: number,
-  /** Temps limité : seuls les verdicts rendus entre `since` et `until` comptent. */
-  window: { since?: Date; until?: Date } = {},
+  /** Temps limité : un verdict rendu après la fin ne compte pas. Ceux d'un essai abandonné comptent : ils sont figés. */
+  until?: Date,
 ): Promise<{ score: number; ungraded: string[] }> {
   let q = supabaseAdmin.from("graded_answers").select("block_id, score, max_score").eq("user_id", userId).eq("kind", kind).eq("item_id", String(itemId));
-  if (window.since) q = q.gte("graded_at", window.since.toISOString());
-  if (window.until) q = q.lte("graded_at", window.until.toISOString());
+  if (until) q = q.lte("graded_at", until.toISOString());
   const { data } = await q;
   let total = 0;
   const ungraded: string[] = [];

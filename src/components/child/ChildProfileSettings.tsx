@@ -193,7 +193,7 @@ export default function ChildProfileSettings({
               <label className="block text-xs font-bold mb-1" style={{ color: "var(--greek-blue)" }}>Email</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--text-muted)" }} />
-                <input type="text" value={user.email || "Aucun (connexion avec le pseudo)"} disabled
+                <input type="text" value={user.email || "Aucun e-mail"} disabled
                   className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm outline-none opacity-70 cursor-not-allowed" />
               </div>
             </div>

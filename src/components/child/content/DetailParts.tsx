@@ -1,5 +1,6 @@
 "use client";
 
+import { useScrollLock } from "@/lib/useScrollLock";
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Play, Eye } from "lucide-react";
@@ -34,15 +35,8 @@ export function FullscreenViewer({ isPreview, onClose, children }: {
   children: ReactNode;
 }) {
   const close = () => { if (isPreview) { window.close(); } else { onClose(); } };
-  // La page cachée derrière le lecteur ne doit pas pouvoir défiler : sur iPhone, elle « attrapait » le geste à la place
-  // du contenu, qui semblait alors bloqué jusqu'au rechargement.
-  useEffect(() => {
-    const locked = [document.documentElement, document.body];
-    const before = locked.map((el) => [el.style.overflow, el.style.overscrollBehavior]);
-    window.scrollTo(0, 0);
-    locked.forEach((el) => { el.style.overflow = "hidden"; el.style.overscrollBehavior = "none"; });
-    return () => locked.forEach((el, i) => { [el.style.overflow, el.style.overscrollBehavior] = before[i]; });
-  }, []);
+  useEffect(() => window.scrollTo(0, 0), []);
+  useScrollLock();
   return (
     <div className="fixed inset-x-0 bottom-0 top-[calc(var(--nav-h)+var(--imp-banner-h,0px))] z-50 bg-white flex flex-col overflow-clip">
       <div className="flex-1 min-h-0 overflow-clip">

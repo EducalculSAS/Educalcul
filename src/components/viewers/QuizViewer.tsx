@@ -262,7 +262,8 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
         const res = await fetch(`/api/child/quizzes/${quiz.id}/progress?userId=${session.user.id}`);
         const data = await res.json();
         // Essai commencé ou continué (jamais en revoyant un quiz terminé, ce qui effacerait sa note).
-        if (forceNewAttempt || data?.status !== "completed") saveProgress('in_progress', 0);
+        // Attendu : la copie d'un essai terminé ne se réécrit qu'une fois la ligne repassée « en cours ».
+        if (forceNewAttempt || data?.status !== "completed") await saveProgress('in_progress', 0);
         if (forceNewAttempt) {
           // Nouvel essai : les réponses enregistrées du précédent sont remplacées par une page vierge.
           saveDetailedProgress('in_progress');
@@ -461,7 +462,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     const tp = notedTotal(newRevealed);
     const pct = tp > 0 ? Math.round((totalScore / tp) * 100) : 0;
     const didPass = pct >= passThreshold(quiz.min_score_percent);
-    saveProgress('completed', totalScore, pct, tp > 0 && didPass, tp, { answers, questionResults: newResults, revealed: newRevealed, questionFeedbacks: newFeedbacks });
+    saveProgress('completed', totalScore, pct, tp > 0 && didPass, tp, { answers, questionResults: newResults, revealed: newRevealed, questionFeedbacks: newFeedbacks, timeSpent: elapsed });
     saveDetailedProgress('completed', { results: newResults, feedbacks: newFeedbacks, revealed: newRevealed, finalScore: totalScore });
 
     if (onComplete) {
@@ -567,10 +568,12 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
             )}
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
-            <div aria-label={timeLimitSeconds ? "Temps restant" : "Temps écoulé"} className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold border ${isLowTime ? "bg-red-50 border-red-400 text-red-600 animate-pulse" : "bg-[var(--greek-blue)]/10 border-[var(--greek-gold)] text-[var(--greek-blue)]"}`}>
-              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-              {timeLimitSeconds ? formatTime(displayTime) : formatTime(elapsed)}
-            </div>
+            {!showReview && (
+              <div aria-label={timeLimitSeconds ? "Temps restant" : "Temps écoulé"} className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold border ${isLowTime ? "bg-red-50 border-red-400 text-red-600 animate-pulse" : "bg-[var(--greek-blue)]/10 border-[var(--greek-gold)] text-[var(--greek-blue)]"}`}>
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                {timeLimitSeconds ? formatTime(displayTime) : formatTime(elapsed)}
+              </div>
+            )}
             <div className="text-sm font-medium text-[var(--greek-blue)] bg-[var(--greek-blue)]/10 border border-[var(--greek-gold)] px-3 py-1 rounded-full">
               {currentQuestionIndex + 1} / {questions.length}
             </div>

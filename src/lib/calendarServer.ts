@@ -144,6 +144,25 @@ export const GLOBAL_EVENT_COLUMNS = "id, title, description, event_type, start_d
 export const EVENT_COLUMNS =
   "id, owner_id, created_by, created_by_role, title, description, event_type, start_date, end_date, start_time, end_time, visible_to_child, completed_at, course_id, source, reason, course:courses(title)";
 
+/** Événements globaux d'une zone (« toutes zones » comprises), chacun une seule fois. */
+export async function loadGlobalEvents(zone: string) {
+  const rows = await selectAllPages((from, to) =>
+    supabaseAdmin
+      .from("global_calendar_events")
+      .select("id, title, description, event_type, start_date, end_date, zone")
+      .or(`zone.eq.all,zone.eq.${safeZone(zone)}`)
+      .order("start_date", { ascending: true })
+      .order("id")
+      .range(from, to),
+  );
+  return uniqueEvents(rows);
+}
+
+/** Même titre et mêmes dates : un seul affiché (rien n'est supprimé en base). */
+export function uniqueEvents<T extends { title: string; start_date: string; end_date: string | null }>(events: T[]): T[] {
+  return [...new Map(events.map((e) => [`${e.title.trim().toLowerCase()}|${e.start_date}|${e.end_date ?? e.start_date}`, e])).values()];
+}
+
 /** Chargement initial d'un calendrier (pages serveur) : événements (masqués
  * exclus pour l'élève) + vacances de la zone, tout paginé. */
 export async function loadCalendar(ownerId: number, opts: { childView: boolean; zone: string }) {
@@ -153,15 +172,7 @@ export async function loadCalendar(ownerId: number, opts: { childView: boolean; 
       if (opts.childView) q = q.eq("visible_to_child", true);
       return q.order("start_date", { ascending: true }).order("id").range(from, to);
     }),
-    selectAllPages((from, to) =>
-      supabaseAdmin
-        .from("global_calendar_events")
-        .select("id, title, description, event_type, start_date, end_date, zone")
-        .or(`zone.eq.all,zone.eq.${safeZone(opts.zone)}`)
-        .order("start_date", { ascending: true })
-        .order("id")
-        .range(from, to),
-    ),
+    loadGlobalEvents(opts.zone),
   ]);
   return { events, globalEvents };
 }

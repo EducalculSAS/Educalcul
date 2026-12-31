@@ -88,22 +88,23 @@ export default function UpdatePassword() {
 
       if (error) throw error;
 
-      void fetch("/api/auth/security-email", {
+      const notice = fetch("/api/auth/security-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ event: "password_changed" }),
       }).catch(console.error);
+      // Sans attendre : fermer l'onglet ne doit pas laisser ce navigateur connecté au compte de l'enfant.
+      if (forChild) {
+        await notice;
+        await supabase.auth.signOut({ scope: "local" });
+      }
 
       setStatus("success");
       setMessage(forChild
         ? "Le mot de passe du compte de votre enfant a été changé. Il se connecte avec son pseudo."
         : "Votre mot de passe a été mis à jour avec succès.");
 
-      setTimeout(async () => {
-        if (!forChild) return router.push("/");
-        await supabase.auth.signOut({ scope: "local" });
-        router.push("/auth/connexion");
-      }, 3000);
+      setTimeout(() => router.push(forChild ? "/auth/connexion" : "/"), 3000);
     } catch (err: unknown) {
       setStatus("error");
       setMessage(authErrorText(err, "Une erreur est survenue lors de la mise à jour du mot de passe."));
