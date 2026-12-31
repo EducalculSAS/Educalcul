@@ -3,7 +3,7 @@ import { endOfParisDay } from "@/lib/parisDate";
 import { selectAllPages } from "@/lib/selectAllPages";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { generateReferralCode } from "@/lib/referralCode";
 
 /** Une date seule (champ « Expire le ») vaut jusqu'au soir, heure de Paris. */
@@ -13,7 +13,7 @@ const validUntil = (v: string | null | undefined) => (!v ? null : /^\d{4}-\d{2}-
 export async function GET(req: Request) {
   try {
     // Défense en profondeur : proxy.ts protège déjà /api/admin/*, mais on revérifie ici au cas où.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const data = await selectAllPages((from, to) =>
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     // Défense en profondeur : proxy.ts protège déjà /api/admin/*, mais on revérifie ici au cas où.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   try {
     // Défense en profondeur : proxy.ts protège déjà /api/admin/*, mais on revérifie ici au cas où.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
@@ -98,7 +98,7 @@ export async function PUT(req: Request) {
 export async function DELETE(req: Request) {
   try {
     // Défense en profondeur : proxy.ts protège déjà /api/admin/*, mais on revérifie ici au cas où.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { searchParams } = new URL(req.url);

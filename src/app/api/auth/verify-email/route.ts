@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getClientIp } from "@/lib/apiAuth";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
 import { getRequestSiteUrl } from "@/lib/siteUrl";
-import { hashVerifyToken, markEmailVerified } from "@/lib/emailVerification";
+import { confirmEmail, hashVerifyToken } from "@/lib/emailVerification";
 import { getServerUser } from "@/lib/supabase/server";
 
 /** Lien reçu par e-mail : confirme l'adresse du compte parent, puis ouvre l'espace parent (ou la connexion). */
@@ -19,13 +19,13 @@ export async function GET(req: Request) {
 
   const { data: row } = await supabaseAdmin
     .from("users")
-    .select("id, email_verify_expires_at")
+    .select("id, auth_id, email_verify_expires_at")
     .eq("email_verify_token_hash", hashVerifyToken(token))
     .maybeSingle();
   if (!row) return fail("lien-invalide");
   if (!row.email_verify_expires_at || new Date(row.email_verify_expires_at) < new Date()) return fail("lien-expire");
 
-  await markEmailVerified(row.id);
+  if (!(await confirmEmail(row.id, row.auth_id))) return fail("lien-invalide");
   // Connecté : l'espace parent s'ouvre ; sinon la connexion annonce que l'adresse est confirmée.
   const signedIn = await getServerUser();
   return NextResponse.redirect(`${base}${signedIn ? "/parent/dashboard" : "/auth/connexion?email=verifie"}`);

@@ -145,7 +145,7 @@ export default function AddChildForm() {
               <label className="block text-sm font-medium text-gray-700 mb-1">Email de l&apos;enfant <span className="font-normal text-gray-500">(facultatif)</span></label>
               <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="w-full px-4 py-2 border border-[rgba(197,161,72,0.25)] rounded-lg focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-[var(--greek-blue)]" />
-              <p className="text-xs text-gray-500 mt-1">Vous pouvez le laisser vide. S&apos;il est renseigné, l&apos;enfant peut aussi se connecter avec.</p>
+              <p className="text-xs text-gray-500 mt-1">Vous pouvez le laisser vide : en cas d&apos;oubli du mot de passe, le lien vous est envoyé. S&apos;il est renseigné, l&apos;enfant peut aussi se connecter avec et le lien lui arrive.</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

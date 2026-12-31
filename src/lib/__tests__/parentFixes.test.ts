@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ authError: null as unknown, updates: [] as Record<string, unknown>[] }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/apiAuth", () => ({ requireRole: vi.fn(async () => ({ id: 1, authId: "auth-parent", role: "parent" })), isFullAdmin: () => false }));
+vi.mock("@/lib/apiAuth", () => ({ requireRole: vi.fn(async () => ({ id: 1, authId: "auth-parent", role: "parent" })) }));
 vi.mock("@/lib/emailVerification", () => ({ unverifiedParentResponse: vi.fn(async () => null) }));
 vi.mock("@/lib/rateLimitAdvanced", () => ({
   rateLimitWithBackoff: vi.fn(async () => ({ allowed: true })),

@@ -24,8 +24,9 @@ type CourseProgress = Record<string, { status: string; pct: number }>;
  * (sessionStorage) et le rendu KaTeX des titres/descriptions (chargé depuis
  * un CDN au montage, comme avant). */
 export default function CoursesCatalog({
-  allFolders, allCourses, levelFolderId, rootFolderIds, courseProgress, planLockedIds = [], openLessons = -1,
+  allFolders, allCourses, levelFolderId, rootFolderIds, courseProgress, planLockedIds = [], openLessons = -1, initialFolderId,
 }: {
+  initialFolderId: number | null;
   /** Cours fermés par la formule (le serveur refuse aussi de les ouvrir). */
   planLockedIds?: string[];
   /** Leçons ouvertes par cours (-1 : toutes). */
@@ -39,7 +40,7 @@ export default function CoursesCatalog({
 }) {
   const gridRef = useRef<HTMLDivElement>(null);
   const planLocked_ = new Set(planLockedIds);
-  const nav = useFolderNavigation({ allFolders, levelFolderId, rootFolderIds, storageKey: "child_cours_folder" });
+  const nav = useFolderNavigation({ allFolders, levelFolderId, rootFolderIds, storageKey: "child_cours_folder", initialFolderId });
   const { displayParentId, currentFolders } = nav;
   // Ordre pédagogique réglé par l'admin (chapter_order, initialisé depuis le
   // programme : thème puis chapitre). Un cours sans ordre va en FIN de liste

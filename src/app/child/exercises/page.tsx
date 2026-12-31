@@ -16,6 +16,7 @@ type Props = ComponentProps<typeof ExercisesCatalog>;
 const isFolder = rowGuard<Props["allFolders"][number]>({ id: "number", name: "string" });
 const isExercise = rowGuard<Props["allExercises"][number]>({ id: "id", title: "string" });
 import { visibleLevels } from "@/lib/specialties";
+import { readFolderCookie } from "@/lib/adminFolderPage";
 
 export default async function ChildExercisesPage({
   searchParams,
@@ -88,6 +89,7 @@ export default async function ChildExercisesPage({
       <PageHero back={{ href: "/child/dashboard", label: "Tableau de bord" }} emblem="pencil" title="Exercices" badge="Entraînement" subtitle="Des exercices corrigés pas à pas, classés par chapitre." />
       <div className="container mx-auto px-4 pb-12 max-w-6xl" data-tour="catalog">
         <ExercisesCatalog
+          initialFolderId={await readFolderCookie("child_exercises_folder")}
           allFolders={catalog.folders}
           allExercises={catalog.items}
           levelFolderId={scope.levelFolderId}

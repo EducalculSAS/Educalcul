@@ -60,7 +60,8 @@ export default async function SubscriptionPage({
       console.error("subscription-details fetch failed:", err);
       return { subscription: null, invoices: [] as BillingInvoice[] };
     }),
-    supabaseAdmin.from("referral_codes").select("*").eq("owner_user_id", authUser.id).eq("is_active", true).maybeSingle(),
+    // Le plus ancien : avec deux codes, maybeSingle seul échouait et en recréait un à chaque visite.
+    supabaseAdmin.from("referral_codes").select("*").eq("owner_user_id", authUser.id).eq("is_active", true).order("id").limit(1).maybeSingle(),
     isTrialEligible(authUser.authId),
     canWithdraw(authUser.authId),
   ]);

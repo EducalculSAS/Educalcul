@@ -7,6 +7,7 @@ import StateScreen from "@/components/StateScreen";
 import { isRecord, parseList } from "@/lib/validate";
 import { hintSchema } from "@/lib/schemas";
 import type { AttemptSummary } from "@/types/attempts";
+import { attemptEntry, isNoted } from "@/lib/attemptNote";
 import { extractExerciseContent } from "@/lib/exerciseContextText";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
@@ -57,7 +58,7 @@ export default function ExerciseDetailClient({
   const [openCorrection, setOpenCorrection] = useState(false);
   // Parties terminées depuis l'ouverture de la page : elles s'ajoutent aux essais déjà enregistrés
   // (la liste serveur n'est relue qu'au rechargement), pour la limite de tentatives et « Refaire ».
-  const [sessionAttempts, setSessionAttempts] = useState<{ score_percent: number | null; passed: boolean | null; pending?: boolean; completed_at: string }[]>([]);
+  const [sessionAttempts, setSessionAttempts] = useState<AttemptSummary[]>([]);
   const attemptsHistory = [...savedAttempts, ...sessionAttempts];
   const attemptsUsed = attemptsHistory.length;
   const maxAttempts: number | null = exercise?.max_attempts ?? null;
@@ -129,7 +130,7 @@ export default function ExerciseDetailClient({
               return;
             }
             const pct = total > 0 ? Math.round((score / total) * 100) : 100;
-            setSessionAttempts((l) => [...l, { score_percent: pct, passed: pct >= passThreshold(exercise.min_score_percent), completed_at: new Date().toISOString() }]);
+            setSessionAttempts((l) => [...l, attemptEntry(isNoted({ attempts_history: [...savedAttempts, ...l] }), { score_percent: pct, passed: pct >= passThreshold(exercise.min_score_percent), completed_at: new Date().toISOString() }) as AttemptSummary]);
           }}
         />
       </FullscreenViewer>

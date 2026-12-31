@@ -29,7 +29,7 @@ export default function ExerciseReviewClient({ exercise, progress }: { exercise:
         />
       </div>
       <div className="flex-1 overflow-hidden">
-        <ExerciseViewer exercise={exercise} reviewMode initialProgress={progress} />
+        <ExerciseViewer exercise={exercise} reviewMode embedded initialProgress={progress} />
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireRole, requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { auditLog, AuditAction } from "@/lib/auditLog";
@@ -20,11 +20,11 @@ export async function GET(req: Request) {
 /**
  * Activer / couper une fonctionnalité du catalogue, avec un message
  * facultatif affiché aux utilisateurs. `{ action: "enable_all" }` rouvre tout.
- * Super admin uniquement ; journalisé.
+ * Admin uniquement ; journalisé.
  */
 export async function PUT(req: Request) {
-  const admin = await requireSuperAdmin(req);
-  if (!admin) return NextResponse.json({ error: "Réservé aux super admins" }, { status: 403 });
+  const admin = await requireRole(req, ["admin"]);
+  if (!admin) return NextResponse.json({ error: "Réservé aux administrateurs" }, { status: 403 });
 
   try {
     const body = await req.json().catch(() => ({}));

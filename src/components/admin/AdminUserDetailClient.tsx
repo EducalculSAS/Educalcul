@@ -840,8 +840,8 @@ export default function AdminUserDetailClient({
               </div>
               {editForm.role === "admin" && <div><label className={labelCls}>Niveau admin</label>
                 <select value={editForm.admin_level} onChange={e => setEditForm({ ...editForm, admin_level: e.target.value })} className={inputCls}>
-                  <option value="super">Super admin (accès complet)</option>
-                  <option value="support">Support (tickets, forum, profil uniquement)</option>
+                  <option value="super">Super admin (tous les menus)</option>
+                  <option value="support">Support (tous les accès, sans Erreurs, Scanner IA et Fonctionnalités)</option>
                 </select>
               </div>}
               {editForm.role === "child" && <div><label className={labelCls}>Niveau</label>

@@ -12,7 +12,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { recordResults } from "@/lib/srs";
-import { recordFirstGrades, recordGrades } from "@/lib/gradedAnswers";
+import { recordFirstGrades } from "@/lib/gradedAnswers";
 
 export async function POST(
   req: Request,
@@ -94,8 +94,8 @@ export async function POST(
       });
       if (r.unavailable) {
         // Non notée : barème 0, retirée de la note de la tentative.
-        if (id !== "preview" && question_id !== undefined && question_id !== null) {
-          await recordGrades(me.id, "quiz", id, [{ blockId: String(question_id), score: 0, maxScore: 0, isCorrect: false }]);
+        if (me.role === "child" && id !== "preview" && question_id !== undefined && question_id !== null) {
+          await recordFirstGrades(me.id, "quiz", id, [{ blockId: String(question_id), score: 0, maxScore: 0, isCorrect: false }]);
         }
         return NextResponse.json({ unavailable: true, feedback: r.feedback });
       }
@@ -114,22 +114,22 @@ export async function POST(
     }
 
     // Verdict gardé côté serveur : la note de la tentative en est la somme (voir /api/child/activities).
-    if (id !== "preview" && question_id !== undefined && question_id !== null) {
-      const row = { blockId: String(question_id), score, maxScore: maxPoints, isCorrect };
-      const choice = targetQuestion.type !== "text_input" && targetQuestion.type !== "impossible_search";
-      if (!choice || me.role !== "child") await recordGrades(me.id, "quiz", id, [row]);
-      else {
-        const kept = (await recordFirstGrades(me.id, "quiz", id, [row])).get(row.blockId);
-        if (kept && (kept.score !== score || kept.isCorrect !== isCorrect)) {
-          score = kept.score;
-          isCorrect = kept.isCorrect;
-          feedback = isCorrect ? "Bonne réponse !" : "Ce n'est pas la bonne réponse.";
-        }
+    let waiting = false;
+    if (me.role === "child" && id !== "preview" && question_id !== undefined && question_id !== null) {
+      const free = targetQuestion.type === "text_input" || targetQuestion.type === "impossible_search";
+      const row = { blockId: String(question_id), score, maxScore: maxPoints, isCorrect, retry: free && body.retry === true };
+      const kept = (await recordFirstGrades(me.id, "quiz", id, [row])).get(row.blockId);
+      waiting = !!kept?.provisional;
+      if (kept && !waiting && (kept.score !== score || kept.isCorrect !== isCorrect)) {
+        score = kept.score;
+        isCorrect = kept.isCorrect;
+        feedback = "Tu as déjà vu la correction : ta première réponse est gardée.";
+        commentToken = undefined;
       }
     }
 
     // Carnet d'erreurs : une question de quiz ratée y entre aussi (jamais pour l'aperçu admin).
-    if (id !== "preview" && question_id !== undefined && question_id !== null) {
+    if (!waiting && id !== "preview" && question_id !== undefined && question_id !== null) {
       await recordResults(me.id, [{ kind: "quiz", ref: id, block: String(question_id), correct: isCorrect }], { review: false }).catch(() => {});
     }
 
@@ -139,7 +139,8 @@ export async function POST(
       is_correct: isCorrect,
       feedback,
       comment_token: commentToken,
-      reveal: { correctAnswer: targetQuestion.correctAnswer, explanation: targetQuestion.explanation },
+      // Premier essai manqué : pas de solution avant le second.
+      reveal: waiting ? undefined : { correctAnswer: targetQuestion.correctAnswer, explanation: targetQuestion.explanation },
     });
   } catch (error: unknown) {
     console.error("Error grading quiz question:", error);

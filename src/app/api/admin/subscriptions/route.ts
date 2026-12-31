@@ -4,7 +4,7 @@ import { isValidPeriodId } from "@/lib/billingPeriods";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { selectAllPages } from "@/lib/selectAllPages";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { syncPlanToStripe, removePlanFromStripe } from "@/lib/stripeCatalog";
 import { isOngoing } from "@/lib/planDeletion";
 
@@ -28,7 +28,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     // Défense en profondeur : proxy.ts protège déjà /api/admin/*, mais on revérifie ici au cas où.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   try {
     // Défense en profondeur : proxy.ts protège déjà /api/admin/*, mais on revérifie ici au cas où.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
@@ -117,7 +117,7 @@ export async function PUT(req: Request) {
 export async function DELETE(req: Request) {
   try {
     // Défense en profondeur : proxy.ts protège déjà /api/admin/*, mais on revérifie ici au cas où.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { searchParams } = new URL(req.url);

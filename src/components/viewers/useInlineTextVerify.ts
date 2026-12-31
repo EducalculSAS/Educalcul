@@ -23,6 +23,7 @@ export function useInlineTextVerify(exercise: ExerciseViewerProps["exercise"], a
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               block_id: block.id,
+              retry: true,
               block,
               grading_type: exercise.grading_type,
               answer: studentAnswer,

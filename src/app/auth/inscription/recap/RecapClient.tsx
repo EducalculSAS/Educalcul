@@ -104,16 +104,7 @@ export default function RecapClient() {
 
       const email = updatedData.email || (await supabase.auth.getUser()).data.user?.email || "";
 
-      // Plan gratuit + inscription email/mot de passe (pas Google, deja
-      // authentifie autrement) : rien a payer, donc pas besoin de passer par
-      // create-checkout-session. On cree le compte ICI, avec le VRAI mot de
-      // passe encore en memoire (voir pendingSignupPassword.ts) -- le
-      // deleguer a l'etape suivante (redirection puis create-account) le
-      // perdait definitivement (jamais transmis au store cote serveur, et de
-      // toute facon efface par la navigation window.location.href, meme
-      // same-origin), forcant un mot de passe aleatoire inconnu de
-      // l'utilisateur (bug constate en test : compte cree mais impossible a
-      // se connecter dessus ensuite).
+      // Gratuit par e-mail : rien à payer, le compte est créé ici tant que le mot de passe est en mémoire.
       if (isFree && signupMode === "email") {
         const pwd = getPendingSignupPassword();
         const createRes = await fetch("/api/auth/create-account", {
@@ -136,25 +127,9 @@ export default function RecapClient() {
           setProcessing(false);
           return;
         }
-        if (pwd) {
-          await supabase.auth.signInWithPassword({ email, password: pwd });
-        }
         clearPendingSignupPassword();
-        // On garde la session d'inscription et on atterrit sur la MEME URL
-        // que l'ancien flux (create-checkout-session -> session_id=free) :
-        // ParentLayout n'autorise /parent/dashboard qu'une fois qu'une ligne
-        // "subscriptions" active existe -- ce qui n'est jamais le cas pour le
-        // plan gratuit (son absence EST la definition du plan gratuit ici).
-        // /parent/subscription?new=true est explicitement exempte de cette
-        // verification ; SubscriptionClient s'y trouve deja avec sa session
-        // (isSameSignup) et termine lui-meme (no-op sur le compte deja cree,
-        // nettoyage de la session, puis navigation CLIENT-SIDE vers le
-        // dashboard qui ne re-declenche pas la verification du layout deja
-        // monte). Naviguer directement vers /parent/dashboard ici forcerait
-        // un premier montage du layout qui bloquerait indefiniment (bug
-        // constate en test : page bloquee en chargement).
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- rechargement complet voulu (voir le commentaire ci-dessus)
-        window.location.href = `${window.location.origin}/parent/subscription?new=true&success=1&session_id=free`;
+        // Pas de connexion ici : le compte reste fermé tant que le lien reçu par e-mail n'est pas cliqué.
+        router.push("/auth/inscription/success?session_id=free&verify=1");
         return;
       }
 

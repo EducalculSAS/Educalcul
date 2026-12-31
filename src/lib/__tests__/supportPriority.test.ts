@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const inserted = vi.hoisted(() => [] as Record<string, unknown>[]);
 const getRules = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/access/account", () => ({ getRules }));
+vi.mock("@/lib/accountEmail", () => ({ accountEmail: async () => "moi@example.com" }));
 vi.mock("@/lib/apiAuth", () => ({ getAuthenticatedUser: async () => ({ authId: "11111111-1111-4111-8111-111111111111", id: 1 }) }));
 vi.mock("@/lib/rateLimitAdvanced", () => ({
   rateLimitWithBackoff: async () => ({ allowed: true }),
@@ -30,6 +31,12 @@ const send = (extra: Record<string, unknown>) =>
 
 describe("support : la priorité est décidée par le serveur", () => {
   beforeEach(() => { inserted.length = 0; getRules.mockReset(); });
+
+  it("enregistre l'adresse du compte, pas celle envoyée par le navigateur", async () => {
+    getRules.mockResolvedValue({});
+    await send({ userEmail: "autre@example.com" });
+    expect(inserted[0].user_email).toBe("moi@example.com");
+  });
 
   it("ignore la priorité haute envoyée sans le droit", async () => {
     getRules.mockResolvedValue({ priority_support: false });

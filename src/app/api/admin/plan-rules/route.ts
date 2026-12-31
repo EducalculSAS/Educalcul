@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { revalidatePublicPages } from "@/lib/revalidatePublic";
 import { sanitizeErrorMessage } from "@/lib/safeError";
@@ -10,7 +10,7 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 
 /** Réglages possibles et, par formule, les droits appliqués (`rules`) et ce qui a été réglé à la main (`saved`). */
 export async function GET(req: Request) {
-  if (!(await requireSuperAdmin(req))) return fail("Unauthorized", 403);
+  if (!(await requireRole(req, ["admin"]))) return fail("Unauthorized", 403);
   const { data, error } = await supabaseAdmin.from("subscription_plans").select("id, name, price, billing_interval, features").order("sort_order").order("id");
   if (error) return fail(sanitizeErrorMessage(error.message), 500);
   return NextResponse.json({
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 
 /** `{ planIds, rules }` : remplace les réglages de ces formules (`rules: {}` = valeurs par défaut). */
 export async function PUT(req: Request) {
-  const admin = await requireSuperAdmin(req);
+  const admin = await requireRole(req, ["admin"]);
   if (!admin) return fail("Unauthorized", 403);
   const body = await req.json().catch(() => null);
   const planIds: number[] = Array.isArray(body?.planIds) ? body.planIds.filter(Number.isInteger) : [];

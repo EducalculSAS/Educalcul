@@ -9,6 +9,7 @@ import { getFamilySeats } from "@/lib/access/childSeatsStore";
 import ParentShell from "@/components/parent/ParentShell";
 import ParentGuest from "@/components/parent/ParentGuest";
 import Navbar from "@/components/Navbar";
+import { settleProvenEmail } from "@/lib/emailVerification";
 import VerifyEmailGate from "@/components/parent/VerifyEmailGate";
 
 // Espace connecté : jamais indexé (le contenu est privé).
@@ -45,7 +46,7 @@ export default async function ParentLayout({ children }: { children: React.React
   ]);
 
   // Adresse e-mail pas encore confirmée : l'espace parent reste fermé (voir src/lib/emailVerification.ts).
-  if (profile && !profile.email_verified_at) {
+  if (profile && !profile.email_verified_at && !(await settleProvenEmail(user.id, user.authId))) {
     return (
       <div className="min-h-screen bg-[var(--greek-cream)]">
         <Navbar />

@@ -6,7 +6,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { validateEmail } from "@/lib/validation";
 import { signupNameError } from "@/lib/personName";
-import { isProviderVerified, startEmailVerification } from "@/lib/emailVerification";
+import { isProviderVerified, startEmailVerification, UNPROVEN_ACCOUNT } from "@/lib/emailVerification";
 import { sanitizeErrorMessage, errMessage, isEmailTakenError } from "@/lib/safeError";
 import { getAuthIdentityOnly } from "@/lib/apiAuth";
 import { CONSENT_REQUIRED } from "@/lib/legalConsent";
@@ -102,8 +102,7 @@ export async function POST(req: NextRequest) {
 
     // Si pas d'auth existant -> créer l'utilisateur Supabase Auth (flow email/password)
     if (!authUserId) {
-      // Mot de passe temporaire cryptographiquement sûr (l'utilisateur définira
-      // le sien via le magic link). Math.random() n'est pas adapté aux secrets.
+      // Sans mot de passe envoyé : mot de passe aléatoire, à remplacer par « mot de passe oublié ».
       const actualPassword =
         password || randomBytes(24).toString("base64url");
 
@@ -111,7 +110,7 @@ export async function POST(req: NextRequest) {
         await supabaseAdmin.auth.admin.createUser({
           email,
           password: actualPassword,
-          email_confirm: true,
+          ...UNPROVEN_ACCOUNT,
           user_metadata: {
             first_name: validatedFirstName,
             last_name: validatedLastName || "",

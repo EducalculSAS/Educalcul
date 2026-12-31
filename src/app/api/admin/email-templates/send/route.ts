@@ -2,7 +2,7 @@
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { resolveParentRecipients, sendTemplate, type Recipient } from "@/lib/emailCampaign";
-import { requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { WEEKLY_REPORT_KEY } from "@/lib/emailVariables";
 
 // Un envoi groupé peut durer : on laisse le maximum autorisé par le plan.
@@ -11,7 +11,7 @@ export const maxDuration = 300;
 export async function POST(req: Request) {
   try {
     // Défense en profondeur : proxy.ts protège déjà /api/admin/*, mais on revérifie ici au cas où.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { templateId, target, specificEmail, selectedUserId, customEmail } = await req.json();

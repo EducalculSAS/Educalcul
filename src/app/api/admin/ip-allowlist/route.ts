@@ -1,12 +1,12 @@
 import { getClientIp } from "@/lib/apiAuth";
-import { requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { ipMatchesCidr } from "@/lib/adminIpAllowlist";
 
 export async function GET(req: Request) {
-  const admin = await requireSuperAdmin(req);
+  const admin = await requireRole(req, ["admin"]);
   if (!admin) return Response.json({ error: "Unauthorized" }, { status: 403 });
 
   const { data, error } = await supabaseAdmin
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
  * distrait pourrait se bloquer lui-même (et potentiellement toute l'équipe,
  * vu que la restriction s'applique à tous dès la première entrée). */
 export async function POST(req: Request) {
-  const admin = await requireSuperAdmin(req);
+  const admin = await requireRole(req, ["admin"]);
   if (!admin) return Response.json({ error: "Unauthorized" }, { status: 403 });
 
   try {

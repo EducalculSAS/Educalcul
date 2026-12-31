@@ -78,7 +78,6 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
-          userEmail: profile?.email || user.email,
           userName: `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim(),
           ...form,
         }),

@@ -169,13 +169,7 @@ export default function AdminSupportClient({ initialTickets }: { initialTickets:
       const res = await fetch(`/api/admin/support/tickets/${selected.id}/reply`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: replyMessage,
-          user_email: selected.user_email,
-          user_name: selected.user_name || "Visiteur",
-          subject: selected.subject,
-          is_public: !selected.user_id, // ticket public = pas d'user_id
-        }),
+        body: JSON.stringify({ message: replyMessage }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur lors de l'envoi");

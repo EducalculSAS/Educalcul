@@ -58,7 +58,7 @@ export default function CreateUserModal({
             <div><label className={labelCls}>Prénom</label><input required value={form.firstName} onChange={e => setForm({ ...form, firstName: e.target.value })} className={inputCls} /></div>
             <div><label className={labelCls}>Nom</label><input required value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })} className={inputCls} /></div>
           </div>
-          <div><label className={labelCls}>Email</label><input type="email" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={inputCls} /></div>
+          <div><label className={labelCls}>Email{form.role === "child" && " (facultatif)"}</label><input type="email" required={form.role !== "child"} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={inputCls} /></div>
           <div><label className={labelCls}>Mot de passe *</label>
             <div className="relative">
               <input

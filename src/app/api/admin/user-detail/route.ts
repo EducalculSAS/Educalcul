@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { isValidNumericId, validateString } from "@/lib/validation";
 import { auditLog, AuditAction } from "@/lib/auditLog";
-import { requireRole, requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { fetchAdminUserDetail } from "@/lib/adminUserDetail";
 import { grantOfferedSubscription, parentName, resolveSubscriptionOwner } from "@/lib/adminGrantSubscription";
 import { SCHOOL_LEVELS } from "@/lib/constants";
@@ -40,8 +40,7 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    // Édite le rôle du compte (peut promouvoir en admin) — réservé au super admin.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -54,7 +53,7 @@ export async function PUT(req: Request) {
     }
 
     const { first_name, last_name, email, role, admin_level, status, grade_level } = await req.json();
-    if (Number(id) === admin.id && locksSelfOut({ role, status, admin_level })) {
+    if (Number(id) === admin.id && locksSelfOut({ role, status })) {
       return NextResponse.json({ error: SELF_ERROR }, { status: 403 });
     }
     if (role === "child" && !VALID_GRADE_LEVELS.has(grade_level)) {
@@ -71,7 +70,8 @@ export async function PUT(req: Request) {
       }
     }
     const { data, error } = await supabaseAdmin.from("users")
-      .update({ first_name, last_name, email, role, admin_level: role === "admin" ? (admin_level || "super") : null, status, grade_level, ...extra })
+      // Vide = pas d'adresse (élève) : "" heurterait l'unicité des e-mails.
+      .update({ first_name, last_name, email: email === "" ? null : email, role, admin_level: role === "admin" ? (admin_level || "super") : null, status, grade_level, ...extra })
       .eq("id", id)
       .select()
       .single();
@@ -103,7 +103,7 @@ export async function PUT(req: Request) {
  * demande d'un parent) — seule autre source : l'option maths expertes. */
 export async function PATCH(req: Request) {
   try {
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const id = new URL(req.url).searchParams.get("id");
@@ -134,8 +134,7 @@ export async function PATCH(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    // Bannir/débannir/supprimer/agir sur un compte — réservé au super admin.
-    const admin = await requireSuperAdmin(req);
+    const admin = await requireRole(req, ["admin"]);
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

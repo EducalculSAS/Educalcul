@@ -11,6 +11,7 @@ import { useState, useCallback } from "react";
 import { Users, CreditCard, BookOpen, Calculator, Brain, MessageSquare, TicketCheck, BarChart2, Shield, RefreshCw, ChevronRight, Clock, Keyboard, Gamepad2, Mail, Scale, GraduationCap, Calendar, Star, History, ScanSearch, ShieldCheck, Flag, User } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import Link from "@/components/AppLink";
+import { isMenuHidden } from "@/lib/adminMenus";
 import GlassButton from "@/components/ui/GlassButton";
 import { formatParisDayMonth } from "@/lib/parisDate";
 
@@ -28,9 +29,7 @@ const STATUS_COLOR: Record<string, string> = {
 /** Tableau de bord admin : les stats initiales arrivent déjà chargées du
  * serveur ; le bouton "Actualiser" reste un aller-retour client, comme
  * avant. */
-export default function AdminDashboardClient({ initialData, supportOnly }: { initialData: AdminStatsData; supportOnly: boolean }) {
-  // Un admin « support » ne voit aucun lien vers une page qui lui serait refusée (mêmes pages que proxy.ts).
-  const allowed = (href: string) => !supportOnly || ["/admin/support", "/admin/forum", "/admin/profile"].includes(href);
+export default function AdminDashboardClient({ initialData, adminLevel }: { initialData: AdminStatsData; adminLevel: string | null }) {
   const [data, setData] = useState<AdminStatsData>(initialData);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -90,16 +89,16 @@ export default function AdminDashboardClient({ initialData, supportOnly }: { ini
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {allowed("/admin/users") && <StatCard title="Utilisateurs" value={counts.users} sub={`+${counts.new_users_week} cette semaine`} icon="family" href="/admin/users" />}
-        {allowed("/admin/subscriptions") && <StatCard title="Abonnés payants" value={counts.active_subscriptions} icon="card" href="/admin/subscriptions" />}
-        {allowed("/admin/courses") && <StatCard title="Cours" value={counts.published_courses} icon="book" href="/admin/courses" />}
-        {allowed("/admin/exercises") && <StatCard title="Exercices" value={counts.exercises} icon="calculator" href="/admin/exercises" />}
+        <StatCard title="Utilisateurs" value={counts.users} sub={`+${counts.new_users_week} cette semaine`} icon="family" href="/admin/users" />
+        <StatCard title="Abonnés payants" value={counts.active_subscriptions} icon="card" href="/admin/subscriptions" />
+        <StatCard title="Cours" value={counts.published_courses} icon="book" href="/admin/courses" />
+        <StatCard title="Exercices" value={counts.exercises} icon="calculator" href="/admin/exercises" />
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {allowed("/admin/quizzes") && <StatCard title="Quiz" value={counts.quizzes} icon="quiz" href="/admin/quizzes" />}
-        {allowed("/admin/support") && <StatCard title="Tickets ouverts" value={counts.open_tickets} icon="inbox" href="/admin/support" alert={counts.open_tickets > 0} />}
-        {allowed("/admin/forum") && <StatCard title="Signalements" value={counts.pending_reports} icon="alert" href="/admin/forum" alert={counts.pending_reports > 0} />}
-        {allowed("/admin/reports") && <StatCard title="Rapports" value="→" icon="target" href="/admin/reports" />}
+        <StatCard title="Quiz" value={counts.quizzes} icon="quiz" href="/admin/quizzes" />
+        <StatCard title="Tickets ouverts" value={counts.open_tickets} icon="inbox" href="/admin/support" alert={counts.open_tickets > 0} />
+        <StatCard title="Signalements" value={counts.pending_reports} icon="alert" href="/admin/forum" alert={counts.pending_reports > 0} />
+        <StatCard title="Rapports" value="→" icon="target" href="/admin/reports" />
       </div>
 
       {/* Recent data */}
@@ -112,11 +111,9 @@ export default function AdminDashboardClient({ initialData, supportOnly }: { ini
               <Emblem3D kind="family" size={28} float={false} />
               Derniers inscrits
             </h2>
-            {allowed("/admin/users") && (
-              <GlassButton href="/admin/users" variant="outline" size="sm">
-                Voir tout <ChevronRight size={12} />
-              </GlassButton>
-            )}
+            <GlassButton href="/admin/users" variant="outline" size="sm">
+              Voir tout <ChevronRight size={12} />
+            </GlassButton>
           </div>
           <div className="divide-y divide-gray-50">
             {recent.users.length === 0 && (
@@ -148,11 +145,9 @@ export default function AdminDashboardClient({ initialData, supportOnly }: { ini
               <Emblem3D kind="book" size={28} float={false} />
               Cours récents
             </h2>
-            {allowed("/admin/courses") && (
-              <GlassButton href="/admin/courses" variant="outline" size="sm">
-                Gérer <ChevronRight size={12} />
-              </GlassButton>
-            )}
+            <GlassButton href="/admin/courses" variant="outline" size="sm">
+              Gérer <ChevronRight size={12} />
+            </GlassButton>
           </div>
           <div className="divide-y divide-gray-50">
             {recent.courses.length === 0 && (
@@ -231,7 +226,7 @@ export default function AdminDashboardClient({ initialData, supportOnly }: { ini
               { href: "/admin/security",      icon: <ShieldCheck size={15} />,   label: "Sécurité"       },
               { href: "/admin/feature-flags", icon: <Flag size={15} />,          label: "Fonctionnalités"},
               { href: "/admin/profile",       icon: <User size={15} />,          label: "Profil"         },
-            ].filter((l) => allowed(l.href)).map(({ href, icon, label }) => (
+            ].filter((l) => !isMenuHidden(adminLevel, l.href)).map(({ href, icon, label }) => (
               <GlassButton key={href} href={href} variant="ghost" size="sm" fullWidth>
                 {/* Icône jamais écrasée, libellé sur une ligne : toutes les cases ont la même allure. */}
                 <span className="inline-flex shrink-0">{icon}</span>

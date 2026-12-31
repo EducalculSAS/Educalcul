@@ -14,7 +14,7 @@ vi.mock("@/lib/supabaseClient", () => ({
     from: (t: string) => db.from(t),
     rpc: async () => ({ data: knownId, error: null }),
     auth: { admin: {
-      getUserById: async () => ({ data: { user: { email: "paul@example.com", user_metadata: {} } }, error: null }),
+      getUserById: async (id: string) => ({ data: { user: { email: id === "auth-kid" ? "lea@educalcul.user" : "paul@example.com", user_metadata: {} } }, error: null }),
       generateLink: async () => ({ data: { properties: { hashed_token: "abc123" } }, error: null }),
     } },
   },
@@ -30,9 +30,16 @@ const call = async (body: unknown) => {
   return POST(new Request("http://localhost/api/auth/forgot-password", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", "x-forwarded-for": "1.2.3.4" } }));
 };
 
+const kid = (email: string | null) => db.rows("users").push({ id: 2, auth_id: "auth-kid", role: "child", parent_id: 1, child_username: "lea", first_name: "Léa", email });
+const asked = async (value: string) => {
+  const res = await call({ email: value });
+  await new Promise((r) => setTimeout(r, 20)); // le pseudo est traité après la réponse
+  return res.json();
+};
+
 beforeEach(() => {
   db.tables = {}; sent.length = 0; mailOk = true; rateAllowed = true; knownId = "auth-1";
-  db.rows("users").push({ id: 1, auth_id: "auth-1", first_name: "Paul" });
+  db.rows("users").push({ id: 1, auth_id: "auth-1", first_name: "Paul", email: "paul@example.com" });
 });
 
 describe("mot de passe oublié", () => {
@@ -51,6 +58,25 @@ describe("mot de passe oublié", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ success: true });
     expect(sent).toHaveLength(0);
+  });
+  it("pseudo d'un élève sans e-mail : le parent reçoit le lien du compte de l'enfant, et l'e-mail le dit", async () => {
+    kid(null);
+    expect(await asked("lea")).toEqual({ success: true });
+    expect(sent[0].toEmail).toBe("paul@example.com");
+    expect(sent[0].textPart).toContain("votre enfant Léa (pseudo : lea)");
+    expect(sent[0].textPart).toContain(`${LINK}&compte=enfant`);
+  });
+  it("pseudo d'un élève avec e-mail : le lien arrive chez lui", async () => {
+    kid("lea@example.com");
+    await asked("lea");
+    expect(sent[0].toEmail).toBe("lea@example.com");
+    expect(sent[0].textPart).not.toContain("compte=enfant");
+  });
+  it("pseudo inconnu ou envoi impossible : même réponse", async () => {
+    expect(await asked("personne")).toEqual({ success: true });
+    expect(sent).toHaveLength(0);
+    kid(null); mailOk = false;
+    expect(await asked("lea")).toEqual({ success: true });
   });
   it("trop de demandes : même réponse, aucun nouvel e-mail", async () => {
     rateAllowed = false;

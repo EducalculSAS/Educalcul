@@ -33,16 +33,11 @@ import { useVisiblePolling } from "@/lib/useVisiblePolling";
 import { supabase } from "@/lib/supabaseClient";
 import { trackLogout } from "@/lib/trackLogout";
 import { useRouter } from "next/navigation";
+import { isMenuHidden } from "@/lib/adminMenus";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { LiquidSleep } from "@/components/ui/LiquidGlass";
 import GlassButton from "@/components/ui/GlassButton";
 import CountBadge from "@/components/ui/CountBadge";
-
-// Un admin "support" (accès restreint) ne voit que ce qui touche à son
-// travail quotidien — tickets, forum, son propre profil. Tout le reste
-// (utilisateurs, contenu, argent, sécurité...) reste réservé au super admin,
-// et est de toute façon rejeté côté serveur si jamais accédé directement.
-const SUPPORT_VISIBLE = new Set(["/admin/dashboard", "/admin/support", "/admin/forum", "/admin/profile"]);
 
 export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: string }) {
   const pathname = usePathname();
@@ -96,9 +91,7 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
     { name: "Profil", href: "/admin/profile", icon: User },
   ];
 
-  const menuItems = adminLevel === "support"
-    ? allMenuItems.filter((item) => SUPPORT_VISIBLE.has(item.href))
-    : allMenuItems;
+  const menuItems = allMenuItems.filter((item) => !isMenuHidden(adminLevel, item.href));
 
   const handleLogout = async () => {
     try { await trackLogout(); await supabase.auth.signOut({ scope: "local" }); } catch (e) { console.error(e); }

@@ -3,5 +3,8 @@ export interface AttemptSummary {
   score_percent: number | null;
   passed: boolean | null;
   pending?: boolean;
+  /** Essai fait après la note (voir lib/attemptNote.ts). */
+  training?: boolean;
+  training_percent?: number | null;
   completed_at: string;
 }

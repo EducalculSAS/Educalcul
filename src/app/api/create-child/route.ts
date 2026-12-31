@@ -109,6 +109,7 @@ export async function POST(request: Request) {
       avatar,
       role: "child",
       status: "active",
+      last_active_at: null, // sinon la base met « maintenant » : un enfant jamais connecté s'afficherait « Vu à l'instant »
     });
     if (profileError) {
       // Rollback : pas de compte Auth orphelin si le profil échoue.

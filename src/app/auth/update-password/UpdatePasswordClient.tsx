@@ -21,9 +21,14 @@ export default function UpdatePassword() {
   const router = useRouter();
   // Jeton du lien reçu par e-mail ; il n'est consommé qu'à la validation (les antivirus ouvrent les liens).
   const tokenRef = useRef<string | null>(null);
+  // Lien reçu par un parent pour son enfant : le navigateur ne doit pas rester connecté au compte de l'enfant.
+  const [forChild, setForChild] = useState(false);
 
   useEffect(() => {
-    tokenRef.current ??= new URLSearchParams(window.location.search).get("token_hash");
+    const query = new URLSearchParams(window.location.search);
+    tokenRef.current ??= query.get("token_hash");
+    // L'adresse n'est lisible qu'ici (page pré-rendue).
+    if (query.get("compte") === "enfant") setForChild(true);
     if (tokenRef.current) return;
     // Le lien de récupération établit la session à partir du fragment de l'URL
     // (#access_token…) de façon ASYNCHRONE. On écoute l'événement d'auth et on
@@ -90,11 +95,14 @@ export default function UpdatePassword() {
       }).catch(console.error);
 
       setStatus("success");
-      setMessage("Votre mot de passe a été mis à jour avec succès.");
+      setMessage(forChild
+        ? "Le mot de passe du compte de votre enfant a été changé. Il se connecte avec son pseudo."
+        : "Votre mot de passe a été mis à jour avec succès.");
 
-      // Redirect after a short delay
-      setTimeout(() => {
-        router.push("/");
+      setTimeout(async () => {
+        if (!forChild) return router.push("/");
+        await supabase.auth.signOut({ scope: "local" });
+        router.push("/auth/connexion");
       }, 3000);
     } catch (err: unknown) {
       setStatus("error");
@@ -110,7 +118,7 @@ export default function UpdatePassword() {
               Nouveau mot de passe
             </h1>
             <p className="text-gray-600 text-sm">
-              Choisissez un nouveau mot de passe sécurisé pour votre compte.
+              Choisissez un nouveau mot de passe sécurisé pour {forChild ? "le compte de votre enfant" : "votre compte"}.
             </p>
           </div>
 
@@ -119,7 +127,7 @@ export default function UpdatePassword() {
               <Emblem3D kind="check" size={80} className="mx-auto mb-4" />
               <p className="text-gray-800 mb-6">{message}</p>
               <p className="text-sm text-gray-500">
-                Redirection vers l&apos;accueil...
+                Redirection en cours...
               </p>
             </div>
           ) : (

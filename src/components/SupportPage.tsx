@@ -47,7 +47,7 @@ export default function SupportPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const toast = useToast();
   const [form, setForm] = useState({ subject: "", message: "" });
-  const [userInfo, setUserInfo] = useState<{ authId: string; email?: string; first_name?: string; last_name?: string } | null>(null);
+  const [userInfo, setUserInfo] = useState<{ authId: string; first_name?: string; last_name?: string } | null>(null);
   const [replyText, setReplyText] = useState<Record<number, string>>({});
   const [sending, setSending] = useState<number | null>(null);
   const { setPageContext, clearContext } = useAITutor();
@@ -65,8 +65,8 @@ export default function SupportPage() {
       try {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error("session");
-        const u = await getMyProfile<{ first_name?: string; last_name?: string; email?: string }>();
-        setUserInfo({ ...u, authId: user.id, email: u?.email || user.email });
+        const u = await getMyProfile<{ first_name?: string; last_name?: string }>();
+        setUserInfo({ ...u, authId: user.id });
         const res = await fetch(`/api/support?userId=${user.id}`);
         if (!res.ok) throw new Error(`support-${res.status}`);
         setTickets(await res.json());
@@ -88,7 +88,6 @@ export default function SupportPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId: userInfo.authId,
-          userEmail: userInfo.email,
           userName: `${userInfo.first_name || ""} ${userInfo.last_name || ""}`.trim(),
           subject: form.subject,
           message: form.message,

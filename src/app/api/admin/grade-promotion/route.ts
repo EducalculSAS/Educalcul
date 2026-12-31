@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { AlreadyPromotedError, runGradePromotion, undoLastGradePromotion } from "@/lib/gradePromotionRun";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
@@ -22,7 +22,7 @@ async function getConfig() {
 }
 
 export async function GET(req: Request) {
-  const admin = await requireSuperAdmin(req);
+  const admin = await requireRole(req, ["admin"]);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
 
   const [{ data: lastRun }, config] = await Promise.all([
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const admin = await requireSuperAdmin(req);
+  const admin = await requireRole(req, ["admin"]);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
 
   const { date } = await req.json();
@@ -52,7 +52,7 @@ export async function PUT(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const admin = await requireSuperAdmin(req);
+  const admin = await requireRole(req, ["admin"]);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
 
   const config = RATE_LIMITS["grade-promotion:run"];
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const admin = await requireSuperAdmin(req);
+  const admin = await requireRole(req, ["admin"]);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
 
   const config = RATE_LIMITS["grade-promotion:run"];

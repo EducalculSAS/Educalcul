@@ -39,7 +39,6 @@ export default function LevelRequestCard({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userEmail: me?.email ?? "",
           userName: `${me?.first_name ?? ""} ${me?.last_name ?? ""}`.trim(),
           subject: `Niveau supplémentaire pour ${childName} : ${getLevelLabel(level)}`,
           message: [

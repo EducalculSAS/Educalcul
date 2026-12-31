@@ -8,7 +8,6 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben
-- Sécurité : inscription gratuite confirmée sans vérifier l'adresse (un tiers peut poser un mot de passe avant la connexion Google du vrai propriétaire) ; réponse libre renvoyable après correction (note écrasée) ; e-mail d'enfant non confirmé ; le support répond à l'e-mail envoyé par le navigateur.
 - Fonctions coupées en base (inscriptions, ajout d'enfant, Calia, support, rapport IA) alors que le site les promet : les activer avant d'ouvrir.
 - Parrainage et codes en % : la remise s'applique à toutes les échéances, l'écran parle du « prochain » abonnement.
 - Clé d'accès perdue : aucune solution de repli pour le parent.
@@ -21,8 +20,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Publier les cours de 2nde (20 cours, 100 exercices, 40 quiz, ids de cours 1749 à 1768, tous en brouillon, relus).
 - Publier les cours de 1ère spé (20 cours, 100 exercices, 40 quiz, ids de cours 1769 à 1788, tous en brouillon, relus ; publier aussi leurs dossiers : cours 252 à 256, exercices 840 à 844, quiz 811 à 815).
 - CGV : nommer le médiateur de la consommation (nom, adresse, site ; obligatoire pour vendre), dire que le rappel de reconduction vaut dès le trimestre, puis relecture par un juriste (accès immédiat demandé par une phrase et non une case ; résiliation derrière « Gérer votre abonnement », choix de Ruben).
-- Droits des formules, gardés comme avant faute de décision : bulletin et e-mail hebdo ouverts à tous ; gratuit : 1 mini-jeu par jour, révisions et corrections IA sans limite.
-- Écran admin pour régler les restrictions (la route `api/admin/plan-rules` est prête).
+- Droits des formules, gardés comme avant faute de décision : bulletin, alertes et e-mail hebdo (`lib/weeklyReport.ts`) ouverts à tous, gratuits compris ; gratuit : 1 mini-jeu par jour, révisions et corrections IA sans limite.
 - Changement de formule : garder « sans remboursement » ou faire un vrai prorata.
 - Quiz publiés sans cours, gardés à sa demande : 1502, 1487, 1565 (test), 1334, 1339, 1340, 1344, 1347.
 - À retirer après accord : exercice 12334.
@@ -32,7 +30,6 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 ## Abonnements
 - Corrections d'audit du site entier (mot de passe oublié, suppression de compte, admin, élève, parent) : jamais essayées à l'écran ni avec de vrais e-mails.
 - Jamais essayé à l'écran : enfants en trop (écran « en pause », fenêtre de choix du parent), et les corrections d'avant la mise en production (2FA sur les pages parent et élève, suppression d'un compte abonné, rétractation, impayé qui passe au gratuit).
-- L'e-mail hebdomadaire (`lib/weeklyReport.ts`) part aussi aux parents gratuits : la règle « Rapports détaillés » ne le coupe pas (à décider par Ruben).
 
 ## Contenus
 - Cours de 3ème sans étapes `.course-steps` : 1662, 1664, 1667, 1674, 1678, 1680, 1697.
@@ -40,7 +37,8 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Sujets d'examen : les 4 exercices de brevet (20570 à 20573) sont prêts mais en brouillon ; la page Examens reste vide tant qu'ils ne sont pas publiés.
 
 ## À tester en réel
-- Espaces parent, élève et admin jamais testés à l'écran : il faut des comptes de test (création refusée à l'IA par le mode auto).
+- Nouveaux parcours d'e-mail : confirmation à l'inscription, lien expiré, Google sur un compte jamais confirmé (le mot de passe posé par un tiers doit disparaître), mot de passe oublié d'un enfant par pseudo.
+- Espaces testés à l'écran avec des comptes de test ; pas essayés : envoi d'un ticket, post au forum, Calia, mini-jeux autres que Mathador, usurpation de compte, écritures admin sur le contenu.
 - « Exercice depuis une photo » : une vraie photo, jamais essayée avec la vraie IA.
 - **Stripe (mode test)** : achat, changement de formule, résiliation, fin de période, renouvellement et rétractation vérifiés. Reste : carte refusée, essai de 7 jours, inscription Google payante. Le site et le webhook doivent utiliser le même compte Stripe. Pour ouvrir : clés réelles et webhook créé en mode réel.
 - Arrivée des e-mails sur une vraie boîte ; connexion Google.

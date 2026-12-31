@@ -5,6 +5,7 @@ import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import StateScreen from "@/components/StateScreen";
 import type { AttemptSummary } from "@/types/attempts";
+import { attemptEntry, isNoted } from "@/lib/attemptNote";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
 import { Clock, Trophy, BookOpen } from "lucide-react";
@@ -48,7 +49,7 @@ export default function QuizDetailClient({
   const [quiz] = useState(initialQuiz);
   const [started, setStarted] = useReaderOpen();
   // Quiz terminés depuis l'ouverture de la page : ajoutés aux essais enregistrés (relus seulement au rechargement).
-  const [sessionAttempts, setSessionAttempts] = useState<{ score_percent: number; passed: boolean; completed_at: string }[]>([]);
+  const [sessionAttempts, setSessionAttempts] = useState<AttemptSummary[]>([]);
   const attemptsHistory = isPreview ? [] : [...initialAttemptsHistory, ...sessionAttempts];
   const alreadyCompleted = !isPreview && (initialAlreadyCompleted || sessionAttempts.length > 0);
   const [attemptKey, setAttemptKey] = useState(0);
@@ -94,7 +95,7 @@ export default function QuizDetailClient({
           onBack={() => setStarted(false)}
           onComplete={(score, total) => {
             const pct = total > 0 ? Math.round((score / total) * 100) : 0;
-            setSessionAttempts((l) => [...l, { score_percent: pct, passed: total > 0 && pct >= passThreshold(quiz.min_score_percent), completed_at: new Date().toISOString() }]);
+            setSessionAttempts((l) => [...l, attemptEntry(isNoted({ attempts_history: [...initialAttemptsHistory, ...l] }), { score_percent: pct, passed: total > 0 && pct >= passThreshold(quiz.min_score_percent), completed_at: new Date().toISOString() }) as AttemptSummary]);
           }}
         />
       </FullscreenViewer>

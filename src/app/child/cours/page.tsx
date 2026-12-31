@@ -15,6 +15,7 @@ type Props = ComponentProps<typeof CoursesCatalog>;
 const isFolder = rowGuard<Props["allFolders"][number]>({ id: "number", name: "string" });
 const isCourse = rowGuard<Props["allCourses"][number]>({ id: "id", title: "string" });
 import { visibleLevels } from "@/lib/specialties";
+import { readFolderCookie } from "@/lib/adminFolderPage";
 
 export default async function ChildCoursesPage() {
   const authUser = await getServerUser();
@@ -77,6 +78,7 @@ export default async function ChildCoursesPage() {
       <PageHero back={{ href: "/child/dashboard", label: "Tableau de bord" }} emblem="book" title="Mes cours" badge="Leçons" subtitle="Les leçons de ta classe, chapitre par chapitre." />
       <div className="container mx-auto px-4 pb-12 max-w-6xl" data-tour="catalog">
         <CoursesCatalog
+          initialFolderId={await readFolderCookie("child_cours_folder")}
           allFolders={allFolders}
           allCourses={coursesForClient}
           levelFolderId={scope.levelFolderId}

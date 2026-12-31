@@ -1,11 +1,10 @@
 /** Un admin ne doit pas pouvoir se couper l'accès lui-même : ni suppression, ni bannissement, ni rétrogradation. */
-export const SELF_ERROR = "Impossible sur votre propre compte : un autre super administrateur doit le faire.";
+export const SELF_ERROR = "Impossible sur votre propre compte : un autre administrateur doit le faire.";
 
-export function locksSelfOut(change: { role?: string; status?: string; admin_level?: string }): boolean {
+export function locksSelfOut(change: { role?: string; status?: string }): boolean {
   return (
     (change.role !== undefined && change.role !== "admin") ||
-    (change.status !== undefined && change.status !== "active") ||
-    (change.admin_level !== undefined && change.admin_level !== "super")
+    (change.status !== undefined && change.status !== "active")
   );
 }
 

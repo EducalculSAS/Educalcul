@@ -5,7 +5,6 @@ describe("garde-fous de l'admin", () => {
   it("refuse de se bannir ou de se rétrograder", () => {
     expect(locksSelfOut({ status: "inactive" })).toBe(true);
     expect(locksSelfOut({ role: "parent" })).toBe(true);
-    expect(locksSelfOut({ role: "admin", status: "active", admin_level: "support" })).toBe(true);
     expect(locksSelfOut({ role: "admin", status: "active" })).toBe(false);
   });
   it("une réinitialisation de mot de passe n'efface pas les autres champs", () => {

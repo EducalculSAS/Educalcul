@@ -9,7 +9,7 @@ import { IMPERSONATION_COOKIE_NAME, IMPERSONATION_MARKER } from "@/lib/impersona
 /** Termine l'impersonation : le cookie httpOnly `edu_impersonation` (posé au
  * démarrage, voir /api/admin/impersonate) fait office d'autorisation — la
  * session active au moment de l'appel est celle de la CIBLE, pas de l'admin,
- * donc pas de requireSuperAdmin ici. Le refresh_token d'origine, jamais
+ * donc pas de contrôle de rôle ici. Le refresh_token d'origine, jamais
  * exposé au navigateur jusqu'ici, est échangé contre une session fraîche
  * renvoyée une seule fois dans la réponse pour que le client appelle
  * supabase.auth.setSession() — jamais écrit en sessionStorage/localStorage. */

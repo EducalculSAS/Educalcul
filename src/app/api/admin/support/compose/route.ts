@@ -6,6 +6,7 @@ import { buildEmailHtml } from "@/lib/emailTemplates";
 import { requireRole } from "@/lib/apiAuth";
 import { notify } from "@/lib/notify";
 import { supportLinkForAuthId } from "@/lib/supportLink";
+import { accountEmail } from "@/lib/accountEmail";
 import { SITE_URL } from "@/lib/seo/site";
 import { fillParentVariables } from "@/lib/emailVariables";
 
@@ -16,7 +17,9 @@ export async function POST(req: Request) {
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    const { toEmail, toName, userId } = body;
+    const { toName, userId } = body;
+    // Pour un compte, son adresse enregistrée, jamais celle envoyée par le navigateur.
+    const toEmail: string | null = userId ? await accountEmail(userId) : body.toEmail;
     let { subject, message } = body;
 
     if (!subject || !message || !toEmail) {

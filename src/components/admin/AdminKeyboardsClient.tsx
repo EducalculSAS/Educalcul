@@ -7,6 +7,7 @@ import { useConfirm } from "@/components/ConfirmDialog";
 import { defaultTabsForLevel, numRows } from "@/lib/mathKeyboardDefaults";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
+import GlassChoice from "@/components/ui/GlassChoice";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import CustomMathKeyboard, {
   type MathKeyboardConfig,
@@ -226,16 +227,16 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
         {/* Liste des niveaux */}
         <nav aria-label="Niveaux" className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-3 h-fit flex flex-col gap-1.5 md:sticky md:top-[calc(var(--header-h)+1rem)]">
           {keyboards.map((k) => (
-            <GlassButton
+            <GlassChoice
               key={k.id}
+              shape="row"
+              tone={selectedId === k.id ? "on" : "idle"}
+              aria-pressed={selectedId === k.id}
               onClick={() => { setSelectedId(k.id); setPreviewVisible(true); }}
-              variant={selectedId === k.id ? "navy" : "ghost"}
-              size="sm"
-              fullWidth
-              className={`!justify-start text-left ${selectedId === k.id ? "" : "!text-[var(--greek-blue)]"}`}
+              className="px-4 py-2 text-xs"
             >
               {k.label}
-            </GlassButton>
+            </GlassChoice>
           ))}
         </nav>
 

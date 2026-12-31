@@ -241,7 +241,8 @@ export async function PATCH(req: Request) {
     const passedOf = (pct: number) => pct >= passThreshold((item as { min_score_percent?: number | null }).min_score_percent);
     if (isLatest) {
       const update: Record<string, unknown> = { progress_json: target };
-      if (newScore !== undefined) {
+      // Une copie d'entraînement corrigée ne touche pas la note.
+      if (newScore !== undefined && !history.at(-1)?.training) {
         update.score = newScore;
         update.total_points = newTotal;
         const scorePercent = pctOf(newScore, newTotal!);
@@ -269,7 +270,7 @@ export async function PATCH(req: Request) {
       history[idx] = {
         ...history[idx],
         detail: (target as HistoryEntry).detail,
-        ...(newScore !== undefined ? {
+        ...(newScore !== undefined && !history[idx].training ? {
           score: newScore,
           total_points: newTotal,
           score_percent: newTotal ? Math.round((newScore / newTotal) * 100) : 0,

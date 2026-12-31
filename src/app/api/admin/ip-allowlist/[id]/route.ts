@@ -1,10 +1,10 @@
-import { requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sanitizeErrorMessage } from "@/lib/safeError";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const admin = await requireSuperAdmin(req);
+  const admin = await requireRole(req, ["admin"]);
   if (!admin) return Response.json({ error: "Unauthorized" }, { status: 403 });
 
   const { id } = await params;

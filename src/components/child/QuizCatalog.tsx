@@ -18,8 +18,9 @@ interface QuizRow {
  * ExercisesCatalog/CoursesCatalog (données prêtes côté serveur, navigation
  * de dossiers en client island pour rester instantanée). */
 export default function QuizCatalog({
-  allFolders, allQuizzes, levelFolderId, rootFolderIds, initialProgress, filterCourseId, lockedIds,
+  allFolders, allQuizzes, levelFolderId, rootFolderIds, initialProgress, filterCourseId, lockedIds, initialFolderId,
 }: {
+  initialFolderId: number | null;
   allFolders: CatalogFolder[];
   allQuizzes: QuizRow[];
   levelFolderId: number | null;
@@ -35,7 +36,7 @@ export default function QuizCatalog({
 }) {
   const locked = new Set(lockedIds);
   const [quizProgress] = useState<ContentProgress>(initialProgress);
-  const nav = useFolderNavigation({ allFolders, levelFolderId, rootFolderIds, storageKey: "child_quiz_folder" });
+  const nav = useFolderNavigation({ allFolders, levelFolderId, rootFolderIds, storageKey: "child_quiz_folder", initialFolderId });
 
   const renderQuizCard = (quiz: QuizRow, index: number, indexOffset: number) => (
     <ContentCard

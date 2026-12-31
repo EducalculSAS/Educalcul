@@ -10,14 +10,7 @@ import { getContentAccess } from "@/lib/access/content";
 import { daysBetween, parisDay } from "@/lib/studentStats";
 import ReviewRunner from "@/components/child/ReviewRunner";
 import GlassButton from "@/components/ui/GlassButton";
-
-const snippet = (html: unknown) =>
-  String(html ?? "")
-    .replace(/<figure[\s\S]*?<\/figure>/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 140);
+import { plainExcerpt } from "@/lib/plainExcerpt";
 
 function whenLabel(due: string, today: string) {
   const n = daysBetween(today, due);
@@ -107,7 +100,7 @@ export default async function RevisionsPage() {
                       {item.kind === "quiz" ? <BrainCircuit className="w-3.5 h-3.5" /> : <BookOpen className="w-3.5 h-3.5" />}
                       <MathText text={source!.title} />
                     </p>
-                    <p className="text-sm text-gray-800 mt-0.5 line-clamp-2"><MathText text={snippet(source!.block.content) || "Question"} /></p>
+                    <p className="text-sm text-gray-800 mt-0.5 line-clamp-2"><MathText text={plainExcerpt(source!.block.content) || "Question"} /></p>
                     <div className="flex items-center gap-2 mt-2">
                       <span className="flex gap-1" aria-label={`Palier ${item.box + 1} sur ${SRS_INTERVALS.length}`}>
                         {SRS_INTERVALS.map((_, i) => (

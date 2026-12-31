@@ -36,6 +36,13 @@ function SuccessContent() {
         const signupData = s.data;
         setUserEmail(signupData.email || "");
 
+        // Inscription gratuite par e-mail : le compte est déjà créé, il reste à confirmer l'adresse.
+        if (searchParams.get("verify")) {
+          cleanup();
+          setStatus("email_sent");
+          return;
+        }
+
         // Plan gratuit : pas de paiement Stripe réel à confirmer, le compte
         // est créé directement (rien à frauder sur un plan à 0€).
         if (sessionId === "free") {
@@ -211,9 +218,9 @@ function SuccessContent() {
             Cliquez sur le lien dans l&apos;email pour accéder à votre espace et démarrer votre expérience Educalcul.
           </p>
           <div className="bg-[var(--greek-cream)] border border-[rgba(197,161,72,0.25)] rounded-xl p-4 text-sm text-gray-600">
-            Pas reçu ? Vérifiez vos spams ou{" "}
+            Pas reçu ? Vérifiez vos spams. Pour recevoir un nouveau lien,{" "}
             <GlassButton onClick={() => router.push("/auth/connexion")} variant="ghost" size="sm">
-              connectez-vous directement
+              connectez-vous
             </GlassButton>
           </div>
         </div>

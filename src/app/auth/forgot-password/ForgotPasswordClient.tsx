@@ -34,7 +34,7 @@ export default function ForgotPassword() {
       }
 
       setStatus("success");
-      setMessage("Si un compte existe avec cette adresse, un email de réinitialisation a été envoyé.");
+      setMessage("Si ce compte existe, un e-mail vient d'être envoyé. Pour un élève sans adresse e-mail, il arrive chez son parent.");
     } catch {
       setStatus("error");
       setMessage("Une erreur de connexion est survenue. Veuillez réessayer.");
@@ -49,11 +49,11 @@ export default function ForgotPassword() {
               Mot de passe oublié ?
             </h1>
             <p className="text-gray-600 text-sm">
-              Entrez votre adresse email pour recevoir les instructions de
+              Entrez votre adresse e-mail, ou le pseudo de l&apos;élève, pour recevoir un lien de
               réinitialisation.
             </p>
             <p className="text-gray-500 text-xs mt-2">
-              Élève connecté avec un pseudo : demandez à votre parent de changer le mot de passe depuis son espace.
+              Élève sans adresse e-mail : le lien est envoyé à son parent.
             </p>
           </div>
 
@@ -79,19 +79,21 @@ export default function ForgotPassword() {
                   htmlFor="email"
                   className="block text-[var(--greek-blue)] font-bold mb-2 text-sm"
                 >
-                  Adresse email
+                  Adresse e-mail ou pseudo
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Mail className="h-5 w-5 text-gray-400" />
                   </div>
                   <input
-                    type="email"
+                    type="text"
+                    autoComplete="username"
+                    autoCapitalize="none"
                     id="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 border border-[rgba(197,161,72,0.3)] rounded-lg focus:outline-none focus:border-[var(--greek-blue)] focus:ring-1 focus:ring-[var(--greek-blue)]/30 transition-colors"
-                    placeholder="votre@email.com"
+                    placeholder="votre@email.com ou pseudo"
                     required
                     disabled={status === "loading"}
                   />

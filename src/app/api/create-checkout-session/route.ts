@@ -16,6 +16,7 @@ import { validateEmail, validateName } from '@/lib/validation';
 import { rateLimitWithBackoff, RATE_LIMITS } from '@/lib/rateLimitAdvanced';
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { CONSENT_REQUIRED } from '@/lib/legalConsent';
+import { UNPROVEN_ACCOUNT } from '@/lib/emailVerification';
 import { REFERRAL_BONUS_DAYS } from '@/lib/referral';
 import { codeProblem } from '@/lib/referralCode';
 import { isTrialEligible } from '@/lib/trialEligibility';
@@ -44,7 +45,7 @@ async function createOrResumePendingSignup(params: {
   const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
     email,
     password,
-    email_confirm: true,
+    ...UNPROVEN_ACCOUNT,
     user_metadata: { first_name: firstName, last_name: lastName, role: 'parent' },
   });
 
@@ -60,14 +61,8 @@ async function createOrResumePendingSignup(params: {
     return { error: sanitizeErrorMessage(createError?.message || 'La création du compte a échoué.') };
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE;
-  const lookupRes = await fetch(`${url}/auth/v1/admin/users?email=${encodeURIComponent(email)}`, {
-    headers: { apikey: key!, Authorization: `Bearer ${key}` },
-  });
-  const lookupJson = await lookupRes.json().catch(() => null);
-  const existingAuthUser = Array.isArray(lookupJson?.users) ? lookupJson.users[0] : lookupJson?.[0];
-  if (!existingAuthUser?.id) {
+  const { data: existingAuthId } = await supabaseAdmin.rpc("find_auth_id_by_email", { p_email: email });
+  if (!existingAuthId) {
     return { error: 'Cet email est déjà utilisé. Connectez-vous ou utilisez un autre email.' };
   }
 
@@ -75,7 +70,7 @@ async function createOrResumePendingSignup(params: {
   const { data: recheckProfile } = await supabaseAdmin
     .from('users')
     .select('id')
-    .eq('auth_id', existingAuthUser.id)
+    .eq('auth_id', existingAuthId)
     .maybeSingle();
   if (recheckProfile) {
     return { error: 'Cet email est déjà utilisé. Connectez-vous ou utilisez un autre email.' };
@@ -89,15 +84,16 @@ async function createOrResumePendingSignup(params: {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data: signIn, error: signInError } = await anon.auth.signInWithPassword({ email, password });
-  if (signInError || signIn.user?.id !== existingAuthUser.id) {
+  // « e-mail non confirmé » n'est répondu qu'une fois le mot de passe vérifié : c'est bien le sien.
+  if (signInError?.code !== 'email_not_confirmed' && signIn.user?.id !== existingAuthId) {
     return { error: 'Une inscription est déjà en cours avec cet e-mail. Reprenez-la avec le même mot de passe, ou utilisez « Mot de passe oublié » sur la page de connexion.' };
   }
-  const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(existingAuthUser.id, {
+  const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(existingAuthId, {
     user_metadata: { first_name: firstName, last_name: lastName, role: 'parent' },
   });
   if (updateError) return { error: sanitizeErrorMessage(updateError.message) };
 
-  return { authId: existingAuthUser.id };
+  return { authId: existingAuthId };
 }
 
 export async function POST(req: Request) {

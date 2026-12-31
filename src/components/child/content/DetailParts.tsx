@@ -163,8 +163,8 @@ export function AttemptsHistory({ attempts, rowBgClass, showPending, onViewCorre
                 {a.completed_at ? new Date(a.completed_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "-"}
               </span>
               <span className="flex items-center gap-2">
-                <span className={`font-bold ${pending ? "text-gray-400" : failed ? "text-red-500" : "text-green-600"}`}>
-                  {pending ? "En attente" : `${a.score_percent ?? 0}%`}
+                <span className={`font-bold ${pending || a.training ? "text-gray-400" : failed ? "text-red-500" : "text-green-600"}`}>
+                  {a.training ? `Entraînement${a.training_percent != null ? ` : ${a.training_percent}%` : ""}` : pending ? "En attente" : `${a.score_percent ?? 0}%`}
                 </span>
                 {i === 0 && (
                   <GlassIconButton

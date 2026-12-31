@@ -69,7 +69,7 @@ export default function ReviewRunner({ dueCount, quotaReached = false }: { dueCo
             <GlassCloseButton variant="dark" onClick={close} />
           </div>
           <div className="flex-1 overflow-hidden">
-            <ExerciseViewer key={round} exercise={exercise as never} forceNewAttempt onBack={close} />
+            <ExerciseViewer key={round} exercise={exercise as never} forceNewAttempt onBack={close} embedded />
           </div>
         </div>
       )}

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { validateEmail, validateString, isValidUUID } from "@/lib/validation";
+import { validateString, isValidUUID } from "@/lib/validation";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { getRules } from "@/lib/access/account";
+import { accountEmail } from "@/lib/accountEmail";
 
 // GET — tickets de l'utilisateur
 export async function GET(req: Request) {
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
     if (!me) return NextResponse.json({ error: "Connexion expirée : rechargez la page." }, { status: 401 });
     const userId = me.authId;
 
-    const { userEmail, userName, subject, message } = await req.json();
+    const { userName, subject, message } = await req.json();
 
     // ✓ HIGH PRIORITY FIX: Add rate limiting
     const rateLimitKey = userId;
@@ -57,10 +58,6 @@ export async function POST(req: Request) {
     // ✓ VALIDATION: Validate all inputs
     if (userId && !isValidUUID(userId)) {
       return NextResponse.json({ error: "Compte invalide." }, { status: 400 });
-    }
-
-    if (userEmail && !validateEmail(userEmail)) {
-      return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
     }
 
     // Simple display field for the admin dashboard — identity is already
@@ -88,7 +85,7 @@ export async function POST(req: Request) {
       .from("support_tickets")
       .insert({
         user_id: userId || null,
-        user_email: userEmail || "",
+        user_email: (await accountEmail(userId)) ?? "",
         user_name: validatedUserName,
         subject: validatedSubject,
         message: validatedMessage,

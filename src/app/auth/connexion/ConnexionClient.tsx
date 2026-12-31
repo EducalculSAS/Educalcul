@@ -37,7 +37,7 @@ export default function ConnexionClient() {
     if (searchParams.get("reason") === "timeout") return "Vous avez été déconnecté après une période d'inactivité. Reconnectez-vous.";
     // Retour du lien de vérification d'adresse (/api/auth/verify-email).
     const v = searchParams.get("email");
-    if (v === "lien-expire") return "Ce lien de confirmation a expiré. Connectez-vous : vous pourrez en recevoir un nouveau.";
+    if (v === "lien-expire") return "Ce lien de confirmation a expiré. Connectez-vous : un nouveau lien vous sera envoyé.";
     if (v === "lien-invalide") return "Ce lien de confirmation n'est plus valable (déjà utilisé ?). Connectez-vous pour continuer.";
     if (v === "trop-de-tentatives") return "Trop de tentatives. Réessayez dans une heure.";
     return null;

@@ -7,6 +7,7 @@ import { expireIfIdle } from "@/lib/sessionExpiry";
 import { dashboardFor, idleSignOut, needsSecondFactor, redirectWithSession } from "@/lib/proxySession";
 import { getDashboardPath } from "@/lib/authRedirect";
 import { verifySupabaseJwt } from "@/lib/supabaseJwt";
+import { isMenuHidden } from "@/lib/adminMenus";
 import { getDisabledFeatures } from "@/lib/featureFlags";
 import { isStrictCspPath, makeNonce, standardCsp, strictCsp } from "@/lib/csp";
 import { FEATURE_BY_KEY, MAINTENANCE_KEY, blockingFeature, exemptFromMaintenance } from "@/lib/featureCatalog";
@@ -37,13 +38,6 @@ function isPublic(pathname: string, method: string) {
   if (pathname === "/api/admin/notifications" && (method === "GET" || method === "PATCH")) return true;
   return false;
 }
-
-// Un admin « support » (accès restreint) ne voit que ces pages et ces API.
-// Le menu les masquait déjà, mais une URL tapée à la main passait : la
-// restriction est donc appliquée ici, au même endroit que le reste de la garde.
-const SUPPORT_PAGES = ["/admin/dashboard", "/admin/support", "/admin/forum", "/admin/profile"];
-const SUPPORT_APIS = ["/api/admin/stats", "/api/admin/support", "/api/admin/profile", "/api/admin/notifications"];
-const within = (pathname: string, prefixes: string[]) => prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 /** L'appelant est-il un admin ? (jeton en en-tête pour les API, cookie de
  * session pour les pages). Appelé seulement quand une fonctionnalité est
@@ -163,9 +157,6 @@ async function handle(req: NextRequest): Promise<NextResponse> {
     if (twoFactorId !== user.id) {
       return NextResponse.json({ error: "2FA required" }, { status: 401 });
     }
-    if (user.adminLevel === "support" && !within(pathname, SUPPORT_APIS)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
 
     return NextResponse.next();
   }
@@ -262,8 +253,7 @@ async function guardAdminPage(req: NextRequest, session: Awaited<ReturnType<type
   if (twoFactorId !== user.id) {
     return redirectTo(`/auth/2fa-verify?redirect=${encodeURIComponent(req.nextUrl.pathname)}`);
   }
-  const path = req.nextUrl.pathname;
-  if (user.adminLevel === "support" && path !== "/admin" && !within(path, SUPPORT_PAGES)) {
+  if (isMenuHidden(user.adminLevel, req.nextUrl.pathname)) {
     return redirectTo("/admin/dashboard");
   }
   return session.response();

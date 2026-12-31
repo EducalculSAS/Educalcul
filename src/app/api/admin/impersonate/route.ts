@@ -1,6 +1,6 @@
 import { isBanned } from "@/lib/accountBan";
 import { cookies } from "next/headers";
-import { requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
@@ -9,10 +9,10 @@ import { IMPERSONATION_COOKIE_NAME, IMPERSONATION_MARKER, IMPERSONATION_MAX_AGE 
 
 /** Génère un lien de connexion à usage unique pour se connecter en tant
  * qu'un parent/enfant, sans jamais voir ni manipuler son mot de passe.
- * Réservé au super admin. Impersonation d'un autre admin explicitement
+ * Réservé aux admins. Impersonation d'un autre admin explicitement
  * interdite : ça empêcherait de tracer qui a réellement fait quoi. */
 export async function POST(req: Request) {
-  const admin = await requireSuperAdmin(req);
+  const admin = await requireRole(req, ["admin"]);
   if (!admin) return Response.json({ error: "Unauthorized" }, { status: 403 });
 
   try {

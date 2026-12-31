@@ -16,6 +16,7 @@ type Props = ComponentProps<typeof QuizCatalog>;
 const isFolder = rowGuard<Props["allFolders"][number]>({ id: "number", name: "string" });
 const isQuiz = rowGuard<Props["allQuizzes"][number]>({ id: "id", title: "string" });
 import { visibleLevels } from "@/lib/specialties";
+import { readFolderCookie } from "@/lib/adminFolderPage";
 
 export default async function ChildQuizPage({
   searchParams,
@@ -86,6 +87,7 @@ export default async function ChildQuizPage({
       <PageHero back={{ href: "/child/dashboard", label: "Tableau de bord" }} emblem="quiz" title="Quiz" badge="Défi" subtitle="Vérifie ce que tu as retenu, chapitre par chapitre." />
       <div className="container mx-auto px-4 pb-12 max-w-6xl" data-tour="catalog">
         <QuizCatalog
+          initialFolderId={await readFolderCookie("child_quiz_folder")}
           allFolders={catalog.folders}
           allQuizzes={catalog.items}
           levelFolderId={scope.levelFolderId}

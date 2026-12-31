@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabaseClient", () => ({ supabaseAdmin: { from: (t: string) => db.from(t), rpc: () => db.rpc(), auth: { admin: { createUser: async () => ({ data: { user: { id: "new" } }, error: null }) } } } }));
 vi.mock("@/lib/apiAuth", () => ({ getAuthenticatedUser: async () => null, getAuthIdentityOnly: async () => identity.value, getClientIp: () => "1" }));
 vi.mock("@/lib/background", () => ({ runAfterResponse: () => {} }));
-vi.mock("@/lib/emailVerification", () => ({ isProviderVerified: async () => true, startEmailVerification: async () => {} }));
+vi.mock("@/lib/emailVerification", () => ({ isProviderVerified: async () => true, startEmailVerification: async () => {}, UNPROVEN_ACCOUNT: {} }));
 vi.mock("@/lib/stripe", () => ({ stripe: {} }));
 
 const call = async (route: "auth/create-account" | "create-checkout-session", body: object) => {

@@ -2,7 +2,7 @@
 import { unverifiedParentResponse } from "@/lib/emailVerification";
 import { isPasswordPwned, PWNED_MESSAGE } from "@/lib/pwnedPassword";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { isFullAdmin, requireRole } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { describeAuthError, isAuthApiError, GENERIC_FAILURE_MESSAGE } from "@/lib/authErrors";
 import { isValidEmail, validatePassword } from "@/lib/validation";
 import { internalChildEmail, isInternalEmail } from "@/lib/childEmail";
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       .select("id, auth_id, first_name, last_name, email, child_username, parent_id, role")
       .eq("id", childId)
       .eq("role", "child");
-    if (!isFullAdmin(requester)) {
+    if (requester.role !== "admin") {
       childQuery = childQuery.eq("parent_id", requester.id);
     }
     const { data: childUser, error: childError } = await childQuery.single();

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireRole, requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sanitizeErrorMessage } from "@/lib/safeError";
 import { auditLog, AuditAction } from "@/lib/auditLog";
@@ -16,12 +16,12 @@ export async function GET(req: Request) {
 }
 
 /**
- * Enregistre le thème et le calendrier : `{ mode, calendar }`. Super admin uniquement (le réglage change l'apparence du site pour
+ * Enregistre le thème et le calendrier : `{ mode, calendar }`. Admin uniquement (le réglage change l'apparence du site pour
  * tous les utilisateurs) ; journalisé.
  */
 export async function PUT(req: Request) {
-  const admin = await requireSuperAdmin(req);
-  if (!admin) return NextResponse.json({ error: "Réservé aux super admins" }, { status: 403 });
+  const admin = await requireRole(req, ["admin"]);
+  if (!admin) return NextResponse.json({ error: "Réservé aux administrateurs" }, { status: 403 });
 
   const body = await req.json().catch(() => null);
   const checked = validateSiteSeason(body);

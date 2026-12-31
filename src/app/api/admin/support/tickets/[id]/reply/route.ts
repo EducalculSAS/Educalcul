@@ -6,6 +6,9 @@ import { notify } from "@/lib/notify";
 import { buildEmailHtml } from "@/lib/emailTemplates";
 import { requireRole } from "@/lib/apiAuth";
 import { supportLinkForAuthId } from "@/lib/supportLink";
+import { accountEmail } from "@/lib/accountEmail";
+import { escapeHtml } from "@/lib/htmlEscape";
+import { SITE_URL } from "@/lib/seo/site";
 
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -16,7 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     const { id } = await params;
     const body = await request.json();
-    const { message, user_email, user_name, subject, is_public } = body;
+    const { message } = body;
 
     if (!message) {
       return NextResponse.json({ error: "Message requis" }, { status: 400 });
@@ -46,22 +49,26 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     let warning: string | undefined;
 
-    // 3. Envoyer email UNIQUEMENT pour les tickets publics (contact form) —
-    // les utilisateurs connectés voient déjà la réponse via la cloche de notif.
-    if (is_public && user_email) {
+    // 3. E-mail : pour un compte, son adresse enregistrée ; sinon celle laissée dans le formulaire de contact.
+    // Jamais une adresse envoyée par le navigateur.
+    const { data: ticket } = await supabaseAdmin
+      .from("support_tickets").select("user_id, user_email, user_name, subject").eq("id", id).maybeSingle();
+    const to = ticket?.user_id ? await accountEmail(ticket.user_id) : ticket?.user_email;
+    const link = ticket?.user_id ? await supportLinkForAuthId(ticket.user_id) : "/contact";
+    if (ticket && to) {
       // Charger le template depuis la DB
       const { data: tmpl } = await supabaseAdmin.from("email_templates").select("subject,body").eq("key", "support_reply").single();
-      const firstName = user_name?.split(" ")[0] || "Utilisateur";
-      const emailSubject = tmpl ? tmpl.subject.replace(/\{\{name\}\}/g, firstName) : `Re: ${subject} : Educalcul Support`;
+      const firstName = escapeHtml(ticket.user_name?.split(" ")[0] || "Utilisateur");
+      const emailSubject = tmpl ? tmpl.subject.replace(/\{\{name\}\}/g, firstName) : `Re: ${ticket.subject} : Educalcul Support`;
       const bodyHtml = tmpl
         ? tmpl.body.replace(/\{\{name\}\}/g, firstName).replace(/\{\{reply\}\}/g, message.replace(/\n/g, "<br>"))
         : `<p>Bonjour ${firstName},</p><blockquote style="border-left:3px solid #c5a148;padding:12px 16px;background:#fffbeb;">${message.replace(/\n/g, "<br>")}</blockquote>`;
-      const emailHtml = buildEmailHtml({ title: emailSubject, body: bodyHtml, cta: { label: "Nous contacter", url: "https://educalcul.com/contact" } });
+      const emailHtml = buildEmailHtml({ title: emailSubject, body: bodyHtml, cta: { label: ticket.user_id ? "Voir le message" : "Nous contacter", url: `${SITE_URL}${link}` } });
       const emailText = `Bonjour ${firstName},\n\nNotre équipe a répondu à votre message :\n\n${message}\n\nL'équipe Educalcul`;
 
       const result = await sendEmail({
-        toEmail: user_email,
-        toName: user_name || "Visiteur",
+        toEmail: to,
+        toName: ticket.user_name || "Visiteur",
         subject: emailSubject,
         textPart: emailText,
         htmlPart: emailHtml,
@@ -75,14 +82,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       }
     }
 
-    // Notification in-app si l'utilisateur a un compte — indépendant du statut
-    // "public" du ticket : un ticket privé (créé depuis /support par un
-    // utilisateur connecté) doit aussi déclencher la cloche.
-    const { data: ticketData } = await supabaseAdmin
-      .from("support_tickets").select("user_id").eq("id", id).maybeSingle();
-    if (ticketData?.user_id) {
-      const link = await supportLinkForAuthId(ticketData.user_id);
-      await notify({ userId: ticketData.user_id, type: "support_reply", title: "Réponse à votre message", body: message.slice(0, 80), link });
+    // La cloche sonne pour tout compte, avec ou sans adresse.
+    if (ticket?.user_id) {
+      await notify({ userId: ticket.user_id, type: "support_reply", title: "Réponse à votre message", body: message.slice(0, 80), link });
     }
 
     return NextResponse.json({ success: true, warning });

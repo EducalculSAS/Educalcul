@@ -21,8 +21,9 @@ interface ExerciseRow {
  * session (voir useSessionFolderId.ts).
  */
 export default function ExercisesCatalog({
-  allFolders, allExercises, levelFolderId, rootFolderIds, initialProgress, filterCourseId, lockedIds,
+  allFolders, allExercises, levelFolderId, rootFolderIds, initialProgress, filterCourseId, lockedIds, initialFolderId,
 }: {
+  initialFolderId: number | null;
   allFolders: CatalogFolder[];
   allExercises: ExerciseRow[];
   levelFolderId: number | null;
@@ -38,7 +39,7 @@ export default function ExercisesCatalog({
 }) {
   const locked = new Set(lockedIds);
   const [exerciseProgress] = useState<ContentProgress>(initialProgress);
-  const nav = useFolderNavigation({ allFolders, levelFolderId, rootFolderIds, storageKey: "child_exercises_folder" });
+  const nav = useFolderNavigation({ allFolders, levelFolderId, rootFolderIds, storageKey: "child_exercises_folder", initialFolderId });
 
   const renderExerciseCard = (exercise: ExerciseRow, index: number, indexOffset: number) => (
     <ContentCard

@@ -3,8 +3,9 @@ import { getClientIp } from "@/lib/apiAuth";
 import { selectAllPages } from "@/lib/selectAllPages";
 import { ADMIN_USER_LIST_COLUMNS } from "@/lib/adminUserColumns";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { requireRole, requireSuperAdmin } from "@/lib/apiAuth";
+import { requireRole } from "@/lib/apiAuth";
 import { auditLog, AuditAction } from "@/lib/auditLog";
+import { internalChildEmail, isInternalEmail } from "@/lib/childEmail";
 import { cancelPreviousSubscription } from "@/lib/replaceSubscription";
 import { validateEmail, validateName, isValidRole, isValidUUID, validatePassword, validateUsername, isValidNumericId } from "@/lib/validation";
 import { grantOfferedSubscription, isBillingMode, parentName, resolveSubscriptionOwner } from "@/lib/adminGrantSubscription";
@@ -105,7 +106,9 @@ export async function POST(request: Request) {
     }
 
     // ✓ SECURITY: Input validation
-    if (!validateEmail(email)) {
+    // Un élève n'a pas forcément d'adresse (voir childEmail.ts).
+    const noEmail = role === "child" && !email;
+    if (!noEmail && (!validateEmail(email) || isInternalEmail(email))) {
       return NextResponse.json({ error: "Adresse e-mail invalide" }, { status: 400 });
     }
 
@@ -129,17 +132,6 @@ export async function POST(request: Request) {
 
     if (!isValidRole(role)) {
       return NextResponse.json({ error: "Rôle invalide" }, { status: 400 });
-    }
-
-    // ✓ SECURITY: seul un super admin peut créer un compte ADMIN. Sinon un
-    // admin « support » se fabriquait un compte admin complet — la même
-    // escalade de privilège que celle déjà corrigée sur PUT/DELETE (audit du
-    // 2026-09-16), restée ouverte à la création.
-    if (role === "admin" && admin.adminLevel !== "super") {
-      return NextResponse.json(
-        { error: "Seul un super administrateur peut créer un compte administrateur." },
-        { status: 403 },
-      );
     }
 
     // ✓ La table "users" a une contrainte CHECK exigeant un child_username
@@ -172,7 +164,7 @@ export async function POST(request: Request) {
     // Create auth user
     const { data: authData, error: authError } =
       await supabaseAdmin.auth.admin.createUser({
-        email,
+        email: noEmail ? internalChildEmail(validatedUsername!) : email,
         password,
         email_confirm: true,
         user_metadata: {
@@ -217,7 +209,7 @@ export async function POST(request: Request) {
           last_name: validatedLastName,
           role,
           status: status || "active",
-          email,
+          email: email || null,
           grade_level: gradeLevel,
           child_age: childAge ? String(childAge) : null,
           child_username: validatedUsername,
@@ -232,7 +224,7 @@ export async function POST(request: Request) {
         last_name: validatedLastName,
         role,
         status: status || "active",
-        email,
+        email: email || null,
         grade_level: gradeLevel,
         child_age: childAge ? String(childAge) : null,
         child_username: validatedUsername,
@@ -324,10 +316,7 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    // ✓ SECURITY: peut changer email/mot de passe/role/statut de n'importe
-    // quel utilisateur — reserve au super admin (un admin "support" ne doit
-    // pas pouvoir se promouvoir ni modifier d'autres comptes).
-    const admin = await requireSuperAdmin(request);
+    const admin = await requireRole(request, ["admin"]);
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -451,9 +440,7 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    // ✓ SECURITY: suppression definitive d'un compte — reserve au super
-    // admin.
-    const admin = await requireSuperAdmin(request);
+    const admin = await requireRole(request, ["admin"]);
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

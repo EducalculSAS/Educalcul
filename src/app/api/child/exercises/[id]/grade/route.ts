@@ -12,7 +12,7 @@ import { blockMaxPoints, itemsCorrect } from "@/lib/exerciseScoring";
 import { getSrs, recordResults, type SrsResult } from "@/lib/srs";
 import { canSource, loadSources, parseReviewKey } from "@/lib/reviewSession";
 import { afterActivity } from "@/lib/parentAlerts";
-import { recordFirstGrades, recordGrades } from "@/lib/gradedAnswers";
+import { recordFirstGrades } from "@/lib/gradedAnswers";
 import { parisDay } from "@/lib/parisDate";
 import { gradeStructured, revealFor } from "@/lib/structuredGrading";
 
@@ -61,7 +61,7 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
 
 /**
  * Correction d'un exercice. Deux formes :
- * - { block_id, answer } : un bloc (bouton « Vérifier » d'une question) ;
+ * - { block_id, answer, retry } : un bloc (bouton « Vérifier » d'une question, un second essai reste permis) ;
  * - { items: [{ block_id, answer }, …] } : toute la copie en UNE requête
  *   (bouton « Valider »). Avant, chaque question partait l'une après l'autre,
  *   relisait l'exercice, revérifiait l'abonnement et relançait le calcul des
@@ -89,7 +89,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     let blockFor: (blockId?: string) => Block | undefined;
     let defaultPoints = 1;
     let manual = false;
-    // Questions à choix de l'exercice (même celles que l'IA corrige) : premier verdict de la tentative gardé.
+    // Questions à choix (même celles que l'IA corrige) : un seul essai.
     const choiceIds = new Set<string>();
 
     if (id === "preview") {
@@ -220,18 +220,26 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     // Verdicts gardés côté serveur : la note de la tentative en est la somme (voir /api/child/activities).
     // Rien pour un quota épuisé : sans verdict, la question vaut 0 et reste au barème.
-    if (id !== "preview" && id !== "review" && !manual) {
-      const rows = results.filter((r) => r.block_id && !r.pending && !r.quota).map((r) => ({ blockId: String(r.block_id), score: r.score, maxScore: r.unavailable ? 0 : r.max_score, isCorrect: r.is_correct }));
-      // Parent et admin (essais) : leur note n'est pas tirée de ces verdicts, le dernier suffit.
-      const first = me.role === "child" ? rows.filter((r) => choiceIds.has(r.blockId)) : [];
-      await recordGrades(me.id, "exercise", id, rows.filter((r) => !first.includes(r)));
-      const kept = await recordFirstGrades(me.id, "exercise", id, first);
+    // Parent et admin (essais) : leur note n'est pas tirée de ces verdicts.
+    const waiting = new Set<string>();
+    if (me.role === "child" && id !== "preview" && id !== "review" && !manual) {
+      const kept = await recordFirstGrades(me.id, "exercise", id, results.filter((r) => r.block_id && !r.pending && !r.quota).map((r) => ({
+        blockId: String(r.block_id), score: r.score, maxScore: r.unavailable ? 0 : r.max_score, isCorrect: r.is_correct,
+        retry: !batch && body.retry === true && !choiceIds.has(String(r.block_id)),
+      })));
       for (const r of results) {
         const v = kept.get(String(r.block_id));
-        if (!v || (v.score === r.score && v.isCorrect === r.is_correct)) continue;
+        if (!v || r.unavailable) continue;
+        // Premier essai manqué : pas de solution avant le second.
+        if (v.provisional) {
+          waiting.add(String(r.block_id));
+          r.reveal = undefined;
+          continue;
+        }
+        if (v.score === r.score && v.isCorrect === r.is_correct) continue;
         r.score = v.score;
         r.is_correct = v.isCorrect;
-        r.feedback = v.isCorrect ? "Bonne réponse !" : "Ce n'est pas la bonne réponse.";
+        r.feedback = "Tu as déjà vu la correction : ta première réponse est gardée.";
         r.comment_token = undefined;
       }
     }
@@ -240,7 +248,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (id !== "preview" && !manual) {
       const srsResults: SrsResult[] = [];
       for (const r of results) {
-        if (r.unavailable || !r.block_id || !blockFor(r.block_id)) continue;
+        if (r.unavailable || !r.block_id || !blockFor(r.block_id) || waiting.has(r.block_id)) continue;
         const key = id === "review" ? parseReviewKey(r.block_id) : { kind: "exercise" as const, ref: id, block: r.block_id };
         if (key) srsResults.push({ ...key, correct: r.is_correct });
       }

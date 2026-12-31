@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { validateUsername } from "@/lib/validation";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { auditLog, AuditAction } from "@/lib/auditLog";
+import { resendVerificationByEmail } from "@/lib/emailVerification";
 
 /**
  * Connexion par identifiant (e-mail OU pseudo d'élève) + mot de passe, faite
@@ -95,8 +96,13 @@ export async function POST(req: Request) {
       // Supabase ne signale « email non confirmé » qu'une fois le mot de passe
       // vérifié : ce message ne révèle donc rien à un tiers.
       if (message.includes("email not confirmed")) {
+        const resent = await resendVerificationByEmail(email);
         return NextResponse.json(
-          { error: "Adresse email non confirmée. Vérifiez votre boîte de réception." },
+          {
+            error: resent
+              ? "Confirmez d'abord votre adresse e-mail : un nouveau lien vient de vous être envoyé."
+              : "Adresse e-mail non confirmée : cliquez sur le lien reçu par e-mail, ou utilisez « Mot de passe oublié ».",
+          },
           { status: 403 },
         );
       }

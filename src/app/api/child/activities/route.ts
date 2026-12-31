@@ -11,6 +11,7 @@ import { serverScore, clearGrades } from "@/lib/gradedAnswers";
 import { getContentAccess } from "@/lib/access/content";
 import { isPartialCourse } from "@/lib/access/lessons";
 import { attemptDetail } from "@/lib/reviewProgress";
+import { attemptEntry, isNoted } from "@/lib/attemptNote";
 
 
 // GET: Fetch all activities for the current user
@@ -235,12 +236,12 @@ export async function POST(req: Request) {
         const prev = cur?.attempt_started_at ? new Date(cur.attempt_started_at).getTime() : null;
         const stale = prev !== null && Date.now() - prev > limitMin * 60_000 + 30 * 60_000;
         attemptStartedAt = prev !== null && !stale ? cur!.attempt_started_at : new Date().toISOString();
-        // Nouvelle tentative chronométrée : les premiers verdicts de l'ancienne ne doivent pas la bloquer.
-        if (prev === null || stale) await clearGrades(internalId, type, itemId);
       }
     }
 
     let result;
+    // Entraînement après un essai noté : l'essai rejoint l'historique, la note enregistrée ne change pas.
+    const training = (attempts_history: unknown[]) => ({ status: "completed", completed_at: new Date().toISOString(), attempts_history: attempts_history as never, attempt_started_at: null });
     // Un cours qui passe à « terminé » pour la première fois : le parent en est prévenu (voir parentAlerts).
     let courseCompletedTitle: string | null = null;
     // Relire un cours terminé enregistre la position sans changer sa date de fin.
@@ -280,11 +281,12 @@ export async function POST(req: Request) {
         .eq("user_id", internalId)
         .eq(type === "exercise" ? "exercise_id" : "quiz_id", itemId);
     } else if (type === "exercise") {
+      let noted = false;
       let attemptsHistory: unknown[] = [];
       if (status === "completed") {
         const { data: existing } = await supabaseAdmin
           .from("user_exercise_attempts")
-          .select("attempts_history, progress_json")
+          .select("attempts_history, progress_json, score_percent")
           .eq("user_id", internalId)
           .eq("exercise_id", itemId)
           .maybeSingle();
@@ -300,7 +302,8 @@ export async function POST(req: Request) {
           return NextResponse.json({ error: "Tentatives épuisées pour cet exercice.", code: "attempts_exhausted" }, { status: 409 });
         }
         const prevProgress = existing?.progress_json as { answers?: unknown; results?: unknown; revealed?: unknown; aiFeedback?: unknown } | undefined;
-        attemptsHistory = [...(existing?.attempts_history || []), {
+        noted = isNoted(existing);
+        attemptsHistory = [...(existing?.attempts_history || []), attemptEntry(noted, {
           score: safeScore,
           total_points: totalPoints || 0,
           score_percent: safeScorePercent,
@@ -314,9 +317,11 @@ export async function POST(req: Request) {
             revealed: prevProgress.revealed || {},
             aiFeedback: prevProgress.aiFeedback || {},
           } : undefined),
-        }];
+        })];
       }
-      result = await supabaseAdmin.from("user_exercise_attempts").upsert({
+      result = noted
+        ? await supabaseAdmin.from("user_exercise_attempts").update(training(attemptsHistory)).eq("user_id", internalId).eq("exercise_id", itemId)
+        : await supabaseAdmin.from("user_exercise_attempts").upsert({
         user_id: internalId,
         exercise_id: itemId,
         score: safeScore,
@@ -329,11 +334,12 @@ export async function POST(req: Request) {
         ...(attemptStartedAt ? { attempt_started_at: attemptStartedAt } : {}),
       }, { onConflict: 'user_id, exercise_id' });
     } else if (type === "quiz") {
+      let noted = false;
       let attemptsHistory: unknown[] = [];
       if (status === "completed") {
         const { data: existing } = await supabaseAdmin
           .from("user_quiz_attempts")
-          .select("attempts_history, progress_json")
+          .select("attempts_history, progress_json, score_percent")
           .eq("user_id", internalId)
           .eq("quiz_id", itemId)
           .maybeSingle();
@@ -342,7 +348,8 @@ export async function POST(req: Request) {
           return NextResponse.json({ error: "Tentatives épuisées pour ce quiz.", code: "attempts_exhausted" }, { status: 409 });
         }
         const prevProgress = existing?.progress_json as { answers?: unknown; questionResults?: unknown; revealed?: unknown; questionFeedbacks?: unknown } | undefined;
-        attemptsHistory = [...(existing?.attempts_history || []), {
+        noted = isNoted(existing);
+        attemptsHistory = [...(existing?.attempts_history || []), attemptEntry(noted, {
           score: safeScore,
           total_points: totalPoints || 0,
           score_percent: safeScorePercent,
@@ -354,9 +361,11 @@ export async function POST(req: Request) {
             revealed: prevProgress.revealed || {},
             questionFeedbacks: prevProgress.questionFeedbacks || {},
           } : undefined),
-        }];
+        })];
       }
-      result = await supabaseAdmin.from("user_quiz_attempts").upsert({
+      result = noted
+        ? await supabaseAdmin.from("user_quiz_attempts").update(training(attemptsHistory)).eq("user_id", internalId).eq("quiz_id", itemId)
+        : await supabaseAdmin.from("user_quiz_attempts").upsert({
         user_id: internalId,
         quiz_id: itemId,
         score: safeScore,

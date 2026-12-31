@@ -399,7 +399,7 @@ export function InlineMiniExercises({ lessonId, exercises, level, compact, title
                       className="mt-2 px-4 py-2.5 rounded-lg text-sm"
                       style={{
                         background: "rgba(197,161,72,0.08)",
-                        color: "#7c5e1a",
+                        color: "#92400e", // couleur reprise par le mode sombre (globals.css)
                       }}
                       dangerouslySetInnerHTML={{
                         __html: renderLatexInHTML(ex.hint),

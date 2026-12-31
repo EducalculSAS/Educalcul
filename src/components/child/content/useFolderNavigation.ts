@@ -13,15 +13,17 @@ export interface CatalogFolder {
  * niveau quand plusieurs niveaux sont visibles, et liste des sous-dossiers à
  * afficher. `storageKey` distingue le cookie de chaque catalogue. */
 export function useFolderNavigation({
-  allFolders, levelFolderId, rootFolderIds, storageKey,
+  allFolders, levelFolderId, rootFolderIds, storageKey, initialFolderId,
 }: {
   allFolders: CatalogFolder[];
   levelFolderId: number | null;
   /** Plusieurs niveaux visibles : un dossier racine par niveau (voir resolveLevelScope). */
   rootFolderIds?: number[] | null;
   storageKey: string;
+  /** Le même cookie, lu par le serveur : sinon son rendu part de la racine et ne correspond pas à celui du navigateur. */
+  initialFolderId: number | null;
 }) {
-  const [currentFolderId, setCurrentFolderId] = useSessionFolderId(storageKey);
+  const [currentFolderId, setCurrentFolderId] = useSessionFolderId(storageKey, initialFolderId);
   const [breadcrumbs, setBreadcrumbs] = useState<{ id: number; name: string }[]>([]);
   const [selectedRootId, setSelectedRootId] = useState<number | null>(rootFolderIds?.[0] ?? null);
   const activeRootId = rootFolderIds?.includes(selectedRootId ?? -1) ? selectedRootId : rootFolderIds?.[0] ?? null;
