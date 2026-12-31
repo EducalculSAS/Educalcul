@@ -12,6 +12,7 @@ import { getDashboardPath } from "@/lib/authRedirect";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import dynamic from "next/dynamic";
 import GlassButton from "@/components/ui/GlassButton";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import SignupButton from "@/components/public/SignupButton";
 import { LiquidSleep } from "@/components/ui/LiquidGlass";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -61,7 +62,7 @@ function DropdownLink({
       variant="light"
       size="sm"
       fullWidth
-      className="font-[family-name:var(--font-display)]"
+      className="!text-sm font-semibold min-h-[44px]"
     >
       {children}
     </GlassButton>
@@ -80,6 +81,8 @@ export default function Navbar() {
 
   // Sur les pages publiques, on n'affiche PAS le menu connecté
   const isAppPage = APP_PREFIXES.some((p) => pathname?.startsWith(p));
+
+  useEscapeKey(isOpen, () => setIsOpen(false));
 
   // Close when clicking outside
   useEffect(() => {
@@ -287,7 +290,7 @@ export default function Navbar() {
                     variant="gold"
                     fullWidth
                     size="sm"
-                    className="font-[family-name:var(--font-display)]"
+                    className="!text-sm font-semibold"
                   >
                     S&apos;inscrire
                   </SignupButton>
@@ -395,7 +398,7 @@ export default function Navbar() {
                     style={{ color: "#ffb4b4", backgroundColor: "rgba(220,38,38,0.28)" }}
                     size="sm"
                     fullWidth
-                    className="font-[family-name:var(--font-display)]"
+                    className="!text-sm font-semibold"
                   >
                     Déconnexion
                   </GlassButton>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Mail } from "lucide-react";
-import GlassButton from "@/components/ui/GlassButton";
+import AppLink from "@/components/AppLink";
 import { useFeatures } from "@/lib/useFeatures";
 
 const NAV_COLS = [
@@ -65,26 +65,18 @@ export default function Footer() {
           {/* Nav cols */}
           {NAV_COLS.map((col) => (
             <div key={col.title} className={col.title === "Compte" ? "order-last col-span-2 md:order-none md:col-span-1" : ""}>
-              <p
-                className="text-xs font-bold mb-4 text-center font-[family-name:var(--font-display)]"
-                style={{ color: "var(--greek-gold)" }}
-              >
+              <p className="text-xs font-bold mb-2 font-[family-name:var(--font-display)]" style={{ color: "var(--greek-gold)" }}>
                 {col.title}
               </p>
-              <ul className={col.title === "Compte" ? "grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-1" : "space-y-2"}>
+              {/* Des liens simples : 14 boutons de verre noyaient le bas de page. */}
+              <ul>
                 {col.links
                   .map((l) => (l.href === "/auth/inscription" && !signupsOpen ? { label: "Inscriptions bientôt", href: "/contact" } : l))
                   .map((l) => (
                   <li key={l.href}>
-                    <GlassButton
-                      href={l.href}
-                      variant="light"
-                      size="sm"
-                      fullWidth
-                      className="max-sm:!px-2 whitespace-nowrap"
-                    >
+                    <AppLink href={l.href} className="block py-2.5 text-sm text-white/70 hover:text-white transition-colors">
                       {l.label}
-                    </GlassButton>
+                    </AppLink>
                   </li>
                 ))}
               </ul>

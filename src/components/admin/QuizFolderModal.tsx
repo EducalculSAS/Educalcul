@@ -94,7 +94,6 @@ export default function QuizFolderModal(props: QuizFolderModalProps) {
               <option key={l.value} value={l.value}>{l.label}</option>
             ))}
           </select>
-          <p className="text-xs text-gray-400 mt-1">Pré-sélectionne ce niveau lors de la génération IA dans ce dossier.</p>
         </div>
         <div className="mb-4">
           <label className="block text-sm font-medium text-gray-700 mb-2">

@@ -27,24 +27,26 @@ type ResultScreenProps = {
   showGoal: boolean;
   /** Boutons de l'encart « Et maintenant ? ». */
   actions: ReactNode;
+  /** Cet essai compte-t-il, et quand se rattraper (voir lib/attemptNote.ts). */
+  notice?: string | null;
 };
 
 /** Écran de fin partagé par les lecteurs d'exercice et de quiz. */
-export default function ResultScreen({ title, emblem, badge, badgeGold, heading, message, stats, passed, percentage, threshold, bestScorePercent, showGoal, actions }: ResultScreenProps) {
+export default function ResultScreen({ title, emblem, badge, badgeGold, heading, message, stats, passed, percentage, threshold, bestScorePercent, showGoal, actions, notice }: ResultScreenProps) {
   return (
     <div className="flex flex-col h-full overflow-y-auto bg-[var(--greek-cream)]">
       <div className="container mx-auto px-3 py-4 md:px-4 md:py-6 max-w-5xl">
         <div className="bg-white rounded-[20px] shadow-lg border-2 border-[rgba(197,161,72,0.25)] overflow-hidden">
-          {/* Bandeau aux couleurs du site */}
-          <div className="relative h-56 md:h-72 overflow-hidden flex items-center justify-center bg-[var(--greek-blue)]" style={{ backgroundImage: "radial-gradient(circle at 50% 30%, rgba(197,161,72,0.28), transparent 60%)" }}>
-            <Emblem3D kind={emblem} onDark size={112} className="-translate-y-8 md:-translate-y-10" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent flex items-end">
-              <div className="p-5 md:p-8 text-white w-full">
-                <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-bold rounded-full mb-3 shadow-md ${badgeGold ? "bg-[var(--greek-gold)] text-[var(--greek-blue)]" : "bg-amber-400 text-amber-950"}`}>
-                  {badge}
-                </div>
-                <h1 className="text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] mb-2"><MathText text={title} /></h1>
+          {/* Bandeau aux couleurs du site : l'emblème au-dessus du titre, jamais derrière (un titre long le recouvrait). */}
+          <div className="relative min-h-56 md:min-h-72 overflow-hidden flex flex-col justify-end bg-[var(--greek-blue)] text-white" style={{ backgroundImage: "radial-gradient(circle at 50% 30%, rgba(197,161,72,0.28), transparent 60%)" }}>
+            <div className="flex-1 flex items-center justify-center pt-5">
+              <Emblem3D kind={emblem} onDark size={104} />
+            </div>
+            <div className="px-5 pb-5 pt-3 md:px-8 md:pb-8">
+              <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-bold rounded-full mb-3 shadow-md ${badgeGold ? "bg-[var(--greek-gold)] text-[var(--greek-blue)]" : "bg-amber-400 text-amber-950"}`}>
+                {badge}
               </div>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-[family-name:var(--font-display)] text-balance"><MathText text={title} /></h1>
             </div>
           </div>
 
@@ -57,6 +59,7 @@ export default function ResultScreen({ title, emblem, badge, badgeGold, heading,
                   {heading}
                 </h2>
                 <p className="text-gray-600 leading-relaxed mb-6">{message}</p>
+                {notice && <p className="mb-6 -mt-3 text-sm font-bold text-[var(--greek-blue)]" role="status">{notice}</p>}
                 <div className={`grid gap-3 ${stats.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
                   {stats.map((s, i) => (
                     <div key={s.sub} className={`rounded-xl px-1 py-3 sm:p-4 text-center border ${i === 2 ? (passed ? "bg-green-50 border-green-300" : "bg-amber-50 border-amber-300") : "bg-[var(--greek-cream)] border-[rgba(197,161,72,0.25)]"}`}>
@@ -67,13 +70,13 @@ export default function ResultScreen({ title, emblem, badge, badgeGold, heading,
                 </div>
                 {typeof bestScorePercent === "number" && bestScorePercent > percentage && (
                   <p className="mt-3 text-sm text-[var(--greek-blue)] font-bold">
-                    Ton meilleur score reste {bestScorePercent}%
+                    Ton meilleur score reste {bestScorePercent}&nbsp;%
                   </p>
                 )}
                 {showGoal && threshold > 0 && (
                   <div className={`mt-4 flex items-center gap-2 text-sm font-bold px-4 py-3 rounded-xl ${passed ? "bg-green-50 text-green-700 border border-green-200" : "bg-amber-50 text-amber-800 border border-amber-200"}`}>
                     {passed ? <CheckMark className="w-4 h-4 shrink-0" /> : <Target className="w-4 h-4 shrink-0" />}
-                    {passed ? `Objectif atteint (${threshold} % demandés)` : `Objectif : ${threshold} % pour valider. Tu as ${percentage} %, encore un effort !`}
+                    {passed ? `Objectif atteint (${threshold}\u00a0% demandés)` : `Objectif : ${threshold}\u00a0% pour valider. Tu as ${percentage}\u00a0%, encore un effort !`}
                   </div>
                 )}
               </div>

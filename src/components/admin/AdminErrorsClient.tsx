@@ -108,7 +108,7 @@ export default function AdminErrorsClient() {
                     <Icon className="w-4 h-4" />
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-[var(--greek-blue)] break-words">{e.message}</p>
+                    <p className={`text-sm font-semibold text-[var(--greek-blue)] break-words ${open ? "" : "line-clamp-3"}`}>{e.message}</p>
                     <p className="text-xs text-[var(--text-muted)] mt-1 flex flex-wrap gap-x-3">
                       <span>{e.source === "server" ? "Serveur" : "Navigateur"}</span>
                       <span className="font-bold text-[var(--greek-blue)]">{e.count}×</span>

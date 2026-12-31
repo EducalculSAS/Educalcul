@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { replayHover, useArmed, usePopupKit, type PopupKit } from "@/components/ui/LiquidGlass";
 
 interface GlassPopoverProps {
@@ -42,6 +42,13 @@ export default function GlassPopover({ open, trigger, children, className = "", 
 
   const panel = useRef<HTMLDivElement>(null);
   const place = side === "top" ? "bottom-full mb-2" : "top-full mt-2";
+  // Bouton près du bord gauche (téléphone) : le panneau, aligné à droite, sortirait de l'écran.
+  const keepOnScreen = useCallback((el: HTMLDivElement | null) => {
+    if (!el || !root.current) return;
+    const left = root.current.getBoundingClientRect().right - el.offsetWidth - 8;
+    el.style.right = left < 0 ? `${left}px` : "";
+  }, []);
+  const attach = useCallback((el: HTMLDivElement | null) => { panel.current = el; keepOnScreen(el); }, [keepOnScreen]);
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
 
@@ -64,7 +71,7 @@ export default function GlassPopover({ open, trigger, children, className = "", 
       {trigger(liquid ? <liquid.kit.GlassPopupAnchor popup={liquid.popup} /> : <span hidden />)}
       {liquid && mounted && (
         <div
-          ref={panel}
+          ref={attach}
           data-glass-popup=""
           data-glass-skip=""
           data-glass-surface=""
@@ -78,7 +85,7 @@ export default function GlassPopover({ open, trigger, children, className = "", 
           <div data-glass-list="" className="glass-popover-body overflow-hidden rounded-[inherit]">{children}</div>
         </div>
       )}
-      {!liquid && open && <div className={`menu-from-button absolute right-0 ${place} ${side === "top" ? "origin-bottom-right" : ""} glass-panel overflow-hidden rounded-3xl ${className}`}>{children}</div>}
+      {!liquid && open && <div ref={keepOnScreen} className={`menu-from-button absolute right-0 ${place} ${side === "top" ? "origin-bottom-right" : ""} glass-panel overflow-hidden rounded-3xl ${className}`}>{children}</div>}
     </div>
   );
 }

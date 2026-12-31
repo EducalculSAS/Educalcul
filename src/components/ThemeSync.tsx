@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useSupabaseWhenSession } from "@/lib/supabaseLazy";
 import { getMyProfile } from "@/lib/updateMyProfile";
+import { IMPERSONATION_MARKER } from "@/lib/impersonationCookie";
 import { applyTheme, isTheme, readStoredTheme, syncThemeToPath } from "@/lib/theme";
 import { applySiteSeason, normalizeSiteSeason, syncSeasonToPath } from "@/lib/season";
 
@@ -48,7 +49,8 @@ export default function ThemeSync() {
         if (!me || !alive) return;
         if (isTheme(me?.theme_preference)) {
           if (me.theme_preference !== readStoredTheme()) applyTheme(me.theme_preference);
-        } else if (readStoredTheme() === "dark") {
+        } else if (readStoredTheme() === "dark" && !document.cookie.includes(IMPERSONATION_MARKER)) {
+          // En « connecté en tant que », le thème du navigateur est celui de l'admin : il ne va pas sur le compte.
           void fetch("/api/user/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ theme_preference: "dark" }) });
         }
       } catch { /* hors ligne : on garde le thème local */ }

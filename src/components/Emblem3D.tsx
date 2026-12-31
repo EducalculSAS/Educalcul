@@ -68,7 +68,8 @@ export default function Emblem3D({ kind, size = 96, className = "", float = true
         {/* Ombre au sol : elle reste immobile pendant que l'objet flotte. */}
         <ellipse cx="48" cy="88" rx="26" ry="5" fill={g("ground")} />
 
-        <g className={float ? "emblem3d" : undefined}>
+        {/* AnimationGovernor peut poser data-anim-off avant que React ait repris une partie de page. */}
+        <g className={float ? "emblem3d" : undefined} suppressHydrationWarning>
           {/* Langages : même pastille bleu nuit cerclée d'or, un seul signe épais, lisible même en petit. */}
           {(kind === "python" || kind === "javascript" || kind === "scratch" || kind === "algo") && (
             <>

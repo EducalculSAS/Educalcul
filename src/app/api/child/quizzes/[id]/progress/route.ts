@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { saveAttemptProgress } from "@/lib/attemptProgress";
+import { parseVariantId } from "@/lib/variants";
 import { getAuthenticatedUser, canActOnAuthId } from "@/lib/apiAuth";
 
 // GET: Fetch saved in-progress / completed state (answers, results, feedback...) for a quiz
@@ -14,6 +15,8 @@ export async function GET(
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { id } = await params;
+    // Variante de rattrapage : aucune copie en cours, celle du contenu d'origine reste intacte.
+    if (parseVariantId(id).variant) return NextResponse.json({ progress: null });
     const { searchParams } = new URL(req.url);
     const authId = searchParams.get("userId");
     if (!authId) {
@@ -62,6 +65,7 @@ export async function POST(
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const { id } = await params;
+    if (parseVariantId(id).variant) return NextResponse.json({ success: true });
     const body = await req.json();
     const { userId, progress } = body;
 

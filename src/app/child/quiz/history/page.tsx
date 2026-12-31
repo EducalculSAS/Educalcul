@@ -58,7 +58,7 @@ export default async function QuizHistoryPage() {
                     <XCircle className="w-6 h-6 text-red-400 shrink-0" />
                   )}
                   <div className="min-w-0">
-                    <div className="font-bold text-[var(--text-dark)] truncate">
+                    <div className="font-bold text-[var(--text-dark)] line-clamp-2">
                       <MathText text={one(a.quizzes)?.title || "Quiz"} />
                     </div>
                     <div className="text-sm text-[var(--text-muted)] flex items-center gap-2">

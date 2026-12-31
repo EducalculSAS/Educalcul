@@ -695,10 +695,10 @@ export default function CourseViewer({ course, onComplete, onBack, embedded = fa
           {/* Menu burger */}
           <GlassIconButton icon={Menu} onClick={() => setSidebarOpen(!sidebarOpen)} color="navy" size="sm" aria-label="Menu" />
 
-          {/* Titre leçon — scrollable horizontalement sur mobile */}
-          <div className="flex-1 overflow-x-auto overflow-y-hidden scrollbar-none min-w-0">
+          {/* Titre leçon : deux lignes au plus, puis coupé */}
+          <div className="flex-1 min-w-0">
             <h2
-              className="text-base font-bold font-[family-name:var(--font-display)] text-[var(--greek-blue)] whitespace-nowrap"
+              className="text-sm sm:text-base font-semibold font-[family-name:var(--font-body)] text-[var(--greek-blue)] leading-tight line-clamp-2"
               dangerouslySetInnerHTML={{ __html: renderLatexInHTML(currentLesson?.title || "") }}
             />
           </div>
@@ -761,7 +761,7 @@ export default function CourseViewer({ course, onComplete, onBack, embedded = fa
                     className="text-3xl md:text-4xl font-extrabold font-[family-name:var(--font-display)] text-[var(--greek-blue)] leading-tight"
                     dangerouslySetInnerHTML={{ __html: renderLatexInHTML(currentLesson.title) }}
                   />
-                  {!currentLesson.locked && currentLesson.type !== 'video' && currentLesson.type !== 'video_file' && (
+                  {!currentLesson.locked && currentLesson.type !== 'video' && currentLesson.type !== 'video_file' && currentLesson.type !== 'pdf' && (
                     <div className="mt-4">
                       <ReadAloudButton
                         label="Écouter la leçon"

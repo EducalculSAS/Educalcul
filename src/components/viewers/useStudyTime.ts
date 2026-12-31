@@ -4,7 +4,7 @@ import type { StudyKind } from "@/lib/studyTime";
 
 /** Signale le contenu ouvert toutes les 30 s tant que l'onglet est visible (le serveur mesure la durée). */
 export function useStudyTime(kind: StudyKind, contentId: string | number | undefined) {
-  const itemId = Number(contentId); // « preview », « demo » : pas de nombre, rien n'est compté.
+  const itemId = parseInt(String(contentId), 10); // « preview », « demo » : rien ; « 12~v » compte pour le contenu 12.
   const ping = (start: boolean) => {
     if (itemId > 0) postJson("/api/child/study-time", { kind, itemId, start }).catch(() => {});
   };

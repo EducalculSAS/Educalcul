@@ -42,7 +42,7 @@ export default function DeleteUserModal({
       }
     >
       <p className="text-sm text-gray-600">
-        Supprimer définitivement le compte de <strong>{user.first_name} {user.last_name}</strong> ({user.email}) ?
+        Supprimer définitivement le compte de <strong>{user.first_name} {user.last_name}</strong>{user.email && ` (${user.email})`} ?
         <br /><span className="text-red-500 font-medium">Cette action est irréversible.</span>
       </p>
       {childCount > 0 && <p className="text-sm text-amber-700 mt-3">{orphanWarning(childCount)}</p>}

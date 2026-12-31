@@ -4,48 +4,33 @@ import Emblem3D, { type EmblemKind } from "@/components/Emblem3D";
 import type { fetchAdminReports } from "@/lib/adminReports";
 
 type AdminReportsData = Awaited<ReturnType<typeof fetchAdminReports>>;
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
+import { useVisiblePolling } from "@/lib/useVisiblePolling";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import GlassButton from "@/components/ui/GlassButton";
 import {
   MessageSquare, TrendingUp,
-  BarChart2, UserPlus, Dumbbell, RefreshCw, Clock,
+  BarChart2, UserPlus, Dumbbell,
   Globe, MapPin,
 } from "lucide-react";
 
-const REFRESH_SEC = 60;
 
-/** Rapports & analytics : la première capture arrive déjà chargée du
- * serveur ; l'auto-refresh (30s) et le bouton "Actualiser" restent des
- * allers-retours client, comme avant. */
+/** Rapports et statistiques : la première capture arrive du serveur, puis est relue toute seule tant que l'onglet est visible. */
 export default function AdminReportsClient({ initialData }: { initialData: AdminReportsData }) {
   const [data, setData] = useState<AdminReportsData>(initialData);
-  const [refreshing, setRefreshing] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
-    setRefreshing(true);
     try {
-      const r = await fetch(`/api/admin/reports?t=${Date.now()}`, { cache: "no-store" });
+      const r = await fetch("/api/admin/reports", { cache: "no-store" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const d = await r.json();
-      setData(d);
-      setLastUpdated(new Date());
+      setData(await r.json());
       setError(null);
     } catch (e) {
       console.error("Failed to refresh reports:", e);
       setError("Échec du dernier rafraîchissement, les données affichées peuvent être obsolètes.");
     }
-    finally { setRefreshing(false); }
   }, []);
-
-  useEffect(() => {
-    const auto = setInterval(() => { if (document.visibilityState === "visible") fetchData(); }, REFRESH_SEC * 1000);
-    // (Plus de compte à rebours à la seconde : il redessinait toute la page,
-    // graphiques compris, chaque seconde.)
-    return () => clearInterval(auto);
-  }, [fetchData]);
+  useVisiblePolling(fetchData, 60_000);
 
   if (!data) return <div className="p-6 text-red-500">Erreur de chargement.</div>;
 
@@ -69,23 +54,6 @@ export default function AdminReportsClient({ initialData }: { initialData: Admin
         icon={BarChart2}
         title="Rapports et statistiques"
         subtitle="Vue d'ensemble des performances et de l'activité"
-        actions={
-          <>
-            {lastUpdated && (
-              <div className="text-right hidden sm:block">
-                <p className="text-xs text-gray-400 flex items-center gap-1 justify-end">
-                  <Clock size={11} />
-                  {lastUpdated.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-                </p>
-                <p className="text-xs text-gray-300">actualisation automatique toutes les {REFRESH_SEC} s</p>
-              </div>
-            )}
-            <GlassButton size="sm" variant="outline" disabled={refreshing} onClick={() => fetchData()}>
-              <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
-              <span className="hidden sm:inline">Actualiser</span>
-            </GlassButton>
-          </>
-        }
       />
 
       {error && (

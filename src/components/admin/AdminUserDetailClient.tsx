@@ -364,21 +364,17 @@ export default function AdminUserDetailClient({
 
           {/* Actions */}
           <div className="flex flex-wrap gap-2">
-            <GlassButton
-              size="sm"
-              variant="outline"
-              onClick={() => { setEditForm({ first_name: user.first_name || "", last_name: user.last_name || "", email: user.email || "", role: user.role, admin_level: user.admin_level || "super", status: user.status, grade_level: user.grade_level || "", password: "" }); setShowEditModal(true); }}
-            >
-              <Edit size={14} /> Modifier
-            </GlassButton>
             <GlassButton size="sm" variant="navy" onClick={() => setShowMessageModal(true)}>
               <MessageCircle size={14} /> Message
             </GlassButton>
             <GlassMenu
               label="Autres actions sur le compte"
+              size="md"
               items={[
+                { label: "Modifier", icon: Edit, onSelect: () => { setEditForm({ first_name: user.first_name || "", last_name: user.last_name || "", email: user.email || "", role: user.role, admin_level: user.admin_level || "super", status: user.status, grade_level: user.grade_level || "", password: "" }); setShowEditModal(true); } },
                 ...(user.role !== "admin" ? [
-                  { label: "Se connecter en tant que", icon: UserCog, onSelect: impersonate, disabled: impersonating },
+                  // Impossible sans e-mail (enfant qui se connecte par pseudo) : pas de choix voué à l'échec.
+                  ...(user.email ? [{ label: "Se connecter en tant que", icon: UserCog, onSelect: impersonate, disabled: impersonating }] : []),
                   { label: user.two_factor_enabled ? "Désactiver la 2FA" : "Activer la 2FA", icon: ShieldCheck, onSelect: () => doAction("toggle_2fa"), disabled: actionLoading },
                 ] : []),
                 { label: "Réinitialiser le mot de passe", icon: KeyRound, onSelect: () => setShowResetModal(true) },

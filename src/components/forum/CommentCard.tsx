@@ -85,7 +85,7 @@ export default function CommentCard({
         </div>
         <div className="flex items-center gap-1.5">
           {!comment.canEdit && <GlassIconButton icon={Flag} color="orange" size="sm" onClick={onReport} aria-label="Signaler cette réponse" />}
-          {comment.canEdit && !editing && <GlassIconButton icon={Pencil} color="navy" size="sm" onClick={() => setEditing(true)} aria-label="Modifier la réponse" />}
+          {comment.canEdit && !editing && !locked && <GlassIconButton icon={Pencil} color="navy" size="sm" onClick={() => setEditing(true)} aria-label="Modifier la réponse" />}
           {comment.canEdit && <GlassIconButton icon={Trash2} color="red" size="sm" onClick={onDelete} aria-label="Supprimer la réponse" />}
         </div>
       </div>}

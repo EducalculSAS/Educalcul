@@ -99,7 +99,7 @@ export default function AdminSecurityClient({ initialEntries }: { initialEntries
           <input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder="Label (ex: Bureau Paris)"
+            placeholder="Nom (ex. : bureau de Paris)"
             className="px-3 py-2 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white"
           />
           <GlassButton size="sm" variant="navy" onClick={addEntry} disabled={adding || !cidr.trim()}>
@@ -114,17 +114,17 @@ export default function AdminSecurityClient({ initialEntries }: { initialEntries
           <thead className="bg-gray-50 text-gray-500 text-xs">
             <tr>
               <th className="text-left px-4 py-3">IP / Plage</th>
-              <th className="text-left px-4 py-3">Label</th>
-              <th className="text-left px-4 py-3">Ajoutée le</th>
+              <th className="text-left px-4 py-3">Nom</th>
+              <th className="text-left px-4 py-3 hidden sm:table-cell">Ajoutée le</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {entries.map((e) => (
               <tr key={e.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 font-mono text-[var(--greek-blue)]">{e.cidr}</td>
+                <td className="px-4 py-3 font-mono text-[var(--greek-blue)] break-all">{e.cidr}</td>
                 <td className="px-4 py-3 text-gray-700">{e.label || "-"}</td>
-                <td className="px-4 py-3 text-gray-500">
+                <td className="px-4 py-3 text-gray-500 hidden sm:table-cell">
                   {new Date(e.created_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" })}
                 </td>
                 <td className="px-4 py-3 text-right">

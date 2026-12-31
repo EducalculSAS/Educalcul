@@ -3,6 +3,8 @@
 import CheckMark from "@/components/ui/CheckMark";
 import { Trophy, RotateCcw } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
+import RecoveryCard from "@/components/child/content/RecoveryCard";
+import type { RecoveryOffer } from "@/lib/recovery";
 import ResultScreen from "@/components/viewers/blocks/ResultScreen";
 import { ungradedNote } from "@/lib/ungraded";
 import type { Page } from "@/components/admin/ExerciseBuilder";
@@ -26,6 +28,9 @@ type ExerciseResultScreenProps = {
   setShowReview: React.Dispatch<React.SetStateAction<boolean>>;
   setCurrentScreenIndex: React.Dispatch<React.SetStateAction<number>>;
   isPreview: boolean;
+  /** Voir lib/attemptNote.ts et lib/recovery.ts. */
+  notice?: string | null;
+  recovery?: RecoveryOffer;
 };
 
 export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
@@ -34,6 +39,7 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
   return (
     <ResultScreen
       title={exercise.title}
+      notice={props.notice}
       emblem={passed ? "trophy" : "pencil"}
       badgeGold={passed || manual}
       badge={manual ? <><CheckMark className="w-3.5 h-3.5" /> Copie envoyée</> : ungraded && !totalPoints ? "Non noté" : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
@@ -42,7 +48,7 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
         ? "Tes réponses sont enregistrées. Ton professeur va les corriger : tu verras ta note dès que ce sera fait."
         : ungraded && !totalPoints ? ungradedNote(ungraded) : passed
           ? <>Exercice réussi. Consulte ta correction{onRestart && !restartBlocked ? " ou refais-le pour battre ton score" : ""} ! {ungradedNote(ungraded)}</>
-          : <>{percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction{onRestart && !restartBlocked ? ", puis réessaie : tu vas y arriver" : " pour comprendre tes erreurs"} ! {ungradedNote(ungraded)}</>}
+          : <>{percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction pour comprendre tes erreurs : tu vas y arriver ! {ungradedNote(ungraded)}</>}
       stats={manual
         ? [{ value: `${answeredCount}`, sub: "questions envoyées" }, time]
         : [{ value: `${score}/${totalPoints}`, sub: "points obtenus" }, time, { value: `${percentage}%`, sub: "réussite" }]}
@@ -52,6 +58,7 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
       bestScorePercent={manual ? undefined : bestScorePercent}
       showGoal={!manual}
       actions={<>
+        {props.recovery && <RecoveryCard offer={props.recovery} kind="exercice" />}
         {!manual && (
           <GlassButton
             onClick={() => {
@@ -72,7 +79,7 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
               <RotateCcw className="w-4 h-4" /> Refaire l&apos;exercice
             </GlassButton>
             {!!exercise.max_attempts && (
-              <p className="text-xs text-gray-500 text-center -mt-1">Un nouvel essai sera compté.</p>
+              <p className="text-xs text-gray-500 text-center -mt-1">Un nouvel essai utilisera une de tes tentatives.</p>
             )}
           </>
         )}

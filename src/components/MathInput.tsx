@@ -522,7 +522,7 @@ const MathInput = forwardRef<MathInputHandle, MathInputProps>(function MathInput
       {placeholder && (
         <div
           ref={placeholderRef}
-          className="absolute left-0 top-1/2 -translate-y-1/2 px-3 text-lg text-[var(--text-muted)]/60 pointer-events-none select-none font-[family-name:var(--font-display)]"
+          className="absolute left-0 top-1/2 -translate-y-1/2 px-3 text-lg text-[var(--text-muted)]/60 pointer-events-none select-none font-[family-name:var(--font-body)]"
         >
           {placeholder}
         </div>

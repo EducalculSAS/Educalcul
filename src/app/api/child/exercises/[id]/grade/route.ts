@@ -15,6 +15,8 @@ import { afterActivity } from "@/lib/parentAlerts";
 import { recordFirstGrades } from "@/lib/gradedAnswers";
 import { parisDay } from "@/lib/parisDate";
 import { gradeStructured, revealFor } from "@/lib/structuredGrading";
+import { parseVariantId } from "@/lib/variants";
+import { openVariant } from "@/lib/recoveryStore";
 
 export const maxDuration = 60;
 
@@ -81,6 +83,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     const { id } = await params;
+    // « 12~v » : la variante de rattrapage de l'exercice 12 ; ses verdicts restent sous cet identifiant.
+    const { id: contentId, variant } = parseVariantId(id);
     const body = await req.json().catch(() => ({}));
     const batch = Array.isArray(body.items);
     const items: GradeItem[] = (batch ? body.items : [{ block_id: body.block_id, answer: body.answer, block: body.block }]).slice(0, MAX_ITEMS);
@@ -133,7 +137,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const { data: exercise, error } = await supabaseAdmin
         .from("exercises")
         .select("id, level, difficulty_level, grading_type, points_reward, content_json, status, course_id, category")
-        .eq("id", id)
+        .eq("id", contentId)
         .maybeSingle();
       if (error || !exercise) return NextResponse.json({ error: "Exercise not found" }, { status: 404 });
       if (me.role !== "admin" && exercise.status !== "published") return NextResponse.json({ error: "Exercise not found" }, { status: 404 });
@@ -141,6 +145,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       // Pas de correction (donc pas de solution) pour un exercice fermé par la formule.
       if (!(await getContentAccess(me.authId)).canExercise(exercise)) {
         return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
+      }
+
+      if (variant) {
+        const open = me.role === "child" ? await openVariant(me.id, "exercise", contentId) : null;
+        if (!open) return NextResponse.json({ error: "Exercise not found" }, { status: 404 });
+        exercise.content_json = open.content;
       }
 
       // Niveau de la base, jamais du client : il ne doit pas pouvoir influencer le verdict.
@@ -245,7 +255,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     // Carnet d'erreurs : une question ratée y entre, une question revue y avance (une seule écriture par envoi).
-    if (id !== "preview" && !manual) {
+    // La variante n'entre pas au carnet : il ne sait relire que les questions d'origine.
+    if (id !== "preview" && !manual && !variant) {
       const srsResults: SrsResult[] = [];
       for (const r of results) {
         if (r.unavailable || !r.block_id || !blockFor(r.block_id) || waiting.has(r.block_id)) continue;

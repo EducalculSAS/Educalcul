@@ -8,12 +8,12 @@ import type { fetchAdminStats } from "@/lib/adminStats";
 type AdminStatsData = Awaited<ReturnType<typeof fetchAdminStats>>;
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import { useState, useCallback } from "react";
-import { Users, CreditCard, BookOpen, Calculator, Brain, MessageSquare, TicketCheck, BarChart2, Shield, RefreshCw, ChevronRight, Clock, Keyboard, Gamepad2, Mail, Scale, GraduationCap, Calendar, Star, History, ScanSearch, ShieldCheck, Flag, User } from "lucide-react";
+import { Shield, ChevronRight } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import Link from "@/components/AppLink";
-import { isMenuHidden } from "@/lib/adminMenus";
 import GlassButton from "@/components/ui/GlassButton";
 import { formatParisDayMonth } from "@/lib/parisDate";
+import { useVisiblePolling } from "@/lib/useVisiblePolling";
 
 const ROLE_LABEL: Record<string, string> = { parent: "Parent", child: "Élève", admin: "Admin" };
 const ROLE_COLOR: Record<string, string> = {
@@ -26,36 +26,19 @@ const STATUS_COLOR: Record<string, string> = {
   draft:     "bg-gray-100 text-gray-500",
 };
 
-/** Tableau de bord admin : les stats initiales arrivent déjà chargées du
- * serveur ; le bouton "Actualiser" reste un aller-retour client, comme
- * avant. */
-export default function AdminDashboardClient({ initialData, adminLevel }: { initialData: AdminStatsData; adminLevel: string | null }) {
+/** Tableau de bord admin : les stats initiales arrivent déjà chargées du serveur. */
+export default function AdminDashboardClient({ initialData }: { initialData: AdminStatsData }) {
   const [data, setData] = useState<AdminStatsData>(initialData);
-  const [refreshing, setRefreshing] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Relu tout seul tant que l'onglet est visible.
   const load = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      const res = await fetch(`/api/admin/stats?t=${Date.now()}`, { cache: "no-store" });
-      if (res.ok) {
-        setData(await res.json());
-        setLastUpdated(new Date());
-        setLoadError(null);
-      } else if (res.status === 401) {
-        setLoadError("Session expirée, redirection…");
-      } else {
-        setLoadError(`Erreur serveur (${res.status}).`);
-      }
-    } catch {
-      setLoadError("Impossible de contacter le serveur.");
-    } finally {
-      setRefreshing(false);
-    }
+    const res = await fetch("/api/admin/stats", { cache: "no-store" }).catch(() => null);
+    const next = res?.ok ? await res.json().catch(() => null) : null;
+    if (next) setData(next);
   }, []);
+  useVisiblePolling(load, 60000);
 
-  if (!data) return <div className="p-6 text-red-500">{loadError || "Erreur de chargement."}</div>;
+  if (!data) return <div className="p-6 text-red-500">Erreur de chargement.</div>;
 
   const { counts, recent } = data;
 
@@ -66,25 +49,6 @@ export default function AdminDashboardClient({ initialData, adminLevel }: { init
         icon={Shield}
         title="Tableau de bord"
         subtitle="Vue d'ensemble de la plateforme"
-        actions={
-          <>
-            {lastUpdated && (
-              <span className="text-xs text-gray-400 flex items-center gap-1">
-                <Clock size={12} />
-                {lastUpdated.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-              </span>
-            )}
-            <GlassButton
-              onClick={() => load()}
-              disabled={refreshing}
-              variant="outline"
-              size="sm"
-            >
-              <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
-              <span className="hidden sm:inline">Actualiser</span>
-            </GlassButton>
-          </>
-        }
       />
 
       {/* Stats grid */}
@@ -194,44 +158,6 @@ export default function AdminDashboardClient({ initialData, adminLevel }: { init
                   </p>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Quick links */}
-        <div className="bg-white rounded-[20px] shadow-sm border border-gray-100 p-6">
-          <h2 className="text-xl font-bold text-[var(--greek-blue)] mb-4 flex items-center gap-2">
-            <Emblem3D kind="compass" size={28} float={false} />
-            Accès rapide
-          </h2>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { href: "/admin/users",         icon: <Users size={15} />,         label: "Utilisateurs"   },
-              { href: "/admin/courses",       icon: <BookOpen size={15} />,      label: "Cours"          },
-              { href: "/admin/exercises",     icon: <Calculator size={15} />,    label: "Exercices"      },
-              { href: "/admin/quizzes",       icon: <Brain size={15} />,         label: "Quiz"           },
-              { href: "/admin/clavier",       icon: <Keyboard size={15} />,      label: "Clavier"        },
-              { href: "/admin/minigames",     icon: <Gamepad2 size={15} />,      label: "Mini-jeux"      },
-              { href: "/admin/reports",       icon: <BarChart2 size={15} />,     label: "Rapports"       },
-              { href: "/admin/forum",         icon: <MessageSquare size={15} />, label: "Forum"          },
-              { href: "/admin/emails",        icon: <Mail size={15} />,          label: "Emails"        },
-              { href: "/admin/support",       icon: <TicketCheck size={15} />,   label: "Support"        },
-              { href: "/admin/subscriptions", icon: <CreditCard size={15} />,    label: "Abonnements"    },
-              { href: "/admin/juridique",     icon: <Scale size={15} />,         label: "Juridique"      },
-              { href: "/admin/programmes",    icon: <GraduationCap size={15} />, label: "Programmes"     },
-              { href: "/admin/calendar",      icon: <Calendar size={15} />,      label: "Calendrier"     },
-              { href: "/admin/reviews",       icon: <Star size={15} />,          label: "Avis clients"   },
-              { href: "/admin/audit-log",     icon: <History size={15} />,       label: "Journal d'audit"},
-              { href: "/admin/scanner",       icon: <ScanSearch size={15} />,    label: "Scanner IA"     },
-              { href: "/admin/security",      icon: <ShieldCheck size={15} />,   label: "Sécurité"       },
-              { href: "/admin/feature-flags", icon: <Flag size={15} />,          label: "Fonctionnalités"},
-              { href: "/admin/profile",       icon: <User size={15} />,          label: "Profil"         },
-            ].filter((l) => !isMenuHidden(adminLevel, l.href)).map(({ href, icon, label }) => (
-              <GlassButton key={href} href={href} variant="ghost" size="sm" fullWidth>
-                {/* Icône jamais écrasée, libellé sur une ligne : toutes les cases ont la même allure. */}
-                <span className="inline-flex shrink-0">{icon}</span>
-                <span className="truncate whitespace-nowrap">{label}</span>
-              </GlassButton>
             ))}
           </div>
         </div>

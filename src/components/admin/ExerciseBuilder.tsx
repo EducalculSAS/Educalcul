@@ -8,6 +8,7 @@ import { useDragAutoScroll } from "@/lib/useDragAutoScroll";
 import { Plus, ListPlus, ShieldCheck } from "lucide-react";
 
 import GlassButton from "@/components/ui/GlassButton";
+import GlassMenu from "@/components/ui/GlassMenu";
 import GlassSwitch from "@/components/ui/GlassSwitch";
 import Emblem3D from "@/components/Emblem3D";
 import { ExamSubjectContext } from "@/components/admin/builder/examSubjectContext";
@@ -303,7 +304,7 @@ export default function ExerciseBuilder({
     const newBlock: Block = {
       id: crypto.randomUUID(),
       type,
-      title: type === "text" ? "" : "Nouvelle question",
+      title: "", // affiché à l'élève : un titre par défaut se retrouvait sur la fiche publiée
       points: type === "text" || type === "image" ? undefined : 1,
       ...defaultBlockFields(type),
     };
@@ -460,21 +461,21 @@ export default function ExerciseBuilder({
         </div>
       )}
 
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
         <h3 className="font-semibold text-gray-900">Contenu de l&apos;exercice</h3>
-        <div className="flex flex-wrap gap-2 justify-end">
-          <GlassButton size="sm" variant="navy" type="button" onClick={() => { setQuickEntryPageId(null); setIsQuickEntryOpen(true); }}>
-            <ListPlus size={16} />
-            Saisie rapide
-          </GlassButton>
-          <GlassButton size="sm" variant="ghost" type="button" onClick={() => setIsCheckOpen(true)}>
-            <ShieldCheck size={16} />
-            Vérifier
-          </GlassButton>
+        <div className="flex items-center gap-2 ml-auto">
           <GlassButton size="sm" variant="navy" onClick={addPage}>
             <Plus size={16} />
             Ajouter une page
           </GlassButton>
+          <GlassMenu
+            size="md"
+            label="Autres outils de l'exercice"
+            items={[
+              { label: "Saisie rapide", icon: ListPlus, onSelect: () => { setQuickEntryPageId(null); setIsQuickEntryOpen(true); } },
+              { label: "Vérifier", icon: ShieldCheck, onSelect: () => setIsCheckOpen(true) },
+            ]}
+          />
         </div>
       </div>
 

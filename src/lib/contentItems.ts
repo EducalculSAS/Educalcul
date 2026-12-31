@@ -72,6 +72,13 @@ export async function deleteItems(type: FolderType, ids: (number | string)[], ad
   await logEach(type, rows, AuditAction.CONTENT_DELETED, adminId, request);
 }
 
+/** Un cours déplacé prend le niveau de son nouveau dossier : sinon il est rangé en CM1 mais reste réservé au CM2. */
+export async function courseLevelFromFolder(folderId: number | null): Promise<{ level?: string }> {
+  if (folderId === null) return {};
+  const { data } = await supabaseAdmin.from("course_folders").select("grade_level").eq("id", folderId).maybeSingle();
+  return data?.grade_level ? { level: data.grade_level } : {};
+}
+
 /** Change le dossier ou le statut de plusieurs éléments. La publication doit avoir été contrôlée avant (`publishProblems`). */
 export async function updateItems(
   type: FolderType,
@@ -81,6 +88,7 @@ export async function updateItems(
   request: Request,
 ) {
   const fields: Record<string, unknown> = "status" in change ? statusFields(type, change.status) : { folder_id: change.folderId };
+  if (type === "course" && "folderId" in change) Object.assign(fields, await courseLevelFromFolder(change.folderId));
   if (type !== "course") fields.updated_at = new Date().toISOString();
   const rows = await readItems(type, "id", ids);
   for (const part of chunks(ids)) {

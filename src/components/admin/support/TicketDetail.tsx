@@ -3,6 +3,7 @@ import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
+import GlassMenu from "@/components/ui/GlassMenu";
 import { PriorityBadge, StatusBadge } from "./TicketBadges";
 import type { Ticket, TicketReply } from "./types";
 
@@ -26,41 +27,35 @@ export default function TicketDetail({
       {/* Toolbar */}
       <div className="p-4 border-b border-[rgba(197,161,72,0.25)] flex items-center justify-between bg-gray-50">
         <GlassButton size="sm" variant="ghost" onClick={onBack}>
-          <ArrowLeft size={18} /> Retour à la liste
+          <ArrowLeft size={18} /> Retour
         </GlassButton>
         <div className="flex items-center gap-2">
           {ticket.is_archived ? (
-            <>
-              <GlassButton size="sm" variant="outline" onClick={() => onArchive(false)}>
-                <RefreshCcw size={14} /> Restaurer
-              </GlassButton>
-              <GlassButton size="sm" variant="danger" onClick={onDelete}>
-                <Trash2 size={14} /> Supprimer
-              </GlassButton>
-            </>
+            <GlassButton size="sm" variant="outline" onClick={() => onArchive(false)}>
+              <RefreshCcw size={14} /> Restaurer
+            </GlassButton>
           ) : (
-            <>
-              <GlassButton
-                size="sm"
-                variant="outline"
-                disabled={ticket.status === "Résolu"}
-                onClick={() => onResolve()}
-              >
-                <CheckMark size={14} /> Marquer Résolu
-              </GlassButton>
-              <GlassButton size="sm" variant="ghost" onClick={() => onArchive(true)}>
-                <Archive size={14} /> Archiver
-              </GlassButton>
-            </>
+            <GlassButton size="sm" variant="outline" disabled={ticket.status === "Résolu"} onClick={() => onResolve()}>
+              <CheckMark size={14} /> Marquer résolu
+            </GlassButton>
           )}
+          <GlassMenu
+            label="Autres actions sur le ticket"
+            size="md"
+            items={[
+              ticket.is_archived
+                ? { label: "Supprimer", icon: Trash2, danger: true, onSelect: onDelete }
+                : { label: "Archiver", icon: Archive, onSelect: () => onArchive(true) },
+            ]}
+          />
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-8">
         {/* Ticket Info */}
         <div className="bg-white p-6 rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm">
-          <div className="flex justify-between items-start mb-4">
-            <h2 className="text-2xl font-bold text-gray-800">
+          <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
+            <h2 className="text-xl font-bold text-gray-800 break-words min-w-0">
               {ticket.subject}
             </h2>
             <div className="flex items-center gap-2">
@@ -73,7 +68,7 @@ export default function TicketDetail({
             <div className="flex items-center gap-2">
               <User size={16} />
               <span className="font-semibold">Utilisateur:</span>{" "}
-              {ticket.user_name || "Inconnu"} ({ticket.user_email})
+              {ticket.user_name || "Inconnu"}{ticket.user_email && ` (${ticket.user_email})`}
               {!ticket.user_id && <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-200">Contact public</span>}
             </div>
             <div className="flex items-center gap-2">

@@ -72,13 +72,14 @@ export async function GET(req: Request) {
   for (const p of parents) {
     if (!p.auth_id) continue;
     // Un enfant actif récemment garde le compte familial.
-    const { data: activeChild } = await supabaseAdmin
+    const { data: activeChild, error: childError } = await supabaseAdmin
       .from("users").select("id").eq("parent_id", p.id).gte("last_active_at", threeYears).limit(1).maybeSingle();
-    if (activeChild) continue;
+    // Une lecture en échec ne doit jamais mener à une suppression : ce compte attendra le lendemain.
+    if (activeChild || childError) continue;
     // Jamais un abonné payant.
-    const { data: sub } = await supabaseAdmin
-      .from("subscriptions").select("plan_id, stripe_subscription_id").eq("user_id", p.auth_id).in("status", ["active", "trialing", "past_due"]).maybeSingle();
-    if (isPayingSubscriber(sub, freePlanIds)) continue;
+    const { data: subs, error: subError } = await supabaseAdmin
+      .from("subscriptions").select("plan_id, stripe_subscription_id").eq("user_id", p.auth_id).in("status", ["active", "trialing", "past_due"]);
+    if (subError || subs?.some((sub) => isPayingSubscriber(sub, freePlanIds))) continue;
 
     // Averti puis revenu entre-temps : l'ancien avertissement ne compte plus.
     const staleWarning = p.inactivity_warned_at && p.last_active_at && new Date(p.last_active_at) > new Date(p.inactivity_warned_at);

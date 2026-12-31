@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import Emblem3D from "@/components/Emblem3D";
 import { supabase } from "@/lib/supabaseClient";
 import { getMyProfile } from "@/lib/updateMyProfile";
+import { REOPENED_STATUS } from "@/lib/supportStatus";
 import { Send, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
@@ -106,7 +107,7 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
     const now = new Date().toISOString();
     const temp: Reply = { id: -Date.now(), reply_message: msg, is_admin: false, author_name: null, replied_at: now };
     const patchTicket = (fn: (t: Ticket) => Ticket) => setTickets((list) => list.map((t) => (t.id === ticketId ? fn(t) : t)));
-    patchTicket((t) => ({ ...t, status: "En attente", updated_at: now, replies: [...(t.replies || []), temp] }));
+    patchTicket((t) => ({ ...t, status: REOPENED_STATUS, updated_at: now, replies: [...(t.replies || []), temp] }));
     setReplyText((prev) => ({ ...prev, [ticketId]: "" }));
     const fail = (text: string) => {
       patchTicket((t) => ({ ...t, status: ticket.status, updated_at: ticket.updated_at, replies: t.replies.filter((r) => r.id !== temp.id) }));
@@ -131,7 +132,6 @@ export default function SupportTickets({ initialTickets }: { initialTickets: Tic
 
   const statusColor = (s: string) => {
     if (s === "Résolu") return "bg-green-100 text-green-700";
-    if (s === "En attente") return "bg-amber-100 text-amber-700";
     return "bg-blue-100 text-blue-700";
   };
 

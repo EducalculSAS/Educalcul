@@ -108,7 +108,7 @@ export default function AiPlanDialog({
         <div className="space-y-5">
           <p className="text-sm text-[var(--text-muted)]">
             Calia analyse les résultats aux exercices et aux quiz, les cours en cours, les notions fragiles repérées en séance,
-            les contrôles déjà notés et les habitudes de travail, puis propose des séances ciblées. Tu choisis ensuite ce que tu gardes.
+            les contrôles déjà notés et les habitudes de travail, puis propose des séances ciblées. {childId ? "Vous choisissez ensuite ce que vous gardez." : "Tu choisis ensuite ce que tu gardes."}
           </p>
           <div>
             <span className="block text-sm font-semibold text-[var(--greek-blue)] mb-2">Sur combien de temps ?</span>

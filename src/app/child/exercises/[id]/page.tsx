@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { stripAnswers, fillEmptyContentJson } from "@/lib/exerciseContent";
+import { findSimilar, openVariant } from "@/lib/recoveryStore";
+import { variantId } from "@/lib/variants";
 import { childMayOpen } from "@/lib/levelAccess";
 import ExerciseDetailClient, { type ExerciseDetail } from "@/components/child/ExerciseDetailClient";
 import type { AttemptSummary } from "@/types/attempts";
@@ -14,7 +16,7 @@ export default async function ExerciseDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ pid?: string }>;
+  searchParams: Promise<{ pid?: string; variante?: string }>;
 }) {
   const { id: exerciseId } = await params;
 
@@ -73,7 +75,7 @@ export default async function ExerciseDetailPage({
       .maybeSingle(),
     supabaseAdmin
       .from("user_exercise_attempts")
-      .select("status, attempts_history")
+      .select("status, attempts_history, passed")
       .eq("user_id", authUser.id)
       .eq("exercise_id", exerciseId)
       .maybeSingle(),
@@ -92,6 +94,13 @@ export default async function ExerciseDetailPage({
     if (!levelOk || !access.canExercise(exercise)) redirect("/child/exercises");
   }
 
+  // « Rattraper » : le même contenu avec d'autres nombres, dans le lecteur habituel, en un seul essai.
+  const open = exercise && authUser.role === "child" && (await searchParams).variante ? await openVariant(authUser.id, "exercise", exerciseId) : null;
+  if (exercise && open) {
+    const variant = stripAnswers({ ...exercise, id: variantId(exerciseId), title: `${exercise.title} (autres nombres)`, content_json: open.content, max_attempts: 1 });
+    return <ExerciseDetailClient key="variante" exerciseId={exerciseId} initialExercise={variant as unknown as ExerciseDetail} initialAttemptsHistory={[]} initialAlreadyCompleted={false} />;
+  }
+
   let attemptsHistory: AttemptSummary[] = [];
   let alreadyCompleted = false;
   if (exercise) {
@@ -104,6 +113,7 @@ export default async function ExerciseDetailPage({
       exerciseId={exerciseId}
       initialExercise={exercise as ExerciseDetail | null}
       initialAttemptsHistory={attemptsHistory}
+      initialRecovery={authUser.role === "child" && attemptRow?.passed === false ? await findSimilar(authUser, "exercise", exerciseId) : undefined}
       initialAlreadyCompleted={alreadyCompleted}
     />
   );

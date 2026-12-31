@@ -1,14 +1,17 @@
 "use client";
 
 import SectionTitle from "@/components/SectionTitle";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import GlassSwitch from "@/components/ui/GlassSwitch";
 import { applyTheme, readStoredTheme } from "@/lib/theme";
 
 /** Carte « Apparence » des pages Profil : interrupteur du mode sombre, mémorisé sur le compte. */
 export default function ThemeToggle() {
-  const [dark, setDark] = useState(() => (typeof window === "undefined" ? false : readStoredTheme() === "dark"));
+  // Le serveur ignore le thème : la préférence du navigateur n'est lue qu'après le premier affichage.
+  const stored = useSyncExternalStore(() => () => {}, () => readStoredTheme() === "dark", () => false);
+  const [chosen, setDark] = useState<boolean | null>(null);
+  const dark = chosen ?? stored;
 
   const change = (next: boolean) => {
     setDark(next);

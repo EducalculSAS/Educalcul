@@ -268,7 +268,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
         </div>
   
         {/* Footer */}
-        <div className="flex justify-end gap-3 p-6 border-t border-[rgba(197,161,72,0.25)] bg-white flex-shrink-0">
+        <div className="flex flex-wrap justify-end gap-2 px-4 py-4 sm:px-6 border-t border-[rgba(197,161,72,0.25)] bg-white flex-shrink-0">
           {editingQuiz?.id && <VersionHistoryButton kind="quiz" id={editingQuiz.id} onRestored={onVersionRestored} />}
           <GlassButton
             size="sm"
@@ -299,9 +299,6 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
           >
             <Eye className="w-4 h-4" />
             Prévisualiser
-          </GlassButton>
-          <GlassButton size="sm" variant="ghost" onClick={() => setIsModalOpen(false)}>
-            Annuler
           </GlassButton>
           <GlassButton
             size="sm"

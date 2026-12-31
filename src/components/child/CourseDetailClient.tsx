@@ -171,7 +171,7 @@ export default function CourseDetailClient({
               </div>
             </div>
 
-            <div className="w-full md:w-80 flex-shrink-0">
+            <div className="w-full md:w-80 flex-shrink-0 max-md:order-first">
               <div className="bg-[var(--greek-cream)] rounded-xl p-6 border border-[rgba(197,161,72,0.25)] sticky top-24">
                 <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-4 text-center">
                   {resumeInfo?.status === "completed" ? "Cours terminé" : resumeInfo ? "Reprendre le cours" : "Prêt à commencer ?"}

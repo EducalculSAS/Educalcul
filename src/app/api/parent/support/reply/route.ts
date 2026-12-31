@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { validateString } from "@/lib/validation";
+import { REOPENED_STATUS } from "@/lib/supportStatus";
 
 export async function POST(req: NextRequest) {
   try {
@@ -49,10 +50,11 @@ export async function POST(req: NextRequest) {
 
     if (replyErr) return NextResponse.json({ error: sanitizeErrorMessage(replyErr.message) }, { status: 500 });
 
-    // Mettre à jour le statut du ticket
-    await supabaseAdmin.from("support_tickets")
-      .update({ status: "En attente", updated_at: new Date().toISOString() })
+    // Le ticket revient dans la file de l'équipe.
+    const { error: statusErr } = await supabaseAdmin.from("support_tickets")
+      .update({ status: REOPENED_STATUS, updated_at: new Date().toISOString() })
       .eq("id", ticketId);
+    if (statusErr) console.error("[support-reply] statut non mis à jour :", statusErr.message);
 
     return NextResponse.json({ success: true, reply });
   } catch (err: unknown) {

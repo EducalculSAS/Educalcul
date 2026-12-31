@@ -176,7 +176,7 @@ export default function NotificationBell() {
                       {!n.is_read && <span className="w-2 h-2 bg-[var(--greek-gold)] rounded-full shrink-0 mt-1" />}
                     </div>
                     {n.body && <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">{n.body}</p>}
-                    <p className="text-xs text-gray-300 mt-1">{timeAgo(n.created_at)}</p>
+                    <p className="text-xs text-gray-400 mt-1">{timeAgo(n.created_at)}</p>
                   </div>
                 </div>
               ))

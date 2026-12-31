@@ -203,7 +203,8 @@ export async function loadForumThread(me: Reader, id: number): Promise<ForumThre
     view_count: p.view_count ?? 0,
     comment_count: p.comment_count ?? 0,
     created_at: p.created_at,
-    updated_at: p.updated_at,
+    // La base remplit updated_at dès la création : sans ce test, tout sujet serait « modifié ».
+    updated_at: p.updated_at === p.created_at ? null : p.updated_at,
     liked: likedPost,
     following: !!follow,
     canEdit: isAdmin || p.author_id === me.id,

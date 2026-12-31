@@ -6,8 +6,8 @@ import Emblem3D from "@/components/Emblem3D";
 import StateScreen from "@/components/StateScreen";
 import { isRecord, parseList } from "@/lib/validate";
 import { hintSchema } from "@/lib/schemas";
-import type { AttemptSummary } from "@/types/attempts";
-import { attemptEntry, isNoted } from "@/lib/attemptNote";
+import type { AttemptSummary, SavedAttempt } from "@/types/attempts";
+import RecoveryCard from "@/components/child/content/RecoveryCard";
 import { extractExerciseContent } from "@/lib/exerciseContextText";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
@@ -24,6 +24,7 @@ import AppLoader from "@/components/AppLoader";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { passThreshold } from "@/lib/scorePercent";
+import { countedAttempts, parseVariantId } from "@/lib/variants";
 import { FullscreenViewer, useReaderOpen, DetailBackButton, ContentHero, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
 
@@ -39,11 +40,13 @@ export default function ExerciseDetailClient({
   initialExercise,
   initialAttemptsHistory,
   initialAlreadyCompleted,
+  initialRecovery,
 }: {
   exerciseId: string;
   initialExercise: ExerciseDetail | null;
   initialAttemptsHistory: AttemptSummary[];
   initialAlreadyCompleted: boolean;
+  initialRecovery?: SavedAttempt["recovery"];
 }) {
   useEffect(() => preloadWhenIdle(loadExerciseViewer), []);
   const { setPageContext, clearContext } = useAITutor();
@@ -54,13 +57,14 @@ export default function ExerciseDetailClient({
   const savedAttempts = isPreview ? [] : initialAttemptsHistory;
   const alreadyCompleted = isPreview ? false : initialAlreadyCompleted;
   const [attemptKey, setAttemptKey] = useState(0);
+  const [recovery, setRecovery] = useState(initialRecovery);
   const [forceNewAttempt, setForceNewAttempt] = useState(false);
   const [openCorrection, setOpenCorrection] = useState(false);
   // Parties terminées depuis l'ouverture de la page : elles s'ajoutent aux essais déjà enregistrés
   // (la liste serveur n'est relue qu'au rechargement), pour la limite de tentatives et « Refaire ».
   const [sessionAttempts, setSessionAttempts] = useState<AttemptSummary[]>([]);
   const attemptsHistory = [...savedAttempts, ...sessionAttempts];
-  const attemptsUsed = attemptsHistory.length;
+  const attemptsUsed = countedAttempts(attemptsHistory);
   const maxAttempts: number | null = exercise?.max_attempts ?? null;
   const limitReached = !!maxAttempts && attemptsUsed >= maxAttempts;
   const completedBefore = alreadyCompleted || sessionAttempts.length > 0;
@@ -114,6 +118,7 @@ export default function ExerciseDetailClient({
           exercise={exercise}
           forceNewAttempt={forceNewAttempt}
           openCorrection={openCorrection}
+          recovery={recovery}
           onRestart={isPreview ? undefined : () => {
             if (limitReached) return;
             setOpenCorrection(false);
@@ -123,14 +128,16 @@ export default function ExerciseDetailClient({
           restartBlocked={limitReached}
           bestScorePercent={attemptsHistory.length > 0 ? Math.max(...attemptsHistory.map((a) => a.score_percent ?? 0)) : undefined}
           onBack={() => setStarted(false)}
-          onComplete={(score: number, total: number) => {
+          attemptNumber={openCorrection ? Math.max(0, attemptsUsed - 1) : attemptsUsed}
+          onComplete={(score, total, saved) => {
+            if (saved?.attempt) setRecovery(saved.recovery);
             // Correction manuelle : pas de note tant que l'enseignant n'a pas corrigé.
             if (exercise.grading_type === "manual") {
-              setSessionAttempts((l) => [...l, { score_percent: null, passed: null, pending: true, completed_at: new Date().toISOString() }]);
+              setSessionAttempts((l) => [...l, saved?.attempt ?? { score_percent: null, passed: null, pending: true, completed_at: new Date().toISOString() }]);
               return;
             }
             const pct = total > 0 ? Math.round((score / total) * 100) : 100;
-            setSessionAttempts((l) => [...l, attemptEntry(isNoted({ attempts_history: [...savedAttempts, ...l] }), { score_percent: pct, passed: pct >= passThreshold(exercise.min_score_percent), completed_at: new Date().toISOString() }) as AttemptSummary]);
+            setSessionAttempts((l) => [...l, saved?.attempt ?? { score_percent: pct, passed: pct >= passThreshold(exercise.min_score_percent), completed_at: new Date().toISOString() }]);
           }}
         />
       </FullscreenViewer>
@@ -183,7 +190,7 @@ export default function ExerciseDetailClient({
               </div>
             </div>
 
-            <div className="w-full md:w-80 flex-shrink-0">
+            <div className="w-full md:w-80 flex-shrink-0 max-md:order-first">
               <div className="bg-[var(--greek-cream)] rounded-xl p-6 border border-[rgba(197,161,72,0.25)] sticky top-24">
                 <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-4 text-center">
                   Prêt à t&apos;entraîner ?
@@ -199,6 +206,7 @@ export default function ExerciseDetailClient({
                     setStarted(true);
                   }}
                 />
+                {recovery && <div className="mt-3"><RecoveryCard offer={recovery} kind="exercice" /></div>}
                 <AttemptsCounter used={attemptsUsed} max={exercise.max_attempts} />
 
                 <div className="space-y-4 text-sm text-gray-600">
@@ -224,7 +232,7 @@ export default function ExerciseDetailClient({
                   attempts={attemptsHistory}
                   rowBgClass="bg-white"
                   showPending
-                  onViewCorrection={() => { setForceNewAttempt(false); setOpenCorrection(true); setStarted(true); }}
+                  onViewCorrection={parseVariantId(exercise.id).variant ? undefined : () => { setForceNewAttempt(false); setOpenCorrection(true); setStarted(true); }}
                 />
               </div>
             </div>

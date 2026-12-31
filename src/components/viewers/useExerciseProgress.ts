@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import { supabase } from "@/lib/supabaseClient";
 import type { RevealInfo } from "@/components/viewers/ExerciseViewer";
 import type { AnswerMap } from "@/types/answers";
+import type { AttemptSummary } from "@/types/attempts";
 import type { InlineTextState } from "@/components/viewers/blocks/inlineText";
 import { settledVerdicts } from "@/components/viewers/useInlineVerify";
 import { postJson, useLeaveSave } from "@/components/viewers/useLeaveSave";
@@ -47,13 +48,15 @@ interface Options {
   restore: ProgressSetters;
   /** L'élève commence ou continue un essai (jamais appelé quand il revoit un exercice terminé). */
   onStart: () => void;
+  /** Essais enregistrés d'un exercice déjà terminé, pour l'écran de fin. */
+  onHistory: (history: AttemptSummary[]) => void;
 }
 
 /**
  * Persistance de l'exercice côté serveur : chargement de la progression au montage (elle survit à une déconnexion ou à un
  * changement d'appareil), sauvegarde différée à chaque changement, et chronomètre de la séance.
  */
-export function useExerciseProgress({ exerciseId, reviewMode, forceNewAttempt, openCorrection, screenCount, state, restore, onStart }: Options) {
+export function useExerciseProgress({ exerciseId, reviewMode, forceNewAttempt, openCorrection, screenCount, state, restore, onStart, onHistory }: Options) {
   const { answers, submittedBlocks, results, aiFeedback, revealed, score, exerciseCompleted, blockModes, currentScreenIndex, hintsShown, inlineText } = state;
   const { setAnswers, setSubmittedBlocks, setResults, setAiFeedback, setRevealed, setScore, setExerciseCompleted, setBlockModes, setCurrentScreenIndex, setShowReview, setHintsShown, setInlineText } = restore;
   // Rempli par l'effet de chargement serveur ci-dessous.
@@ -85,6 +88,7 @@ export function useExerciseProgress({ exerciseId, reviewMode, forceNewAttempt, o
         const data = await res.json();
         const p = data?.progress;
         if (data?.status !== "completed") onStart();
+        else onHistory(data.attemptsHistory ?? []);
         if (p) {
           setRestored(true);
           setAnswers(p.answers || {});

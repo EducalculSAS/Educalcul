@@ -383,7 +383,7 @@ export default function CustomMathKeyboard({
                           style={{
                             background: style.keyBg,
                             color: style.keyText,
-                            fontFamily: "var(--font-display)",
+                            fontFamily: "var(--font-body)",
                           }} shape="key" lite className="flex-1 h-11 text-base font-semibold flex items-center justify-center touch-none">
                           {char}
                         </GlassChoice>
@@ -410,7 +410,7 @@ export default function CustomMathKeyboard({
                         style={{
                           background: style.keyBg,
                           color: style.keyText,
-                          fontFamily: "var(--font-display)",
+                          fontFamily: "var(--font-body)",
                         }} shape="key" lite className={`flex-1 h-11 text-base font-semibold flex items-center justify-center ${key.wide ? "flex-[2]" : ""}`}>
                         {key.label}
                       </GlassChoice>
@@ -480,7 +480,7 @@ export default function CustomMathKeyboard({
                 height: 40,
                 background: i === accentPopup.index ? style.accent : style.keyBg,
                 color: i === accentPopup.index ? "#fff" : style.keyText,
-                fontFamily: "var(--font-display)",
+                fontFamily: "var(--font-body)",
               }}
             >
               {opt}

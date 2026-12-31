@@ -4,8 +4,8 @@ import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import Emblem3D from "@/components/Emblem3D";
 import StateScreen from "@/components/StateScreen";
-import type { AttemptSummary } from "@/types/attempts";
-import { attemptEntry, isNoted } from "@/lib/attemptNote";
+import type { AttemptSummary, SavedAttempt } from "@/types/attempts";
+import RecoveryCard from "@/components/child/content/RecoveryCard";
 import { useKatexIn } from "@/lib/useKatexIn";
 import { useState, useEffect, useRef } from "react";
 import { Clock, Trophy, BookOpen } from "lucide-react";
@@ -20,6 +20,7 @@ const QuizViewer = dynamic(loadQuizViewer, { ssr: false, loading: () => <AppLoad
 import AppLoader from "@/components/AppLoader";
 import { difficultyBorderClass } from "@/lib/difficultyLevels";
 import { passThreshold } from "@/lib/scorePercent";
+import { countedAttempts, parseVariantId } from "@/lib/variants";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import { FullscreenViewer, useReaderOpen, DetailBackButton, ContentHero, StartAttemptButton, AttemptsCounter, AttemptsHistory } from "@/components/child/content/DetailParts";
 import { useAITutor } from "@/contexts/AITutorContext";
@@ -36,11 +37,13 @@ export default function QuizDetailClient({
   initialQuiz,
   initialAttemptsHistory,
   initialAlreadyCompleted,
+  initialRecovery,
 }: {
   quizId: string;
   initialQuiz: QuizDetail | null;
   initialAttemptsHistory: AttemptSummary[];
   initialAlreadyCompleted: boolean;
+  initialRecovery?: SavedAttempt["recovery"];
 }) {
   useEffect(() => preloadWhenIdle(loadQuizViewer), []);
   const { setPageContext, clearContext } = useAITutor();
@@ -53,6 +56,7 @@ export default function QuizDetailClient({
   const attemptsHistory = isPreview ? [] : [...initialAttemptsHistory, ...sessionAttempts];
   const alreadyCompleted = !isPreview && (initialAlreadyCompleted || sessionAttempts.length > 0);
   const [attemptKey, setAttemptKey] = useState(0);
+  const [recovery, setRecovery] = useState(initialRecovery);
   const [forceNewAttempt, setForceNewAttempt] = useState(false);
   const [openCorrection, setOpenCorrection] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -91,11 +95,14 @@ export default function QuizDetailClient({
           quiz={quiz}
           forceNewAttempt={forceNewAttempt}
           openCorrection={openCorrection}
+          recovery={recovery}
           bestScorePercent={attemptsHistory.length > 0 ? Math.max(...attemptsHistory.map((a) => a.score_percent ?? 0)) : undefined}
           onBack={() => setStarted(false)}
-          onComplete={(score, total) => {
+          attemptNumber={openCorrection ? Math.max(0, attemptsHistory.length - 1) : attemptsHistory.length}
+          onComplete={(score, total, _time, saved) => {
+            if (saved?.attempt) setRecovery(saved.recovery);
             const pct = total > 0 ? Math.round((score / total) * 100) : 0;
-            setSessionAttempts((l) => [...l, attemptEntry(isNoted({ attempts_history: [...initialAttemptsHistory, ...l] }), { score_percent: pct, passed: total > 0 && pct >= passThreshold(quiz.min_score_percent), completed_at: new Date().toISOString() }) as AttemptSummary]);
+            setSessionAttempts((l) => [...l, saved?.attempt ?? { score_percent: pct, passed: total > 0 && pct >= passThreshold(quiz.min_score_percent), completed_at: new Date().toISOString() }]);
           }}
         />
       </FullscreenViewer>
@@ -148,14 +155,14 @@ export default function QuizDetailClient({
               </div>
             </div>
 
-            <div className="w-full md:w-80 flex-shrink-0">
+            <div className="w-full md:w-80 flex-shrink-0 max-md:order-first">
               <div className="bg-white rounded-xl p-6 border-2 border-[var(--greek-blue)]/10 shadow-sm sticky top-24">
                 <h3 className="text-xl font-bold text-[var(--greek-blue)] mb-4 text-center">
                   Prêt pour le défi ?
                 </h3>
 
                 <StartAttemptButton
-                  limitReached={!!quiz.max_attempts && attemptsHistory.length >= quiz.max_attempts}
+                  limitReached={!!quiz.max_attempts && countedAttempts(attemptsHistory) >= quiz.max_attempts}
                   label={alreadyCompleted ? "Recommencer le quiz" : "Démarrer le quiz"}
                   onStart={() => {
                     setOpenCorrection(false);
@@ -164,7 +171,8 @@ export default function QuizDetailClient({
                     setStarted(true);
                   }}
                 />
-                <AttemptsCounter used={attemptsHistory.length} max={quiz.max_attempts} />
+                {recovery && <div className="mt-3"><RecoveryCard offer={recovery} kind="quiz" /></div>}
+                <AttemptsCounter used={countedAttempts(attemptsHistory)} max={quiz.max_attempts} />
 
                 <div className="space-y-4 text-sm text-gray-600">
                   {(!!quiz.time_limit_minutes || !!quiz.estimated_time) && (
@@ -197,7 +205,7 @@ export default function QuizDetailClient({
                   attempts={attemptsHistory}
                   rowBgClass="bg-[var(--greek-cream)]"
                   showPending={false}
-                  onViewCorrection={() => { setForceNewAttempt(false); setOpenCorrection(true); setStarted(true); }}
+                  onViewCorrection={parseVariantId(quiz.id).variant ? undefined : () => { setForceNewAttempt(false); setOpenCorrection(true); setStarted(true); }}
                 />
               </div>
             </div>

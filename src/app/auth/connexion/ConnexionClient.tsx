@@ -242,7 +242,7 @@ export default function ConnexionClient() {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label htmlFor="login-password" className="text-xs font-bold" style={{ color: "var(--greek-blue)" }}>Mot de passe</label>
-              <Link href="/auth/forgot-password" className="text-xs font-medium hover:underline transition-colors" style={{ color: "var(--greek-gold-text)" }}>
+              <Link href="/auth/forgot-password" className="text-xs font-medium hover:underline transition-colors py-2 -my-2" style={{ color: "var(--greek-gold-text)" }}>
                 Mot de passe oublié ?
               </Link>
             </div>

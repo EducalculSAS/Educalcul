@@ -432,6 +432,12 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
                   <input
                     type="text" inputMode="numeric" maxLength={6} value={twoFACode}
                     onChange={(e) => setTwoFACode(e.target.value.replace(/\D/g, ""))}
+                    // Ce champ est dans le formulaire du profil : sans cela, Entrée enregistre le profil au lieu de valider le code.
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      if (twoFACode.length === 6 && !togglingTwoFA) confirmTwoFAToggle();
+                    }}
                     className="w-full px-4 py-2.5 border border-[rgba(197,161,72,0.25)] rounded-lg text-center text-xl tracking-[0.4em] font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                     placeholder="000000"
                   />

@@ -8,7 +8,6 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben
-- Note figée : un premier essai raté ne devient jamais « réussi » (badges et parcours compris) ; dire s'il faut permettre de se rattraper.
 - Compte enfant avec e-mail : créé confirmé sans preuve (un parent peut occuper l'adresse d'un tiers).
 - Gratuit en 3ème et 4ème : aucun quiz jouable (les quiz ouverts sont sur des cours en brouillon).
 - Fonctions coupées en base (inscriptions, ajout d'enfant, Calia, support, rapport IA) alors que le site les promet : les activer avant d'ouvrir.
@@ -30,11 +29,21 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Contenus des autres niveaux : tout est en brouillon alors que le site annonce « du CP à la Terminale ».
 - `educalcul.vercel.app` suit la vieille branche `claude/project-thread-0w0m24` : à rattacher à `main` dans Vercel (Domains).
 
+## Vu pendant les tests, à décider
+- Export des données (RGPD) : il manque les résultats d'exercices et de quiz, la progression des cours, le forum et les tickets.
+- 2FA enfant : « Un code a été envoyé » même si l'envoi échoue ; après le code, l'adresse est restée 8 s sur `/auth/2fa-verify` (à revérifier).
+- L'exercice 20658 affiche à l'élève une adresse chingmath.fr dans sa description (contenu repris d'un autre site, à vérifier).
+- L'admin mélange « tu » et « vous ».
+
+## Rattrapage par variantes
+- Mêmes exercices avec d'autres chiffres (`src/lib/variant`) : jamais essayé à l'écran ; couvre environ 90 contenus, tous en brouillon, aucun publié (ni problèmes rédigés, ni géométrie, ni calcul littéral).
+
 ## Abonnements
 - Corrections d'audit du site entier (mot de passe oublié, suppression de compte, admin, élève, parent) : jamais essayées à l'écran ni avec de vrais e-mails.
 - Jamais essayé à l'écran : enfants en trop (écran « en pause », fenêtre de choix du parent), et les corrections d'avant la mise en production (2FA sur les pages parent et élève, suppression d'un compte abonné, rétractation, impayé qui passe au gratuit).
 
 ## Contenus
+- Rattrapage impossible faute de contenu similaire (l'élève est renvoyé au cours) : 27 exercices publiés (dont 26 sans cours) et 11 quiz publiés (dont 8 sans cours).
 - Cours de 3ème sans étapes `.course-steps` : 1662, 1664, 1667, 1674, 1678, 1680, 1697.
 - Exercices de 4ème sans cours : 28, dont 26 publiés (bilans, relatifs, puissances, simulation, réciproque de Pythagore).
 - Sujets d'examen : les 4 exercices de brevet (20570 à 20573) sont prêts mais en brouillon ; la page Examens reste vide tant qu'ils ne sont pas publiés.

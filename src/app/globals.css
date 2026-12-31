@@ -3590,6 +3590,8 @@ html.has-consent .cookie-banner { display: none !important; }
    sans changer leur apparence. */
 @media (pointer: coarse) {
   .glass-icon-btn::before { content: ""; position: absolute; inset: -6px; border-radius: 9999px; }
+  .liquid-glass-btn[data-variant] { min-height: 42px; }
+  .glass-segmented-option { min-height: 36px; min-width: 36px; }
 }
 
 /* Mobile : pas de rectangle gris/bleu du navigateur au toucher, les boutons du site ont leur propre retour (enfoncement). */

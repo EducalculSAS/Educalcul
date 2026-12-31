@@ -278,11 +278,8 @@ export default function ExerciseEditorModal(props: ExerciseEditorModalProps) {
         </div>
   
         {/* Footer Actions */}
-        <div className="flex justify-end gap-3 p-6 border-t border-[rgba(197,161,72,0.25)] bg-white flex-shrink-0">
+        <div className="flex flex-wrap justify-end gap-2 px-4 py-4 sm:px-6 border-t border-[rgba(197,161,72,0.25)] bg-white flex-shrink-0">
           {editingExercise?.id && <VersionHistoryButton kind="exercise" id={editingExercise.id} onRestored={onVersionRestored} className="mr-auto" />}
-          <GlassButton size="sm" variant="ghost" onClick={() => setIsModalOpen(false)}>
-            Annuler
-          </GlassButton>
           <GlassButton
             size="sm"
             variant="navy"

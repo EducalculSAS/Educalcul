@@ -100,7 +100,7 @@ export default function GlassSegmentedControl({
     return () => ro.disconnect();
   }, [options.length, revealValue]);
 
-  const padding = size === "sm" ? "px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs" : "px-1.5 sm:px-5 py-2 text-[11px] sm:text-sm";
+  const padding = size === "sm" ? "px-2.5 sm:px-3.5 py-1.5 text-xs" : "px-2.5 sm:px-5 py-2 text-[13px] sm:text-sm";
 
   return (
     <div className={`relative inline-flex w-fit max-w-full ${className}`}>
@@ -109,7 +109,7 @@ export default function GlassSegmentedControl({
           role="tablist"
           data-glass-host=""
           data-overflowing={overflowing ? "" : undefined}
-          className="glass-segmented-track relative isolate inline-flex min-w-full w-max flex-nowrap gap-1 rounded-full border border-[var(--greek-border)] bg-[rgba(255,255,255,0.65)]"
+          className="glass-segmented-track relative isolate inline-flex shrink-0 min-w-full w-max flex-nowrap gap-1 rounded-full border border-[var(--greek-border)] bg-[rgba(255,255,255,0.65)]"
         >
           <LiquidLens value={value} orientation="horizontal" />
           {options.map((o) => {
@@ -131,7 +131,7 @@ export default function GlassSegmentedControl({
                 onClick={() => {
                   if (!selected) onChange(o.id);
                 }}
-                className={`glass-segmented-option relative shrink-0 whitespace-nowrap cursor-pointer select-none ${padding} rounded-full font-bold font-[family-name:var(--font-display)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--greek-gold)]`}
+                className={`glass-segmented-option relative shrink-0 whitespace-nowrap cursor-pointer select-none ${padding} rounded-full font-semibold font-[family-name:var(--font-body)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--greek-gold)]`}
               >
                 {selected && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-[var(--greek-blue)]" />}
                 {o.hot && <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[var(--greek-gold)]" />}

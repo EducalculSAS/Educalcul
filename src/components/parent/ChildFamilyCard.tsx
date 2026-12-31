@@ -1,8 +1,7 @@
 import { CalendarClock, FileText, GraduationCap, Moon, Target, TrendingUp } from "lucide-react";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import ChildReportLink from "@/components/parent/ChildReportLink";
-import DeleteChildButton from "@/components/parent/DeleteChildButton";
-import EditChildButton from "@/components/parent/EditChildButton";
+import ChildCardMenu from "@/components/parent/ChildCardMenu";
 import FamilyCardShell from "@/components/parent/FamilyCardShell";
 import GlassButton from "@/components/ui/GlassButton";
 import { getCatalogLevelLabel } from "@/lib/constants";
@@ -63,23 +62,12 @@ export default function ChildFamilyCard({ entry, variant }: { entry: FamilyEntry
               <li className="flex items-center gap-2"><CalendarClock className="w-4 h-4 text-[var(--greek-gold)] shrink-0" /> {child.last_active_at ? `Vu ${relativeTime(child.last_active_at)}` : summary.today > 0 ? "Actif aujourd'hui" : "Pas encore connecté"}</li>
               <li className="flex items-center gap-2"><TrendingUp className="w-4 h-4 text-[var(--greek-gold)] shrink-0" /> {stats.quizCount} quiz terminé{stats.quizCount > 1 ? "s" : ""}</li>
             </ul>
-            <div className="mt-3">
-              <GlassButton href={`/parent/child/${id}`} variant="outline" size="sm">Régler les objectifs et le repos</GlassButton>
-            </div>
           </div>
         ) : undefined,
         footer: manage ? (
-          <div className="space-y-2">
-            <ChildReportLink childId={id} />
-            <div className="flex items-center gap-2">
-              <GlassButton href={`/parent/child/${id}/bulletin`} variant="outline" size="sm" fullWidth>
-                <FileText className="w-4 h-4" /> Bulletin
-              </GlassButton>
-              <div className="flex gap-1.5 shrink-0">
-                <EditChildButton childId={id} />
-                <DeleteChildButton childId={id} childName={child.first_name ?? "cet enfant"} />
-              </div>
-            </div>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-0"><ChildReportLink childId={id} /></div>
+            <ChildCardMenu childId={id} childName={child.first_name ?? "cet enfant"} />
           </div>
         ) : (
           <div className="flex items-center gap-2">

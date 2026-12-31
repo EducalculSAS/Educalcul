@@ -35,6 +35,7 @@ export function FullscreenViewer({ isPreview, onClose, children }: {
   children: ReactNode;
 }) {
   const close = () => { if (isPreview) { window.close(); } else { onClose(); } };
+  // Accolades voulues : un navigateur récent fait renvoyer une promesse à scrollTo, que React prendrait pour le nettoyage.
   useEffect(() => { window.scrollTo(0, 0); }, []);
   useScrollLock();
   return (
@@ -127,7 +128,7 @@ export function AttemptsCounter({ used, max }: { used: number; max: number | nul
     <>
       {!!max && (
         <p className="text-xs text-gray-500 text-center mb-4">
-          {used}/{max} tentative{max > 1 ? "s" : ""} utilisée{used > 1 ? "s" : ""}
+          {used}/{max} tentative{max > 1 ? "s" : ""} utilisée{max > 1 ? "s" : ""}
         </p>
       )}
       {!max && <div className="mb-4" />}
@@ -141,7 +142,8 @@ export function AttemptsHistory({ attempts, rowBgClass, showPending, onViewCorre
   attempts: AttemptSummary[];
   rowBgClass: string;
   showPending: boolean;
-  onViewCorrection: () => void;
+  /** Absent : pas de copie à revoir (variante de rattrapage). */
+  onViewCorrection?: () => void;
 }) {
   if (attempts.length === 0) return null;
   return (
@@ -150,7 +152,7 @@ export function AttemptsHistory({ attempts, rowBgClass, showPending, onViewCorre
       <div className="space-y-2">
         {attempts.slice(-5).reverse().map((a, i) => {
           const pending = showPending && a.pending;
-          const failed = a.passed === false || (a.passed == null && (a.score_percent ?? 0) < 50);
+          const failed = !a.recovered && (a.passed === false || (a.passed == null && (a.score_percent ?? 0) < 50));
           return (
             <div key={i} className={`flex items-center justify-between text-sm ${rowBgClass} rounded-lg px-3 py-2 border border-[rgba(197,161,72,0.15)]`}>
               <span className="text-gray-500">
@@ -158,9 +160,9 @@ export function AttemptsHistory({ attempts, rowBgClass, showPending, onViewCorre
               </span>
               <span className="flex items-center gap-2">
                 <span className={`font-bold ${pending || a.training ? "text-gray-400" : failed ? "text-red-500" : "text-green-600"}`}>
-                  {a.training ? `Entraînement${a.training_percent != null ? ` : ${a.training_percent}%` : ""}` : pending ? "En attente" : `${a.score_percent ?? 0}%`}
+                  {a.training ? `Entraînement${a.training_percent != null ? ` : ${a.training_percent}%` : ""}` : pending ? "En attente" : `${a.score_percent ?? 0}%`}{a.recovered ? " · Rattrapé" : ""}
                 </span>
-                {i === 0 && (
+                {i === 0 && onViewCorrection && (
                   <GlassIconButton
                     icon={Eye}
                     onClick={onViewCorrection}

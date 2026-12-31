@@ -22,7 +22,11 @@ import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { AdminAttemptControls } from "@/components/viewers/blocks/AdminAttemptControls";
 import { passThreshold } from "@/lib/scorePercent";
+import { attemptNotice } from "@/lib/attemptNote";
+import { attemptOrder } from "@/lib/seededShuffle";
+import type { SavedAttempt } from "@/types/attempts";
 import { fetchMiniComment } from "@/lib/miniComment";
+import RecoveryCard from "@/components/child/content/RecoveryCard";
 import ResultScreen from "@/components/viewers/blocks/ResultScreen";
 import { settledVerdicts, useInlineVerify } from "@/components/viewers/useInlineVerify";
 import { postJson, useLeaveSave } from "@/components/viewers/useLeaveSave";
@@ -58,7 +62,11 @@ export interface QuizViewerProps {
     min_score_percent?: number | null;
     course_id?: string | number | null;
   };
-  onComplete?: (score: number, totalPoints: number, timeSpent: number) => void;
+  onComplete?: (score: number, totalPoints: number, timeSpent: number, saved?: SavedAttempt) => void;
+  /** Rattrapage proposé par la page pour un contenu déjà raté. */
+  recovery?: SavedAttempt["recovery"];
+  /** Essais déjà terminés avant celui-ci : les choix changent d'ordre à chaque fois. */
+  attemptNumber?: number;
   onBack?: () => void;
   /** Affiché sous une barre qui porte déjà le titre et la croix : pas de second bouton retour ni de titre répété. */
   embedded?: boolean;
@@ -86,10 +94,12 @@ export interface QuizViewerProps {
   };
 }
 
-export default function QuizViewer({ quiz, onComplete, onBack, embedded = false, reviewMode, forceNewAttempt, bestScorePercent, openCorrection, initialProgress, adminMode }: QuizViewerProps) {
+export default function QuizViewer({ quiz, onComplete, onBack, embedded = false, reviewMode, forceNewAttempt, bestScorePercent, openCorrection, initialProgress, adminMode, attemptNumber = 0, recovery }: QuizViewerProps) {
   // Calia se pose au-dessus de la barre « Précédent / Suivant » au lieu de la recouvrir.
   const caliaFloorRef = useCaliaFloor();
   const questions = quiz.content_json || [];
+  const [order] = useState(attemptNumber);
+  const [saved, setSaved] = useState<SavedAttempt>({ recovery });
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, QuizAnswer>>(
     () => (reviewMode ? initialProgress?.answers : undefined) || {}
@@ -187,9 +197,10 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
   const isLowTime = timeLimitSeconds ? displayTime <= 30 : false;
 
   const currentQuestion = questions[currentQuestionIndex];
+  const options = attemptOrder(currentQuestion?.options ?? [], `${quiz.id}-${currentQuestion?.id}`, order);
 
   // Dynamic progress tracking
-  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints?: number, detail?: Record<string, unknown>) => {
+  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints?: number, detail?: Record<string, unknown>): Promise<SavedAttempt | undefined> => {
     const isPreview = quiz.id === undefined || quiz.id === "preview" || quiz.id === "demo";
     if (isPreview) return;
 
@@ -200,7 +211,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     const timeSpent = status === 'completed' ? elapsed : 0;
 
     try {
-      await fetch("/api/child/activities", {
+      const res = await fetch("/api/child/activities", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -214,10 +225,13 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
           scorePercent,
           passed,
           detail,
+          recover: new URLSearchParams(window.location.search).get("rattrape"),
         })
       });
+      return (await res.json()) as SavedAttempt;
     } catch (e) {
       console.error("Failed to save progress", e);
+      return undefined;
     }
   };
 
@@ -269,6 +283,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
           saveDetailedProgress('in_progress');
         } else if (data?.status === "completed") {
           const p = data?.progress;
+          setSaved((s) => ({ ...s, notice: attemptNotice(data.attemptsHistory ?? []) }));
           if (p?.answers) setAnswers(p.answers);
           if (p?.questionResults) setQuestionResults(p.questionResults);
           if (p?.questionFeedbacks) setQuestionFeedbacks(p.questionFeedbacks);
@@ -462,12 +477,11 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     const tp = notedTotal(newRevealed);
     const pct = tp > 0 ? Math.round((totalScore / tp) * 100) : 0;
     const didPass = pct >= passThreshold(quiz.min_score_percent);
-    saveProgress('completed', totalScore, pct, tp > 0 && didPass, tp, { answers, questionResults: newResults, revealed: newRevealed, questionFeedbacks: newFeedbacks, timeSpent: elapsed });
+    void saveProgress('completed', totalScore, pct, tp > 0 && didPass, tp, { answers, questionResults: newResults, revealed: newRevealed, questionFeedbacks: newFeedbacks, timeSpent: elapsed }).then((saved) => {
+      setSaved(saved ?? {});
+      onComplete?.(totalScore, tp, elapsed, saved);
+    });
     saveDetailedProgress('completed', { results: newResults, feedbacks: newFeedbacks, revealed: newRevealed, finalScore: totalScore });
-
-    if (onComplete) {
-      onComplete(totalScore, tp, elapsed);
-    }
   }
 
   const handleNextQuestion = () => {
@@ -503,13 +517,14 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     return (
       <ResultScreen
         title={quiz.title}
+        notice={saved.notice}
         emblem={passed ? "trophy" : "quiz"}
         badgeGold={passed}
         badge={passed ? <><CheckMark tone="success" className="w-3.5 h-3.5" /> Quiz réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
         heading={passed ? "Félicitations !" : "Bel effort"}
         message={!totalPoints && note ? note : `${passed
           ? "Quiz réussi. Consulte ta correction ou continue sur ta lancée !"
-          : `${percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction, puis réessaie : tu vas y arriver !`} ${note}`}
+          : `${percentage >= threshold - 20 ? "Il te manque un peu pour le valider." : "Pas encore validé, c'est normal en apprenant."} Regarde la correction : tu vas y arriver !`} ${note}`}
         stats={[
           { value: `${score}/${totalPoints}`, sub: "points obtenus" },
           { value: mins > 0 ? `${mins} min` : "< 1 min", sub: "temps passé" },
@@ -521,6 +536,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
         bestScorePercent={bestScorePercent}
         showGoal
         actions={<>
+          {saved.recovery && <RecoveryCard offer={saved.recovery} kind="quiz" />}
           <GlassButton
             onClick={() => {
               setQuizCompleted(false);
@@ -610,7 +626,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
 
           <div className="mb-4">
             <ReadAloudButton
-              text={`${currentQuestion.group_intro && (currentQuestionIndex === 0 || questions[currentQuestionIndex - 1]?.group_id !== currentQuestion.group_id) ? `${currentQuestion.group_intro}. ` : ""}${currentQuestion.text || ""}. ${currentQuestion.type === "multiple_choice" ? `${MULTIPLE_HINT}. ` : ""}${(currentQuestion.options ?? []).map((o, i) => `Choix ${i + 1} : ${o}`).join(". ")}`}
+              text={`${currentQuestion.group_intro && (currentQuestionIndex === 0 || questions[currentQuestionIndex - 1]?.group_id !== currentQuestion.group_id) ? `${currentQuestion.group_intro}. ` : ""}${currentQuestion.text || ""}. ${currentQuestion.type === "multiple_choice" ? `${MULTIPLE_HINT}. ` : ""}${options.map((o, i) => `Choix ${i + 1} : ${o}`).join(". ")}`}
             />
           </div>
 
@@ -763,7 +779,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                 {currentQuestion.type === "multiple_choice" && (
                   <p className="text-sm font-semibold text-[var(--greek-bronze)]">{MULTIPLE_HINT}</p>
                 )}
-                {(currentQuestion.options || []).map((option, index) => {
+                {options.map((option, index) => {
                   const currentAns = answers[currentQuestionIndex];
                   const isSelected = Array.isArray(currentAns)
                     ? (currentAns as string[]).includes(option)

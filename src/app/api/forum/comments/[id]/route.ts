@@ -34,7 +34,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
     const content = cleanText((await req.json().catch(() => ({}))).content, COMMENT_MAX);
     if (content.length < 1) return NextResponse.json({ error: "Réponse vide." }, { status: 400 });
-    const issue = forumTextIssue(content);
+    const issue = me.role === "admin" ? null : forumTextIssue(content);
     if (issue) return NextResponse.json({ error: FORUM_FILTER_MESSAGE[issue], code: "filtre" }, { status: 422 });
 
     const { error } = await supabaseAdmin

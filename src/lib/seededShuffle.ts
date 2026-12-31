@@ -13,3 +13,10 @@ export function seededShuffle<T>(arr: T[], seed: string): T[] {
   }
   return copy;
 }
+
+/** À chaque nouvel essai, choix et paires changent d'ordre (le premier garde l'ordre d'origine). */
+export function attemptOrder<T>(list: T[], id: string, attempt: number): T[] {
+  // « Aucune de ces réponses », « Les deux » : leur place a un sens.
+  if (!attempt || list.some((o) => typeof o === "string" && /aucune|toutes? les|les (deux|trois)/i.test(o))) return list;
+  return seededShuffle(list, `${id}#${attempt}`);
+}

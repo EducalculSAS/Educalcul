@@ -11,8 +11,12 @@ import { serverScore, clearGrades } from "@/lib/gradedAnswers";
 import { getContentAccess } from "@/lib/access/content";
 import { isPartialCourse } from "@/lib/access/lessons";
 import { attemptDetail } from "@/lib/reviewProgress";
-import { attemptEntry, isNoted } from "@/lib/attemptNote";
+import { attemptEntry, attemptNotice, isNoted } from "@/lib/attemptNote";
+import { findSimilar, finishVariant, recoverFailed } from "@/lib/recoveryStore";
+import { countedAttempts, parseVariantId } from "@/lib/variants";
 
+
+type History = Parameters<typeof attemptNotice>[0];
 
 // GET: Fetch all activities for the current user
 export async function GET(req: Request) {
@@ -95,7 +99,7 @@ export async function POST(req: Request) {
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
-    const { type, userId, itemId, score, totalPoints, timeSpent, chapterIndex, status, scorePercent, lessonsCompleted, lessonCount, lastLessonId, lastChapterIndex, lastLessonIndex, lessonState, detail } = body;
+    const { type, userId, itemId, score, totalPoints, timeSpent, chapterIndex, status, scorePercent, lessonsCompleted, lessonCount, lastLessonId, lastChapterIndex, lastLessonIndex, lessonState, detail, recover } = body;
     let courseStatus = status;
 
     if (!type || !userId || !itemId) {
@@ -125,6 +129,18 @@ export async function POST(req: Request) {
 
     const internalId = userData.id;
 
+    // Variante de rattrapage (« 12~v ») : rien avant la fin, et seulement pour l'élève qui joue lui-même.
+    const variantOf = type === "exercise" || type === "quiz" ? parseVariantId(itemId) : null;
+    if (variantOf?.variant) {
+      if (status !== "completed" || me.role !== "child" || me.id !== internalId) return NextResponse.json({ success: true });
+      const kind = type as "exercise" | "quiz";
+      const done = await finishVariant(internalId, kind, variantOf.id);
+      if (!done) return NextResponse.json({ error: "Ce rattrapage n'est plus disponible." }, { status: 409 });
+      after(() => afterActivity(internalId).catch((e) => console.error("[afterActivity]", e instanceof Error ? e.message : e)));
+      const recovery = done.attempt && !done.passed ? await findSimilar({ id: internalId, authId: me.authId }, kind, variantOf.id) : undefined;
+      return NextResponse.json({ success: true, attempt: done.attempt, notice: done.notice, recovery });
+    }
+
     // Défense en profondeur : la note détaillée par bloc est déjà corrigée
     // côté serveur (voir /api/child/exercises|quizzes/[id]/grade), mais rien
     // n'empêche un client d'appeler cette route directement avec un score
@@ -139,6 +155,8 @@ export async function POST(req: Request) {
     let quizMaxAttempts: number | null = null;
     let manualGrading = false;
     let gradedFromServer = false;
+    let recorded: History | null = null;
+    let failedBefore = false;
 
     if ((type === "exercise" || type === "quiz") && status === "completed") {
       const table = type === "exercise" ? "exercises" : "quizzes";
@@ -287,7 +305,7 @@ export async function POST(req: Request) {
       if (status === "completed") {
         const { data: existing } = await supabaseAdmin
           .from("user_exercise_attempts")
-          .select("attempts_history, progress_json, score_percent")
+          .select("attempts_history, progress_json, score_percent, passed")
           .eq("user_id", internalId)
           .eq("exercise_id", itemId)
           .maybeSingle();
@@ -299,11 +317,12 @@ export async function POST(req: Request) {
         // était gardé jusqu'ici, voir plan "revue admin des copies").
         // La limite d'essais de l'exercice est aussi tenue ici (pas seulement en masquant le bouton) : un essai de plus
         // que le maximum n'est jamais enregistré, même si le client est contourné.
-        if (exerciseMaxAttempts && (existing?.attempts_history?.length ?? 0) >= exerciseMaxAttempts) {
+        if (exerciseMaxAttempts && countedAttempts(existing?.attempts_history) >= exerciseMaxAttempts) {
           return NextResponse.json({ error: "Tentatives épuisées pour cet exercice.", code: "attempts_exhausted" }, { status: 409 });
         }
         const prevProgress = existing?.progress_json as { answers?: unknown; results?: unknown; revealed?: unknown; aiFeedback?: unknown } | undefined;
         noted = isNoted(existing);
+        failedBefore = noted && existing?.passed === false;
         previousProgress = prevProgress;
         attemptsHistory = [...(existing?.attempts_history || []), attemptEntry(noted, {
           score: safeScore,
@@ -336,22 +355,24 @@ export async function POST(req: Request) {
         ...(status === "completed" ? { attempts_history: attemptsHistory, attempt_started_at: null } : {}),
         ...(attemptStartedAt ? { attempt_started_at: attemptStartedAt } : {}),
       }, { onConflict: 'user_id, exercise_id' });
+      if (status === "completed") recorded = attemptsHistory as History;
     } else if (type === "quiz") {
       let noted = false;
       let attemptsHistory: unknown[] = [];
       if (status === "completed") {
         const { data: existing } = await supabaseAdmin
           .from("user_quiz_attempts")
-          .select("attempts_history, progress_json, score_percent")
+          .select("attempts_history, progress_json, score_percent, passed")
           .eq("user_id", internalId)
           .eq("quiz_id", itemId)
           .maybeSingle();
         // Même règle que pour les exercices : un essai de plus que le maximum n'est jamais enregistré, même si le client est contourné.
-        if (quizMaxAttempts && (existing?.attempts_history?.length ?? 0) >= quizMaxAttempts) {
+        if (quizMaxAttempts && countedAttempts(existing?.attempts_history) >= quizMaxAttempts) {
           return NextResponse.json({ error: "Tentatives épuisées pour ce quiz.", code: "attempts_exhausted" }, { status: 409 });
         }
         const prevProgress = existing?.progress_json as { answers?: unknown; questionResults?: unknown; revealed?: unknown; questionFeedbacks?: unknown } | undefined;
         noted = isNoted(existing);
+        failedBefore = noted && existing?.passed === false;
         previousProgress = prevProgress;
         attemptsHistory = [...(existing?.attempts_history || []), attemptEntry(noted, {
           score: safeScore,
@@ -383,6 +404,7 @@ export async function POST(req: Request) {
         ...(status === "completed" ? { attempts_history: attemptsHistory, attempt_started_at: null } : {}),
         ...(attemptStartedAt ? { attempt_started_at: attemptStartedAt } : {}),
       }, { onConflict: 'user_id, quiz_id' });
+      if (status === "completed") recorded = attemptsHistory as History;
     } else if (type === "course") {
       result = await supabaseAdmin.from("user_course_progress").upsert({
         user_id: internalId,
@@ -413,7 +435,20 @@ export async function POST(req: Request) {
       after(() => afterActivity(internalId, courseCompletedTitle ? { courseCompleted: { title: courseCompletedTitle } } : {}).catch((e) => console.error("[afterActivity]", e instanceof Error ? e.message : e)));
     }
 
-    return NextResponse.json({ success: true });
+    if (!recorded) return NextResponse.json({ success: true });
+    // Rattrapage : décidé ici, pour l'élève qui joue lui-même.
+    const kind = type as "exercise" | "quiz";
+    const self = me.role === "child" && me.id === internalId;
+    const first = !recorded.at(-1)?.training;
+    const recovered = self && first && safePassed === true ? await recoverFailed(internalId, kind, String(itemId), typeof recover === "string" ? recover : null) : null;
+    const failed = self && (first ? safePassed === false && safeScorePercent !== null : failedBefore);
+    const { detail: _detail, ...attempt } = recorded[recorded.length - 1] as History[number] & { detail?: unknown };
+    return NextResponse.json({
+      success: true,
+      attempt,
+      notice: attemptNotice(recorded, recovered),
+      recovery: failed ? await findSimilar({ id: internalId, authId: me.authId }, kind, String(itemId)) : undefined,
+    });
   } catch (error: unknown) {
     console.error("Error saving activity:", error);
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(error)) }, { status: 500 });

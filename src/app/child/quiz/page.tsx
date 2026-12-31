@@ -74,11 +74,11 @@ export default async function ChildQuizPage({
 
   const initialProgress: Record<string, { status: string; score: number; attempts: number }> = {};
   for (const a of attempts || []) {
-    const history = (a.attempts_history || []) as { passed?: boolean; score_percent?: number }[];
+    const history = (a.attempts_history || []) as { passed?: boolean; score_percent?: number; recovered?: boolean }[];
     if (history.length === 0) continue;
     const everPassed = history.some((h) => h.passed === true);
     const best = history.reduce((max: number, h) => Math.max(max, h.score_percent ?? 0), 0);
-    initialProgress[a.quiz_id] = { status: everPassed ? "passed" : "failed", score: best, attempts: history.length };
+    initialProgress[a.quiz_id] = { status: history.some((h) => h.recovered) ? "recovered" : everPassed ? "passed" : "failed", score: best, attempts: history.length };
   }
 
   return (

@@ -2,6 +2,7 @@
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole } from "@/lib/apiAuth";
+import { SUPPORT_STATUSES } from "@/lib/supportStatus";
 
 
 // GET Single Ticket + Replies
@@ -50,7 +51,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
 
     if (action === 'change_status') {
-      if (!['Ouvert', 'En cours', 'Répondu', 'Résolu'].includes(status)) {
+      if (!(SUPPORT_STATUSES as readonly string[]).includes(status)) {
          return NextResponse.json({ error: "Invalid status" }, { status: 400 });
       }
       updates.status = status;

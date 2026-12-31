@@ -259,14 +259,14 @@ export default function QuizBuilder({
               onDragEnd={() => setDraggedQuestion(null)}
               className={`border border-[rgba(197,161,72,0.25)] rounded-xl bg-white overflow-hidden shadow-sm transition-opacity ${draggedQuestion === index ? "opacity-40" : ""}`}
             >
-              <div className="p-4 bg-gray-50 border-b border-[rgba(197,161,72,0.25)] flex items-start justify-between gap-4">
+              <div className="p-3 sm:p-4 bg-gray-50 border-b border-[rgba(197,161,72,0.25)] flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 sm:gap-4">
                 <div className="flex items-center gap-2 text-gray-400 mt-2 cursor-grab active:cursor-grabbing" title="Glisser pour réordonner">
                   <GripVertical size={18} />
                   <span className="font-bold">#{index + 1}</span>
                 </div>
 
-                <div className="flex-1 space-y-4">
-                  <div className="flex gap-4">
+                <div className="order-last sm:order-none basis-full sm:basis-0 sm:grow min-w-0 space-y-4">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
                     <div className="flex-1 space-y-1">
                       {question.text.includes("<figure") ? (
                         <textarea
@@ -312,7 +312,7 @@ export default function QuizBuilder({
                           correctAnswer: answerForType(question.type, e.target.value, question.correctAnswer),
                         })
                       }
-                      className="w-40 border-[rgba(197,161,72,0.25)] rounded-lg text-sm bg-white px-3 py-2"
+                      className="w-full sm:w-40 border-[rgba(197,161,72,0.25)] rounded-lg text-sm bg-white px-3 py-2"
                       aria-label="Type de question"
                     >
                       <option value="single_choice">Choix Unique</option>
@@ -366,7 +366,7 @@ export default function QuizBuilder({
                               )
                             }
                             readOnly={question.type === "true_false"}
-                            className={`flex-1 border-[rgba(197,161,72,0.25)] rounded-lg py-1.5 px-3 text-sm ${
+                            className={`flex-1 min-w-0 border-[rgba(197,161,72,0.25)] rounded-lg py-1.5 px-3 text-sm ${
                               question.type === "true_false"
                                 ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                 : ""
@@ -409,7 +409,7 @@ export default function QuizBuilder({
                               correctAnswer: e.target.value,
                             })
                           }
-                          className="flex-1 border-[rgba(197,161,72,0.25)] rounded-lg py-1.5 px-3 text-sm"
+                          className="flex-1 min-w-0 border-[rgba(197,161,72,0.25)] rounded-lg py-1.5 px-3 text-sm"
                           placeholder="Saisissez la réponse exacte attendue..."
                         />
                       </div>
@@ -434,7 +434,7 @@ export default function QuizBuilder({
                               correctAnswer: e.target.value,
                             })
                           }
-                          className="flex-1 border-[rgba(197,161,72,0.25)] rounded-lg py-1.5 px-3 text-sm"
+                          className="flex-1 min-w-0 border-[rgba(197,161,72,0.25)] rounded-lg py-1.5 px-3 text-sm"
                           placeholder="Ex : Impossible, la somme des angles d'un triangle ne peut pas dépasser 180°..."
                         />
                       </div>

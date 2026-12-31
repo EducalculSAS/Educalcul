@@ -247,7 +247,8 @@ export async function PATCH(req: Request) {
         update.total_points = newTotal;
         const scorePercent = pctOf(newScore, newTotal!);
         update.score_percent = scorePercent;
-        const passed = stillPending === false ? passedOf(scorePercent) : undefined;
+        // Un raté rattrapé reste réussi (voir lib/recovery.ts).
+        const passed = stillPending === false ? passedOf(scorePercent) || history.some((h) => h.recovered) : undefined;
         if (passed !== undefined) update.passed = passed;
         // La dernière entrée de l'historique est cette même tentative : elle reste alignée sur la note.
         const last = history.length - 1;

@@ -13,6 +13,8 @@ import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { recordResults } from "@/lib/srs";
 import { recordFirstGrades } from "@/lib/gradedAnswers";
+import { parseVariantId } from "@/lib/variants";
+import { openVariant } from "@/lib/recoveryStore";
 
 export async function POST(
   req: Request,
@@ -33,6 +35,8 @@ export async function POST(
     }
 
     const { id } = await params;
+    // « 12~v » : la variante de rattrapage du quiz 12 ; ses verdicts restent sous cet identifiant.
+    const { id: contentId, variant } = parseVariantId(id);
     const body = await req.json();
     const { question_id, answer, level } = body;
 
@@ -51,13 +55,18 @@ export async function POST(
       const { data: quiz, error: qzError } = await supabaseAdmin
         .from("quizzes")
         .select("content_json, level, difficulty_level, status, course_id")
-        .eq("id", id)
+        .eq("id", contentId)
         .single();
       if (qzError || !quiz) {
         return NextResponse.json({ error: "Quiz not found" }, { status: 404 });
       }
       if (me.role !== "admin" && quiz.status !== "published") {
         return NextResponse.json({ error: "Quiz not found" }, { status: 404 });
+      }
+      if (variant) {
+        const open = me.role === "child" ? await openVariant(me.id, "quiz", contentId) : null;
+        if (!open) return NextResponse.json({ error: "Quiz not found" }, { status: 404 });
+        quiz.content_json = open.content;
       }
       const questions: Question[] = parseList(questionSchema, quiz.content_json, "quizzes.content_json");
       targetQuestion = questions.find((q) => q.id === question_id) || null;
@@ -68,7 +77,7 @@ export async function POST(
       dbLevel = quiz.level || null;
 
       // Même règle que la page du quiz, refaite ici : la route s'appelle aussi sans la page.
-      if (!(await getContentAccess(me.authId)).canQuiz({ id, course_id: quiz.course_id, difficulty_level: quiz.difficulty_level })) {
+      if (!(await getContentAccess(me.authId)).canQuiz({ id: contentId, course_id: quiz.course_id, difficulty_level: quiz.difficulty_level })) {
         return NextResponse.json({ error: "Ce contenu est réservé aux plans payants." }, { status: 403 });
       }
     }
@@ -129,7 +138,7 @@ export async function POST(
     }
 
     // Carnet d'erreurs : une question de quiz ratée y entre aussi (jamais pour l'aperçu admin).
-    if (!waiting && id !== "preview" && question_id !== undefined && question_id !== null) {
+    if (!waiting && !variant && id !== "preview" && question_id !== undefined && question_id !== null) {
       await recordResults(me.id, [{ kind: "quiz", ref: id, block: String(question_id), correct: isCorrect }], { review: false }).catch(() => {});
     }
 

@@ -126,24 +126,28 @@ export default function AuditLogTable({
             <tr>
               <th className="text-left px-4 py-3">Date</th>
               <th className="text-left px-4 py-3">Action</th>
-              <th className="text-left px-4 py-3">Admin</th>
-              <th className="text-left px-4 py-3">Cible</th>
-              <th className="text-left px-4 py-3">IP</th>
+              <th className="text-left px-4 py-3 hidden md:table-cell">Admin</th>
+              <th className="text-left px-4 py-3 hidden md:table-cell">Cible</th>
+              <th className="text-left px-4 py-3 hidden md:table-cell">IP</th>
             </tr>
           </thead>
           <tbody className={`divide-y divide-gray-100 ${loading ? "opacity-50" : ""}`}>
             {entries.map((e) => (
               <tr key={e.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
+                <td className="px-4 py-3 text-gray-500 md:whitespace-nowrap align-top">
                   {new Date(e.created_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" })}
                 </td>
                 <td className="px-4 py-3 font-medium text-[var(--greek-blue)]">
                   {ACTION_LABELS[e.action] || e.action}
                   {typeof e.details?.method === "string" && <span className="ml-1 font-normal text-gray-400">({e.details.method})</span>}
+                  {/* Téléphone : qui et sur quoi passent sous l'action, les colonnes sont masquées. */}
+                  <div className="md:hidden text-xs font-normal text-gray-500 break-all">
+                    {[userLabel(e.admin), e.target ? userLabel(e.target) : e.target_type].filter((v) => v && v !== "-").join(" → ")}
+                  </div>
                 </td>
-                <td className="px-4 py-3 text-gray-700">{userLabel(e.admin)}</td>
-                <td className="px-4 py-3 text-gray-700">{e.target ? userLabel(e.target) : (e.target_type || "-")}</td>
-                <td className="px-4 py-3 text-gray-400 font-mono text-xs">{e.ip_address}</td>
+                <td className="px-4 py-3 text-gray-700 hidden md:table-cell">{userLabel(e.admin)}</td>
+                <td className="px-4 py-3 text-gray-700 hidden md:table-cell">{e.target ? userLabel(e.target) : (e.target_type || "-")}</td>
+                <td className="px-4 py-3 text-gray-400 font-mono text-xs hidden md:table-cell">{e.ip_address}</td>
               </tr>
             ))}
             {entries.length === 0 && (

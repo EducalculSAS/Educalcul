@@ -9,12 +9,12 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassChoice from "@/components/ui/GlassChoice";
 import GlassIconButton from "@/components/ui/GlassIconButton";
-import CustomMathKeyboard, {
-  type MathKeyboardConfig,
-  type MathKeyboardKey,
-  type MathKeyboardTab,
-} from "@/components/CustomMathKeyboard";
+import dynamic from "next/dynamic";
+import type { MathKeyboardConfig, MathKeyboardKey, MathKeyboardTab } from "@/components/CustomMathKeyboard";
 import { errMessage } from "@/lib/safeError";
+
+// Aperçu dessiné dans le navigateur seulement : ses couleurs suivent le thème, que le serveur ignore.
+const CustomMathKeyboard = dynamic(() => import("@/components/CustomMathKeyboard"), { ssr: false });
 
 interface KeyboardRow {
   id: number;
@@ -224,8 +224,16 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
       />
 
       <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6">
-        {/* Liste des niveaux */}
-        <nav aria-label="Niveaux" className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-3 h-fit flex flex-col gap-1.5 md:sticky md:top-[calc(var(--header-h)+1rem)]">
+        {/* Téléphone : une liste déroulante, sinon 16 niveaux repoussent le clavier hors de l'écran. */}
+        <select
+          aria-label="Niveau"
+          value={selectedId ?? ""}
+          onChange={(e) => { setSelectedId(keyboards.find((k) => String(k.id) === e.target.value)?.id ?? selectedId); setPreviewVisible(true); }}
+          className="md:hidden w-full px-4 py-3 rounded-xl bg-white text-sm font-semibold"
+        >
+          {keyboards.map((k) => <option key={k.id} value={String(k.id)}>{k.label}</option>)}
+        </select>
+        <nav aria-label="Niveaux" className="max-md:hidden bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-3 h-fit flex flex-col gap-1.5 md:sticky md:top-[calc(var(--header-h)+1rem)]">
           {keyboards.map((k) => (
             <GlassChoice
               key={k.id}

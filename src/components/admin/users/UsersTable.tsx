@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Baby, Ban, Download, Eye, Loader2, MapPin, Shield, Trash2, User as UserIcon, XCircle } from "lucide-react";
+import { Baby, Ban, CircleCheck, Download, Eye, Loader2, MapPin, Shield, Trash2, User as UserIcon, XCircle } from "lucide-react";
 import Link from "@/components/AppLink";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import CheckMark from "@/components/ui/CheckMark";
-import GlassIconButton from "@/components/ui/GlassIconButton";
+import GlassMenu from "@/components/ui/GlassMenu";
 import { getLevelLabel } from "@/lib/constants";
 import { isOnline, type User } from "./types";
 
@@ -48,92 +48,51 @@ export default function UsersTable({
     return "";
   };
 
+  const lastSeen = (u: User) => !u.last_active_at ? "Jamais connecté"
+    : isOnline(u) ? "En ligne"
+    : `Vu le ${new Date(u.last_active_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
+
+  // Une liste et non un tableau : rien à faire défiler sur téléphone, et le menu « … » n'est jamais coupé.
   return (
-    <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] overflow-hidden">
-      <div className="overflow-x-auto overflow-y-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 border-b border-[rgba(197,161,72,0.25)]">
-            <tr>
-              {["Utilisateur", "Email", "Rôle", "Statut", "Dernière activité", "Actions"].map(h => (
-                <th key={h} className={`px-3 sm:px-5 py-3 text-xs font-semibold text-gray-600 ${h === "Actions" ? "text-right" : "text-left"} ${h === "Email" || h === "Dernière activité" ? "hidden md:table-cell" : ""}`}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-50">
-            {filteredUsers.length === 0 ? (
-              <tr><td colSpan={6} className="py-12 text-center text-gray-400">Aucun utilisateur trouvé</td></tr>
-            ) : filteredUsers.map(user => {
-              const online = isOnline(user);
-              return (
-                <tr key={user.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-3 sm:px-5 py-4">
-                    <div className="flex items-center gap-3 min-w-[11rem]">
-                      <AvatarWithBorder
-                        avatar={user.avatar}
-                        equippedBorder={user.equipped_border}
-                        name={`${user.first_name ?? ""} ${user.last_name ?? ""}`}
-                        size="sm"
-                        online={online}
-                        label=""
-                      />
-                      <div className="min-w-0">
-                        <Link href={`/admin/users/detail?id=${user.id}`} className="font-semibold text-gray-800 hover:text-[var(--greek-blue)] hover:underline text-left">{user.first_name} {user.last_name}</Link>
-                        {/* Téléphone : l'email passe sous le nom, la colonne Email est masquée. */}
-                        <div className="md:hidden text-xs text-gray-500 break-all">{user.email}</div>
-                        {familyLine(user) && <div className="text-xs text-gray-500">{familyLine(user)}</div>}
-                        {user.last_login_city && <div className="text-xs text-gray-400 flex items-center gap-1"><MapPin className="w-3 h-3" />{user.last_login_city}</div>}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="hidden md:table-cell px-5 py-4 text-gray-500">{user.email}</td>
-                  <td className="px-3 sm:px-5 py-4">{roleBadge(user.role)}</td>
-                  <td className="px-3 sm:px-5 py-4">{statusBadge(user.status)}</td>
-                  <td className="hidden md:table-cell px-5 py-4 text-xs text-gray-400">
-                    {user.last_active_at ? online
-                      ? <span className="text-green-600 font-semibold">En ligne</span>
-                      : new Date(user.last_active_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
-                      : "Jamais"}
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-1 justify-end">
-                      <GlassIconButton
-                        icon={Eye}
-                        color="navy"
-                        size="sm"
-                        onClick={() => router.push(`/admin/users/detail?id=${user.id}`)}
-                        aria-label="Voir le profil"
-                      />
-                      <GlassIconButton
-                        icon={Download}
-                        color="gold"
-                        size="sm"
-                        onClick={() => onExport(user)}
-                        aria-label="Exporter"
-                      />
-                      {user.auth_id !== currentAuthId && (<>
-                      <GlassIconButton
-                        icon={Ban}
-                        color={user.status === "inactive" ? "green" : "orange"}
-                        size="sm"
-                        onClick={() => onBan(user)}
-                        aria-label={user.status === "inactive" ? "Réactiver" : "Bannir"}
-                      />
-                      <GlassIconButton
-                        icon={Trash2}
-                        color="red"
-                        size="sm"
-                        onClick={() => onDelete(user)}
-                        aria-label="Supprimer"
-                      />
-                      </>)}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <ul className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] divide-y divide-gray-100">
+      {filteredUsers.length === 0 && <li className="py-12 text-center text-sm text-gray-400">Aucun utilisateur trouvé</li>}
+      {filteredUsers.map((user) => {
+        const self = user.auth_id === currentAuthId;
+        const name = `${user.first_name ?? ""} ${user.last_name ?? ""}`;
+        const family = familyLine(user);
+        return (
+          <li key={user.id} className="flex items-center gap-3 px-4 sm:px-5 py-4">
+            <AvatarWithBorder avatar={user.avatar} equippedBorder={user.equipped_border} name={name} size="sm" online={isOnline(user)} label="" />
+            <div className="flex-1 min-w-0 md:grid md:grid-cols-[1fr_auto] md:items-center md:gap-4">
+              <div className="min-w-0">
+                <Link href={`/admin/users/detail?id=${user.id}`} className="font-semibold text-sm text-gray-800 hover:underline">{name}</Link>
+                {user.email && <div className="text-xs text-gray-500 break-all">{user.email}</div>}
+                {family && <div className="text-xs text-gray-500">{family}</div>}
+                <div className="text-xs text-gray-400 flex flex-wrap items-center gap-x-2">
+                  <span className={isOnline(user) ? "text-green-600 font-semibold" : ""}>{lastSeen(user)}</span>
+                  {user.last_login_city && <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" />{user.last_login_city}</span>}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5 mt-2 md:mt-0">
+                {roleBadge(user.role)}
+                {statusBadge(user.status)}
+              </div>
+            </div>
+            <GlassMenu
+              label={`Actions de ${name}`}
+              size="md"
+              items={[
+                { label: "Voir le profil", icon: Eye, onSelect: () => router.push(`/admin/users/detail?id=${user.id}`) },
+                { label: "Exporter", icon: Download, onSelect: () => onExport(user) },
+                !self && (user.status === "inactive"
+                  ? { label: "Réactiver", icon: CircleCheck, onSelect: () => onBan(user) }
+                  : { label: "Bannir", icon: Ban, onSelect: () => onBan(user) }),
+                !self && { label: "Supprimer", icon: Trash2, danger: true, onSelect: () => onDelete(user) },
+              ]}
+            />
+          </li>
+        );
+      })}
+    </ul>
   );
 }

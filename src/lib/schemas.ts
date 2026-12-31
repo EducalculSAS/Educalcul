@@ -16,6 +16,8 @@ export const attemptSummarySchema: z.ZodType<AttemptSummary> = z.looseObject({
   pending: z.boolean().optional(),
   training: z.boolean().optional(),
   training_percent: z.number().nullable().optional(),
+  recovered: z.boolean().optional(),
+  variant: z.boolean().optional(),
   completed_at: z.string().default(""),
 });
 
@@ -34,6 +36,7 @@ export const historyEntrySchema = z.looseObject({
   score_percent: z.number().nullable().optional(),
   passed: z.boolean().nullable().optional(),
   pending: z.boolean().optional(),
+  recovered: z.boolean().optional(),
 });
 
 /** Indice d'un exercice : texte seul ou objet `{ text | hint }`. */

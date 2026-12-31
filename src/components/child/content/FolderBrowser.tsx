@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import FolderEmblem from "@/components/child/FolderEmblem";
 import LevelScopePicker from "@/components/child/LevelScopePicker";
 import FolderLevelBadge from "@/components/ui/FolderLevelBadge";
-import GlassButton from "@/components/ui/GlassButton";
+import GlassIconButton from "@/components/ui/GlassIconButton";
 import CatalogEmptyState from "@/components/child/content/CatalogEmptyState";
 import type { CatalogFolder, FolderNavigation } from "@/components/child/content/useFolderNavigation";
 import type { ComponentProps } from "react";
@@ -40,13 +40,11 @@ export default function FolderBrowser({
         />
       )}
       {currentFolderId !== null && (
-        <GlassButton
-          onClick={() => navigateToBreadcrumb(breadcrumbs.length - 2)}
-          variant="outline" size="sm"
-        >
-          <ArrowLeft size={20} />
-          Retour
-        </GlassButton>
+        // Le nom du dossier dit où l'on est ; un second bouton « Retour » doublait celui de l'en-tête.
+        <div className="flex items-center gap-3 !mb-4">
+          <GlassIconButton icon={ArrowLeft} color="gray" onClick={() => navigateToBreadcrumb(breadcrumbs.length - 2)} aria-label="Dossier précédent" />
+          <h2 className="min-w-0 text-xl font-bold text-[var(--greek-blue)]">{breadcrumbs.at(-1)?.name}</h2>
+        </div>
       )}
 
       {currentFolders.length === 0 && !hasItems ? (

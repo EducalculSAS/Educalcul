@@ -86,7 +86,7 @@ export default function AdminUsersClient({
               onClick={() => setExportTarget(filteredUsers)}
             >
               <Download size={16} />
-              <span className="hidden sm:inline">Exporter</span>
+              <span className="sr-only sm:not-sr-only">Exporter</span>
             </GlassButton>
             <GlassButton
               size="sm"

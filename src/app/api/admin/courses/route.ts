@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/apiAuth";
 import { normalizeLevelValue } from "@/lib/constants";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { invalidateCatalog } from "@/lib/catalogCache";
-import { deleteItems, statusFields } from "@/lib/contentItems";
+import { deleteItems, statusFields, courseLevelFromFolder } from "@/lib/contentItems";
 
 /** Valeurs de difficulté acceptées pour un cours (les mêmes que pour les exercices et les quiz). */
 const COURSE_DIFFICULTIES = ["easy", "medium", "hard"];
@@ -170,6 +170,7 @@ export async function PUT(request: Request) {
     if (has("status")) Object.assign(updatePayload, statusFields("course", status));
     if (has("thumbnail_url")) updatePayload.thumbnail_url = thumbnail_url;
     if (has("folder_id")) updatePayload.folder_id = folder_id || null;
+    if (has("folder_id") && !has("level")) Object.assign(updatePayload, await courseLevelFromFolder(folder_id || null));
     if (has("estimated_time")) updatePayload.estimated_time = body.estimated_time ?? 15;
     if (has("difficulty_level") && COURSE_DIFFICULTIES.includes(body.difficulty_level)) updatePayload.difficulty_level = body.difficulty_level;
     if (has("content_json")) updatePayload.content_json = content_json || [];

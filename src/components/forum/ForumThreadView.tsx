@@ -149,7 +149,7 @@ export default function ForumThreadView({
             {!thread.canEdit && (
               <GlassIconButton icon={Flag} color="orange" size="sm" onClick={() => setReport({ type: "post", id: thread.id })} aria-label="Signaler ce sujet" />
             )}
-            {thread.canEdit && !editing && (
+            {thread.canEdit && !editing && !(thread.is_locked && !thread.canModerate) && (
               <GlassIconButton icon={Pencil} color="navy" size="sm" onClick={() => setEditing({ title: thread.title, content: thread.content })} aria-label="Modifier le sujet" />
             )}
             {thread.canEdit && (

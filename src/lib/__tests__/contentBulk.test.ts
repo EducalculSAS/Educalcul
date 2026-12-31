@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/supabaseClient", () => ({ supabaseAdmin: {} }));
+vi.mock("@/lib/supabaseClient", () => ({
+  supabaseAdmin: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { grade_level: "cm1" } }) }) }) }) },
+}));
 
-import { statusFields } from "@/lib/contentItems";
+import { courseLevelFromFolder, statusFields } from "@/lib/contentItems";
 import { subtreeIds, summarizeItems } from "@/lib/contentSummary";
 
 describe("actions en masse sur les contenus", () => {
@@ -25,5 +27,10 @@ describe("actions en masse sur les contenus", () => {
     expect(statusFields("course", "published")).toEqual({ status: "published", is_published: true });
     expect(statusFields("exercise", "draft")).toEqual({ status: "draft", is_published: false });
     expect(statusFields("quiz", "published")).toEqual({ status: "published" });
+  });
+
+  it("donne au cours déplacé le niveau de son dossier, rien à la racine", async () => {
+    expect(await courseLevelFromFolder(37)).toEqual({ level: "cm1" });
+    expect(await courseLevelFromFolder(null)).toEqual({});
   });
 });

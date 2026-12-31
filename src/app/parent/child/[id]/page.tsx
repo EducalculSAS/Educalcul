@@ -1,10 +1,9 @@
 import { averagePercent, FINISHED_ATTEMPT } from "@/lib/scorePercent";
-import CheckMark from "@/components/ui/CheckMark";
 import { redirect } from "next/navigation";
 import { getLevelLabel } from "@/lib/constants";
 import { one } from "@/lib/relations";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
-import { Award, BookOpen, TrendingUp, Gamepad2 } from "lucide-react";
+import Emblem3D from "@/components/Emblem3D";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getRules } from "@/lib/access/account";
@@ -148,17 +147,17 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
       <div className="container mx-auto max-w-6xl px-4">
         {/* Stats cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-          {[
-            { label: "Exercices", value: stats.exercisesDone, icon: <BookOpen className="w-5 h-5" />, color: "bg-orange-50 text-orange-600" },
-            { label: "Réussite aux exercices", value: stats.successRate === null ? "—" : `${stats.successRate} %`, icon: <CheckMark className="w-5 h-5" />, color: "bg-green-50 text-green-600" },
-            { label: "Quiz", value: stats.quizzesTaken, icon: <Award className="w-5 h-5" />, color: "bg-purple-50 text-purple-600" },
-            { label: "Score moyen aux quiz", value: stats.quizzesTaken > 0 ? `${stats.avgScore} %` : "—", icon: <TrendingUp className="w-5 h-5" />, color: "bg-blue-50 text-blue-600" },
-            { label: "Mini-jeux", value: stats.minigamesPlayed, icon: <Gamepad2 className="w-5 h-5" />, color: "bg-pink-50 text-pink-600" },
-          ].map((s) => (
-            <div key={s.label} className="bg-white rounded-2xl border border-[rgba(197,161,72,0.25)] shadow-sm p-5">
-              <div className="flex items-start justify-between mb-2">
-                <div className={`p-2 rounded-xl ${s.color}`}>{s.icon}</div>
-                <span className="text-2xl font-bold text-[var(--greek-blue)]">{s.value}</span>
+          {([
+            { label: "Exercices", value: stats.exercisesDone, emblem: "pencil" },
+            { label: "Réussite aux exercices", value: stats.successRate === null ? "—" : `${stats.successRate} %`, emblem: "check" },
+            { label: "Quiz", value: stats.quizzesTaken, emblem: "quiz" },
+            { label: "Score moyen aux quiz", value: stats.quizzesTaken > 0 ? `${stats.avgScore} %` : "—", emblem: "target" },
+            { label: "Mini-jeux", value: stats.minigamesPlayed, emblem: "gamepad" },
+          ] as const).map((s) => (
+            <div key={s.label} className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-4 max-md:last:col-span-2">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <Emblem3D kind={s.emblem} size={32} float={false} />
+                <span className="text-2xl font-bold text-[var(--greek-blue)] tabular-nums">{s.value}</span>
               </div>
               <p className="text-xs text-gray-500 font-semibold">{s.label}</p>
             </div>

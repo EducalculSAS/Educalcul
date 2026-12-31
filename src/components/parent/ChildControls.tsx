@@ -40,6 +40,8 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
   const [shareUrl, setShareUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const latest = useRef(0);
+  // Les réglages partent l'un après l'autre : le serveur récrit tout, un envoi parti avant pouvait arriver après.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const patch = async (body: Record<string, unknown>, label: string) => {
     setError("");
@@ -55,7 +57,9 @@ export default function ChildControls({ childId, childName, initialPrefs, summar
         : {}),
     });
     try {
-      const res = await fetch("/api/parent/child-settings", { method: "PATCH", headers: await jsonAuthHeaders(), body: JSON.stringify({ childId, ...body }) });
+      const sent = queue.current.then(async () => fetch("/api/parent/child-settings", { method: "PATCH", headers: await jsonAuthHeaders(), body: JSON.stringify({ childId, ...body }) }));
+      queue.current = sent.catch(() => {});
+      const res = await sent;
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Enregistrement impossible.");
       // Une réponse en retard n'écrase pas un réglage plus récent.

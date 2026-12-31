@@ -34,6 +34,7 @@ import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import "katex/dist/katex.min.css";
 import { passThreshold } from "@/lib/scorePercent";
+import { attemptNotice } from "@/lib/attemptNote";
 import { plural } from "@/lib/plural";
 import { blockMaxPoints, itemTotal } from "@/lib/exerciseScoring";
 import { fetchMiniComment } from "@/lib/miniComment";
@@ -47,6 +48,8 @@ import ClickErrorAnswer from "@/components/viewers/blocks/ClickErrorAnswer";
 import TextInputAnswer from "@/components/viewers/blocks/TextInputAnswer";
 import { gradedTotal, ungradedCount } from "@/lib/ungraded";
 import ExerciseResultScreen from "@/components/viewers/blocks/ExerciseResultScreen";
+import { attemptOrder } from "@/lib/seededShuffle";
+import type { SavedAttempt } from "@/types/attempts";
 /** Aperçu admin ou séance « à revoir » : rien n'est enregistré comme tentative de cet exercice. */
 
 /** Ce que le serveur dévoile d'un bloc une fois la réponse soumise (bonne réponse, trous, paires, ordre, catégories). */
@@ -68,7 +71,12 @@ export interface ExerciseViewerProps {
     max_attempts?: number | null;
     time_limit_minutes?: number | null;
   };
-  onComplete?: (score: number, totalPoints: number) => void;
+  /** `attempt` : l'essai tel que le serveur l'a enregistré (compte ou entraînement). */
+  onComplete?: (score: number, totalPoints: number, saved?: SavedAttempt) => void;
+  /** Rattrapage proposé par la page pour un contenu déjà raté. */
+  recovery?: SavedAttempt["recovery"];
+  /** Essais déjà terminés avant celui-ci : les choix changent d'ordre à chaque fois. */
+  attemptNumber?: number;
   onBack?: () => void;
   /** Affiché sous une barre qui porte déjà le titre et la croix : pas de second bouton retour ni de titre répété. */
   embedded?: boolean;
@@ -125,21 +133,26 @@ export default function ExerciseViewer({
   restartBlocked,
   initialProgress,
   adminMode,
+  attemptNumber = 0,
+  recovery,
 }: ExerciseViewerProps) {
   // Calia se pose au-dessus de la barre « Précédent / Suivant » au lieu de la recouvrir.
   const caliaFloorRef = useCaliaFloor();
+  const [order] = useState(attemptNumber);
+  const [saved, setSaved] = useState<SavedAttempt>({ recovery });
   // Un point par élément pour les associations / catégories / trous (voir lib/exerciseScoring).
   const pages = useMemo(
     () =>
       (exercise.content_json || []).map((page) => ({
         ...page,
-        blocks: (page.blocks || []).map((b) => (itemTotal(b) > 1 ? { ...b, points: blockMaxPoints(b) } : b)),
+        blocks: (page.blocks || []).map((b) => (itemTotal(b) > 1 ? { ...b, points: blockMaxPoints(b) } : b))
+          .map((b) => (b.options && b.type !== "true_false" && b.type !== "fill_in_the_blank" ? { ...b, options: attemptOrder(b.options, b.id, order) } : b)),
       })) as Page[],
-    [exercise.content_json],
+    [exercise.content_json, order],
   );
   const { pageContext, setPageContext } = useAITutor();
 
-  const { screens, shuffledRightOptions, shuffledOrderingItems, shuffledCategorizeItems } = useExerciseLayout(pages, exercise.id);
+  const { screens, shuffledRightOptions, shuffledOrderingItems, shuffledCategorizeItems } = useExerciseLayout(pages, exercise.id, order);
 
   // Position/réponses/score : plus de repli localStorage — tout vient du
   // serveur (effet "Charge la progression..." plus bas), avec un bref flash
@@ -190,6 +203,7 @@ export default function ExerciseViewer({
     state: { answers, submittedBlocks, results, aiFeedback, revealed, score, exerciseCompleted, blockModes, currentScreenIndex, hintsShown, inlineText },
     restore: { setAnswers, setSubmittedBlocks, setResults, setAiFeedback, setRevealed, setScore, setExerciseCompleted, setBlockModes, setCurrentScreenIndex, setShowReview, setHintsShown, setInlineText },
     onStart: () => saveProgress('in_progress', 0),
+    onHistory: (history) => setSaved((s) => ({ ...s, notice: attemptNotice(history) })),
   });
 
   const currentScreen = screens[currentScreenIndex];
@@ -249,7 +263,7 @@ export default function ExerciseViewer({
   /** Barème de la copie, sans les questions non notées. */
   const notedTotal = (rev = revealed) => gradedTotal(pages.flatMap((p) => p.blocks).map((b) => ({ key: b.id, points: b.points || 0 })), rev);
 
-  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints = notedTotal(), detail?: Record<string, unknown>) => {
+  const saveProgress = async (status: 'in_progress' | 'completed', currentScore: number, scorePercent?: number, passed?: boolean, gradedPoints = notedTotal(), detail?: Record<string, unknown>): Promise<SavedAttempt | undefined> => {
     const isPreview = isVirtualExercise(exercise.id);
     if (isPreview) return;
 
@@ -259,7 +273,7 @@ export default function ExerciseViewer({
     const totalPoints = gradedPoints;
 
     try {
-      await fetch("/api/child/activities", {
+      const res = await fetch("/api/child/activities", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -272,10 +286,13 @@ export default function ExerciseViewer({
           scorePercent,
           passed,
           detail,
+          recover: new URLSearchParams(window.location.search).get("rattrape"),
         })
       });
+      return (await res.json()) as SavedAttempt;
     } catch (e) {
       console.error("Failed to save progress", e);
+      return undefined;
     }
   };
 
@@ -355,12 +372,10 @@ export default function ExerciseViewer({
       pct = gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 100;
     }
     const didPass = pct >= passThreshold(exercise.min_score_percent);
-    saveProgress('completed', totalScore, pct, didPass, tp, { answers, results: newResults, revealed: newRevealed, aiFeedback: newAiFeedback, submittedBlocks: [...newSubmitted], exerciseCompleted: true });
-    
-    // Legacy onComplete for the parent
-    if (onComplete) {
-      onComplete(totalScore, tp);
-    }
+    void saveProgress('completed', totalScore, pct, didPass, tp, { answers, results: newResults, revealed: newRevealed, aiFeedback: newAiFeedback, submittedBlocks: [...newSubmitted], exerciseCompleted: true }).then((saved) => {
+      setSaved(saved ?? {});
+      onComplete?.(totalScore, tp, saved);
+    });
   };
 
   const handleNextPage = () => {
@@ -401,7 +416,7 @@ export default function ExerciseViewer({
     const answeredCount = submittedBlocks.size || Object.keys(results).length;
 
     return (
-      <ExerciseResultScreen passed={passed} manual={manual} exercise={exercise} onRestart={onRestart} restartBlocked={restartBlocked} answeredCount={answeredCount} ungraded={ungradedCount(revealed)} mins={mins} score={score} totalPoints={totalPoints} percentage={percentage} bestScorePercent={bestScorePercent} threshold={threshold} setExerciseCompleted={setExerciseCompleted} setShowReview={setShowReview} setCurrentScreenIndex={setCurrentScreenIndex} isPreview={isPreview} />
+      <ExerciseResultScreen notice={saved.notice} recovery={saved.recovery} passed={passed} manual={manual} exercise={exercise} onRestart={onRestart} restartBlocked={restartBlocked} answeredCount={answeredCount} ungraded={ungradedCount(revealed)} mins={mins} score={score} totalPoints={totalPoints} percentage={percentage} bestScorePercent={bestScorePercent} threshold={threshold} setExerciseCompleted={setExerciseCompleted} setShowReview={setShowReview} setCurrentScreenIndex={setCurrentScreenIndex} isPreview={isPreview} />
     );
   }
 

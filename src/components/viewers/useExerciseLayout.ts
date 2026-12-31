@@ -1,12 +1,12 @@
 import { useMemo } from "react";
-import { seededShuffle } from "@/lib/seededShuffle";
+import { attemptOrder, seededShuffle } from "@/lib/seededShuffle";
 import type { Page } from "@/components/admin/ExerciseBuilder";
 
 /**
  * Disposition des écrans de l'exercice et ordre mélangé (stable) des éléments à associer, remettre en ordre ou classer.
  * Tout est calculé une fois par exercice : le mélange est seedé par l'identifiant du bloc.
  */
-export function useExerciseLayout(pages: Page[], exerciseId: string | number | undefined) {
+export function useExerciseLayout(pages: Page[], exerciseId: string | number | undefined, attempt = 0) {
   // Une page = une question : le contenu est authored/généré avec plusieurs
   // blocs-question regroupés dans une seule Page (voir compiler.ts), donc on
   // aplatit tous les blocs et on les redécoupe côté client en un écran par
@@ -36,9 +36,9 @@ export function useExerciseLayout(pages: Page[], exerciseId: string | number | u
       p.blocks.forEach((b) => {
         if (b.type === "matching") {
           if (b.pairs && b.pairs.every((pr) => pr.right !== undefined)) {
-            map[b.id] = seededShuffle(b.pairs.map((pr) => pr.right), b.id);
+            map[b.id] = attemptOrder(seededShuffle(b.pairs.map((pr) => pr.right), b.id), b.id, attempt);
           } else if (b.matchingOptions) {
-            map[b.id] = b.matchingOptions;
+            map[b.id] = attemptOrder(b.matchingOptions, b.id, attempt);
           }
         }
       })
@@ -53,9 +53,9 @@ export function useExerciseLayout(pages: Page[], exerciseId: string | number | u
       p.blocks.forEach((b) => {
         if (b.type === "ordering") {
           if (b.items) {
-            map[b.id] = seededShuffle(b.items, b.id);
+            map[b.id] = attemptOrder(seededShuffle(b.items, b.id), b.id, attempt);
           } else if (b.shuffledItems) {
-            map[b.id] = b.shuffledItems;
+            map[b.id] = attemptOrder(b.shuffledItems, b.id, attempt);
           }
         }
       })
@@ -70,7 +70,7 @@ export function useExerciseLayout(pages: Page[], exerciseId: string | number | u
       p.blocks.forEach((b) => {
         if (b.type === "categorize" && b.categoryItems) {
           const indices = b.categoryItems.map((_, i) => i);
-          const shuffledIndices = seededShuffle(indices, b.id);
+          const shuffledIndices = attemptOrder(seededShuffle(indices, b.id), b.id, attempt);
           map[b.id] = shuffledIndices.map((originalIndex) => ({
             originalIndex,
             text: b.categoryItems![originalIndex].text,

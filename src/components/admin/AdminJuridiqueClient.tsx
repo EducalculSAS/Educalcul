@@ -222,7 +222,7 @@ export default function AdminJuridiqueClient({ initialPages }: { initialPages: R
                     >
                       <GripVertical size={16} className="text-gray-300 flex-shrink-0" />
                       <span className="flex-1 text-sm font-semibold text-[var(--greek-blue)] truncate">{section.title}</span>
-                      <span className="text-xs text-gray-400 flex-shrink-0">{section.content.length} car.</span>
+                      <span className="text-xs text-gray-400 flex-shrink-0 max-sm:hidden">{section.content.length} car.</span>
                       <span onClick={e => e.stopPropagation()} className="flex-shrink-0">
                         <GlassIconButton
                           icon={Trash2}

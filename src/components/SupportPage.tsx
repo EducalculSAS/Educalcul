@@ -9,6 +9,7 @@ import PageHero from "@/components/PageHero";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { getMyProfile } from "@/lib/updateMyProfile";
+import { REOPENED_STATUS } from "@/lib/supportStatus";
 import { Plus, Clock, AlertCircle, Send, ChevronDown, ChevronUp } from "lucide-react";
 import { useAITutor } from "@/contexts/AITutorContext";
 import GlassButton from "@/components/ui/GlassButton";
@@ -25,7 +26,6 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: Lucide
   "En cours":  { label: "En cours",  color: "bg-orange-100 text-orange-700", icon: AlertCircle },
   "Répondu":   { label: "Répondu",   color: "bg-purple-100 text-purple-700", icon: CheckMarkIcon },
   "Résolu":    { label: "Résolu",    color: "bg-green-100 text-green-700",   icon: CheckMarkIcon },
-  "En attente": { label: "En attente", color: "bg-amber-100 text-amber-700", icon: Clock },
   // legacy
   open:        { label: "Ouvert",    color: "bg-blue-100 text-blue-700",    icon: Clock },
   in_progress: { label: "En cours",  color: "bg-orange-100 text-orange-700", icon: AlertCircle },
@@ -122,7 +122,7 @@ export default function SupportPage() {
       if (!res.ok) return toast.error(data.error || "Envoi impossible.");
       setReplyText(prev => ({ ...prev, [ticketId]: "" }));
       setTickets((list) => list.map((t) => t.id === ticketId
-        ? { ...t, status: "En attente", replies: [...(t.replies || []), data.reply] }
+        ? { ...t, status: REOPENED_STATUS, replies: [...(t.replies || []), data.reply] }
         : t));
     } catch {
       toast.error("Envoi impossible : vérifie ta connexion puis réessaie.");
