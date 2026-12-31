@@ -1,3 +1,4 @@
+import { quietResponse } from "@/lib/quietGuard";
 import { readJsonBody } from "@/lib/apiJson";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
@@ -10,6 +11,8 @@ export const maxDuration = 30;
 export async function POST(req: Request) {
   const me = await getAuthenticatedUser(req);
   if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const rest = await quietResponse(me);
+  if (rest) return rest;
 
   const cfg = RATE_LIMITS["ai:grade"];
   const rl = await rateLimitWithBackoff(`ai:comment:${me.authId}`, cfg.maxAttempts * 2, cfg.windowMs);

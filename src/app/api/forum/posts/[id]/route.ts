@@ -64,6 +64,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const isAuthor = post.author_id === me.id;
     if (!isAdmin && !isAuthor) return NextResponse.json({ error: "Interdit" }, { status: 403 });
 
+    if (post.is_locked && !isAdmin) return NextResponse.json({ error: "Ce sujet est verrouillé." }, { status: 403 });
+
     const body = await req.json().catch(() => ({}));
     const updates: Record<string, unknown> = {};
 

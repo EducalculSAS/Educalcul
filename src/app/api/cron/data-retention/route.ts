@@ -1,3 +1,4 @@
+import { isPayingSubscriber } from "@/lib/subscriptionRule";
 import { reconcileAllCosmetics } from "@/lib/cosmeticEntitlements";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -66,6 +67,8 @@ export async function GET(req: Request) {
       .order("id")
       .range(from, to),
   );
+  const { data: freePlans } = await supabaseAdmin.from("subscription_plans").select("id").eq("price", 0);
+  const freePlanIds = new Set((freePlans ?? []).map((f) => String(f.id)));
   for (const p of parents) {
     if (!p.auth_id) continue;
     // Un enfant actif récemment garde le compte familial.
@@ -74,8 +77,8 @@ export async function GET(req: Request) {
     if (activeChild) continue;
     // Jamais un abonné payant.
     const { data: sub } = await supabaseAdmin
-      .from("subscriptions").select("status").eq("user_id", p.auth_id).in("status", ["active", "trialing", "past_due"]).maybeSingle();
-    if (sub) continue;
+      .from("subscriptions").select("plan_id, stripe_subscription_id").eq("user_id", p.auth_id).in("status", ["active", "trialing", "past_due"]).maybeSingle();
+    if (isPayingSubscriber(sub, freePlanIds)) continue;
 
     // Averti puis revenu entre-temps : l'ancien avertissement ne compte plus.
     const staleWarning = p.inactivity_warned_at && p.last_active_at && new Date(p.last_active_at) > new Date(p.inactivity_warned_at);

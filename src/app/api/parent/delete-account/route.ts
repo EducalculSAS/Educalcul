@@ -22,7 +22,7 @@ export async function DELETE(req: Request) {
 
     const result = await deleteParentAccount(me.authId);
     if (!result.ok) {
-      return NextResponse.json({ error: sanitizeErrorMessage(result.error || "Suppression impossible") }, { status: 500 });
+      return NextResponse.json({ error: result.error || "Suppression impossible" }, { status: 500 });
     }
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

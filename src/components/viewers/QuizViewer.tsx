@@ -38,6 +38,8 @@ type QuizAnswer = string | string[];
 /** Réponse de /api/child/quizzes/[id]/grade pour une question. */
 interface QuizGradeResponse {
   unavailable?: boolean;
+  /** Quota de corrections épuisé : fausse faute de correction, mais au barème. */
+  quota?: boolean;
   error?: string;
   is_correct?: boolean;
   feedback?: string;
@@ -430,7 +432,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
     pending.forEach((i, k) => {
       const data = graded[k] || {};
       const isCorrect = !!data.is_correct;
-      if (data.unavailable) newRevealed[i] = { ungraded: true };
+      if (data.unavailable && !data.quota) newRevealed[i] = { ungraded: true };
       if (data.feedback) newFeedbacks[i] = data.feedback;
       if (data.comment_token) newCommentTokens[i] = data.comment_token;
       if (data.reveal) newRevealed[i] = data.reveal;

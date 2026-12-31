@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, Save, Lock } from "lucide-react";
 import { authHeaders } from "@/lib/authHeaders";
+import { parisDay } from "@/lib/parisDate";
 import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
 import { RULES_BY_GAME_TYPE, GAME_TYPES, type MinigameType, type AnswerType } from "@/lib/minigames/gameTypes";
@@ -17,10 +18,6 @@ type Sheet = {
   is_archived: boolean;
   language?: string | null;
 };
-
-function todayStr() {
-  return new Date().toISOString().slice(0, 10);
-}
 
 function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, date, onChanged }: {
   gameType: MinigameType;
@@ -130,7 +127,7 @@ function TierCard({ gameType, answerType, palierCode, freeQuestionCount, sheet, 
 }
 
 export default function AdminDailySheetsPanel({ gameType }: { gameType: MinigameType }) {
-  const [date, setDate] = useState(todayStr());
+  const [date, setDate] = useState(parisDay());
   // Une entrée par (jour, jeu) : un choix déjà vu s'affiche aussitôt puis est relu.
   const [seen, setSeen] = useState<Record<string, Sheet[]>>({});
   const key = `${date}|${gameType}`;

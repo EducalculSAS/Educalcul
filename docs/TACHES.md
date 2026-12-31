@@ -13,7 +13,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Publier les cours de 2nde (20 cours, 100 exercices, 40 quiz, ids de cours 1749 à 1768, tous en brouillon, relus).
 - Publier les cours de 1ère spé (20 cours, 100 exercices, 40 quiz, ids de cours 1769 à 1788, tous en brouillon, relus ; publier aussi leurs dossiers : cours 252 à 256, exercices 840 à 844, quiz 811 à 815).
 - CGV : nommer le médiateur de la consommation (nom, adresse, site ; obligatoire pour vendre), dire que le rappel de reconduction vaut dès le trimestre, puis relecture par un juriste (accès immédiat demandé par une phrase et non une case ; résiliation derrière « Gérer votre abonnement », choix de Ruben).
-- Droits des formules, gardés comme avant faute de décision : bulletin et e-mail hebdo ouverts à tous ; de Family vers Solo les enfants en trop gardent les droits  ; carte refusée = retour immédiat au gratuit ; gratuit : 1 mini-jeu par jour, révisions et corrections IA sans limite.
+- Droits des formules, gardés comme avant faute de décision : bulletin et e-mail hebdo ouverts à tous ; gratuit : 1 mini-jeu par jour, révisions et corrections IA sans limite.
 - Écran admin pour régler les restrictions (la route `api/admin/plan-rules` est prête).
 - Changement de formule : garder « sans remboursement » ou faire un vrai prorata.
 - Quiz publiés sans cours, gardés à sa demande : 1502, 1487, 1565 (test), 1334, 1339, 1340, 1344, 1347.
@@ -22,6 +22,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - `educalcul.vercel.app` suit la vieille branche `claude/project-thread-0w0m24` : à rattacher à `main` dans Vercel (Domains).
 
 ## Abonnements
+- Jamais essayé à l'écran : enfants en trop (écran « en pause », fenêtre de choix du parent), et les corrections d'avant la mise en production (2FA sur les pages parent et élève, suppression d'un compte abonné, rétractation, impayé qui passe au gratuit).
 - L'e-mail hebdomadaire (`lib/weeklyReport.ts`) part aussi aux parents gratuits : la règle « Rapports détaillés » ne le coupe pas (à décider par Ruben).
 
 ## Contenus

@@ -24,3 +24,8 @@ export function isSubscriptionLive(sub: LiveSubFields | null | undefined, now = 
   if (!Number.isFinite(end)) return true;
   return end + (sub.stripe_subscription_id ? STRIPE_GRACE_MS : 0) > now;
 }
+
+/** Abonné payant (jamais purgé pour inactivité) : la ligne gratuite est « active » elle aussi, sans lien Stripe. */
+export function isPayingSubscriber(sub: { plan_id?: string | number | null; stripe_subscription_id?: string | null } | null, freePlanIds: Set<string>): boolean {
+  return !!sub && (!!sub.stripe_subscription_id || !freePlanIds.has(String(sub.plan_id)));
+}

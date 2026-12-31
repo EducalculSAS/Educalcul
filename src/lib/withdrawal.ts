@@ -5,6 +5,7 @@ import { stripe } from "@/lib/stripe";
 import { legacyPeriodField } from "@/lib/stripePeriod";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sendEmail } from "@/lib/mailer";
+import { recordError } from "@/lib/errorLog";
 import { withdrawalConfirmedEmail } from "@/lib/emailTemplates";
 
 /**
@@ -47,8 +48,10 @@ async function loadContract(authId: string) {
 /** Paiements encaissés depuis la souscription, et la part remboursable au prorata. */
 async function refundPlan(sub: Stripe.Subscription, startMs: number) {
   const item = sub.items?.data?.[0] as (Stripe.SubscriptionItem & { current_period_start?: number; current_period_end?: number }) | undefined;
-  const periodStart = (legacyPeriodField(sub, "current_period_start") ?? item?.current_period_start ?? 0) * 1000;
-  const periodEnd = (legacyPeriodField(sub, "current_period_end") ?? item?.current_period_end ?? 0) * 1000;
+  // Temps offert : la période en cours chez Stripe est gratuite, le prorata porte sur celle qui a été facturée.
+  const gifted = sub.status === "trialing" && sub.metadata?.free_time === "true";
+  const periodStart = Number(gifted ? sub.metadata.billed_start : legacyPeriodField(sub, "current_period_start") ?? item?.current_period_start ?? 0) * 1000;
+  const periodEnd = Number(gifted ? sub.metadata.billed_end : legacyPeriodField(sub, "current_period_end") ?? item?.current_period_end ?? 0) * 1000;
   const unused = periodEnd > periodStart ? Math.min(1, Math.max(0, (periodEnd - Date.now()) / (periodEnd - periodStart))) : 0;
 
   const customer = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
@@ -86,8 +89,9 @@ export async function withdraw(authId: string): Promise<{ ok: true; refundCents:
   const c = await loadContract(authId);
   if (!c) return { ok: false, error: "Le délai de rétractation est dépassé ou aucun abonnement n'est en cours." };
 
-  // Trace d'abord (contrainte unique : une seule rétractation par contrat,
-  // même en cas de double clic), puis arrêt et remboursement.
+  // Montants lus avant toute écriture. Puis la trace (contrainte unique : une seule rétractation par contrat,
+  // même en cas de double clic), l'arrêt et le remboursement.
+  const refunds = await refundPlan(c.sub, c.startMs);
   const { data: record, error: recErr } = await supabaseAdmin
     .from("subscription_withdrawals")
     .insert({ user_id: authId, stripe_subscription_id: c.sub.id, plan_id: c.row.plan_id, contract_start: new Date(c.startMs).toISOString() })
@@ -95,11 +99,18 @@ export async function withdraw(authId: string): Promise<{ ok: true; refundCents:
     .single();
   if (recErr) return { ok: false, error: recErr.code === "23505" ? "La rétractation a déjà été enregistrée." : "Impossible d'enregistrer la rétractation." };
 
-  const refunds = await refundPlan(c.sub, c.startMs);
   // Le webhook « abonnement terminé » ne doit pas envoyer son email : celui
   // de la rétractation le remplace.
-  await stripe.subscriptions.update(c.sub.id, { metadata: { ...c.sub.metadata, withdrawn: "true" } });
-  await stripe.subscriptions.cancel(c.sub.id);
+  try {
+    await stripe.subscriptions.update(c.sub.id, { metadata: { ...c.sub.metadata, withdrawn: "true" } });
+    await stripe.subscriptions.cancel(c.sub.id);
+  } catch (e) {
+    // Rien n'est arrêté : la trace et la marque sont retirées pour que le parent puisse recommencer.
+    console.error("[withdrawal] résiliation échouée", (e as Error).message);
+    await stripe.subscriptions.update(c.sub.id, { metadata: { withdrawn: "" } }).catch(() => undefined);
+    await supabaseAdmin.from("subscription_withdrawals").delete().eq("id", record.id);
+    return { ok: false, error: "La résiliation n'a pas abouti. Réessayez dans quelques minutes." };
+  }
 
   const refundIds: string[] = [];
   let refunded = 0;
@@ -110,6 +121,8 @@ export async function withdraw(authId: string): Promise<{ ok: true; refundCents:
       refunded += r.amount;
     } catch (e) {
       console.error("[withdrawal] remboursement échoué", r.charge, (e as Error).message);
+      // Visible dans Admin > Erreurs : à rembourser à la main dans Stripe.
+      await recordError({ source: "server", message: `Rétractation : remboursement de ${(r.amount / 100).toFixed(2)} € à faire à la main (paiement ${r.charge}) : ${(e as Error).message}` });
     }
   }
 

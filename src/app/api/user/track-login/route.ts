@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { getAuthenticatedUser } from "@/lib/apiAuth";
+import { getAuthenticatedUser, getAuthIdentityOnly } from "@/lib/apiAuth";
 import { getIpGeo, positionColumns } from "@/lib/ipGeo";
 import {
   DEVICE_ID_COOKIE_NAME,
@@ -33,13 +33,21 @@ export async function POST(request: Request) {
     const { data: dbUser } = await supabaseAdmin
       .from("users")
       .select(
-        "id, login_count, login_streak, last_login_date",
+        "id, role, email, login_count, login_streak, last_login_date",
       )
       .eq("auth_id", authUser.id)
       .maybeSingle();
 
     if (!dbUser)
       return NextResponse.json({ error: "User not found" }, { status: 404 });
+
+    // Adresse changée puis confirmée : la fiche suit celle d'Auth. Le jeton peut être périmé (changement fait par un
+    // admin), d'où la relecture d'Auth avant d'écrire. Les enfants ont une adresse de contact distincte.
+    const tokenEmail = (await getAuthIdentityOnly(request))?.email;
+    if (dbUser.role === "parent" && tokenEmail && tokenEmail !== dbUser.email) {
+      const { data } = await supabaseAdmin.auth.admin.getUserById(authUser.id);
+      if (data.user?.email) await supabaseAdmin.from("users").update({ email: data.user.email }).eq("id", dbUser.id);
+    }
 
     const today = new Date().toISOString().split("T")[0];
     const yesterday = new Date(Date.now() - 86400000)

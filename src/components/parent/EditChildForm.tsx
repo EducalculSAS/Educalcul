@@ -283,7 +283,7 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
       const toggleRes = await fetch("/api/parent/toggle-child-2fa", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ childId, verificationToken: verifyData.token }),
+        body: JSON.stringify({ childId }),
       });
       const toggleData = await toggleRes.json();
       if (!toggleRes.ok) throw new Error(toggleData.error || "Erreur");

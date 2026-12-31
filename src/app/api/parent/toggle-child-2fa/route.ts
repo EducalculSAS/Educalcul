@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole } from "@/lib/apiAuth";
+import { getTwoFactorCookieFromRequest } from "@/lib/twoFactorCookie";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { hashTwoFactorValue } from "@/lib/twoFactor";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 
 // La 2FA d'un compte enfant est gérée par le parent, pas par l'enfant
 // lui-même. Le parent doit avoir vérifié un code envoyé à SON email juste
-// avant (voir /api/auth/2fa/send-code + verify-code) — verificationToken est
-// le jeton de session 2FA renvoyé par verify-code, vérifié ici pour que la
-// vérification par code soit réellement appliquée côté serveur, pas juste
-// dans l'UI.
+// avant (voir /api/auth/2fa/send-code + verify-code) : la session 2FA posée en
+// cookie par verify-code doit être récente, pour que la vérification par code
+// soit appliquée côté serveur, pas seulement à l'écran.
 export async function POST(req: Request) {
   try {
     const parent = await requireRole(req, ["parent"]);
@@ -22,17 +22,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Trop de tentatives, réessayez dans quelques minutes." }, { status: 429 });
     }
 
-    const { childId, verificationToken } = await req.json();
+    const { childId } = await req.json();
+    const verificationToken = getTwoFactorCookieFromRequest(req);
     if (!childId) return NextResponse.json({ error: "childId manquant" }, { status: 400 });
     if (!verificationToken) return NextResponse.json({ error: "Vérification par code requise" }, { status: 400 });
 
     const { data: session } = await supabaseAdmin
       .from("two_factor_sessions")
-      .select("expires_at")
+      .select("expires_at, created_at")
       .eq("user_id", parent.id)
       .eq("token_hash", hashTwoFactorValue(verificationToken))
       .maybeSingle();
-    if (!session || new Date(session.expires_at) < new Date()) {
+    if (!session || new Date(session.expires_at) < new Date() || Date.now() - Date.parse(session.created_at) > 10 * 60_000) {
       return NextResponse.json({ error: "Vérification expirée, recommence." }, { status: 400 });
     }
 

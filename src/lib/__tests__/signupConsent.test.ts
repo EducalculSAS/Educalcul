@@ -46,6 +46,17 @@ describe("accord CGU, CGV et confidentialité à la création d'un compte parent
     expect(db.rows("users")[0].cgu_accepted_at).toBe(claimed);
   });
 
+  it.each([["child", "active"], ["parent", "inactive"]])("compte %s %s : refusé (409), inchangé", async (role, status) => {
+    db.rows("users").push({ auth_id: "g", role, status });
+    expect((await call("auth/create-account", { ...google, cguAcceptedAt: claimed })).status).toBe(409);
+    expect(db.rows("users")).toEqual([{ auth_id: "g", role, status }]);
+  });
+
+  it("compte Google : l'adresse vient du jeton", async () => {
+    await call("auth/create-account", { ...google, email: "autre@example.test", cguAcceptedAt: claimed });
+    expect(db.rows("users")[0].email).toBe("m@example.test");
+  });
+
   it("paiement d'une nouvelle inscription sans accord : refusé", async () => {
     const res = await call("create-checkout-session", { planId: 3, email: "m@example.test", isNewSignup: true });
     expect(res.status).toBe(400);

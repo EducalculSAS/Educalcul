@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
       role,
       firstName,
       lastName,
-      email,
+      email: typedEmail,
       password,
       sessionId,
       existingAuthId,
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     } = (await req.json().catch(() => null)) ?? {};
 
     // ✓ HIGH PRIORITY FIX: Input validation
-    if (!role || !firstName || !email || !sessionId) {
+    if (!role || !firstName || !typedEmail || !sessionId) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
@@ -56,6 +56,7 @@ export async function POST(req: NextRequest) {
     }
 
     // ✓ HIGH PRIORITY FIX: Validate email format
+    let email: string = typedEmail;
     if (!validateEmail(email)) {
       return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
     }
@@ -99,6 +100,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Session invalide." }, { status: 401 });
       }
       authUserId = existingAuthId;
+      // L'adresse d'un compte déjà connecté est celle de son jeton, jamais celle envoyée.
+      if (me.email) email = me.email;
     }
 
     // Si pas d'auth existant -> créer l'utilisateur Supabase Auth (flow email/password)
@@ -134,41 +137,36 @@ export async function POST(req: NextRequest) {
     // Créer la ligne dans public.users
     const { data: existingRow } = await supabaseAdmin
       .from("users")
-      .select("id")
+      .select("id, role, status")
       .eq("auth_id", authUserId)
       .maybeSingle();
 
-    // isNewAccount ne suit QUE cet appel-ci : un double appel concurrent de
-    // cette route (StrictMode, double-clic, retry réseau...) ne doit pas
-    // renvoyer l'email de bienvenue une seconde fois — seul l'appel qui a
-    // réellement inséré la ligne (ni trouvée avant, ni en conflit unique) le
-    // fait.
-    let isNewAccount = !existingRow;
-    if (!existingRow) {
-      const { error: insertError } = await supabaseAdmin.from("users").insert({
-        auth_id: authUserId,
-        first_name: validatedFirstName,
-        last_name: validatedLastName || "",
-        email,
-        role,
-        status: "active",
-        cgu_accepted_at: new Date().toISOString(), // date du serveur, jamais celle du navigateur
-      });
-      if (insertError) {
-        console.error("User record insert error:", insertError);
-        if (!insertError.message.includes("duplicate") && !insertError.message.includes("unique")) {
-          return NextResponse.json({ error: "Could not create profile" }, { status: 500 });
-        }
-        isNewAccount = false;
+    // Cette route ne modifie jamais un compte existant (un élève ne devient pas parent, un compte inactif ne se
+    // réactive pas). Seul le rappel d'une inscription déjà faite (retour d'inscription gratuite) réussit, sans écrire.
+    if (existingRow) {
+      if (existingRow.role === "parent" && existingRow.status === "active") {
+        return NextResponse.json({ success: true, userId: authUserId, requireEmailConfirm: false });
       }
-    } else {
-      // Mettre à jour le profil si la ligne existe déjà
-      await supabaseAdmin.from("users").update({
-        first_name: validatedFirstName,
-        last_name: validatedLastName || "",
-        role,
-        status: "active",
-      }).eq("auth_id", authUserId);
+      return NextResponse.json({ error: "Un compte existe déjà pour cette adresse." }, { status: 409 });
+    }
+
+    // isNewAccount : seul l'appel qui a réellement inséré la ligne envoie l'e-mail de bienvenue (double-clic, retry réseau).
+    let isNewAccount = true;
+    const { error: insertError } = await supabaseAdmin.from("users").insert({
+      auth_id: authUserId,
+      first_name: validatedFirstName,
+      last_name: validatedLastName || "",
+      email,
+      role,
+      status: "active",
+      cgu_accepted_at: new Date().toISOString(), // date du serveur, jamais celle du navigateur
+    });
+    if (insertError) {
+      console.error("User record insert error:", insertError);
+      if (!insertError.message.includes("duplicate") && !insertError.message.includes("unique")) {
+        return NextResponse.json({ error: "Could not create profile" }, { status: 500 });
+      }
+      isNewAccount = false;
     }
 
     // Email de bienvenue : uniquement à la création réelle du compte, pas à

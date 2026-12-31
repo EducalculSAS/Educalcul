@@ -10,6 +10,11 @@ const partsFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Paris", day: "numeric", month: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23",
 });
 
+const dayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** Jour AAAA-MM-JJ à Paris : la seule définition d'« aujourd'hui » (quotas, fiches, séries). */
+export const parisDay = (d: Date | string | number = new Date()): string => dayFormatter.format(new Date(d));
+
 /** Jour AAAA-MM-JJ décalé de `n` jours. */
 export function addDays(day: string, n: number): string {
   const d = new Date(`${day}T12:00:00Z`);

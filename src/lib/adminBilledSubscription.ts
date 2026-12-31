@@ -55,6 +55,15 @@ export async function setBilledSubscription({ authId, email, planId }: { authId:
     }
   }
 
+  // L'ancien est arrêté avant d'écraser son identifiant ; s'il résiste, on revient en arrière.
+  const rollback = async () => { if (newSubId) await stopSubscription(newSubId).catch((e) => console.error("Abonnement à arrêter à la main :", newSubId, errMessage(e))); };
+  try {
+    if (oldSubId) await stopSubscription(oldSubId);
+  } catch (e) {
+    await rollback();
+    return { ok: false, error: `L'ancien abonnement n'a pas pu être arrêté chez Stripe : ${errMessage(e)}. Le plan n'a pas été modifié.${newSubId ? " Vérifiez dans Stripe s'il faut rembourser le prélèvement." : ""}` };
+  }
+
   const { error } = await supabaseAdmin.from("subscriptions").upsert({
     user_id: authId,
     plan_id: String(planId),
@@ -67,9 +76,8 @@ export async function setBilledSubscription({ authId, email, planId }: { authId:
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id" });
   if (error) {
-    if (newSubId) await stopSubscription(newSubId);
+    await rollback();
     return { ok: false, error: `Base non mise à jour : ${error.message}.${newSubId ? " Vérifiez dans Stripe s'il faut rembourser le prélèvement." : ""}` };
   }
-  if (oldSubId) await stopSubscription(oldSubId);
   return { ok: true, planName: plan.name, stripeLinked: !!newSubId };
 }

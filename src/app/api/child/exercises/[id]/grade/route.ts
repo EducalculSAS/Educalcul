@@ -1,3 +1,4 @@
+import { quietResponse } from "@/lib/quietGuard";
 import type { Block } from "@/components/admin/ExerciseBuilder";
 import { getContentAccess } from "@/lib/access/content";
 import { consumeCorrection, CORRECTION_QUOTA_MESSAGE } from "@/lib/access/quota";
@@ -8,10 +9,11 @@ import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { gradeFreeAnswer } from "@/lib/gradeFreeAnswer";
 import { blockMaxPoints, itemsCorrect } from "@/lib/exerciseScoring";
-import { recordResults, type SrsResult } from "@/lib/srs";
+import { getSrs, recordResults, type SrsResult } from "@/lib/srs";
 import { canSource, loadSources, parseReviewKey } from "@/lib/reviewSession";
 import { afterActivity } from "@/lib/parentAlerts";
-import { recordGrades } from "@/lib/gradedAnswers";
+import { recordFirstGrades, recordGrades } from "@/lib/gradedAnswers";
+import { parisDay } from "@/lib/parisDate";
 import { gradeStructured, revealFor } from "@/lib/structuredGrading";
 
 export const maxDuration = 60;
@@ -35,6 +37,8 @@ interface GradeResult {
   feedback: string;
   reveal?: unknown;
   unavailable?: boolean;
+  /** Quota de corrections épuisé (pas une panne) : la question reste au barème. */
+  quota?: boolean;
   comment_token?: string;
   /** Correction manuelle : la réponse est enregistrée, aucun verdict automatique. */
   pending?: boolean;
@@ -67,6 +71,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const rest = await quietResponse(me);
+    if (rest) return rest;
 
     const cfg = RATE_LIMITS["ai:grade"];
     const rl = await rateLimitWithBackoff(`ai:grade:${me.authId}`, cfg.maxAttempts, cfg.windowMs);
@@ -83,6 +89,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     let blockFor: (blockId?: string) => Block | undefined;
     let defaultPoints = 1;
     let manual = false;
+    // Questions à choix de l'exercice (même celles que l'IA corrige) : premier verdict de la tentative gardé.
+    const choiceIds = new Set<string>();
 
     if (id === "preview") {
       // Aperçu admin (contenu pas encore enregistré) : réservé aux admins, la question vient du corps.
@@ -109,11 +117,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     } else if (id === "review") {
       // Séance « à revoir » : chaque question est retrouvée par sa clé du carnet d'erreurs, dans sa source d'origine.
       const keys = items.map((i) => parseReviewKey(String(i.block_id ?? ""))).filter((k): k is NonNullable<typeof k> => !!k);
-      const [sources, access] = await Promise.all([loadSources(keys), getContentAccess(me.authId)]);
+      const [sources, access, state] = await Promise.all([loadSources(keys), getContentAccess(me.authId), getSrs(me.id)]);
+      // Seulement le carnet : questions dues, ou travaillées aujourd'hui (nouvel essai après une erreur).
+      const today = parisDay();
+      const open = new Set(Object.entries(state.items).filter(([, i]) => i.due <= today || i.last === today).map(([key]) => key));
       const blocks = new Map<string, Block>();
       for (const [key, src] of sources) {
         // Une clé envoyée à la main ne doit pas révéler la solution d'un contenu fermé.
-        if (!canSource(access, src)) continue;
+        if (!open.has(key) || !canSource(access, src)) continue;
         blocks.set(key, src.block);
         if (src.level) level = src.level;
       }
@@ -136,7 +147,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       level = exercise.level || level;
       const blocks = new Map<string, Block>();
       for (const page of Array.isArray(exercise.content_json) ? exercise.content_json : []) {
-        for (const b of page?.blocks ?? []) if (b?.id) blocks.set(b.id, b);
+        for (const b of page?.blocks ?? []) {
+          if (!b?.id) continue;
+          blocks.set(b.id, b);
+          if (!FREE_TYPES.has(b.type)) choiceIds.add(b.id);
+        }
       }
       const forceAi = exercise.grading_type === "ai";
       manual = exercise.grading_type === "manual";
@@ -162,7 +177,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
       if (FREE_TYPES.has(block.type) || isImage) {
         if (!(await consumeCorrection(me.authId))) {
-          return { block_id: item.block_id, score: 0, max_score: maxPoints, is_correct: false, unavailable: true, feedback: CORRECTION_QUOTA_MESSAGE };
+          return { block_id: item.block_id, score: 0, max_score: maxPoints, is_correct: false, unavailable: true, quota: true, feedback: CORRECTION_QUOTA_MESSAGE };
         }
         const r = await gradeFreeAnswer({
           question: block.content || "",
@@ -204,8 +219,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     });
 
     // Verdicts gardés côté serveur : la note de la tentative en est la somme (voir /api/child/activities).
+    // Rien pour un quota épuisé : sans verdict, la question vaut 0 et reste au barème.
     if (id !== "preview" && id !== "review" && !manual) {
-      await recordGrades(me.id, "exercise", id, results.filter((r) => r.block_id && !r.pending).map((r) => ({ blockId: String(r.block_id), score: r.score, maxScore: r.unavailable ? 0 : r.max_score, isCorrect: r.is_correct })));
+      const rows = results.filter((r) => r.block_id && !r.pending && !r.quota).map((r) => ({ blockId: String(r.block_id), score: r.score, maxScore: r.unavailable ? 0 : r.max_score, isCorrect: r.is_correct }));
+      // Parent et admin (essais) : leur note n'est pas tirée de ces verdicts, le dernier suffit.
+      const first = me.role === "child" ? rows.filter((r) => choiceIds.has(r.blockId)) : [];
+      await recordGrades(me.id, "exercise", id, rows.filter((r) => !first.includes(r)));
+      const kept = await recordFirstGrades(me.id, "exercise", id, first);
+      for (const r of results) {
+        const v = kept.get(String(r.block_id));
+        if (!v || (v.score === r.score && v.isCorrect === r.is_correct)) continue;
+        r.score = v.score;
+        r.is_correct = v.isCorrect;
+        r.feedback = v.isCorrect ? "Bonne réponse !" : "Ce n'est pas la bonne réponse.";
+        r.comment_token = undefined;
+      }
     }
 
     // Carnet d'erreurs : une question ratée y entre, une question revue y avance (une seule écriture par envoi).
@@ -233,7 +261,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (batch) return NextResponse.json({ results });
     const r = results[0];
-    if (r.unavailable) return NextResponse.json({ unavailable: true, feedback: r.feedback });
+    if (r.unavailable) return NextResponse.json({ unavailable: true, quota: r.quota, feedback: r.feedback });
     return NextResponse.json(r);
   } catch (error: unknown) {
     console.error("Error grading exercise:", error);

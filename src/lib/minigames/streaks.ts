@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { addDays, parisDay } from "@/lib/parisDate";
 
 /**
  * Série de JOURS CONSÉCUTIFS où l'enfant a terminé une partie d'un jeu —
@@ -10,14 +11,14 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 function streakFrom(days: string[] | undefined): number {
   if (!days?.length) return 0;
   const played = new Set(days);
-  const cursor = new Date();
+  let cursor = parisDay();
   // La série tient même si l'enfant n'a pas encore joué aujourd'hui : elle ne
   // se casse que s'il manque un jour PASSÉ.
-  if (!played.has(cursor.toISOString().slice(0, 10))) cursor.setUTCDate(cursor.getUTCDate() - 1);
+  if (!played.has(cursor)) cursor = addDays(cursor, -1);
   let streak = 0;
-  while (played.has(cursor.toISOString().slice(0, 10))) {
+  while (played.has(cursor)) {
     streak++;
-    cursor.setUTCDate(cursor.getUTCDate() - 1);
+    cursor = addDays(cursor, -1);
   }
   return streak;
 }

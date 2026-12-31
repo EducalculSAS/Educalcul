@@ -8,6 +8,8 @@ import { UNGRADED_FEEDBACK } from "@/lib/ungraded";
 export interface ExerciseGradeResult {
   block_id?: string;
   unavailable?: boolean;
+  /** Quota de corrections épuisé : la question reste au barème. */
+  quota?: boolean;
   is_correct?: boolean;
   feedback?: string;
   comment_token?: string;
@@ -117,8 +119,9 @@ export async function gradeAnswers({ exercise, pages, answers, inlineText }: Gra
       for (const { block } of toGrade) {
         const data: ExerciseGradeResult = byBlock.get(block.id) || {};
         const isCorrect = !!data.is_correct;
-        if (data.unavailable) newRevealed[block.id] = { ungraded: true };
-        if (data.unavailable) newAiFeedback[block.id] = UNGRADED_FEEDBACK;
+        const ungraded = data.unavailable && !data.quota;
+        if (ungraded) newRevealed[block.id] = { ungraded: true };
+        if (ungraded) newAiFeedback[block.id] = UNGRADED_FEEDBACK;
         else if (data.feedback) newAiFeedback[block.id] = data.feedback;
         if (data.comment_token) newCommentTokens[block.id] = data.comment_token;
         if (data.reveal) newRevealed[block.id] = data.reveal;

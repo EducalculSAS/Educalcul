@@ -1,4 +1,3 @@
-import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { mustSucceed } from "@/lib/mustSucceed";
 import { getPayerPlan } from "@/lib/access/plan";

@@ -1,3 +1,4 @@
+import { quietResponse } from "@/lib/quietGuard";
 import { NextResponse } from "next/server";
 import { AITutorPageContext } from "@/contexts/AITutorContext";
 import { AI_BUSY, chatWithAIPlain, runInteractive, streamChatPlain } from "@/lib/llm";
@@ -77,6 +78,8 @@ export async function POST(req: Request) {
     // omitting/spoofing a client header, and anonymous calls are rejected.
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ message: null, blocked: true, reason: "Ta session a expiré : reconnecte-toi." }, { status: 401 });
+    const rest = await quietResponse(me);
+    if (rest) return rest;
 
     const body = await req.json().catch(() => ({}));
     const messages = cleanChatMessages(body.messages);

@@ -6,7 +6,7 @@ import type { Question } from "@/components/admin/QuizBuilder";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { stripBlockAnswers } from "@/lib/exerciseContent";
 import { getContentAccess, type ContentAccess } from "@/lib/access/content";
-import { consumeDaily } from "@/lib/access/quota";
+import { parisDay } from "@/lib/parisDate";
 import { deleteSrsItems, dueItems, getSrs, srsKey, type SrsItem, type SrsKind } from "@/lib/srs";
 
 /**
@@ -112,7 +112,11 @@ export interface ReviewSession {
 export async function buildReviewSession(me: { id: number; authId: string }, level: string | null, limit = 8): Promise<ReviewSession | null> {
   const [state, access] = await Promise.all([getSrs(me.id), getContentAccess(me.authId)]);
   // Les questions fermées restent au carnet : on lit donc tout avant de limiter.
-  const due = dueItems(state, access.unrestricted ? limit : 1000);
+  // Le quota porte sur les questions corrigées : recharger la séance ne coûte rien.
+  const quota = access.rules.reviews_per_day;
+  const max = quota < 0 ? limit : Math.max(0, Math.min(limit, quota - (state.reviewDays[parisDay()] ?? 0)));
+  if (!max) return null;
+  const due = dueItems(state, access.unrestricted ? max : 1000);
   if (!due.length) return null;
 
   const sources = await loadSources(due);
@@ -120,7 +124,7 @@ export async function buildReviewSession(me: { id: number; authId: string }, lev
   const stale: SrsItem[] = [];
 
   for (const item of due) {
-    if (pages.length >= limit) break;
+    if (pages.length >= max) break;
     const key = srsKey(item.kind, item.ref, item.block);
     const src = sources.get(key);
     if (!src) {
@@ -128,7 +132,6 @@ export async function buildReviewSession(me: { id: number; authId: string }, lev
       continue;
     }
     if (!canSource(access, src)) continue;
-    if (!(await consumeDaily("review", me.id, access.rules.reviews_per_day))) break;
     const safe = stripBlockAnswers({ ...src.block, id: key });
     pages.push({ id: `review-${pages.length + 1}`, title: src.title, blocks: [{ ...safe, title: src.title } as Block] });
   }

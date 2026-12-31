@@ -5,6 +5,7 @@ import { ADMIN_USER_LIST_COLUMNS } from "@/lib/adminUserColumns";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole, requireSuperAdmin } from "@/lib/apiAuth";
 import { auditLog, AuditAction } from "@/lib/auditLog";
+import { cancelPreviousSubscription } from "@/lib/replaceSubscription";
 import { validateEmail, validateName, isValidRole, isValidUUID, validatePassword, validateUsername, isValidNumericId } from "@/lib/validation";
 import { grantOfferedSubscription, isBillingMode, parentName, resolveSubscriptionOwner } from "@/lib/adminGrantSubscription";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
@@ -460,6 +461,17 @@ export async function DELETE(request: Request) {
     }
 
     console.info(`[DELETE USER] Starting deletion for auth_id: ${auth_id}`);
+
+    // Avant toute suppression : sans résiliation confirmée, le compte reste (sinon il serait encore prélevé).
+    try {
+      await cancelPreviousSubscription(auth_id, null);
+    } catch (e) {
+      console.error(`[DELETE USER] Stripe cancel failed for ${auth_id}:`, e);
+      return NextResponse.json(
+        { error: "L'abonnement Stripe n'a pas pu être résilié : le compte n'a pas été supprimé." },
+        { status: 502 },
+      );
+    }
 
     // First, check if user exists in public.users table
     const { data: userData, error: checkError } = await supabaseAdmin

@@ -234,6 +234,8 @@ export async function POST(req: Request) {
         const prev = cur?.attempt_started_at ? new Date(cur.attempt_started_at).getTime() : null;
         const stale = prev !== null && Date.now() - prev > limitMin * 60_000 + 30 * 60_000;
         attemptStartedAt = prev !== null && !stale ? cur!.attempt_started_at : new Date().toISOString();
+        // Nouvelle tentative chronométrée : les premiers verdicts de l'ancienne ne doivent pas la bloquer.
+        if (prev === null || stale) await clearGrades(internalId, type, itemId);
       }
     }
 
@@ -242,6 +244,13 @@ export async function POST(req: Request) {
     let courseCompletedTitle: string | null = null;
     // Relire un cours terminé enregistre la position sans changer sa date de fin.
     let completedSince: string | null = null;
+    if (type === "course" && status !== "completed") {
+      const { data: before } = await supabaseAdmin.from("user_course_progress").select("status, completed_at").eq("user_id", internalId).eq("course_id", itemId).maybeSingle();
+      if (before?.status === "completed") {
+        courseStatus = "completed";
+        completedSince = before.completed_at;
+      }
+    }
     if (type === "course" && status === "completed") {
       const [{ data: before }, { data: course }] = await Promise.all([
         supabaseAdmin.from("user_course_progress").select("status, completed_at").eq("user_id", internalId).eq("course_id", itemId).maybeSingle(),
@@ -252,7 +261,24 @@ export async function POST(req: Request) {
       else if (access && isPartialCourse(Number(course?.lesson_count) || 0, access.rules.lessons_per_course)) courseStatus = "in_progress";
       else courseCompletedTitle = course?.title || "Cours";
     }
-    if (type === "exercise") {
+    // Refaire ou relire : un envoi « en cours » n'efface ni la note ni la réussite déjà obtenues.
+    let kept = false;
+    if ((type === "exercise" || type === "quiz") && status !== "completed") {
+      const { data: before } = await supabaseAdmin
+        .from(type === "exercise" ? "user_exercise_attempts" : "user_quiz_attempts")
+        .select("status, attempts_history")
+        .eq("user_id", internalId)
+        .eq(type === "exercise" ? "exercise_id" : "quiz_id", itemId)
+        .maybeSingle();
+      kept = before?.status === "completed" || ((before?.attempts_history as unknown[] | null)?.length ?? 0) > 0;
+    }
+    if (kept) {
+      result = await supabaseAdmin
+        .from(type === "exercise" ? "user_exercise_attempts" : "user_quiz_attempts")
+        .update({ status: "in_progress", ...(attemptStartedAt ? { attempt_started_at: attemptStartedAt } : {}) })
+        .eq("user_id", internalId)
+        .eq(type === "exercise" ? "exercise_id" : "quiz_id", itemId);
+    } else if (type === "exercise") {
       let attemptsHistory: unknown[] = [];
       if (status === "completed") {
         const { data: existing } = await supabaseAdmin

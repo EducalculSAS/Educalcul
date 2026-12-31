@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
+import { abandonSession } from "@/lib/minigames/oncePerDay";
 
 /** Annule une partie de mini-jeu en cours (bouton "retour" pendant le jeu) :
  * supprime la session tant qu'elle n'est pas déjà terminée, pour qu'elle ne
@@ -24,12 +25,7 @@ export async function POST(
     const { data: user } = await supabaseAdmin.from("users").select("id").eq("auth_id", me.authId).maybeSingle();
     if (!user) return NextResponse.json({ error: "Compte introuvable" }, { status: 404 });
 
-    await supabaseAdmin
-      .from("minigame_sessions")
-      .delete()
-      .eq("id", sessionId)
-      .eq("user_id", user.id)
-      .neq("status", "completed");
+    await abandonSession(user.id, sessionId);
 
     return NextResponse.json({ ok: true });
   } catch (err: unknown) {

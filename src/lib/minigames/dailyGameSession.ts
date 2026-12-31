@@ -1,3 +1,4 @@
+import { quietResponse } from "@/lib/quietGuard";
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -5,14 +6,11 @@ import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { getRules } from "@/lib/access/account";
 import { checkMinigames } from "@/lib/access/quota";
+import { parisDay } from "@/lib/parisDate";
 import { gradeLevelToPalier } from "@/lib/minigames/levels";
 import { getGameTypeConfig, type MinigameType } from "@/lib/minigames/gameTypes";
 import { alreadyCompletedToday, closeOpenSessions } from "@/lib/minigames/oncePerDay";
 import { correctSheet, type SheetQuestion } from "@/lib/minigames/correction";
-
-function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 /** Démarre la partie du jour pour un jeu "à paliers" donné : le contenu est
  * fixe (5 questions du palier de l'enfant par jour) — pas une génération à
@@ -30,16 +28,13 @@ export async function startDailyGameSession(gameType: MinigameType, req: Request
 
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const rest = await quietResponse(me);
+    if (rest) return rest;
 
     const rlConfig = RATE_LIMITS["minigames:play"];
     const rl = await rateLimitWithBackoff(`minigames:play:${me.id}`, rlConfig.maxAttempts, rlConfig.windowMs);
     if (!rl.allowed) {
       return NextResponse.json({ error: "Trop de parties lancées, réessaie dans un instant." }, { status: 429 });
-    }
-
-    const access = await checkMinigames(me.authId, gameType);
-    if (!access.allowed) {
-      return NextResponse.json({ error: access.reason }, { status: 403 });
     }
 
     const { data: user } = await supabaseAdmin
@@ -55,7 +50,7 @@ export async function startDailyGameSession(gameType: MinigameType, req: Request
       return NextResponse.json({ error: "Ce mini-jeu n'est pas encore disponible pour ton niveau." }, { status: 400 });
     }
 
-    const today = todayStr();
+    const today = parisDay();
 
     // Une seule partie par jour et par jeu — le contenu est le même pour
     // tout le monde du palier, pas question de le rejouer.
@@ -87,6 +82,12 @@ export async function startDailyGameSession(gameType: MinigameType, req: Request
 
     if (questions.length === 0) {
       return NextResponse.json({ error: "Fiche vide." }, { status: 404 });
+    }
+
+    // Le quota n'est pris qu'ici, la fiche trouvée : un jour sans fiche ne coûte pas de partie.
+    const access = await checkMinigames(me.authId, gameType);
+    if (!access.allowed) {
+      return NextResponse.json({ error: access.reason }, { status: 403 });
     }
 
     await closeOpenSessions(user.id, gameType);
@@ -129,6 +130,8 @@ export async function submitDailyGameSession(gameType: MinigameType, sessionId: 
 
     const me = await getAuthenticatedUser(request);
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const rest = await quietResponse(me);
+    if (rest) return rest;
 
     const body = await request.json();
     const answers: { index: number; value: number | string }[] = Array.isArray(body?.answers) ? body.answers : [];

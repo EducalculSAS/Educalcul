@@ -19,6 +19,7 @@ import { CONSENT_REQUIRED } from '@/lib/legalConsent';
 import { REFERRAL_BONUS_DAYS } from '@/lib/referral';
 import { isTrialEligible } from '@/lib/trialEligibility';
 import { hasRunningStripeSubscription } from '@/lib/adminGrantSubscription';
+import { stopUnpaidSubscription } from '@/lib/replaceSubscription';
 
 // Crée (ou réutilise) le compte Supabase Auth d'un nouvel inscrit, AVANT tout
 // paiement — mais aucune ligne public.users n'est créée ici : c'est le webhook
@@ -167,7 +168,11 @@ export async function POST(req: Request) {
         const { data: running, error: runningError } = await supabaseAdmin.from('subscriptions')
           .select('stripe_subscription_id, status').eq('user_id', userId).maybeSingle();
         if (runningError) throw new Error(runningError.message);
-        if (hasRunningStripeSubscription(running)) {
+        // Impayé : attendre la fin de période laisserait Stripe réclamer la facture. On arrête tout de suite.
+        const unpaid = running?.status === 'past_due' || running?.status === 'unpaid';
+        if (unpaid && running?.stripe_subscription_id) {
+          await stopUnpaidSubscription(running.stripe_subscription_id);
+        } else if (hasRunningStripeSubscription(running)) {
           const stopped = await stripe.subscriptions.update(running!.stripe_subscription_id!, { cancel_at_period_end: true })
             .catch(async (e) => {
               if ((e as { code?: string })?.code === 'resource_missing') return null; // n'existe plus chez Stripe : rien à arrêter

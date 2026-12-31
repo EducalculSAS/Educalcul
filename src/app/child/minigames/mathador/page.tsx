@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { getServerUser } from "@/lib/supabase/server";
 import MathadorGame from "@/components/minigames/MathadorGame";
 import StateScreen from "@/components/StateScreen";
-import { loadGameEntry, sheetDay } from "@/lib/minigames/hub";
+import { loadGameEntry } from "@/lib/minigames/hub";
+import { parisDay } from "@/lib/parisDate";
 
 export default async function MathadorPage() {
   const authUser = await getServerUser();
@@ -17,5 +18,5 @@ export default async function MathadorPage() {
       </StateScreen>
     );
   }
-  return <MathadorGame day={sheetDay()} initialStreak={streak} initialResult={result?.kind === "mathador" ? result : null} />;
+  return <MathadorGame day={parisDay()} initialStreak={streak} initialResult={result?.kind === "mathador" ? result : null} />;
 }

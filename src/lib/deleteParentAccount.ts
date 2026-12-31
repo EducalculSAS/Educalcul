@@ -1,7 +1,8 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { stripe } from "@/lib/stripe";
 import { deleteAuthUser } from "@/lib/deleteAuthUser";
+import { cancelPreviousSubscription } from "@/lib/replaceSubscription";
+import { errMessage, sanitizeErrorMessage } from "@/lib/safeError";
 
 /**
  * Supprime un compte parent et ceux de ses enfants : abonnement Stripe annulé,
@@ -18,17 +19,17 @@ export async function deleteParentAccount(parentAuthId: string): Promise<{ ok: b
     childAuthIds = (children || []).map((c) => c.auth_id).filter(Boolean);
   }
 
-  // 1. Abonnement Stripe (non bloquant : déjà annulé ou inexistant)
+  // 1. Abonnement Stripe : sans résiliation confirmée, on garde le compte (sinon prélevé sans pouvoir se connecter).
   try {
-    const { data: sub } = await supabaseAdmin.from("subscriptions").select("stripe_subscription_id").eq("user_id", parentAuthId).maybeSingle();
-    if (sub?.stripe_subscription_id) await stripe.subscriptions.cancel(sub.stripe_subscription_id);
+    await cancelPreviousSubscription(parentAuthId, null);
   } catch (e) {
-    console.warn("[deleteParentAccount] Stripe cancel (non bloquant):", (e as Error)?.message);
+    console.error("[deleteParentAccount] résiliation Stripe impossible :", errMessage(e));
+    return { ok: false, error: "L'abonnement n'a pas pu être résilié : le compte n'a pas été supprimé. Réessayez plus tard ou contactez le support." };
   }
 
   // 2. Données (cascade)
   const { error } = await supabaseAdmin.rpc("delete_user_account", { p_auth_id: parentAuthId });
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: sanitizeErrorMessage(error.message) };
 
   // 3. Connexions des enfants puis du parent
   for (const childAuthId of childAuthIds) {

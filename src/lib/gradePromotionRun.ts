@@ -47,6 +47,12 @@ function groupIds<T>(rows: T[], key: (r: T) => string, id: (r: T) => number): Ma
 
 type ChildRow = { id: number; grade_level: string | null; needs_grade_choice: boolean | null; graduated_at: string | null; specialties_chosen_at: string | null };
 
+export class AlreadyPromotedError extends Error {
+  constructor() {
+    super("Le passage de classe a déjà été lancé cette année : annule-le avant de le relancer.");
+  }
+}
+
 /*
  * Tout se fait PAR LOTS : lecture paginée de tous les élèves (un simple
  * select s'arrêtait silencieusement aux 1000 premiers), puis instantanés et
@@ -55,10 +61,20 @@ type ChildRow = { id: number; grade_level: string | null; needs_grade_choice: bo
  * du temps d'exécution d'une fonction serveur.
  */
 export async function runGradePromotion(runBy?: number): Promise<GradePromotionResult> {
+  // Deux passages la même année feraient sauter une classe à tous les élèves.
+  const { data: already } = await supabaseAdmin
+    .from("grade_promotion_runs")
+    .select("id")
+    .is("undone_at", null)
+    .gte("run_at", `${new Date().getFullYear()}-01-01T00:00:00Z`)
+    .limit(1)
+    .maybeSingle();
+  if (already) throw new AlreadyPromotedError();
+
   const { data: run, error: runError } = await supabaseAdmin
     .from("grade_promotion_runs")
     .insert({ run_by: runBy ?? null })
-    .select("id")
+    .select("id, run_at")
     .single();
   if (runError || !run) throw new Error(runError?.message || "Impossible de créer le run");
 
@@ -103,7 +119,8 @@ export async function runGradePromotion(runBy?: number): Promise<GradePromotionR
     const { error } = await supabaseAdmin.from("users").update({ needs_grade_choice: true }).in("id", batch);
     if (error) throw new Error(error.message);
   }
-  const graduatedAt = new Date().toISOString();
+  // Daté comme le passage : l'annulation retrouve ainsi ses diplômés.
+  const graduatedAt = run.run_at;
   for (const batch of chunks(toGraduate.map((c) => c.id))) {
     const { error } = await supabaseAdmin.from("users").update({ graduated_at: graduatedAt }).in("id", batch);
     if (error) throw new Error(error.message);
@@ -122,7 +139,7 @@ type SnapshotRow = { user_id: number; previous_grade_level: string | null; previ
 export async function undoLastGradePromotion(): Promise<UndoResult> {
   const { data: lastRun } = await supabaseAdmin
     .from("grade_promotion_runs")
-    .select("id")
+    .select("id, run_at")
     .is("undone_at", null)
     .order("run_at", { ascending: false })
     .limit(1)
@@ -161,6 +178,9 @@ export async function undoLastGradePromotion(): Promise<UndoResult> {
       if (error) throw new Error(error.message);
     }
   }
+
+  const { error: graduationError } = await supabaseAdmin.from("users").update({ graduated_at: null }).eq("graduated_at", lastRun.run_at);
+  if (graduationError) throw new Error(graduationError.message);
 
   await supabaseAdmin.from("grade_promotion_runs").update({ undone_at: new Date().toISOString() }).eq("id", lastRun.id);
 

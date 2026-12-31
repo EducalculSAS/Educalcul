@@ -1,16 +1,16 @@
-import { forumTextIssue } from "@/lib/forumFilter";
 import { sanitizeAvatar } from "@/lib/avatarUrl";
 import { isPasswordPwned, PWNED_MESSAGE } from "@/lib/pwnedPassword";
 import { NextResponse } from "next/server";
 import { describeAuthError, PROFILE_FAILED_MESSAGE } from "@/lib/authErrors";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireRole } from "@/lib/apiAuth";
-import { validatePassword, isValidEmail, validateUsername } from "@/lib/validation";
+import { validatePassword, isValidEmail } from "@/lib/validation";
 import { internalChildEmail, isInternalEmail, USERNAME_TAKEN_MESSAGE } from "@/lib/childEmail";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { SCHOOL_LEVELS } from "@/lib/constants";
 import { hasActiveSubscription } from "@/lib/subscriptionGate";
 import { getChildLimit, childLimitMessage } from "@/lib/childLimit";
+import { personNameError, usernameError } from "@/lib/personName";
 
 const GRADE_LEVELS = new Set(SCHOOL_LEVELS.map((l) => l.value));
 
@@ -61,13 +61,9 @@ export async function POST(request: Request) {
     if (!password || !firstName) {
       return NextResponse.json({ error: "Prénom et mot de passe sont requis." }, { status: 400 });
     }
-    if (!username || !validateUsername(username, 30)) {
-      return NextResponse.json({ error: "Choisissez un pseudo d'au moins 3 caractères (lettres, chiffres, tiret, underscore)." }, { status: 400 });
-    }
-    // Le prénom et le pseudo se lisent sur le forum : mêmes règles que les messages.
-    if ([firstName, lastName, username].some((n) => forumTextIssue(n) !== null)) {
-      return NextResponse.json({ error: "Ce prénom ou ce pseudo n'est pas accepté (grossièreté ou coordonnées). Choisissez-en un autre." }, { status: 400 });
-    }
+    if (!username) return NextResponse.json({ error: "Choisissez un pseudo d'au moins 3 caractères (lettres, chiffres, tiret, underscore)." }, { status: 400 });
+    const nameProblem = personNameError(firstName) ?? personNameError(lastName, { optional: true }) ?? usernameError(username);
+    if (nameProblem) return NextResponse.json({ error: nameProblem }, { status: 400 });
     if (email && (!isValidEmail(email) || isInternalEmail(email))) {
       return NextResponse.json({ error: "Adresse email invalide" }, { status: 400 });
     }

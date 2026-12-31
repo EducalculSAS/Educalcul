@@ -4,15 +4,12 @@ import { createLlmStartGate, DEFAULT_LLM_MIN_START_INTERVAL_MS } from "@/lib/ai/
 import { listGameTypes } from "@/lib/minigames/gameTypes";
 import { generateAndUpsertDailySheet } from "@/lib/minigames/runDailySheetGeneration";
 import { cronSecretGuard } from "@/lib/cronAuth";
+import { addDays, parisDay } from "@/lib/parisDate";
 
 export const maxDuration = 300;
 
 const DAYS_AHEAD = 5; // aujourd'hui + 4 jours d'avance
 const ARCHIVE_AFTER_DAYS = 3;
-
-function toDateStr(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
 
 // Vérifié quotidiennement par Vercel Cron (voir vercel.json). Vercel signe la
 // requête avec CRON_SECRET dans l'en-tête Authorization — même garde que
@@ -31,12 +28,8 @@ export async function GET(req: Request) {
   const denied = cronSecretGuard(req);
   if (denied) return denied;
 
-  const today = new Date();
-  const dates = Array.from({ length: DAYS_AHEAD }, (_, i) => {
-    const d = new Date(today);
-    d.setDate(d.getDate() + i);
-    return toDateStr(d);
-  });
+  const today = parisDay();
+  const dates = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i));
 
   const { data: existingRows } = await supabaseAdmin
     .from("minigame_daily_sheets")
@@ -76,12 +69,10 @@ export async function GET(req: Request) {
     }
   }
 
-  const archiveCutoff = new Date(today);
-  archiveCutoff.setDate(archiveCutoff.getDate() - ARCHIVE_AFTER_DAYS);
   const { data: archived } = await supabaseAdmin
     .from("minigame_daily_sheets")
     .update({ is_archived: true, archived_at: new Date().toISOString() })
-    .lt("for_date", toDateStr(archiveCutoff))
+    .lt("for_date", addDays(today, -ARCHIVE_AFTER_DAYS))
     .eq("is_archived", false)
     .select("id");
 

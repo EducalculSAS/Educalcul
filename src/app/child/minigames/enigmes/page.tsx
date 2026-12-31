@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { getServerUser } from "@/lib/supabase/server";
 import DailyMinigameGame from "@/components/minigames/DailyMinigameGame";
 import StateScreen from "@/components/StateScreen";
-import { loadGameEntry, sheetDay } from "@/lib/minigames/hub";
+import { loadGameEntry } from "@/lib/minigames/hub";
+import { parisDay } from "@/lib/parisDate";
 
 export default async function EnigmesPage() {
   const authUser = await getServerUser();
@@ -17,5 +18,5 @@ export default async function EnigmesPage() {
       </StateScreen>
     );
   }
-  return <DailyMinigameGame gameType="enigmes" day={sheetDay()} initialStreak={streak} initialResult={result?.kind === "daily" ? result : null} />;
+  return <DailyMinigameGame gameType="enigmes" day={parisDay()} initialStreak={streak} initialResult={result?.kind === "daily" ? result : null} />;
 }

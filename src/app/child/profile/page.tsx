@@ -1,3 +1,4 @@
+import { FINISHED } from "@/lib/cosmetics/stats";
 import StateScreen from "@/components/StateScreen";
 import { redirect } from "next/navigation";
 import { realEmail } from "@/lib/childEmail";
@@ -21,7 +22,7 @@ export default async function ChildProfilePage() {
     supabase.auth.getSession(),
     supabaseAdmin.from("users").select(USER_SELECT_COLUMNS).eq("id", authUser.id).maybeSingle(),
     count("user_course_progress"),
-    count("user_exercise_attempts"),
+    count("user_exercise_attempts").or(FINISHED),
     count("user_badges"),
     count("minigame_sessions").eq("status", "completed"),
   ]);

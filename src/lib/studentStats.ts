@@ -1,5 +1,5 @@
 import "server-only";
-import { addDays } from "@/lib/parisDate";
+import { addDays, parisDay } from "@/lib/parisDate";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { DEFAULT_CHILD_PREFS, getChildPrefs, getChildPrefsMany, getReviewDays, type ChildPrefs } from "@/lib/studentStore";
 
@@ -9,17 +9,14 @@ import { DEFAULT_CHILD_PREFS, getChildPrefs, getChildPrefsMany, getReviewDays, t
  * séries, aux alertes des parents et au bulletin.
  */
 
-export { addDays };
+export { addDays, parisDay };
 export { getChildPrefs, getChildPrefsMany, type ChildPrefs } from "@/lib/studentStore";
 
 /* ------------------------------------------------------------------ */
 /*  Jours (heure de Paris)                                              */
 /* ------------------------------------------------------------------ */
 
-const dayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" });
 const hourFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", hour12: false });
-
-export const parisDay = (d: Date | string | number = new Date()): string => dayFormatter.format(new Date(d));
 
 /** « HH:MM » à Paris. */
 const parisTime = (d: Date | string | number = new Date()): string => hourFormatter.format(new Date(d)).replace(/^24:/, "00:");

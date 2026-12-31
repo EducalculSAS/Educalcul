@@ -59,6 +59,8 @@ function cleanLatex(raw: string): string {
   s = s.replace(/\\[,;!]/g, "");
   s = s.replace(/~/g, "");
   s = s.replace(/\$/g, "");
+  // « 1 1/2 » (un et demi) ne doit pas se coller en « 11/2 » : la marque le rend illisible au calcul, l'IA tranche.
+  s = s.replace(/(\d)\s+(?=\d+\s*\/|\\[dt]?frac)/g, "$1_");
   s = s.replace(/\s+/g, "");
   // Une seule paire d'accolades qui enveloppe toute la chaîne restante
   // (résidu possible après le déballage de \text{...}).
@@ -67,7 +69,8 @@ function cleanLatex(raw: string): string {
   // Parenthèses qui enveloppent TOUTE la réponse : « (-3) » vaut « -3 », « (3) » vaut « 3 » (un nombre négatif se met
   // souvent entre parenthèses) ; un « + » de tête ne change rien non plus.
   for (let i = 0; i < 2; i++) {
-    const paren = s.match(/^\(([^()]*)\)$/);
+    // Jamais avec une virgule : « (1,2) » est un couple ou un intervalle, pas le nombre 1,2.
+    const paren = s.match(/^\(([^(),;]*)\)$/);
     if (paren) s = paren[1];
   }
   if (/^\+\d/.test(s)) s = s.slice(1);

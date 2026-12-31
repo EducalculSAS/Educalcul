@@ -12,15 +12,33 @@ export interface GradedRow {
 /**
  * Verdicts de correction gardés côté serveur (table graded_answers). La note d'une tentative est calculée à partir
  * d'eux au moment de l'enregistrer : un navigateur ne peut plus déclarer le score qu'il veut.
- * Un nouveau verdict pour la même question remplace le précédent (la tentative en cours garde le dernier).
+ * Un nouveau verdict pour la même question remplace le précédent, sauf questions à choix (voir recordFirstGrades).
  */
-export async function recordGrades(userId: number, kind: GradedKind, itemId: string | number, rows: GradedRow[]): Promise<void> {
+export async function recordGrades(userId: number, kind: GradedKind, itemId: string | number, rows: GradedRow[], keepFirst = false): Promise<void> {
   if (!rows.length) return;
   const { error } = await supabaseAdmin.from("graded_answers").upsert(
     rows.map((r) => ({ user_id: userId, kind, item_id: String(itemId), block_id: r.blockId, score: r.score, max_score: r.maxScore, is_correct: r.isCorrect, graded_at: new Date().toISOString() })),
-    { onConflict: "user_id,kind,item_id,block_id" },
+    { onConflict: "user_id,kind,item_id,block_id", ignoreDuplicates: keepFirst },
   );
   if (error) console.error("[graded_answers] écriture échouée :", error.message);
+}
+
+/**
+ * Questions à choix : la bonne réponse est révélée après la correction, seul le premier verdict de la tentative compte.
+ * Rend les verdicts en vigueur, par question.
+ */
+export async function recordFirstGrades(userId: number, kind: GradedKind, itemId: string | number, rows: GradedRow[]): Promise<Map<string, GradedRow>> {
+  if (!rows.length) return new Map();
+  await recordGrades(userId, kind, itemId, rows, true);
+  const { data, error } = await supabaseAdmin
+    .from("graded_answers")
+    .select("block_id, score, max_score, is_correct")
+    .eq("user_id", userId)
+    .eq("kind", kind)
+    .eq("item_id", String(itemId))
+    .in("block_id", rows.map((r) => r.blockId));
+  if (error) throw new Error(error.message);
+  return new Map((data ?? []).map((r) => [String(r.block_id), { blockId: String(r.block_id), score: Number(r.score), maxScore: Number(r.max_score), isCorrect: r.is_correct }]));
 }
 
 /**

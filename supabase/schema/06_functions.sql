@@ -670,7 +670,7 @@ CREATE OR REPLACE FUNCTION public.minigame_played_days(p_user integer, p_games t
 AS $function$
   select coalesce(jsonb_object_agg(game_type, days), '{}'::jsonb)
   from (
-    select game_type, jsonb_agg(distinct (created_at at time zone 'UTC')::date::text) as days
+    select game_type, jsonb_agg(distinct (created_at at time zone 'Europe/Paris')::date::text) as days
     from minigame_sessions
     where user_id = p_user and status = 'completed' and game_type = any(p_games)
       and created_at >= now() - interval '400 days'

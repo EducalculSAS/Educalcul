@@ -1,6 +1,6 @@
 import { reconcileCosmeticsForFamily } from "@/lib/cosmeticEntitlements";
 import { NextResponse } from "next/server";
-import { stripe, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
+import { stripe, subscriptionIsEntitled, subscriptionPeriodEnd, subscriptionPeriodStart } from "@/lib/stripe";
 import { subscriptionFields } from "@/lib/stripeSync";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { mustSucceed } from "@/lib/mustSucceed";
@@ -30,6 +30,14 @@ async function syncCosmetics(stripeSubscriptionId: string) {
   } catch (e) {
     console.error("[stripe-webhook] cosmétiques non mis à jour", (e as Error).message);
   }
+}
+
+/** Les événements arrivent dans le désordre : on écrit l'état actuel chez Stripe, jamais celui de l'événement. */
+async function syncFromStripe(subId: string) {
+  const fields = subscriptionFields(await stripe.subscriptions.retrieve(subId));
+  await mustSucceed(supabaseAdmin.from("subscriptions").update(fields).eq("stripe_subscription_id", subId));
+  await syncCosmetics(subId);
+  return fields;
 }
 
 export async function POST(req: Request) {
@@ -124,19 +132,22 @@ export async function POST(req: Request) {
           stripeSubId = stripeSub.id;
         }
 
-        await cancelPreviousSubscription(userId, stripeSubId);
+        // Rejeu tardif d'un abonnement qui ne donne plus accès : la ligne actuelle et son abonnement restent.
+        if (!stripeSub || subscriptionIsEntitled(stripeSub)) {
+          await cancelPreviousSubscription(userId, stripeSubId);
 
-        await mustSucceed(supabaseAdmin.from("subscriptions").upsert({
-          user_id: userId,
-          plan_id: planId,
-          status: "active",
-          stripe_customer_id: session.customer as string,
-          stripe_subscription_id: stripeSubId,
-          current_period_start: subscriptionPeriodStart(stripeSub) ?? new Date().toISOString(),
-          current_period_end: periodEnd,
-          cancel_at_period_end: false,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "user_id" }));
+          await mustSucceed(supabaseAdmin.from("subscriptions").upsert({
+            user_id: userId,
+            plan_id: planId,
+            status: "active",
+            stripe_customer_id: session.customer as string,
+            stripe_subscription_id: stripeSubId,
+            current_period_start: subscriptionPeriodStart(stripeSub) ?? new Date().toISOString(),
+            current_period_end: periodEnd,
+            cancel_at_period_end: false,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: "user_id" }));
+        }
 
         // Enregistre l'usage du code de parrainage, mais NE recompense PAS
         // encore le parrain ici : cet evenement se declenche aussi pour un
@@ -202,11 +213,9 @@ export async function POST(req: Request) {
         // Depuis l'API Stripe 2025-07-30 ("basil"), current_period_end n'est
         // plus sur l'objet subscription mais sur chaque item de facturation.
         const rawPeriodEnd = (sub as StripeSubscriptionCompat).current_period_end ?? sub.items?.data?.[0]?.current_period_end;
-        const update = subscriptionFields(sub);
+        const update = await syncFromStripe(sub.id);
         const isEntitled = update.status === "active";
-        const scheduled = update.cancel_at_period_end;
-        await mustSucceed(supabaseAdmin.from("subscriptions").update(update).eq("stripe_subscription_id", sub.id));
-        await syncCosmetics(sub.id);
+        const scheduled = subscriptionFields(sub).cancel_at_period_end;
 
         // Confirmation écrite de la résiliation avec sa date d'effet
         // (Code de la consommation, art. L.215-1-1), ou de son annulation.
@@ -242,7 +251,8 @@ export async function POST(req: Request) {
       case "customer.subscription.trial_will_end": {
         const sub = event.data.object as Stripe.Subscription;
         // Déjà résilié pendant l'essai : rien à rappeler.
-        if (!sub.trial_end || sub.cancel_at_period_end || sub.cancel_at) break;
+        // `free_time` : ce n'est pas un essai mais du temps offert à un abonné (voir postponeCharge.ts).
+        if (!sub.trial_end || sub.cancel_at_period_end || sub.cancel_at || sub.metadata?.free_time) break;
         const subscriber = await getSubscriber("stripe_subscription_id", sub.id);
         const price = sub.items?.data?.[0]?.price;
         if (subscriber && price?.unit_amount != null) {
@@ -281,12 +291,7 @@ export async function POST(req: Request) {
         // ne s'executait jamais, silencieusement. Trouve en testant un vrai
         // paiement de bout en bout (essai termine -> facture reelle payee).
         const subId = ((invoice as StripeInvoiceCompat).subscription || (invoice as StripeInvoiceCompat).parent?.subscription_details?.subscription) as string | undefined;
-        if (subId) {
-          await mustSucceed(supabaseAdmin.from("subscriptions").update({
-            status: "active",
-            updated_at: new Date().toISOString(),
-          }).eq("stripe_subscription_id", subId));
-        }
+        if (subId) await syncFromStripe(subId);
 
         // Premier paiement d'une commande : traité par checkout.session.completed, car cette facture peut arriver
         // avant que la ligne existe.
@@ -301,13 +306,7 @@ export async function POST(req: Request) {
         // fallback, un paiement de renouvellement refuse ne marquait JAMAIS le
         // compte "past_due", qui gardait donc un acces complet malgre l'echec.
         const failedSubId = ((invoice as StripeInvoiceCompat).subscription || (invoice as StripeInvoiceCompat).parent?.subscription_details?.subscription) as string | undefined;
-        if (failedSubId) {
-          await mustSucceed(supabaseAdmin.from("subscriptions").update({
-            status: "past_due",
-            updated_at: new Date().toISOString(),
-          }).eq("stripe_subscription_id", failedSubId));
-          await syncCosmetics(failedSubId);
-        }
+        if (failedSubId) await syncFromStripe(failedSubId);
 
         // Email paiement échoué + notification urgente
         const user = await getSubscriber("stripe_customer_id", invoice.customer as string);

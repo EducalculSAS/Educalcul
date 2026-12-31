@@ -3,6 +3,10 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { selectAllPages } from "@/lib/selectAllPages";
 import type { MissionStats } from "@/lib/cosmetics/catalog";
 
+/** Filtres des tentatives : `passed` reste posé pendant qu'un essai refait est « en cours ». */
+export const SUCCEEDED = "passed.eq.true,and(passed.is.null,status.eq.completed)";
+export const FINISHED = "passed.not.is.null,status.eq.completed";
+
 /** Compteurs d'activité d'un élève : ce qui sert à la fois aux badges et aux missions de contours. */
 export interface ActivityCounts {
   exoCount: number;
@@ -19,11 +23,11 @@ export async function loadActivityCounts(userId: number): Promise<ActivityCounts
     { count: exoCount }, { count: correctCount }, { count: quizCount }, { count: courseCount }, { count: minigamesCount },
     { count: perfectQuizzes }, mathadorScores,
   ] = await Promise.all([
-    // Réussis (ou terminés quand aucun seuil n'était défini : passed IS NULL)
-    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).or("passed.eq.true,passed.is.null"),
+    // Réussis (ou terminés quand aucun seuil n'était défini) ; un contenu seulement ouvert ne compte pas.
+    supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).or(SUCCEEDED),
     supabaseAdmin.from("user_exercise_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("passed", true),
-    supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).or("passed.eq.true,passed.is.null"),
-    supabaseAdmin.from("user_course_progress").select("id", { count: "exact", head: true }).eq("user_id", userId),
+    supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).or(SUCCEEDED),
+    supabaseAdmin.from("user_course_progress").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "completed"),
     supabaseAdmin.from("minigame_sessions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "completed"),
     supabaseAdmin.from("user_quiz_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("score_percent", 100),
     // Somme cumulée des scores Mathador (max 13 pts par partie).

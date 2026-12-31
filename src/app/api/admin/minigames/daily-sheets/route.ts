@@ -1,3 +1,4 @@
+import { parisDay } from "@/lib/parisDate";
 import { getClientIp } from "@/lib/apiAuth";
 import type { PalierCode } from "@/lib/minigames/levels";
 import { readJsonBody } from "@/lib/apiJson";
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
   if (!admin) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const url = new URL(request.url);
-  const date = url.searchParams.get("date") || new Date().toISOString().slice(0, 10);
+  const date = url.searchParams.get("date") || parisDay();
   const gameType = url.searchParams.get("gameType") || "calcul_mental";
   if (!isMinigameType(gameType)) return Response.json({ error: "Jeu inconnu." }, { status: 400 });
 

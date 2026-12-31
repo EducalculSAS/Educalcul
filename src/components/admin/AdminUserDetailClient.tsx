@@ -289,7 +289,7 @@ export default function AdminUserDetailClient({
     setActionLoading(true);
     const res = await fetch(`/api/admin/users?auth_id=${data.user.auth_id}&userId=${currentAuthId}`, { method: "DELETE" });
     if (res.ok) router.push("/admin/users");
-    else showToast("error", "Erreur lors de la suppression");
+    else showToast("error", (await res.json().catch(() => null))?.error || "Erreur lors de la suppression");
     setActionLoading(false);
     setShowDeleteModal(false);
   };

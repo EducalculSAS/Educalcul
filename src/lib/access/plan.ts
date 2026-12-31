@@ -1,4 +1,3 @@
-import "server-only";
 import { cache } from "react";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getLiveSubscription } from "@/lib/subscriptionLive";

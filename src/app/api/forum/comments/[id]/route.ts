@@ -9,7 +9,7 @@ import { COMMENT_MAX, cleanText, loadVisiblePost, parseId } from "@/lib/forum";
 async function ownComment(
   me: AuthenticatedUser,
   rawId: string,
-): Promise<{ status: 403 | 404 } | { comment: { id: number; post_id: number; author_id: number | null } }> {
+): Promise<{ status: 403 | 404 } | { comment: { id: number; post_id: number; author_id: number | null }; locked: boolean }> {
   const id = parseId(rawId);
   if (!id) return { status: 404 };
   const { data: comment } = await supabaseAdmin
@@ -17,9 +17,10 @@ async function ownComment(
     .select("id, post_id, author_id")
     .eq("id", id)
     .maybeSingle();
-  if (!comment || !(await loadVisiblePost(me, comment.post_id))) return { status: 404 };
+  const post = comment ? await loadVisiblePost(me, comment.post_id) : null;
+  if (!comment || !post) return { status: 404 };
   if (me.role !== "admin" && comment.author_id !== me.id) return { status: 403 };
-  return { comment };
+  return { comment, locked: !!post.is_locked };
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -28,6 +29,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (!me) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
     const res = await ownComment(me, (await params).id);
     if (!("comment" in res)) return NextResponse.json({ error: "Action impossible" }, { status: res.status });
+
+    if (res.locked && me.role !== "admin") return NextResponse.json({ error: "Ce sujet est verrouillé." }, { status: 403 });
 
     const content = cleanText((await req.json().catch(() => ({}))).content, COMMENT_MAX);
     if (content.length < 1) return NextResponse.json({ error: "Réponse vide." }, { status: 400 });

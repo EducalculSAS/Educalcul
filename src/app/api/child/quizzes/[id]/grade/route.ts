@@ -1,3 +1,4 @@
+import { quietResponse } from "@/lib/quietGuard";
 import { parseList } from "@/lib/validate";
 import { sameSelection } from "@/lib/multipleChoice";
 import { getContentAccess } from "@/lib/access/content";
@@ -11,7 +12,7 @@ import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { recordResults } from "@/lib/srs";
-import { recordGrades } from "@/lib/gradedAnswers";
+import { recordFirstGrades, recordGrades } from "@/lib/gradedAnswers";
 
 export async function POST(
   req: Request,
@@ -21,6 +22,8 @@ export async function POST(
     // Require a valid session: the AI grader costs money — no anonymous calls.
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const rest = await quietResponse(me);
+    if (rest) return rest;
 
     // Limite anti-abus (la correction IA coûte des crédits)
     const cfg = RATE_LIMITS["ai:grade"];
@@ -76,7 +79,8 @@ export async function POST(
     let commentToken: string | undefined;
 
     if (targetQuestion.type === "text_input" || targetQuestion.type === "impossible_search") {
-      if (!(await consumeCorrection(me.authId))) return NextResponse.json({ unavailable: true, feedback: CORRECTION_QUOTA_MESSAGE });
+      // Quota épuisé : sans verdict, la question vaut 0 et reste au barème (contrairement à une panne de l'IA).
+      if (!(await consumeCorrection(me.authId))) return NextResponse.json({ unavailable: true, quota: true, feedback: CORRECTION_QUOTA_MESSAGE });
       // Même correction que les exercices et les mini-exercices (gradeFreeAnswer).
       const r = await gradeFreeAnswer({
         question: targetQuestion.text || "",
@@ -111,7 +115,17 @@ export async function POST(
 
     // Verdict gardé côté serveur : la note de la tentative en est la somme (voir /api/child/activities).
     if (id !== "preview" && question_id !== undefined && question_id !== null) {
-      await recordGrades(me.id, "quiz", id, [{ blockId: String(question_id), score, maxScore: maxPoints, isCorrect }]);
+      const row = { blockId: String(question_id), score, maxScore: maxPoints, isCorrect };
+      const choice = targetQuestion.type !== "text_input" && targetQuestion.type !== "impossible_search";
+      if (!choice || me.role !== "child") await recordGrades(me.id, "quiz", id, [row]);
+      else {
+        const kept = (await recordFirstGrades(me.id, "quiz", id, [row])).get(row.blockId);
+        if (kept && (kept.score !== score || kept.isCorrect !== isCorrect)) {
+          score = kept.score;
+          isCorrect = kept.isCorrect;
+          feedback = isCorrect ? "Bonne réponse !" : "Ce n'est pas la bonne réponse.";
+        }
+      }
     }
 
     // Carnet d'erreurs : une question de quiz ratée y entre aussi (jamais pour l'aperçu admin).

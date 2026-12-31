@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { updateSession } from "@/lib/supabase/middleware";
-import { getRole, isIpAllowed, twoFactorUserId } from "@/lib/proxyChecks";
+import { getRole, impersonatedUserId, isIpAllowed, twoFactorUserId } from "@/lib/proxyChecks";
 import { expireIfIdle } from "@/lib/sessionExpiry";
 import { getDashboardPath } from "@/lib/authRedirect";
 
@@ -40,4 +40,14 @@ export async function dashboardFor(req: NextRequest, authId: string | null): Pro
   if (!user || (user.requires2FA && twoFactorId !== user.id)) return null;
   if (user.role === "admin" && !(await isIpAllowed(req))) return null;
   return getDashboardPath(user.role);
+}
+
+/**
+ * La 2FA de ce compte reste-t-elle à faire avant d'ouvrir /parent ou /child ? Un admin en usurpation n'a pas le code
+ * de la personne : il passe. Le tunnel d'inscription n'est pas concerné (compte absent ou sans 2FA).
+ */
+export async function needsSecondFactor(req: NextRequest, authId: string): Promise<boolean> {
+  const user = await getRole(authId);
+  if (!user?.requires2FA || (await twoFactorUserId(req)) === user.id) return false;
+  return (await impersonatedUserId(req)) !== user.id;
 }

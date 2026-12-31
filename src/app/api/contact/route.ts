@@ -6,6 +6,7 @@ import { validateEmail, validateString, validateName } from "@/lib/validation";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { sendEmail } from "@/lib/mailer";
 import { buildEmailHtml } from "@/lib/emailTemplates";
+import { escapeHtml } from "@/lib/htmlEscape";
 
 const SUBJECTS = [
   "Question sur les abonnements",
@@ -91,6 +92,8 @@ export async function POST(req: Request) {
       };
 
       const vars = { name: validatedName, email, subject, message: validatedMessage };
+      // Saisie libre d'un visiteur : échappée dans le HTML des e-mails.
+      const htmlVars = { ...vars, name: escapeHtml(validatedName), email: escapeHtml(email), message: escapeHtml(validatedMessage) };
 
       if (tmplUser.data) {
         await sendEmail({
@@ -99,8 +102,8 @@ export async function POST(req: Request) {
           subject: safeReplace(tmplUser.data.subject, vars),
           textPart: safeReplace(tmplUser.data.body, vars).replace(/<[^>]*>/g, ""),
           htmlPart: buildEmailHtml({
-            title: safeReplace(tmplUser.data.subject, vars),
-            body: safeReplace(tmplUser.data.body, vars),
+            title: safeReplace(tmplUser.data.subject, htmlVars),
+            body: safeReplace(tmplUser.data.body, htmlVars),
           }),
         }).catch(console.error);
       }
@@ -113,8 +116,8 @@ export async function POST(req: Request) {
           subject: safeReplace(tmplAdmin.data.subject, vars),
           textPart: safeReplace(tmplAdmin.data.body, vars).replace(/<[^>]*>/g, ""),
           htmlPart: buildEmailHtml({
-            title: safeReplace(tmplAdmin.data.subject, vars),
-            body: safeReplace(tmplAdmin.data.body, vars),
+            title: safeReplace(tmplAdmin.data.subject, htmlVars),
+            body: safeReplace(tmplAdmin.data.body, htmlVars),
           }),
         }).catch(console.error);
       }

@@ -1,15 +1,11 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabaseClient";
+import { addDays, parisDay } from "@/lib/parisDate";
 import { getStreaksForGames } from "@/lib/minigames/streaks";
 import { gradeLevelToPalier } from "@/lib/minigames/levels";
 import { GAME_TYPES, isMinigameType } from "@/lib/minigames/gameTypes";
 import { GAMES, type GameKey } from "@/lib/minigames/catalog";
 import { correctSheet, type CorrectionLine, type GivenAnswer, type SheetQuestion } from "@/lib/minigames/correction";
-
-/** Jour d'une fiche : en temps universel, comme au démarrage d'une partie (dailyGameSession). */
-export function sheetDay(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
-}
 
 export interface TodayPlay { score: number; maxScore: number | null; durationSeconds: number | null }
 
@@ -44,9 +40,8 @@ export function isGameAvailable(gameType: GameKey, gradeLevel: string | null): b
 
 /** Tout ce que le catalogue des mini-jeux affiche pour un élève, en deux lectures. */
 export async function loadMinigamesHub(userId: number, gradeLevel: string | null): Promise<MinigamesHub> {
-  const day = sheetDay();
-  const since = new Date(Date.now() - 6 * 86400000);
-  since.setUTCHours(0, 0, 0, 0);
+  const day = parisDay();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(day, i - 6));
   const keys = GAMES.map((g) => g.gameType);
 
   const [streaks, { data: recent }] = await Promise.all([
@@ -56,17 +51,18 @@ export async function loadMinigamesHub(userId: number, gradeLevel: string | null
       .select("game_type, score, max_score, duration_seconds, created_at")
       .eq("user_id", userId)
       .eq("status", "completed")
-      .gte("created_at", since.toISOString())
+      // Un jour de marge : minuit à Paris tombe la veille en temps universel.
+      .gte("created_at", `${addDays(days[0], -1)}T00:00:00.000Z`)
       .order("created_at", { ascending: false })
       .limit(300),
   ]);
-  const rows = recent || [];
+  const rows = (recent || []).filter((r) => days.includes(parisDay(r.created_at!)));
 
   const todayByGame = new Map<string, TodayPlay>();
   const playsByDay = new Map<string, number>();
   let weekPoints = 0;
   for (const r of rows) {
-    const d = String(r.created_at).slice(0, 10);
+    const d = parisDay(r.created_at!);
     playsByDay.set(d, (playsByDay.get(d) || 0) + 1);
     weekPoints += r.score || 0;
     if (d === day && !todayByGame.has(r.game_type)) {
@@ -82,10 +78,7 @@ export async function loadMinigamesHub(userId: number, gradeLevel: string | null
   }));
   const open = games.filter((g) => g.available);
 
-  const last7 = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(since.getTime() + i * 86400000).toISOString().slice(0, 10);
-    return { day: d, plays: playsByDay.get(d) || 0 };
-  });
+  const last7 = days.map((d) => ({ day: d, plays: playsByDay.get(d) || 0 }));
 
   return {
     day,
@@ -114,21 +107,21 @@ export interface MathadorResult {
 
 /** Série du jeu et partie du jour déjà terminée (avec sa correction) : l'écran de jeu s'ouvre directement sur le résultat. */
 export async function loadGameEntry(userId: number, gameType: GameKey): Promise<{ streak: number; available: boolean; result: DailyResult | MathadorResult | null }> {
-  const day = sheetDay();
-  const [streaks, { data: session }, { data: me }] = await Promise.all([
+  const day = parisDay();
+  const [streaks, { data: latest }, { data: me }] = await Promise.all([
     getStreaksForGames(userId, [gameType]).catch(() => ({} as Record<string, number>)),
     supabaseAdmin
       .from("minigame_sessions")
-      .select("score, max_score, duration_seconds, content_json, answer_json")
+      .select("score, max_score, duration_seconds, content_json, answer_json, created_at")
       .eq("user_id", userId)
       .eq("game_type", gameType)
       .eq("status", "completed")
-      .gte("created_at", `${day}T00:00:00.000Z`)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
     supabaseAdmin.from("users").select("grade_level").eq("id", userId).maybeSingle(),
   ]);
+  const session = latest && parisDay(latest.created_at!) === day ? latest : null;
   const streak = streaks[gameType] || 0;
   const available = isGameAvailable(gameType, me?.grade_level ?? null);
   if (!session) return { streak, available, result: null };

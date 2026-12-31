@@ -1,3 +1,4 @@
+import { quietResponse } from "@/lib/quietGuard";
 import { readJsonBody } from "@/lib/apiJson";
 import { NextResponse } from "next/server";
 import { gradeFreeAnswer } from "@/lib/gradeFreeAnswer";
@@ -17,6 +18,8 @@ const MAX_IMAGE_CHARS = 8 * 1024 * 1024; // ~8 Mo de base64
 export async function POST(req: Request) {
   const me = await getAuthenticatedUser(req);
   if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const rest = await quietResponse(me);
+  if (rest) return rest;
 
   // Limite anti-abus (la correction IA coûte des crédits)
   const cfg = RATE_LIMITS["ai:grade"];

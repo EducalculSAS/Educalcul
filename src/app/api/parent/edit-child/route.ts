@@ -3,7 +3,8 @@ import { unverifiedParentResponse } from "@/lib/emailVerification";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { getAuthenticatedUser, canActOnInternalId } from "@/lib/apiAuth";
-import { isValidEmail, validateUsername } from "@/lib/validation";
+import { isValidEmail } from "@/lib/validation";
+import { personNameError, usernameError } from "@/lib/personName";
 import { isInternalEmail } from "@/lib/childEmail";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { applySpecialtyChoice } from "@/lib/specialties";
@@ -32,13 +33,16 @@ export async function PATCH(req: Request) {
 
     const patch: Record<string, unknown> = {};
     for (const k of ["first_name", "last_name"] as const) {
-      if (typeof body[k] === "string") patch[k] = body[k].trim();
+      if (typeof body[k] !== "string") continue;
+      const problem = personNameError(body[k]);
+      if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+      patch[k] = body[k].trim();
     }
     // Le pseudo sert à se connecter : jamais vide, mêmes règles qu'à la création.
     if (typeof body.child_username === "string") {
-      const username = validateUsername(body.child_username.trim(), 30);
-      if (!username) return NextResponse.json({ error: "Pseudo invalide : au moins 3 caractères (lettres, chiffres, tiret, underscore)." }, { status: 400 });
-      patch.child_username = username;
+      const problem = usernameError(body.child_username);
+      if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+      patch.child_username = body.child_username.trim();
     }
     if (body.avatar !== undefined) {
       const avatar = sanitizeAvatar(body.avatar);

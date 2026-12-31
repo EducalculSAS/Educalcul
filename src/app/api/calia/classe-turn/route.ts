@@ -1,3 +1,4 @@
+import { quietResponse } from "@/lib/quietGuard";
 import { NextResponse } from "next/server";
 import { caliaError } from "@/lib/calia/routeError";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
@@ -272,6 +273,8 @@ export async function POST(req: Request) {
   try {
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const rest = await quietResponse(me);
+    if (rest) return rest;
     // Accès, limite et mémoire élève en parallèle (avant : l'un après l'autre).
     const cfg = RATE_LIMITS["calia:classe-turn"];
     const body = await req.json();

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { requireSuperAdmin } from "@/lib/apiAuth";
-import { runGradePromotion, undoLastGradePromotion } from "@/lib/gradePromotionRun";
+import { AlreadyPromotedError, runGradePromotion, undoLastGradePromotion } from "@/lib/gradePromotionRun";
 import { auditLog, AuditAction } from "@/lib/auditLog";
 import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 
@@ -61,7 +61,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Trop de tentatives rapprochées, réessaie dans quelques minutes." }, { status: 429 });
   }
 
-  const result = await runGradePromotion(admin.id);
+  let result;
+  try {
+    result = await runGradePromotion(admin.id);
+  } catch (err: unknown) {
+    if (err instanceof AlreadyPromotedError) return NextResponse.json({ error: err.message }, { status: 409 });
+    throw err;
+  }
 
   const current = await getConfig();
   await supabaseAdmin

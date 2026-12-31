@@ -12,6 +12,9 @@ export async function postponeNextCharge(s: Stripe.Subscription, days: number): 
   const from = s.status === "trialing" && s.trial_end ? s.trial_end : periodEnd;
   if (typeof from !== "number") return null;
   const end = from + days * 24 * 60 * 60;
-  await stripe.subscriptions.update(s.id, { trial_end: end, proration_behavior: "none" });
+  // Pour Stripe l'abonné redevient « à l'essai » : on le marque et on garde la période réellement payée (rétractation).
+  const start = legacyPeriodField(s, "current_period_start") ?? s.items?.data?.[0]?.current_period_start;
+  const metadata = s.status === "active" ? { free_time: "true", billed_start: String(start), billed_end: String(periodEnd) } : undefined;
+  await stripe.subscriptions.update(s.id, { trial_end: end, proration_behavior: "none", ...(metadata ? { metadata } : {}) });
   return new Date(end * 1000).toISOString();
 }

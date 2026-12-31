@@ -5,6 +5,7 @@ import { getAuthenticatedUser } from "@/lib/apiAuth";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { USER_SELECT_COLUMNS } from "@/lib/userColumns";
 import { isCaliaVoice } from "@/lib/caliaVoices";
+import { personNameError } from "@/lib/personName";
 
 /**
  * Mise à jour des champs de profil que l'utilisateur peut modifier LUI-MÊME
@@ -55,8 +56,11 @@ export async function PATCH(req: Request) {
     const patch: Record<string, unknown> = {};
 
     for (const [k, v] of Object.entries(body)) {
-      if (STRING_FIELDS.has(k) && typeof v === "string" && v.trim().length <= 255) patch[k] = v.trim();
-      else if (BOOL_FIELDS.has(k) && typeof v === "boolean") patch[k] = v;
+      if (STRING_FIELDS.has(k) && typeof v === "string") {
+        const problem = personNameError(v);
+        if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+        patch[k] = v.trim();
+      } else if (BOOL_FIELDS.has(k) && typeof v === "boolean") patch[k] = v;
       // Champ énuméré : seule une voix de la liste blanche est acceptée.
       else if (k === "calia_voice" && isCaliaVoice(v)) patch[k] = v;
       // Mode clair / sombre choisi dans le profil (voir src/lib/theme.ts).

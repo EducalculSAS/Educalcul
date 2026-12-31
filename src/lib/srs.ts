@@ -65,7 +65,7 @@ function applyResults(state: SrsState, results: SrsResult[], opts: { review: boo
     const existing = items[k];
     if (!r.correct) {
       items[k] = { kind: r.kind, ref: r.ref, block: r.block, box: 0, due: addDays(today, SRS_INTERVALS[0]), misses: (existing?.misses ?? 0) + 1, last: today };
-    } else if (existing && (opts.review || existing.due <= today)) {
+    } else if (existing && existing.due <= today) {
       const box = existing.box + 1;
       if (box >= SRS_INTERVALS.length) {
         delete items[k];
@@ -74,7 +74,8 @@ function applyResults(state: SrsState, results: SrsResult[], opts: { review: boo
         items[k] = { ...existing, box, due: addDays(today, SRS_INTERVALS[box]), last: today };
       }
     }
-    if (opts.review) reviewDays[today] = (reviewDays[today] ?? 0) + 1;
+    // Seule la première correction d'une question due compte dans la séance (pas les nouveaux essais).
+    if (opts.review && existing && existing.due <= today) reviewDays[today] = (reviewDays[today] ?? 0) + 1;
   }
 
   // Journal limité à 70 jours.

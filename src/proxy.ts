@@ -4,7 +4,7 @@ import { updateSession } from "@/lib/supabase/middleware";
 import { getAuthUserId, getRole, isIpAllowed, twoFactorUserId } from "@/lib/proxyChecks";
 import { decodeSessionIdFromAuthHeader } from "@/lib/deviceIdentity";
 import { expireIfIdle } from "@/lib/sessionExpiry";
-import { dashboardFor, idleSignOut, redirectWithSession } from "@/lib/proxySession";
+import { dashboardFor, idleSignOut, needsSecondFactor, redirectWithSession } from "@/lib/proxySession";
 import { getDashboardPath } from "@/lib/authRedirect";
 import { verifySupabaseJwt } from "@/lib/supabaseJwt";
 import { getDisabledFeatures } from "@/lib/featureFlags";
@@ -202,6 +202,10 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   const signedOut = await idleSignOut(req, session);
   if (signedOut) return signedOut;
   if (isAdminPage) return guardAdminPage(req, session);
+
+  if (/^\/(parent|child)(\/|$)/.test(pathname) && session.authId && (await needsSecondFactor(req, session.authId))) {
+    return redirectWithSession(req, session, `/auth/2fa-verify?redirect=${encodeURIComponent(pathname + req.nextUrl.search)}`);
+  }
 
   // Accueil et connexion avec une session valide : droit au tableau de bord (nouvel onglet, navigateur relancé).
   const home = method === "GET" && (pathname === "/" || pathname === "/auth/connexion") ? await dashboardFor(req, session.authId) : null;

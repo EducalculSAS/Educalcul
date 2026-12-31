@@ -1,3 +1,4 @@
+import { quietResponse } from "@/lib/quietGuard";
 import { NextResponse } from "next/server";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { supabaseAdmin } from "@/lib/supabaseClient";
@@ -15,6 +16,8 @@ export async function POST(
   try {
     const me = await getAuthenticatedUser(request);
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const rest = await quietResponse(me);
+    if (rest) return rest;
 
     const { sessionId } = await params;
     const body = await request.json();

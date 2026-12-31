@@ -1,3 +1,4 @@
+import { quietResponse } from "@/lib/quietGuard";
 import { NextResponse } from "next/server";
 import { caliaError } from "@/lib/calia/routeError";
 import { getAuthenticatedUser } from "@/lib/apiAuth";
@@ -29,6 +30,8 @@ export async function POST(req: Request) {
   try {
     const me = await getAuthenticatedUser(req);
     if (!me) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const rest = await quietResponse(me);
+    if (rest) return rest;
 
     if (!(await hasAIAccess(me.authId))) return NextResponse.json({ error: "Votre formule n'inclut pas l'assistant IA." }, { status: 403 });
 

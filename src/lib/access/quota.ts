@@ -1,14 +1,14 @@
 import "server-only";
 import { getAccount } from "@/lib/access/account";
 import { rateLimitWithBackoff } from "@/lib/rateLimitAdvanced";
-import { parisDay } from "@/lib/studentStats";
+import { parisDay } from "@/lib/parisDate";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 
 /** Quotas par jour (heure de Paris) des formules. */
 
 const TWO_DAYS = 2 * 24 * 3600 * 1000;
 
-type QuotaKind = "calia" | "classe" | "correction" | "review" | "minigame";
+type QuotaKind = "calia" | "classe" | "correction" | "minigame";
 
 // La clé porte le jour : le compteur repart à zéro à minuit, sans blocage qui déborde.
 const quotaKey = (kind: QuotaKind, userId: number | string) => `quota:${kind}:${userId}:${parisDay()}`;

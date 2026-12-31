@@ -1,7 +1,6 @@
 import "server-only";
 import { stripe } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { errMessage } from "@/lib/safeError";
 import { mustSucceed } from "@/lib/mustSucceed";
 
 /**
@@ -14,10 +13,30 @@ export async function cancelPreviousSubscription(userId: string, newSubId: strin
   if (oldSubId && oldSubId !== newSubId) await stopSubscription(oldSubId);
 }
 
-export async function stopSubscription(oldSubId: string) {
+/** Arrête un abonnement chez Stripe. Toute erreur remonte (le laisser actif = continuer à prélever), sauf s'il n'y a plus rien à arrêter. */
+export async function stopSubscription(subId: string) {
   try {
-    await stripe.subscriptions.cancel(oldSubId);
-  } catch (e: unknown) {
-    console.warn("Could not cancel previous subscription:", errMessage(e));
+    await stripe.subscriptions.cancel(subId);
+  } catch (e) {
+    if (!(await isAlreadyGone(subId, e))) throw e;
   }
+}
+
+/** Impayé abandonné : arrêt immédiat, puis la facture en attente est annulée pour que Stripe ne la réclame plus. */
+export async function stopUnpaidSubscription(subId: string) {
+  await stopSubscription(subId);
+  try {
+    const { data } = await stripe.invoices.list({ subscription: subId, status: "open" });
+    for (const invoice of data) await stripe.invoices.voidInvoice(invoice.id!);
+  } catch (e) {
+    if (!(await isAlreadyGone(subId, e))) throw e;
+  }
+}
+
+async function isAlreadyGone(subId: string, error: unknown): Promise<boolean> {
+  const { code, message } = error as { code?: string; message?: string };
+  // Clé test face à un abonnement réel (ou l'inverse) : même code, mais l'abonnement existe toujours.
+  if (code === "resource_missing") return !message?.includes("a similar object exists in");
+  const sub = await stripe.subscriptions.retrieve(subId).catch(() => null);
+  return sub?.status === "canceled";
 }

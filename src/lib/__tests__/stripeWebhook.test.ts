@@ -25,6 +25,7 @@ vi.mock("@/lib/stripe", async () => {
       },
       invoices: { retrieve: async (id: string) => invoices[id] },
     },
+    subscriptionIsEntitled: (s: { status: string }) => s.status === "active" || s.status === "trialing",
     subscriptionPeriodEnd: () => "2030-01-01T00:00:00.000Z",
     subscriptionPeriodStart: () => "2029-10-01T00:00:00.000Z",
   };
@@ -44,6 +45,7 @@ const post = async (event: unknown, opts: { badSignature?: boolean } = {}) => {
 const evt = (id: string, type: string, object: unknown) => ({ id, object: "event", type, api_version: "2025-02-24.acacia", created: 1, data: { object } });
 
 beforeEach(() => {
+  subStatus = "active";
   db.tables = {};
   db.failOnce.clear();
   db.unique = { stripe_processed_events: "event_id" };
@@ -62,6 +64,7 @@ describe("webhook Stripe", () => {
   });
 
   it("paiement échoué : abonnement « past_due », e-mail et notification au parent", async () => {
+    subStatus = "past_due";
     const res = await post(evt("evt_1", "invoice.payment_failed", { id: "in_1", customer: "cus_1", subscription: "sub_1" }));
     expect(res.status).toBe(200);
     expect(db.rows("subscriptions")[0].status).toBe("past_due");
@@ -72,6 +75,7 @@ describe("webhook Stripe", () => {
   });
 
   it("nouvelle API Stripe : l'abonnement est lu sous parent.subscription_details", async () => {
+    subStatus = "past_due";
     await post(evt("evt_2", "invoice.payment_failed", { id: "in_2", customer: "cus_1", parent: { subscription_details: { subscription: "sub_1" } } }));
     expect(db.rows("subscriptions")[0].status).toBe("past_due");
   });
@@ -82,6 +86,23 @@ describe("webhook Stripe", () => {
     const second = await post(e);
     expect(await second.json()).toMatchObject({ duplicate: true });
     expect(sent).toHaveLength(1);
+  });
+
+  it("événements dans le désordre : c'est l'état actuel chez Stripe qui est écrit", async () => {
+    subStatus = "canceled";
+    await post(evt("evt_o1", "invoice.payment_succeeded", { id: "in_o", customer: "cus_1", subscription: "sub_1", billing_reason: "subscription_create" }));
+    expect(db.rows("subscriptions")[0].status).toBe("cancelled");
+    subStatus = "active";
+    await post(evt("evt_o2", "invoice.payment_failed", { id: "in_o2", customer: "cus_1", subscription: "sub_1" }));
+    expect(db.rows("subscriptions")[0].status).toBe("active");
+  });
+
+  it("commande relivrée tard, abonnement terminé : rien n'est remplacé ni résilié", async () => {
+    subStatus = "canceled";
+    cancelled.length = 0;
+    await post(evt("evt_late", "checkout.session.completed", { id: "cs_l", metadata: { userId: "auth-1", planId: "3" }, customer: "cus_1", subscription: "sub_old" }));
+    expect(cancelled).toEqual([]);
+    expect(db.rows("subscriptions")[0].stripe_subscription_id).toBe("sub_1");
   });
 
   it("abonnement résilié : statut « cancelled » et e-mail de fin", async () => {

@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { ipMatchesCidr } from "@/lib/adminIpAllowlist";
 import { getClientIp } from "@/lib/ipGeo";
+import { IMPERSONATION_COOKIE_NAME } from "@/lib/impersonationCookie";
 
 /** Lectures de compte utilisées par le proxy (src/proxy.ts) : rôle, 2FA, liste d'IP. */
 
@@ -69,6 +70,22 @@ export async function twoFactorUserId(req: NextRequest): Promise<number | null> 
     const rows = await res.json();
     const row = rows?.[0];
     return row && new Date(row.expires_at) > new Date() ? row.user_id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Compte visé par l'usurpation admin en cours dans ce navigateur, ou null. */
+export async function impersonatedUserId(req: NextRequest): Promise<number | null> {
+  const id = req.cookies.get(IMPERSONATION_COOKIE_NAME)?.value;
+  if (!id) return null;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/impersonation_sessions?id=eq.${encodeURIComponent(id)}&select=target_id`,
+      { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } }
+    );
+    if (!res.ok) return null;
+    return (await res.json())?.[0]?.target_id ?? null;
   } catch {
     return null;
   }

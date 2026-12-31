@@ -1,3 +1,4 @@
+import { FINISHED } from "@/lib/cosmetics/stats";
 import Emblem3D from "@/components/Emblem3D";
 import { publicAuthor } from "@/lib/forum";
 
@@ -49,9 +50,9 @@ export default async function PublicProfilePage({
       .maybeSingle(),
     supabaseAdmin.from("badges").select("id, name, icon, requirement_type, requirement_value").eq("is_active", true).order("display_order"),
     supabaseAdmin.from("user_badges").select("badge_id").eq("user_id", Number(id)),
-    count("user_exercise_attempts"),
-    count("user_quiz_attempts"),
-    count("user_course_progress"),
+    count("user_exercise_attempts").or(FINISHED),
+    count("user_quiz_attempts").or(FINISHED),
+    count("user_course_progress").eq("status", "completed"),
   ]);
 
   if (!user) {
