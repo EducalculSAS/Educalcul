@@ -10,7 +10,7 @@ python3 docs/generation/prim/publier.py <id> --essai  # contrôle, sans rien éc
 python3 docs/generation/prim/publier.py <id>          # insère en brouillon
 ```
 - Dossier de travail, hors du dépôt : `../prim-travail/` (ou la variable `PRIM_TRAVAIL`). **Le dépôt est public : aucun chapitre, aucune réponse, aucune clé dedans.**
-- La base s'appelle par REST sans clé dans les fichiers : le proxy de l'environnement l'ajoute (secret réseau de l'environnement). Sans lui, les appels répondent 401.
+- La base s'appelle par REST sans clé dans les fichiers : le proxy de l'environnement l'ajoute (secret réseau de l'environnement). Sans lui, les appels répondent 401. « No API key » alors que le secret existe : mettre la clé publique (anon) dans `SUPABASE_APIKEY`.
 - L'outil n'insère que : il ne modifie ni ne supprime rien. Un chapitre déjà écrit est ignoré ; une insertion interrompue se complète en relançant.
 
 ## Qui fait quoi (voir CLAUDE.md)
