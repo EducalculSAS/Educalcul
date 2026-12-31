@@ -71,3 +71,9 @@ Formules entre `$…$` en r"..." (`$7 \times 8 = 56$`), virgule `4{,}5` en formu
 
 ## Fin d'un niveau
 Test « élève » par un agent Sonnet (CLAUDE.md, `../regles-niveaux.md`). À la publication (accord de Ruben), publier aussi les dossiers de thème, créés en brouillon.
+
+## Erreurs vues à la relecture (à donner au rédacteur)
+- Réponse visible dans la leçon, la figure, sa légende ou la question précédente ; exercice qui recopie l'exemple résolu.
+- Notion d'une année suivante (degrés en CE2, somme des angles ou symétrie centrale au primaire, lettres x ou a/b).
+- Tableau ou figure cités mais absents ; courbe dont les points ne tombent pas sur une ligne (valeurs non affichées, illisibles).
+- Explication creuse, énoncé sans toutes ses données, « hard » sans réflexion.

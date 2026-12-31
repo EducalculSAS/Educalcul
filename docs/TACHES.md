@@ -43,8 +43,9 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Publier après un coup d'œil de Ruben (cours 1820 à 1843).
 
 ## Primaire (brouillons)
-- CP : 16 cours écrits (ids 1844 à 1859). Rendu à l'écran non vérifié ; cp-01 (1844) non relu par un second agent ; dans cp-15 (1858), les quadrillages illustrent mal « devant/derrière » et « gauche/droite ».
-- Restent CE1, CE2, CM1, CM2 (`docs/generation/prim/GUIDE.md`).
+- CP à CM2 : 86 cours écrits et relus (ids 1844 à 1929), 8 exercices et 2 quiz chacun, tout en brouillon. À publier après un coup d'œil de Ruben, avec les dossiers de thème des 5 niveaux.
+- Rendu à l'écran jamais vérifié ; voir d'abord « Se repérer » CP (1858, réécrit). Exercices réécrits par le relecteur : pas de troisième lecture.
+- CM2 « angles » (1924) : mesure en degrés gardée (au programme joint), à confirmer.
 
 ## Après le passage à 8 exercices et 2 quiz par cours (fait sur tous les cours sauf le 1701)
 - Quiz refaits (2 par cours, avec choix multiples) non relus par un second agent.
