@@ -4,6 +4,8 @@ from commun import chemin
 UTILE=("title","content","text","question","paragraphs","steps","items","options","correctAnswer","answer","pairs","categoryItems","blanks","explanation","figure","fig","rows","headers")
 def court(x):
     if isinstance(x,dict):
+        if "kind" in x: return json.dumps(x,ensure_ascii=False,separators=(",",":"))  # figure : tout voir
+        if "left" in x: return f"{x['left']} = {x['right']}"
         garde=[court(v) if k in ("content","text","title","question") else f"{k}={court(v)}" for k,v in x.items() if k in UTILE or k in ("kind","count","tone","balls","blocks","cols")]
         return " | ".join(g for g in garde if g)
     if isinstance(x,list): return "[" + " ; ".join(court(v) for v in x) + "]"
