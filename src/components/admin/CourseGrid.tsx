@@ -127,7 +127,7 @@ export default function CourseGrid(props: CourseGridProps) {
               <MathText text={course.description || "Aucune description"} />
             </p>
   
-            <div className="flex items-center justify-between pt-4 border-t border-[rgba(197,161,72,0.25)] mt-auto">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[rgba(197,161,72,0.25)] mt-auto">
               <span className="text-xs text-gray-400">
                 {formatDateFr(course.created_at)}
               </span>

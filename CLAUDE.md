@@ -4,7 +4,7 @@
 - Ne jamais créer un nouveau contrôle quand le site en a déjà un. Réutiliser :
   - `src/components/ui/GlassSegmentedControl.tsx` pour tout sélecteur à onglets / curseur (« slider » liquid glass) ;
   - `GlassButton`, `GlassIconButton`, `GlassCloseButton`, `GlassSwitch`, `GlassCheckbox`, `GlassDialog` (fenêtres), `GlassPopover` (panneau qui sort de son bouton) ;
-  - `GlassMenu` (menu d'actions, « … » ou « Nouveau ») dès qu'il y aurait plus de deux boutons côte à côte : au plus l'action principale visible, le reste dans le menu (pas dans un tableau qui défile, il serait coupé) ;
+  - `GlassMenu` (menu d'actions, « … » ou « Nouveau ») dès qu'il y aurait plus de deux boutons côte à côte : au plus l'action principale visible, le reste dans le menu (pas dans un tableau qui défile, il serait coupé). Exception voulue par Ruben, à garder : les fiches de contenu admin (flèches d'ordre, voir, modifier visibles) et la liste des utilisateurs (profil, bannir visibles) ;
   - champs de saisie : aucun style à écrire, la règle « Zones de texte verre » de `globals.css` s'applique dès qu'il y a une classe `rounded-*` (ou `.glass-field`) ;
   - `GlassChoice` pour tout ce qu'on choisit (réponse de quiz, étiquette à glisser, filtre, tuile, touche de clavier, pastille de couleur) : l'état passe par `tone`, jamais par des classes de couleur ; `GlassRadio` pour les boutons radio ;
   - jamais de `<button>` écrit à la main, sauf en-tête dépliable, ligne de liste et case de calendrier ;

@@ -5,6 +5,7 @@ import { Baby, Ban, CircleCheck, Download, Eye, Loader2, MapPin, Shield, Trash2,
 import Link from "@/components/AppLink";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import CheckMark from "@/components/ui/CheckMark";
+import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassMenu from "@/components/ui/GlassMenu";
 import { getLevelLabel } from "@/lib/constants";
 import { isOnline, type User } from "./types";
@@ -78,18 +79,25 @@ export default function UsersTable({
                 {statusBadge(user.status)}
               </div>
             </div>
-            <GlassMenu
-              label={`Actions de ${name}`}
-              size="md"
-              items={[
-                { label: "Voir le profil", icon: Eye, onSelect: () => router.push(`/admin/users/detail?id=${user.id}`) },
-                { label: "Exporter", icon: Download, onSelect: () => onExport(user) },
-                !self && (user.status === "inactive"
-                  ? { label: "Réactiver", icon: CircleCheck, onSelect: () => onBan(user) }
-                  : { label: "Bannir", icon: Ban, onSelect: () => onBan(user) }),
-                !self && { label: "Supprimer", icon: Trash2, danger: true, onSelect: () => onDelete(user) },
-              ]}
-            />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <GlassMenu
+                label={`Actions de ${name}`}
+                size="md"
+                items={[
+                  { label: "Exporter", icon: Download, onSelect: () => onExport(user) },
+                  !self && { label: "Supprimer", icon: Trash2, danger: true, onSelect: () => onDelete(user) },
+                ]}
+              />
+              <GlassIconButton icon={Eye} color="navy" onClick={() => router.push(`/admin/users/detail?id=${user.id}`)} aria-label={`Voir le profil de ${name}`} />
+              {!self && (
+                <GlassIconButton
+                  icon={user.status === "inactive" ? CircleCheck : Ban}
+                  color={user.status === "inactive" ? "green" : "orange"}
+                  onClick={() => onBan(user)}
+                  aria-label={`${user.status === "inactive" ? "Réactiver" : "Bannir"} ${name}`}
+                />
+              )}
+            </div>
           </li>
         );
       })}
