@@ -58,7 +58,7 @@ export default function ExercisePhotoDialog({ defaultLevel, onOpen, onSaveDraft,
       body: JSON.stringify({ image: await photoToDataUrl(file), mode, level: level || undefined }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Lecture impossible, réessaie.");
+    if (!res.ok) throw new Error(data.error || "Lecture impossible, réessayez.");
     return data;
   };
 
@@ -100,7 +100,7 @@ export default function ExercisePhotoDialog({ defaultLevel, onOpen, onSaveDraft,
           <GlassButton variant="outline" size="sm" className="gap-2" disabled={busy} onClick={() => inputRef.current?.click()}>
             <Camera size={16} aria-hidden="true" /> {photos.length ? "Ajouter une photo" : "Choisir une photo"}
           </GlassButton>
-          <p className="text-sm text-gray-500">Tu peux aussi glisser ou coller une image. Plusieurs photos : un exercice en brouillon par photo.</p>
+          <p className="text-sm text-gray-500">Vous pouvez aussi glisser ou coller une image. Plusieurs photos : un exercice en brouillon par photo.</p>
           <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => { add(e.target.files ?? []); e.target.value = ""; }} />
         </div>
 
@@ -127,7 +127,7 @@ export default function ExercisePhotoDialog({ defaultLevel, onOpen, onSaveDraft,
             {SCHOOL_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
         </label>
-        <p className="text-sm text-gray-500">Compte environ une minute par photo. Relis toujours les réponses avant de publier.</p>
+        <p className="text-sm text-gray-500">Comptez environ une minute par photo. Relisez toujours les réponses avant de publier.</p>
       </div>
     </GlassDialog>
   );

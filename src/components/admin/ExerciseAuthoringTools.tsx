@@ -87,7 +87,7 @@ export function QuickEntryModal({ pages, defaultPageId, onApply, onClose, startI
           />
 
           <div className="text-xs text-gray-600 space-y-1">
-            <p><b>Calcul</b> : écris-le seul (« 12 + 8 = », « (-5,5) - (+3) », « $\frac{"{1}{2}"} + \frac{"{1}{3}"} =$ ») : la réponse est calculée ; si tu la donnes, elle est vérifiée.</p>
+            <p><b>Calcul</b> : écrivez-le seul (« 12 + 8 = », « (-5,5) - (+3) », « $\frac{"{1}{2}"} + \frac{"{1}{3}"} =$ ») : la réponse est calculée ; si vous la donnez, elle est vérifiée.</p>
             <p><b>énoncé | réponse | explication</b> sur chaque ligne (ou colonnes collées depuis Excel). <b>Vrai/faux</b> : réponse « vrai » ou « faux ». <b>QCM</b> : « Paris* ; Lyon ; Nice » (étoile = bonne réponse). <b>Trous</b> : « 3 + ▢ = 8 | 5 » (plusieurs réponses séparées par « ; »). {pages && <><b>Nouvelle page</b> : une ligne « # Titre ».</>}{!pages && <>Les trous d&apos;un texte à trous deviennent « … » (un quiz n&apos;a pas ce type).</>}</p>
           </div>
 

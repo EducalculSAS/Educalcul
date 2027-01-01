@@ -17,6 +17,7 @@ const isFolder = rowGuard<Props["allFolders"][number]>({ id: "number", name: "st
 const isQuiz = rowGuard<Props["allQuizzes"][number]>({ id: "id", title: "string" });
 import { visibleLevels } from "@/lib/specialties";
 import { readFolderCookie } from "@/lib/adminFolderPage";
+import { isRecovered } from "@/lib/attemptNote";
 
 export default async function ChildQuizPage({
   searchParams,
@@ -78,7 +79,7 @@ export default async function ChildQuizPage({
     if (history.length === 0) continue;
     const everPassed = history.some((h) => h.passed === true);
     const best = history.reduce((max: number, h) => Math.max(max, h.score_percent ?? 0), 0);
-    initialProgress[a.quiz_id] = { status: history.some((h) => h.recovered) ? "recovered" : everPassed ? "passed" : "failed", score: best, attempts: history.length };
+    initialProgress[a.quiz_id] = { status: isRecovered(history) ? "recovered" : everPassed ? "passed" : "failed", score: best, attempts: history.length };
   }
 
   return (

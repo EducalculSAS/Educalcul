@@ -180,8 +180,8 @@ export default function AdminReviewsClient({
           <h2 className="text-sm font-bold text-[var(--greek-blue)]">Note globale affichée</h2>
           <p className="text-xs text-gray-500 mt-1">
             Par défaut, la note et le nombre d&apos;avis affichés sur la page d&apos;accueil sont calculés à partir des avis ci-dessous
-            (actuellement {computedRating || "-"} / 5). Si ta vraie note Trustpilot est différente (ex. tu as 3,7/5 sur Trustpilot
-            mais un seul avis à 5 étoiles ici), active la note manuelle pour afficher le vrai chiffre.
+            (actuellement {computedRating || "-"} / 5). Si votre vraie note Trustpilot est différente (ex. vous avez 3,7/5 sur Trustpilot
+            mais un seul avis à 5 étoiles ici), activez la note manuelle pour afficher le vrai chiffre.
           </p>
         </div>
 

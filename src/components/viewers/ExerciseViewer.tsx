@@ -34,7 +34,7 @@ import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import "katex/dist/katex.min.css";
 import { passThreshold } from "@/lib/scorePercent";
-import { attemptNotice } from "@/lib/attemptNote";
+import { attemptNotice, isRecovered } from "@/lib/attemptNote";
 import { plural } from "@/lib/plural";
 import { blockMaxPoints, itemTotal } from "@/lib/exerciseScoring";
 import { fetchMiniComment } from "@/lib/miniComment";
@@ -203,7 +203,7 @@ export default function ExerciseViewer({
     state: { answers, submittedBlocks, results, aiFeedback, revealed, score, exerciseCompleted, blockModes, currentScreenIndex, hintsShown, inlineText },
     restore: { setAnswers, setSubmittedBlocks, setResults, setAiFeedback, setRevealed, setScore, setExerciseCompleted, setBlockModes, setCurrentScreenIndex, setShowReview, setHintsShown, setInlineText },
     onStart: () => saveProgress('in_progress', 0),
-    onHistory: (history) => setSaved((s) => ({ ...s, notice: attemptNotice(history) })),
+    onHistory: (history) => setSaved((s) => ({ ...s, notice: attemptNotice(history), recovered: isRecovered(history) })),
   });
 
   const currentScreen = screens[currentScreenIndex];
@@ -416,7 +416,7 @@ export default function ExerciseViewer({
     const answeredCount = submittedBlocks.size || Object.keys(results).length;
 
     return (
-      <ExerciseResultScreen notice={saved.notice} recovery={saved.recovery} passed={passed} manual={manual} exercise={exercise} onRestart={onRestart} restartBlocked={restartBlocked} answeredCount={answeredCount} ungraded={ungradedCount(revealed)} mins={mins} score={score} totalPoints={totalPoints} percentage={percentage} bestScorePercent={bestScorePercent} threshold={threshold} setExerciseCompleted={setExerciseCompleted} setShowReview={setShowReview} setCurrentScreenIndex={setCurrentScreenIndex} isPreview={isPreview} />
+      <ExerciseResultScreen notice={saved.notice} recovery={saved.recovery} recovered={saved.recovered} passed={passed} manual={manual} exercise={exercise} onRestart={onRestart} restartBlocked={restartBlocked} answeredCount={answeredCount} ungraded={ungradedCount(revealed)} mins={mins} score={score} totalPoints={totalPoints} percentage={percentage} bestScorePercent={bestScorePercent} threshold={threshold} setExerciseCompleted={setExerciseCompleted} setShowReview={setShowReview} setCurrentScreenIndex={setCurrentScreenIndex} isPreview={isPreview} />
     );
   }
 

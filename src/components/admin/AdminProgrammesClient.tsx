@@ -51,7 +51,7 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
 
   const handleUpload = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!file) { showNotification("error", "Sélectionne un fichier PDF."); return; }
+    if (!file) { showNotification("error", "Sélectionnez un fichier PDF."); return; }
     setUploading(true);
     try {
       const levelLabel = SCHOOL_LEVELS.find(l => l.value === selectedLevel)?.label || selectedLevel;
@@ -129,7 +129,7 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
       <AdminPageHeader
         icon={GraduationCap}
         title="Programmes officiels"
-        subtitle="Dépose les PDFs officiels par niveau pour les rendre consultables sur la page publique des programmes."
+        subtitle="Déposez les PDFs officiels par niveau pour les rendre consultables sur la page publique des programmes."
       />
 
       {/* Upload form */}
@@ -174,7 +174,7 @@ export default function AdminProgrammesClient({ initialPdfs }: { initialPdfs: Pr
               ) : (
                 <div>
                   <Upload size={24} className="mx-auto mb-2 text-gray-400" />
-                  <p className="text-sm text-gray-500">Clique pour sélectionner un PDF</p>
+                  <p className="text-sm text-gray-500">Cliquez pour sélectionner un PDF</p>
                 </div>
               )}
               <input ref={fileRef} type="file" accept=".pdf" className="hidden" onChange={e => setFile(e.target.files?.[0] || null)} />

@@ -156,6 +156,9 @@ export function renderGraph(fig: GraphFig): { svg: string; errors: string[] } {
 
 /* ───────────── Droite graduée ───────────── */
 
+// Droite et barres sont basses : réduites à la largeur d'un téléphone, leurs textes ont besoin d'être plus gros.
+const LINE_LABEL = 15;
+
 export function renderNumberLine(fig: NumberLineFig): { svg: string; errors: string[] } {
   const errors: string[] = [];
   const width = W[fig.size ?? "m"];
@@ -185,13 +188,13 @@ export function renderNumberLine(fig: NumberLineFig): { svg: string; errors: str
   const count = Math.round((fig.max - fig.min) / fig.step);
   const minor = fig.minor ?? 0;
   // Graduations serrées : un nombre sur deux, sur cinq… est écrit, jamais l'un sur l'autre.
-  const widest = Math.max(...[fig.min, fig.min + fig.step, fig.max].map((v) => textSize(fmt(v), 11.5).w)) + 6;
+  const widest = Math.max(...[fig.min, fig.min + fig.step, fig.max].map((v) => textSize(fmt(v), LINE_LABEL).w)) + 6;
   const every = [1, 2, 5, 10, 20, 50].find((k) => k * (spanPx / count) >= widest) ?? count;
   for (let i = 0; i <= count; i++) {
     const v = fig.min + i * fig.step, X = sx(v);
     out += line(X, y - 7, X, y + 7, "ink", 1.5);
     const show = ((fig.labels ?? "all") === "all" && i % every === 0) || ((fig.labels === "ends") && (i === 0 || i === count || Math.abs(v) < 1e-9));
-    if (show) out += text(X, y + 24, fmt(v), { size: 11.5, weight: 500 });
+    if (show) out += text(X, y + 24, fmt(v), { size: LINE_LABEL, weight: 500 });
     if (minor > 0 && i < count) for (let k = 1; k < minor; k++) { const Xm = sx(v + (fig.step * k) / minor); out += line(Xm, y - 3.5, Xm, y + 3.5, "ink", 1); }
   }
   // Points proches : leurs noms passent en quinconce sur deux ou trois rangées au lieu de se chevaucher.

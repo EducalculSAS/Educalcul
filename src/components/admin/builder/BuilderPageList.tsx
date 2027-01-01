@@ -260,7 +260,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                       </label>
                       {block.type === "fill_in_the_blank" && (
                         <p className="text-xs text-gray-400">
-                          Utilise <code className="bg-gray-100 px-1 rounded">{"{{1}}"}</code>, <code className="bg-gray-100 px-1 rounded">{"{{2}}"}</code>... à la place des mots manquants.
+                          Utilisez <code className="bg-gray-100 px-1 rounded">{"{{1}}"}</code>, <code className="bg-gray-100 px-1 rounded">{"{{2}}"}</code>... à la place des mots manquants.
                         </p>
                       )}
                       {block.type === "impossible_search" && (
@@ -291,7 +291,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                           block.type === "fill_in_the_blank"
                             ? "Complète : 3 + 5 = {{1}}"
                             : block.type === "coding"
-                            ? "Décris l'algorithme à écrire..."
+                            ? "Décrivez l'algorithme à écrire..."
                             : block.type === "impossible_search"
                             ? "Ex : Calcule le troisième côté du triangle sachant qu'il mesure 3cm, 4cm et a un angle droit de 100°..."
                             : block.type === "matching" || block.type === "ordering"
@@ -353,7 +353,7 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                   {["qcm", "single_choice", "multiple_choice"].includes(block.type) && (
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-gray-700">
-                        Options, coche la/les bonne(s) réponse(s)
+                        Options, cochez la/les bonne(s) réponse(s)
                       </label>
                       {block.options?.map((option, optIndex) => {
                         const correct = correctAnswersArray(block);

@@ -436,7 +436,7 @@ export default function JsxFigureEditor({ value, onChange }: { value: Record<str
       </div>
 
       <div className="space-y-2">
-        {spec.elements.length === 0 && <p className="text-xs text-gray-400">Aucun élément : choisis un modèle ou ajoute un point, un segment, une courbe...</p>}
+        {spec.elements.length === 0 && <p className="text-xs text-gray-400">Aucun élément : choisissez un modèle ou ajoutez un point, un segment, une courbe...</p>}
         {spec.elements.map((el, i) => (
           <ElementCard
             key={i}

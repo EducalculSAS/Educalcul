@@ -30,7 +30,7 @@ vi.mock("@/lib/supabaseClient", () => {
 });
 
 import { recordFirstGrades, type GradedRow } from "@/lib/gradedAnswers";
-import { attemptEntry, attemptNotice, isNoted } from "@/lib/attemptNote";
+import { attemptEntry, attemptNotice, isNoted, isRecovered } from "@/lib/attemptNote";
 import { pickRecovered, pickSimilar, type RecoveryItem } from "@/lib/recovery";
 import { attemptOrder } from "@/lib/seededShuffle";
 
@@ -76,6 +76,11 @@ describe("note figée une fois la correction montrée", () => {
 });
 
 describe("rattrapage par un contenu similaire", () => {
+  it("un raté rattrapé le reste après un entraînement", () => {
+    expect(isRecovered([{ recovered: true }, {}])).toBe(true);
+    expect(isRecovered([{}])).toBe(false);
+  });
+
   const item = (id: string, difficulty_level = "moyen", more: Partial<RecoveryItem> = {}): RecoveryItem => ({ id, title: id, course_id: 7, difficulty_level, ...more });
   const failed = item("raté");
 

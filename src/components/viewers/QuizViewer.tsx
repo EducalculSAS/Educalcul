@@ -22,7 +22,7 @@ import { useCaliaFloor } from "@/lib/caliaFloor";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { AdminAttemptControls } from "@/components/viewers/blocks/AdminAttemptControls";
 import { passThreshold } from "@/lib/scorePercent";
-import { attemptNotice } from "@/lib/attemptNote";
+import { attemptNotice, isRecovered } from "@/lib/attemptNote";
 import { attemptOrder } from "@/lib/seededShuffle";
 import type { SavedAttempt } from "@/types/attempts";
 import { fetchMiniComment } from "@/lib/miniComment";
@@ -283,7 +283,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
           saveDetailedProgress('in_progress');
         } else if (data?.status === "completed") {
           const p = data?.progress;
-          setSaved((s) => ({ ...s, notice: attemptNotice(data.attemptsHistory ?? []) }));
+          setSaved((s) => ({ ...s, notice: attemptNotice(data.attemptsHistory ?? []), recovered: isRecovered(data.attemptsHistory ?? []) }));
           if (p?.answers) setAnswers(p.answers);
           if (p?.questionResults) setQuestionResults(p.questionResults);
           if (p?.questionFeedbacks) setQuestionFeedbacks(p.questionFeedbacks);
@@ -518,6 +518,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
       <ResultScreen
         title={quiz.title}
         notice={saved.notice}
+        recovered={saved.recovered}
         emblem={passed ? "trophy" : "quiz"}
         badgeGold={passed}
         badge={passed ? <><CheckMark tone="success" className="w-3.5 h-3.5" /> Quiz réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}

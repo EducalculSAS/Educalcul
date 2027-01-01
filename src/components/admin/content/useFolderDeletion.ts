@@ -31,7 +31,7 @@ export function useFolderDeletion(kind: ContentKind, state: ContentFoldersState,
     }
     const summary = await folderSummary(kind.folderType, folder.id);
     if (summary) setPending({ folder, summary });
-    else alert("Impossible de lire le contenu du dossier. Réessaie.");
+    else alert("Impossible de lire le contenu du dossier. Réessayez.");
   };
 
   const deletion = pending && {

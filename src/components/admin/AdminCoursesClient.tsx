@@ -329,7 +329,7 @@ export default function AdminCoursesClient({
   const handleDelete = (course: Course) =>
     trashItem(
       course.id,
-      `Le cours "${plainMath(course.title)}" ira dans la corbeille : tu pourras le restaurer pendant 30 jours. Ses exercices et ses quiz restent dans leur dossier, marqué « Cours supprimé ».`,
+      `Le cours "${plainMath(course.title)}" ira dans la corbeille : vous pourrez le restaurer pendant 30 jours. Ses exercices et ses quiz restent dans leur dossier, marqué « Cours supprimé ».`,
     );
 
   // Ordre des cours et des dossiers réglé avec les flèches : seulement sans recherche ni filtre.

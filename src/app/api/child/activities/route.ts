@@ -11,7 +11,7 @@ import { serverScore, clearGrades } from "@/lib/gradedAnswers";
 import { getContentAccess } from "@/lib/access/content";
 import { isPartialCourse } from "@/lib/access/lessons";
 import { attemptDetail } from "@/lib/reviewProgress";
-import { attemptEntry, attemptNotice, isNoted } from "@/lib/attemptNote";
+import { attemptEntry, attemptNotice, isNoted, isRecovered } from "@/lib/attemptNote";
 import { findSimilar, finishVariant, recoverFailed } from "@/lib/recoveryStore";
 import { countedAttempts, parseVariantId } from "@/lib/variants";
 
@@ -447,6 +447,7 @@ export async function POST(req: Request) {
       success: true,
       attempt,
       notice: attemptNotice(recorded, recovered),
+      recovered: isRecovered(recorded),
       recovery: failed ? await findSimilar({ id: internalId, authId: me.authId }, kind, String(itemId)) : undefined,
     });
   } catch (error: unknown) {

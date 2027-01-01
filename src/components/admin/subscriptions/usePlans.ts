@@ -40,7 +40,7 @@ export function usePlans(initial: AdminPlan[], notify: Notify) {
       return false;
     }
     setPlans((list) => [...list, data]);
-    if (data.stripe_sync?.ok === false) notify("error", "Formule créée, mais Stripe n'a pas suivi : réenregistre-la.");
+    if (data.stripe_sync?.ok === false) notify("error", "Formule créée, mais Stripe n'a pas suivi : réenregistrez-la.");
     else notify("success", "Formule créée");
     return true;
   };

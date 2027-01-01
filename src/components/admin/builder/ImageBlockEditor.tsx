@@ -49,7 +49,7 @@ export default function ImageBlockEditor(props: ImageBlockEditorProps) {
         <span className="text-sm text-gray-500">
           {uploadingBlockId === block.id
             ? "Envoi en cours..."
-            : "Clique pour choisir un fichier, ou glisse-le ici"}
+            : "Cliquez pour choisir un fichier, ou glissez-le ici"}
         </span>
         <span className="text-xs text-gray-400">Image, vidéo (mp4/webm) ou audio (mp3/wav)</span>
         <input
@@ -65,7 +65,7 @@ export default function ImageBlockEditor(props: ImageBlockEditorProps) {
       </label>
     )}
     {uploadErrorBlockId === block.id && (
-      <p className="text-xs text-red-500">Échec de l&apos;envoi du fichier. Réessaie (max 20 Mo).</p>
+      <p className="text-xs text-red-500">Échec de l&apos;envoi du fichier. Réessayez (max 20 Mo).</p>
     )}
   </div>
   );

@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const config = RATE_LIMITS["scanner:run"];
   const rl = await rateLimitWithBackoff(`scanner:run:${ip}`, config.maxAttempts, config.windowMs);
   if (!rl.allowed) {
-    return Response.json({ error: "Trop de scans lancés, réessaie dans quelques minutes." }, { status: 429 });
+    return Response.json({ error: "Trop de scans lancés, réessayez dans quelques minutes." }, { status: 429 });
   }
 
   const { category } = await request.json();

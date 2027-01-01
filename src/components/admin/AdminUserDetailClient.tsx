@@ -938,7 +938,7 @@ export default function AdminUserDetailClient({
           </div>
           <div>
             <label className={labelCls}>Message à l&apos;utilisateur signalé (facultatif)</label>
-            <textarea value={reportMsg} onChange={e => setReportMsg(e.target.value)} className={inputCls + " h-24 resize-none"} placeholder="Ex : ton message enfreint la charte du forum…" />
+            <textarea value={reportMsg} onChange={e => setReportMsg(e.target.value)} className={inputCls + " h-24 resize-none"} placeholder="Ex : votre message enfreint la charte du forum…" />
           </div>
           <div>
             <label className={labelCls}>Conséquence</label>

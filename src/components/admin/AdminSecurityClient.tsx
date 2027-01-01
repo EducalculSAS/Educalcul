@@ -83,7 +83,7 @@ export default function AdminSecurityClient({ initialEntries }: { initialEntries
 
       {entries.length === 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
-          Liste vide, aucune restriction d&apos;IP n&apos;est appliquée actuellement. Dès que tu ajoutes une entrée, l&apos;accès admin sera limité aux IP listées.
+          Liste vide, aucune restriction d&apos;IP n&apos;est appliquée actuellement. Dès que vous ajoutez une entrée, l&apos;accès admin sera limité aux IP listées.
         </div>
       )}
 

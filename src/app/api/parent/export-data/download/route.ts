@@ -4,6 +4,7 @@ import { createHash } from "crypto";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { sanitizeErrorMessage, errMessage } from "@/lib/safeError";
 import { exportStudentData } from "@/lib/studentStore";
+import { exportActivity } from "@/lib/dataExportActivity";
 
 // Endpoint public : la sécurité repose sur le token à usage personnel envoyé
 // par email (voir /api/parent/export-data), pas sur une session connectée —
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
 
     const { data: children } = await supabaseAdmin
       .from("users")
-      .select("id, first_name, last_name, email, child_username, grade_level, created_at")
+      .select("id, auth_id, first_name, last_name, email, child_username, grade_level, created_at")
       .eq("parent_id", request.user_id)
       .eq("role", "child");
 
@@ -54,19 +55,19 @@ export async function GET(req: Request) {
     // enfant, jointe manuellement plutot que via un select imbrique pour
     // rester simple (peu d'enfants par foyer).
     const childrenWithProfile = await Promise.all(
-      (children || []).map(async ({ id, ...child }) => {
+      (children || []).map(async ({ id, auth_id, ...child }) => {
         const { data: profile } = await supabaseAdmin
           .from("calia_student_profile")
           .select("mastered_notions, weak_notions, preferred_method, behavior_notes, last_summary, updated_at")
           .eq("user_id", id)
           .maybeSingle();
-        return { ...child, calia_learning_profile: profile || null, objectifs_revisions_et_alertes: await exportStudentData(id), temps_passe: await loadStudyRows([id]) };
+        return { ...child, calia_learning_profile: profile || null, objectifs_revisions_et_alertes: await exportStudentData(id), temps_passe: await loadStudyRows([id]), ...(await exportActivity(id, auth_id)) };
       }),
     );
 
     const parentSettings = await exportStudentData(request.user_id);
-    const { auth_id: _authId, ...parentPublic } = parent || {};
-    const json = JSON.stringify({ exported_at: new Date().toISOString(), parent: { ...parentPublic, reglages_alertes: parentSettings }, children: childrenWithProfile, subscription: subscription || null }, null, 2);
+    const { auth_id: authId, ...parentPublic } = parent || {};
+    const json = JSON.stringify({ exported_at: new Date().toISOString(), parent: { ...parentPublic, reglages_alertes: parentSettings, ...(await exportActivity(request.user_id, authId ?? null)) }, children: childrenWithProfile, subscription: subscription || null }, null, 2);
 
     return new NextResponse(json, {
       headers: {

@@ -22,4 +22,6 @@ export interface SavedAttempt {
   notice?: string | null;
   /** Après un raté seulement. */
   recovery?: RecoveryOffer;
+  /** Le raté a été rattrapé : l'écran de fin ne dit plus « pas validé ». */
+  recovered?: boolean;
 }

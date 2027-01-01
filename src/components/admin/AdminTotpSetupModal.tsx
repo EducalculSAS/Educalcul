@@ -112,7 +112,7 @@ export default function AdminTotpSetupModal({ onComplete }: { onComplete?: () =>
             <h2 className="text-xl font-bold text-[var(--greek-blue)]">Codes de secours</h2>
           </div>
           <p className="text-sm text-gray-600 mb-4">
-            Note ces codes dans un endroit sûr. Chacun ne peut être utilisé qu&apos;une fois, pour te connecter si tu perds l&apos;accès à ton appareil.
+            Notez ces codes dans un endroit sûr. Chacun ne peut être utilisé qu&apos;une fois, pour vous connecter si vous perdez l&apos;accès à votre appareil.
           </p>
           <div className="grid grid-cols-2 gap-2 mb-5 p-4 rounded-lg bg-gray-50 border border-gray-200 font-mono text-sm text-gray-700">
             {backupCodes.map(c => <div key={c}>{c}</div>)}
@@ -140,7 +140,7 @@ export default function AdminTotpSetupModal({ onComplete }: { onComplete?: () =>
       <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl p-8 border border-[rgba(197,161,72,0.25)]">
         <div className="flex items-center gap-3 mb-2">
           <Emblem3D kind="shield" size={40} float={false} className="shrink-0" />
-          <h2 className="text-xl font-bold text-[var(--greek-blue)]">Configure la 2FA</h2>
+          <h2 className="text-xl font-bold text-[var(--greek-blue)]">Configurez la 2FA</h2>
         </div>
         <p className="text-sm text-gray-600 mb-5">
           Les comptes administrateur doivent utiliser une application d&apos;authentification (Google Authenticator, Authy…) pour se connecter.

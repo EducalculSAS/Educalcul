@@ -298,7 +298,7 @@ export default function AdminQuizzesClient({
   };
 
   const handleDelete = (id: string) =>
-    trashItem(id, "Ce quiz ira dans la corbeille : tu pourras le restaurer pendant 30 jours.");
+    trashItem(id, "Ce quiz ira dans la corbeille : vous pourrez le restaurer pendant 30 jours.");
 
   const handlePreview = async (quiz: Quiz, win?: Window | null) => {
     await openContentPreview({

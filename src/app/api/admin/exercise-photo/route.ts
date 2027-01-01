@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
   const limit = RATE_LIMITS["ai:admin"];
   const rl = await rateLimitWithBackoff(`ai:admin:${admin.authId}`, limit.maxAttempts, limit.windowMs);
-  if (!rl.allowed) return NextResponse.json({ error: "Trop de photos lues, réessaie dans quelques minutes." }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: "Trop de photos lues, réessayez dans quelques minutes." }, { status: 429 });
 
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return NextResponse.json({ error: "Image requise (JPEG, PNG ou WebP, 3 Mo maximum)." }, { status: 400 });
@@ -34,9 +34,9 @@ export async function POST(request: Request) {
     return NextResponse.json(await readExercisePhoto({ mediaType, data }, body.data.mode, level));
   } catch (error) {
     console.error("Exercice depuis une photo :", error);
-    if (error instanceof Anthropic.RateLimitError) return NextResponse.json({ error: "L'IA est très demandée, réessaie dans une minute." }, { status: 429 });
+    if (error instanceof Anthropic.RateLimitError) return NextResponse.json({ error: "L'IA est très demandée, réessayez dans une minute." }, { status: 429 });
     if (error instanceof Anthropic.AuthenticationError) return NextResponse.json({ error: "La clé Anthropic est refusée : à vérifier dans Vercel (ANTHROPIC_API_KEY)." }, { status: 502 });
-    if (error instanceof Anthropic.AnthropicError) return NextResponse.json({ error: "L'IA n'a pas répondu correctement, réessaie." }, { status: 502 });
+    if (error instanceof Anthropic.AnthropicError) return NextResponse.json({ error: "L'IA n'a pas répondu correctement, réessayez." }, { status: 502 });
     return NextResponse.json({ error: errMessage(error) }, { status: 422 });
   }
 }

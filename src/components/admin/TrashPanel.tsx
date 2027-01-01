@@ -171,8 +171,8 @@ export default function TrashPanel({ area, onClose, onRestored, onCountChange }:
     >
       <div>
         <p className="text-sm text-gray-500 mb-4">
-          Ce que tu supprimes reste ici {TRASH_RETENTION_DAYS} jours, puis disparaît définitivement. Tu peux le restaurer, ou le supprimer toi-même avant.
-          Un dossier revient vide : restaure-le avant ses sous-dossiers et son contenu, pour qu&apos;ils y retournent.
+          Ce que vous supprimez reste ici {TRASH_RETENTION_DAYS} jours, puis disparaît définitivement. Vous pouvez le restaurer, ou le supprimer vous-même avant.
+          Un dossier revient vide : restaurez-le avant ses sous-dossiers et son contenu, pour qu&apos;ils y retournent.
         </p>
 
         {(error || message) && (
@@ -190,7 +190,7 @@ export default function TrashPanel({ area, onClose, onRestored, onCountChange }:
           <div className="py-10 flex flex-col items-center text-center">
             <Emblem3D kind="inbox" size={88} />
             <h3 className="mt-3 text-lg font-bold text-[var(--greek-blue)]">La corbeille est vide</h3>
-            <p className="text-sm text-gray-500">Les {label} que tu supprimes apparaîtront ici.</p>
+            <p className="text-sm text-gray-500">Les {label} que vous supprimez apparaîtront ici.</p>
           </div>
         ) : (
           <>

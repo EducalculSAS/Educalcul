@@ -17,7 +17,7 @@ export default function ClickErrorEditor(props: ClickErrorEditorProps) {
   return (
     <div className="space-y-2">
     <label className="text-sm font-medium text-gray-700">
-      Étapes, coche celle qui est FAUSSE
+      Étapes, cochez celle qui est FAUSSE
     </label>
     {(block.steps || []).map((step, i) => (
       <div key={i} className="flex items-center gap-2">

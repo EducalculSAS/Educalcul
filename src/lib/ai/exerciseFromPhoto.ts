@@ -106,8 +106,8 @@ export async function readExercisePhoto(photo: { mediaType: PhotoMediaType; data
     })
     .finalMessage();
 
-  if (message.stop_reason === "max_tokens") throw new Error("Exercice trop long : photographie-le en plusieurs parties.");
-  if (message.stop_reason !== "end_turn" || !message.parsed_output) throw new Error("L'IA n'a pas pu lire cette photo. Réessaie, ou prends une photo plus nette.");
+  if (message.stop_reason === "max_tokens") throw new Error("Exercice trop long : photographiez-le en plusieurs parties.");
+  if (message.stop_reason !== "end_turn" || !message.parsed_output) throw new Error("L'IA n'a pas pu lire cette photo. Réessayez, ou prenez une photo plus nette.");
   if (!message.parsed_output.readable || message.parsed_output.blocks.length === 0) throw new Error("Aucun exercice de maths lisible sur cette photo.");
   return toImportedExercise(message.parsed_output, level);
 }

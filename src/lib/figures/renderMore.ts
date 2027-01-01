@@ -297,7 +297,7 @@ export function renderTape(fig: TapeFig): Out {
       const w = p.value * scale;
       const tone = p.tone ?? (i % 2 === 0 ? "accent" : "blue");
       out += `<rect x="${n(x)}" y="${y}" width="${n(w)}" height="${bh}" ${fill(tone, p.label.trim() === "?" ? 0.08 : 0.28)} ${stroke("ink", 1.6)}/>`;
-      out += text(x + w / 2, y + bh / 2, p.label, { size: fitSize(p.label, w - 6, 13), weight: 700 });
+      out += text(x + w / 2, y + bh / 2, p.label, { size: fitSize(p.label, w - 6, 16), weight: 700 });
       x += w;
     });
     return x;
@@ -307,7 +307,7 @@ export function renderTape(fig: TapeFig): Out {
   if (fig.total) {
     const y = 18 + rows * (bh + 16) - 6;
     out += `<path d="M 24 ${y} Q 24 ${y + 10} ${n(24 + 10)} ${y + 10} L ${n((24 + end) / 2 - 8)} ${y + 10} Q ${n((24 + end) / 2)} ${y + 10} ${n((24 + end) / 2)} ${y + 18} Q ${n((24 + end) / 2)} ${y + 10} ${n((24 + end) / 2 + 8)} ${y + 10} L ${n(end - 10)} ${y + 10} Q ${n(end)} ${y + 10} ${n(end)} ${y}" fill="none" ${stroke("ink", 1.6)}/>`;
-    out += text((24 + end) / 2, y + 32, fig.total, { size: 13.5, weight: 700 });
+    out += text((24 + end) / 2, y + 32, fig.total, { size: 16, weight: 700 });
   }
   return { svg: out + close(), errors: [] };
 }

@@ -84,7 +84,7 @@ export default function EduFigEditor({
       try {
         return normalizeEduFig(source.preset.build(source.params));
       } catch {
-        return { fig: null, errors: ["Valeurs incomplètes : vérifie les réglages."] };
+        return { fig: null, errors: ["Valeurs incomplètes : vérifiez les réglages."] };
       }
     }
     return normalizeEduFig(source.json);
@@ -180,7 +180,7 @@ export default function EduFigEditor({
 
           {step === "type" && (
             <section className="space-y-3">
-              <p className="text-sm text-gray-500">Choisis le type de figure. Tu régleras ses mesures à l&apos;étape suivante.</p>
+              <p className="text-sm text-gray-500">Choisissez le type de figure. Vous réglerez ses mesures à l&apos;étape suivante.</p>
               <GlassSegmentedControl
                 size="sm"
                 value={family}
@@ -222,7 +222,7 @@ export default function EduFigEditor({
                     <GlassButton size="sm" variant="outline" onClick={() => setStep("type")}>Changer de figure</GlassButton>
                   </div>
                   {source.preset.params.length === 0 ? (
-                    <p className="text-sm text-gray-500">Ce modèle n&apos;a pas de réglage. Passe à la présentation, ou modifie son code.</p>
+                    <p className="text-sm text-gray-500">Ce modèle n&apos;a pas de réglage. Passez à la présentation, ou modifiez son code.</p>
                   ) : (
                     <div className="grid gap-3 sm:grid-cols-2">
                       {source.preset.params.filter((prm) => prm.type !== "bool").map((prm) => (
@@ -259,7 +259,7 @@ export default function EduFigEditor({
               ) : (
                 <div className="rounded-2xl border border-[rgba(197,161,72,0.25)] p-4">
                   <p className="text-sm text-[var(--greek-blue)]">Cette figure est décrite par son code (étape 3).</p>
-                  <p className="mt-1 text-xs text-gray-500">Pour la refaire avec des réglages simples, choisis un modèle : la figure actuelle sera remplacée.</p>
+                  <p className="mt-1 text-xs text-gray-500">Pour la refaire avec des réglages simples, choisissez un modèle : la figure actuelle sera remplacée.</p>
                   <GlassButton size="sm" variant="outline" onClick={() => setStep("type")}><RotateCcw className="h-3.5 w-3.5" /> Repartir d&apos;un modèle</GlassButton>
                 </div>
               )}
@@ -341,7 +341,7 @@ export default function EduFigEditor({
             />
           ) : (
             <div className="rounded-[20px] border border-dashed border-[rgba(197,161,72,0.5)] p-10 text-center text-sm text-gray-500">
-              {step === "type" ? "Choisis une figure : elle apparaîtra ici." : "La figure ne peut pas encore être dessinée."}
+              {step === "type" ? "Choisissez une figure : elle apparaîtra ici." : "La figure ne peut pas encore être dessinée."}
             </div>
           )}
           {problems.length > 0 ? (

@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   const config = RATE_LIMITS["grade-promotion:run"];
   const rl = await rateLimitWithBackoff(`grade-promotion:run:${admin.id}`, config.maxAttempts, config.windowMs);
   if (!rl.allowed) {
-    return NextResponse.json({ error: "Trop de tentatives rapprochées, réessaie dans quelques minutes." }, { status: 429 });
+    return NextResponse.json({ error: "Trop de tentatives rapprochées, réessayez dans quelques minutes." }, { status: 429 });
   }
 
   let result;
@@ -91,7 +91,7 @@ export async function DELETE(req: Request) {
   const config = RATE_LIMITS["grade-promotion:run"];
   const rl = await rateLimitWithBackoff(`grade-promotion:undo:${admin.id}`, config.maxAttempts, config.windowMs);
   if (!rl.allowed) {
-    return NextResponse.json({ error: "Trop de tentatives rapprochées, réessaie dans quelques minutes." }, { status: 429 });
+    return NextResponse.json({ error: "Trop de tentatives rapprochées, réessayez dans quelques minutes." }, { status: 429 });
   }
 
   try {

@@ -162,7 +162,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
 
   const resetKeyboard = async () => {
     if (!selected) return;
-    if (!(await confirm(`Rétablir le clavier « ${selected.label} » tel qu'il était à l'origine ? Tes réglages de touches pour ce niveau seront remplacés (rien n'est enregistré avant d'appuyer sur « Enregistrer »).`))) return;
+    if (!(await confirm(`Rétablir le clavier « ${selected.label} » tel qu'il était à l'origine ? Vos réglages de touches pour ce niveau seront remplacés (rien n'est enregistré avant d'appuyer sur « Enregistrer »).`))) return;
     updateSelectedConfig((config) => ({ ...config, tabs: defaultTabsForLevel(selected.level) }));
   };
 
@@ -176,7 +176,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
       const exists = config.tabs.some((t) => t.id === clone.id);
       return { ...config, tabs: exists ? config.tabs.map((t) => (t.id === clone.id ? clone : t)) : [...config.tabs, clone] };
     });
-    setNotice(`Onglet « ${tab.label} » copié depuis ${source.label}. Pense à enregistrer.`);
+    setNotice(`Onglet « ${tab.label} » copié depuis ${source.label}. Pensez à enregistrer.`);
     setTimeout(() => setNotice(null), 4000);
   };
 
@@ -307,7 +307,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
                                 onChange={(e) => setKeyValue(tabIndex, rowIndex, keyIndex, key, e.target.value)}
                                 className="w-24 min-w-0 max-sm:flex-1 text-xs border-l border-gray-200 pl-1 bg-transparent font-mono"
                                 placeholder="valeur"
-                                title="Ce qui est inséré quand on appuie sur la touche (identique au texte de la touche tant que tu ne l'as pas modifié)"
+                                title="Ce qui est inséré quand on appuie sur la touche (identique au texte de la touche tant que vous ne l'avez pas modifié)"
                                 aria-label="Valeur insérée"
                               />
                               <select
@@ -395,7 +395,7 @@ export default function AdminKeyboardsClient({ initialKeyboards }: { initialKeyb
           </div>
         ) : (
           <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-6 text-gray-500">
-            Sélectionne un niveau à gauche.
+            Sélectionnez un niveau à gauche.
           </div>
         )}
       </div>

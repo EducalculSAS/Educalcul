@@ -367,7 +367,7 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
         <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] p-5 min-h-[300px]">
           {!selectedRun ? (
             <div className="h-full flex items-center justify-center text-sm text-gray-400 py-16">
-              Sélectionne un scan dans l&apos;historique pour voir le détail.
+              Sélectionnez un scan dans l&apos;historique pour voir le détail.
             </div>
           ) : (
             <div className="space-y-4 transition-opacity duration-300">

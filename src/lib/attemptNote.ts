@@ -12,6 +12,9 @@ export function attemptEntry<T extends { score_percent: number | null; passed: b
   return noted ? { ...attempt, score_percent: undefined, passed: undefined, pending: undefined, training: true, training_percent: attempt.score_percent } : attempt;
 }
 
+/** Un raté rattrapé le reste, même après d'autres entraînements. */
+export const isRecovered = (history: { recovered?: boolean }[]) => history.some((a) => a.recovered);
+
 /** Phrase de l'écran de fin : le dernier essai compte-t-il ? `recovered` : titre du raté qu'il vient de rattraper. */
 export function attemptNotice(history: { score_percent?: number | null; pending?: boolean; training?: boolean; recovered?: boolean }[], recovered?: string | null): string | null {
   const last = history.at(-1);

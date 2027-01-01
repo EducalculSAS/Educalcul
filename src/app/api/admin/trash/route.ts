@@ -105,7 +105,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ success: true, deleted });
     }
 
-    return NextResponse.json({ error: "Précise un élément (id) ou une rubrique à vider (area + all=1 + before)" }, { status: 400 });
+    return NextResponse.json({ error: "Précisez un élément (id) ou une rubrique à vider (area + all=1 + before)" }, { status: 400 });
   } catch (error: unknown) {
     console.error("[trash] suppression définitive:", error);
     return NextResponse.json({ error: sanitizeErrorMessage(errMessage(error)) }, { status: 500 });

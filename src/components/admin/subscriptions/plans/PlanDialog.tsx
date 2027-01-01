@@ -32,7 +32,7 @@ export default function PlanDialog({ editing, plans, pricing, notify, onClose }:
   ];
 
   const submit = async () => {
-    if (!form.name.trim() || form.price === "" || !(Number(form.price) >= 0)) return notify("error", "Indique un nom et un prix.");
+    if (!form.name.trim() || form.price === "" || !(Number(form.price) >= 0)) return notify("error", "Indiquez un nom et un prix.");
     const custom = customPeriod(form);
     if (custom && "error" in custom) return notify("error", custom.error);
     setBusy(true);

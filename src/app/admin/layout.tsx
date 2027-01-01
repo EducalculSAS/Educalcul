@@ -66,7 +66,7 @@ export default async function AdminLayout({
             Connexion instable
           </h1>
           <p className="text-sm text-[var(--text-muted)] mb-4">
-            Impossible de vérifier ton compte pour le moment. Réessaie dans quelques secondes.
+            Impossible de vérifier votre compte pour le moment. Réessayez dans quelques secondes.
           </p>
           <a href="/admin/dashboard" className="text-sm font-medium underline" style={{ color: "var(--greek-blue)" }}>
             Réessayer

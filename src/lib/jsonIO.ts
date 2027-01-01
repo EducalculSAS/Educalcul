@@ -36,7 +36,7 @@ function excerptAt(text: string, index: number): string {
   return line.length > 70 ? `${line.slice(0, 70)}…` : line;
 }
 
-const BACKSLASH_TIP = "Dans un fichier JSON, chaque antislash du LaTeX doit être doublé : écris \\\\sqrt{2} (et non \\sqrt{2}), \\\\frac{1}{2} (et non \\frac{1}{2}).";
+const BACKSLASH_TIP = "Dans un fichier JSON, chaque antislash du LaTeX doit être doublé : écrivez \\\\sqrt{2} (et non \\sqrt{2}), \\\\frac{1}{2} (et non \\frac{1}{2}).";
 
 /**
  * Lit le texte d'un fichier JSON d'import (cours, exercice ou quiz) et dit PRÉCISÉMENT ce qui ne va pas : ligne, cause probable.
@@ -69,7 +69,7 @@ export function parseImportedJson(raw: string): ImportedContent {
     if (invalidEscapeAt !== -1) {
       throw new Error(`Fichier JSON invalide${where || ` (ligne ${lineAt(text, invalidEscapeAt)} : « ${excerptAt(text, invalidEscapeAt)} »)`}. ${BACKSLASH_TIP}`);
     }
-    throw new Error(`Fichier JSON invalide${where}. Cherche une virgule en trop ou manquante, un guillemet oublié, ou un « , » juste avant un « ] » ou un « } ».`);
+    throw new Error(`Fichier JSON invalide${where}. Cherchez une virgule en trop ou manquante, un guillemet oublié, ou un « , » juste avant un « ] » ou un « } ».`);
   }
 
   // Seulement pour un fichier écrit à la main (`_format: "source"`) : un ancien fichier exporté peut contenir de vraies tabulations.

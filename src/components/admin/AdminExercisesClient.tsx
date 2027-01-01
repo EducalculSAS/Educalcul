@@ -438,7 +438,7 @@ export default function AdminExercisesClient({
   };
 
   const handleDelete = (id: string) =>
-    trashItem(id, "Cet exercice ira dans la corbeille : tu pourras le restaurer pendant 30 jours.");
+    trashItem(id, "Cet exercice ira dans la corbeille : vous pourrez le restaurer pendant 30 jours.");
 
 
   const openEditModal = async (exercise: Exercise) => {

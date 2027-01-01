@@ -31,6 +31,7 @@ type ExerciseResultScreenProps = {
   /** Voir lib/attemptNote.ts et lib/recovery.ts. */
   notice?: string | null;
   recovery?: RecoveryOffer;
+  recovered?: boolean;
 };
 
 export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
@@ -40,6 +41,7 @@ export default function ExerciseResultScreen(props: ExerciseResultScreenProps) {
     <ResultScreen
       title={exercise.title}
       notice={props.notice}
+      recovered={props.recovered}
       emblem={passed ? "trophy" : "pencil"}
       badgeGold={passed || manual}
       badge={manual ? <><CheckMark className="w-3.5 h-3.5" /> Copie envoyée</> : ungraded && !totalPoints ? "Non noté" : passed ? <><Trophy className="w-3.5 h-3.5" /> Exercice réussi</> : <><RotateCcw className="w-3.5 h-3.5" /> {percentage >= threshold - 20 ? "Presque !" : "À retenter"}</>}
