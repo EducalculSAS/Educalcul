@@ -46,7 +46,8 @@ function applyOp(a: number, b: number, op: Op): number | null {
 const game = GAME_BY_KEY.mathador;
 
 /** Mathador : la partie ne démarre qu'au clic sur « Commencer » ; si celle du jour est faite, la page s'ouvre sur le résultat. */
-export default function MathadorGame({ day, initialStreak, initialResult }: { day: string; initialStreak: number; initialResult: MathadorOutcome | null }) {
+export default function MathadorGame({ day, initialStreak, initialResult, resumable = false }: { day: string; initialStreak: number; initialResult: MathadorOutcome | null; resumable?: boolean }) {
+  const [resume, setResume] = useState(resumable);
   const { error: toastError } = useToast();
   const [phase, setPhase] = useState<"intro" | "playing" | "finished">(initialResult ? "finished" : "intro");
   const [starting, setStarting] = useState(false);
@@ -78,7 +79,8 @@ export default function MathadorGame({ day, initialStreak, initialResult }: { da
       setTiles((data.numbers as number[]).map((value, i) => ({ id: i, value })));
       setNextTileId(data.numbers.length);
       setSteps([]); setHistory([]); setSelectedA(null); setSelectedOp(null); setHint(null);
-      setStartedAt(Date.now());
+      setStartedAt(data.startedAt ? new Date(data.startedAt).getTime() : Date.now());
+      setResume(true);
       setPhase("playing");
     } catch {
       setStartError("Connexion interrompue. Vérifie ta connexion puis réessaie.");
@@ -134,6 +136,7 @@ export default function MathadorGame({ day, initialStreak, initialResult }: { da
     setSubmitting(true);
     try { await fetch(`/api/child/minigames/session/${sessionId}/abandon`, { method: "POST" }); } catch { /* sans gravité */ }
     setSessionId(null);
+    setResume(false);
     setSubmitting(false);
     setPhase("intro");
   };
@@ -201,7 +204,7 @@ export default function MathadorGame({ day, initialStreak, initialResult }: { da
   if (phase === "intro") {
     return (
       <GameFrame game={game} sessionId={null}>
-        <GameIntro game={game} streak={streak} facts={["Une partie par jour", "5 nombres, 1 cible", "Jusqu'à 13 points"]} onStart={startGame} starting={starting} error={startError} />
+        <GameIntro game={game} streak={streak} facts={["Une partie par jour", "5 nombres, 1 cible", "Jusqu'à 13 points"]} onStart={startGame} resume={resume} starting={starting} error={startError} />
       </GameFrame>
     );
   }

@@ -159,11 +159,12 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                 onDragEnd={() => setDraggedBlock(null)}
                 className={`bg-white border border-[rgba(197,161,72,0.25)] rounded-lg p-4 shadow-sm transition-opacity ${draggedBlock?.pageId === page.id && draggedBlock.index === blockIndex ? "opacity-40" : ""}`}
               >
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex flex-wrap justify-between items-start mb-4">
                   <div className="cursor-grab active:cursor-grabbing text-gray-300 hover:text-gray-500 mr-2 mt-1" title="Glisser pour réordonner">
                     <GripVertical size={16} />
                   </div>
-                  <div className="flex-1 grid grid-cols-2 gap-4">
+                  {/* Téléphone : les champs passent sous les boutons, sinon la liste du type n'avait plus de largeur. */}
+                  <div className="order-last basis-full mt-3 grid grid-cols-1 gap-2 sm:order-none sm:basis-0 sm:flex-1 sm:mt-0 sm:grid-cols-2 sm:gap-4">
                     <input
                       type="text"
                       value={block.title}
@@ -197,40 +198,42 @@ export default function BuilderPageList(props: BuilderPageListProps) {
                       ))}
                     </select>
                   </div>
-                  {block.type === "text_input" && (
+                  <div className="flex">
+                    {block.type === "text_input" && (
+                      <GlassIconButton
+                        icon={Shuffle}
+                        onClick={() => addVariants(page.id, block.id)}
+                        color="navy"
+                        size="sm"
+                        aria-label="Créer 5 variantes de ce calcul (autres nombres, réponse recalculée)"
+                        className="ml-2"
+                      />
+                    )}
                     <GlassIconButton
-                      icon={Shuffle}
-                      onClick={() => addVariants(page.id, block.id)}
+                      icon={Copy}
+                      onClick={() => duplicateBlockAt(page.id, block.id)}
                       color="navy"
                       size="sm"
-                      aria-label="Créer 5 variantes de ce calcul (autres nombres, réponse recalculée)"
+                      aria-label="Dupliquer le bloc"
                       className="ml-2"
                     />
-                  )}
-                  <GlassIconButton
-                    icon={Copy}
-                    onClick={() => duplicateBlockAt(page.id, block.id)}
-                    color="navy"
-                    size="sm"
-                    aria-label="Dupliquer le bloc"
-                    className="ml-2"
-                  />
-                  <GlassIconButton
-                    icon={ClipboardPaste}
-                    onClick={() => copyBlockToClipboard(block)}
-                    color="navy"
-                    size="sm"
-                    aria-label="Copier le bloc (à coller dans une autre page ou un autre exercice)"
-                    className="ml-1"
-                  />
-                  <GlassIconButton
-                    icon={Trash2}
-                    onClick={() => removeBlock(page.id, block.id)}
-                    color="red"
-                    size="sm"
-                    aria-label="Supprimer le bloc"
-                    className="ml-1"
-                  />
+                    <GlassIconButton
+                      icon={ClipboardPaste}
+                      onClick={() => copyBlockToClipboard(block)}
+                      color="navy"
+                      size="sm"
+                      aria-label="Copier le bloc (à coller dans une autre page ou un autre exercice)"
+                      className="ml-1"
+                    />
+                    <GlassIconButton
+                      icon={Trash2}
+                      onClick={() => removeBlock(page.id, block.id)}
+                      color="red"
+                      size="sm"
+                      aria-label="Supprimer le bloc"
+                      className="ml-1"
+                    />
+                  </div>
                 </div>
   
                 {/* Block Content based on Type */}

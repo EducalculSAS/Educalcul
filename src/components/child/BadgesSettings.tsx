@@ -153,7 +153,7 @@ export default function BadgesSettings({
                       <span className="text-xs font-bold text-gray-700 truncate max-w-[90px]">{badge.name}</span>
                     </div>
                   ) : (
-                    <span className="text-sm text-gray-400 font-semibold">Emplacement {slot + 1}</span>
+                    <span className="text-xs sm:text-sm text-gray-400 font-semibold text-center">Emplacement {slot + 1}</span>
                   )}
                 </div>
               );

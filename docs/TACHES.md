@@ -31,12 +31,12 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 
 ## Vu pendant les tests, à décider
 - Export des données (RGPD) : il manque les résultats d'exercices et de quiz, la progression des cours, le forum et les tickets.
-- 2FA enfant : « Un code a été envoyé » même si l'envoi échoue ; après le code, l'adresse est restée 8 s sur `/auth/2fa-verify` (à revérifier).
 - L'exercice 20658 affiche à l'élève une adresse chingmath.fr dans sa description (contenu repris d'un autre site, à vérifier).
 - L'admin mélange « tu » et « vous ».
 
 ## Rattrapage par variantes
-- Mêmes exercices avec d'autres chiffres (`src/lib/variant`) : jamais essayé à l'écran ; couvre environ 90 contenus, tous en brouillon, aucun publié (ni problèmes rédigés, ni géométrie, ni calcul littéral).
+- Après un rattrapage, la copie d’origine dit encore « Pas encore validé » à côté de « il compte comme réussi ».
+- Mêmes exercices avec d'autres chiffres (`src/lib/variant`) : essayé à l'écran avec un calcul simple seulement ; couvre environ 90 contenus, tous en brouillon, aucun publié (ni problèmes rédigés, ni géométrie, ni calcul littéral).
 
 ## Abonnements
 - Corrections d'audit du site entier (mot de passe oublié, suppression de compte, admin, élève, parent) : jamais essayées à l'écran ni avec de vrais e-mails.

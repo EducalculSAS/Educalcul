@@ -24,6 +24,7 @@ export default function TwoFactorToggle({ mandatory = false }: { mandatory?: boo
   const [pendingAction, setPendingAction] = useState<boolean | null>(null); // valeur cible (true = activer)
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -55,6 +56,7 @@ export default function TwoFactorToggle({ mandatory = false }: { mandatory?: boo
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Impossible d'envoyer le code.");
       setCooldown(60);
+      setSent(true);
     } catch (err: unknown) {
       setMessage({ type: "error", text: errMessage(err) || "Une erreur est survenue." });
     } finally {
@@ -67,6 +69,7 @@ export default function TwoFactorToggle({ mandatory = false }: { mandatory?: boo
     setPendingAction(target);
     setStep("code");
     setCode("");
+    setSent(false);
     setMessage(null);
     sendCode();
   };
@@ -151,7 +154,9 @@ export default function TwoFactorToggle({ mandatory = false }: { mandatory?: boo
       ) : (
         <form onSubmit={confirmCode} className="space-y-3">
           <p className="text-sm text-gray-600">
-            Code à 6 chiffres envoyé par e-mail, à saisir pour {pendingAction ? "activer" : "désactiver"} la 2FA.
+            {sent
+              ? `Code à 6 chiffres envoyé par e-mail, à saisir pour ${pendingAction ? "activer" : "désactiver"} la 2FA.`
+              : sending ? "Envoi du code par e-mail…" : "Aucun code n'a été envoyé."}
           </p>
           <input
             type="text"

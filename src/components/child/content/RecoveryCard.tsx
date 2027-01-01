@@ -12,7 +12,7 @@ export default function RecoveryCard({ offer, kind }: { offer: RecoveryOffer; ki
       </GlassButton>
       <p className="text-xs text-gray-500">
         {offer.variant
-          ? <>Les questions de ce {kind} avec d&apos;autres nombres : réussis-les du premier coup et ce raté comptera comme réussi. Une seule chance.</>
+          ? <>Les questions de {kind === "quiz" ? "ce quiz" : "cet exercice"} avec d&apos;autres nombres : réussis-les du premier coup et ce raté comptera comme réussi. Une seule chance.</>
           : offer.title
           ? <>Réussis « <MathText text={offer.title} /> » du premier coup : ce raté comptera comme réussi. Refaire le même ne change pas ta note.</>
           : <>Il n&apos;y a plus de {kind} similaire pour rattraper : revois le cours. Refaire le même reste un entraînement.</>}

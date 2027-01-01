@@ -11,7 +11,7 @@ import { errMessage } from "@/lib/safeError";
 import { trashDaysLeft } from "@/lib/trash";
 import { VERSION_MAX_PER_ITEM, VERSION_RETENTION_DAYS, versionSizeLabel, type ContentVersion, type VersionKind } from "@/lib/versions";
 
-const KIND_LABELS: Record<VersionKind, string> = { exercise: "l'exercice", quiz: "le quiz", course: "le cours" };
+const KIND_OF: Record<VersionKind, string> = { exercise: "de l'exercice", quiz: "du quiz", course: "du cours" };
 
 /**
  * Bouton « Historique » d'un éditeur (exercice, quiz ou cours déjà enregistré) : la fenêtre liste les versions d'avant chaque
@@ -76,8 +76,8 @@ function VersionList({ kind, id, onRestored }: { kind: VersionKind; id: string |
 
   const restore = async (version: ContentVersion) => {
     const ok = await confirm(
-      `Le contenu enregistré de ${KIND_LABELS[kind]} sera remplacé par la version du ${formatDateTimeFr(version.saved_at)}. ` +
-        "Le contenu d'aujourd'hui reste dans l'historique : tu pourras y revenir. L'éditeur se ferme, ce qui n'est pas enregistré est perdu.",
+      `Le contenu enregistré ${KIND_OF[kind]} sera remplacé par la version du ${formatDateTimeFr(version.saved_at)}. ` +
+        "Le contenu d'aujourd'hui reste dans l'historique : vous pourrez y revenir. L'éditeur se ferme, ce qui n'est pas enregistré est perdu.",
       { title: "Remettre cette version ?", confirmLabel: "Remettre cette version" },
     );
     if (!ok) return;
@@ -102,7 +102,7 @@ function VersionList({ kind, id, onRestored }: { kind: VersionKind; id: string |
   return (
     <div>
       <p className="text-sm text-gray-500 mb-4">
-        {`À chaque modification, l'ancienne version est gardée ${VERSION_RETENTION_DAYS} jours (${VERSION_MAX_PER_ITEM} au plus). Si un enregistrement ou un import a écrasé ce contenu, remets ici la version d'avant.`}
+        {`À chaque modification, l'ancienne version est gardée ${VERSION_RETENTION_DAYS} jours (${VERSION_MAX_PER_ITEM} au plus). Si un enregistrement ou un import a écrasé ce contenu, remettez ici la version d'avant.`}
       </p>
 
       {error && (

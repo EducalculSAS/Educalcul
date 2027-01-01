@@ -42,8 +42,11 @@ export async function POST(req: Request) {
 
     const toAward = (allBadges || []).filter((b) => !earnedIds.has(b.id) && (badgeStats[b.requirement_type] ?? 0) >= b.requirement_value);
     if (toAward.length > 0) {
-      await supabaseAdmin.from("user_badges").insert(toAward.map((b) => ({ user_id: userId, badge_id: b.id })));
-      for (const b of toAward) {
+      // Deux vérifications peuvent se croiser (une par correction) : seul celui qui inscrit le badge le notifie.
+      const { data: added } = await supabaseAdmin.from("user_badges")
+        .upsert(toAward.map((b) => ({ user_id: userId, badge_id: b.id })), { onConflict: "user_id,badge_id", ignoreDuplicates: true }).select("badge_id");
+      const fresh = new Set((added ?? []).map((a) => a.badge_id));
+      for (const b of toAward.filter((t) => fresh.has(t.id))) {
         await notify({ userId: authId, type: "badge", title: `Nouveau badge : ${b.name}`, body: b.description || undefined, link: "/child/badges" });
       }
     }
@@ -54,8 +57,10 @@ export async function POST(req: Request) {
     const ownedIds = new Set((ownedCosmetics || []).map((c) => c.cosmetic_key));
     const newMissions = missionsToAward(missionStats, ownedIds);
     if (newMissions.length > 0) {
-      await supabaseAdmin.from("user_cosmetics").insert(newMissions.map((m) => ({ user_id: userId, cosmetic_key: m.id })));
-      for (const m of newMissions) {
+      const { data: added } = await supabaseAdmin.from("user_cosmetics")
+        .upsert(newMissions.map((m) => ({ user_id: userId, cosmetic_key: m.id })), { onConflict: "user_id,cosmetic_key", ignoreDuplicates: true }).select("cosmetic_key");
+      const fresh = new Set((added ?? []).map((a) => a.cosmetic_key));
+      for (const m of newMissions.filter((n) => fresh.has(n.id))) {
         await notify({ userId: authId, type: "badge", title: `Mission accomplie : ${m.title}`, body: "Un nouveau contour est disponible dans Mes trophées.", link: "/child/badges" });
       }
     }

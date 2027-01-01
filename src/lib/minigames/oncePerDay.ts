@@ -16,6 +16,19 @@ export async function alreadyCompletedToday(userId: number, gameType: string): P
   return !!data?.length && parisDay(data[0].created_at) === parisDay();
 }
 
+/** La partie du jour commencée et pas terminée : on la reprend (même tirage), recharger la page n'en redonne pas un autre. */
+export async function openSessionToday(userId: number, gameType: string) {
+  const { data } = await supabaseAdmin
+    .from("minigame_sessions")
+    .select("id, content_json, created_at")
+    .eq("user_id", userId)
+    .eq("game_type", gameType)
+    .eq("status", "in_progress")
+    .order("created_at", { ascending: false })
+    .limit(1);
+  return data?.length && parisDay(data[0].created_at) === parisDay() ? data[0] : null;
+}
+
 /** Abandon : la partie disparaît et le quota du jour est rendu, sauf si le jeu a déjà été terminé aujourd'hui. */
 export async function abandonSession(userId: number, sessionId: string): Promise<void> {
   const { data: session } = await supabaseAdmin

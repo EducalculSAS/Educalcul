@@ -62,8 +62,8 @@ export function TimerPill({ seconds }: { seconds: number }) {
 }
 
 /** Écran d'avant-partie : la partie ne démarre (et ne compte) qu'au clic sur « Commencer ». */
-export function GameIntro({ game, streak, facts, onStart, starting, error }: {
-  game: GameInfo; streak: number; facts: string[]; onStart: () => void; starting: boolean; error?: string | null;
+export function GameIntro({ game, streak, facts, onStart, starting, error, resume }: {
+  game: GameInfo; streak: number; facts: string[]; onStart: () => void; starting: boolean; error?: string | null; resume?: boolean;
 }) {
   return (
     <div className={`${GAME_CARD} text-center`}>
@@ -96,7 +96,7 @@ export function GameIntro({ game, streak, facts, onStart, starting, error }: {
 
       {error && <p className="mb-4 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
       <GlassButton onClick={onStart} variant="navy" disabled={starting}>
-        <Play className="w-4 h-4 fill-current" /> {starting ? "Préparation…" : "Commencer"}
+        <Play className="w-4 h-4 fill-current" /> {starting ? "Préparation…" : resume ? "Reprendre" : "Commencer"}
       </GlassButton>
     </div>
   );

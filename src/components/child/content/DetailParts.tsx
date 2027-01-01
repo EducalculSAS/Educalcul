@@ -146,11 +146,14 @@ export function AttemptsHistory({ attempts, rowBgClass, showPending, onViewCorre
   onViewCorrection?: () => void;
 }) {
   if (attempts.length === 0) return null;
+  const shown = attempts.slice(-5).reverse();
+  // La copie gardée est celle du contenu d'origine : l'œil ne se met pas sur l'essai de la variante.
+  const copy = shown.findIndex((a) => !a.variant);
   return (
     <div className="mt-6 pt-4 border-t border-[rgba(197,161,72,0.25)]">
       <h4 className="text-sm font-bold text-[var(--greek-blue)] mb-3">Tes derniers essais</h4>
       <div className="space-y-2">
-        {attempts.slice(-5).reverse().map((a, i) => {
+        {shown.map((a, i) => {
           const pending = showPending && a.pending;
           const failed = !a.recovered && (a.passed === false || (a.passed == null && (a.score_percent ?? 0) < 50));
           return (
@@ -162,7 +165,7 @@ export function AttemptsHistory({ attempts, rowBgClass, showPending, onViewCorre
                 <span className={`font-bold ${pending || a.training ? "text-gray-400" : failed ? "text-red-500" : "text-green-600"}`}>
                   {a.training ? `Entraînement${a.training_percent != null ? ` : ${a.training_percent}%` : ""}` : pending ? "En attente" : `${a.score_percent ?? 0}%`}{a.recovered ? " · Rattrapé" : ""}
                 </span>
-                {i === 0 && onViewCorrection && (
+                {i === copy && onViewCorrection && (
                   <GlassIconButton
                     icon={Eye}
                     onClick={onViewCorrection}

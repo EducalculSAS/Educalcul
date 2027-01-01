@@ -91,9 +91,9 @@ export function canSource(access: ContentAccess, src: Pick<Source, "kind" | "ref
   return src.kind === "quiz" ? access.canQuiz(item) : access.canExercise(item);
 }
 
-/** Questions du carnet que la formule laisse ouvertes (formule complète : toutes, sans lecture). */
+/** Questions du carnet qui existent encore et que la formule laisse ouvertes : un compteur ne promet rien d'impossible. */
 export async function openItems<T extends { kind: SrsKind; ref: string; block: string }>(items: T[], access: ContentAccess): Promise<T[]> {
-  if (access.unrestricted) return items;
+  if (!items.length) return items;
   const sources = await loadSources(items);
   return items.filter((i) => {
     const src = sources.get(srsKey(i.kind, i.ref, i.block));

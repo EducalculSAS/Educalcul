@@ -95,7 +95,10 @@ export default async function ExerciseDetailPage({
   }
 
   // « Rattraper » : le même contenu avec d'autres nombres, dans le lecteur habituel, en un seul essai.
-  const open = exercise && authUser.role === "child" && (await searchParams).variante ? await openVariant(authUser.id, "exercise", exerciseId) : null;
+  const wanted = !!exercise && authUser.role === "child" && !!(await searchParams).variante;
+  const open = wanted ? await openVariant(authUser.id, "exercise", exerciseId) : null;
+  // Chance déjà utilisée (rechargement après la variante) : retour à la page, pas à la copie d'origine sous « ?lire=1 ».
+  if (wanted && !open) redirect(`/child/exercises/${exerciseId}`);
   if (exercise && open) {
     const variant = stripAnswers({ ...exercise, id: variantId(exerciseId), title: `${exercise.title} (autres nombres)`, content_json: open.content, max_attempts: 1 });
     return <ExerciseDetailClient key="variante" exerciseId={exerciseId} initialExercise={variant as unknown as ExerciseDetail} initialAttemptsHistory={[]} initialAlreadyCompleted={false} />;

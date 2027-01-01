@@ -238,12 +238,13 @@ export default function GuidedTour({ role, onDone }: { role: TourRole; onDone?: 
         <div className="fixed inset-0 z-[9990] bg-[rgba(8,15,30,0.62)]" aria-hidden="true" />
       )}
 
+      {/* La bulle passe devant le bandeau cookies (9998), qui cachait « Suivant » à la première visite. */}
       {!waiting && (
         <div
           ref={tipRef}
           role="dialog"
           aria-label={title}
-          className="tour-tip fixed z-[9992] bg-white rounded-[20px] p-5 shadow-2xl border border-[rgba(197,161,72,0.45)]"
+          className="tour-tip fixed z-[9999] bg-white rounded-[20px] p-5 shadow-2xl border border-[rgba(197,161,72,0.45)]"
           style={{ width: tipW, ...tipStyle }}
         >
           {/* Accueil et fin du tutoriel : une illustration en relief (boussole au départ, trophée à l'arrivée). */}

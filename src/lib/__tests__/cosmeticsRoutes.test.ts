@@ -92,6 +92,13 @@ describe("POST /api/child/check-badges (missions)", () => {
     expect(db.rows("user_cosmetics")).toHaveLength(0);
   });
 
+  it("deux vérifications simultanées ne notifient un badge qu'une fois", async () => {
+    db.rows("badges").push({ id: 1, requirement_type: "quiz_count", requirement_value: 1, name: "B", description: "", is_active: true });
+    counts = { ...counts, quizCount: 1 };
+    await Promise.all([check(), check()]);
+    expect(notified.filter((n) => n.title === "Nouveau badge : B")).toHaveLength(1);
+  });
+
   it("les badges comptent pour la mission « Rubis »", async () => {
     db.rows("badges").push(...Array.from({ length: 12 }, (_, i) => ({ id: i + 1, requirement_type: "exercise_count", requirement_value: 1, name: `B${i}`, description: "", is_active: true })));
     counts = { ...counts, exoCount: 1 };

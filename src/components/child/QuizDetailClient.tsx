@@ -162,7 +162,7 @@ export default function QuizDetailClient({
                 </h3>
 
                 <StartAttemptButton
-                  limitReached={!!quiz.max_attempts && countedAttempts(attemptsHistory) >= quiz.max_attempts}
+                  limitReached={parseVariantId(quiz.id).variant ? sessionAttempts.length > 0 : !!quiz.max_attempts && countedAttempts(attemptsHistory) >= quiz.max_attempts}
                   label={alreadyCompleted ? "Recommencer le quiz" : "Démarrer le quiz"}
                   onStart={() => {
                     setOpenCorrection(false);

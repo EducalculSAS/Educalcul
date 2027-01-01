@@ -66,7 +66,9 @@ export default function ExerciseDetailClient({
   const attemptsHistory = [...savedAttempts, ...sessionAttempts];
   const attemptsUsed = countedAttempts(attemptsHistory);
   const maxAttempts: number | null = exercise?.max_attempts ?? null;
-  const limitReached = !!maxAttempts && attemptsUsed >= maxAttempts;
+  // La variante de rattrapage n'a qu'une chance, qui ne compte pas dans les tentatives du contenu d'origine.
+  const isVariant = !!exercise && parseVariantId(exercise.id).variant;
+  const limitReached = isVariant ? sessionAttempts.length > 0 : !!maxAttempts && attemptsUsed >= maxAttempts;
   const completedBefore = alreadyCompleted || sessionAttempts.length > 0;
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -119,7 +121,7 @@ export default function ExerciseDetailClient({
           forceNewAttempt={forceNewAttempt}
           openCorrection={openCorrection}
           recovery={recovery}
-          onRestart={isPreview ? undefined : () => {
+          onRestart={isPreview || isVariant ? undefined : () => {
             if (limitReached) return;
             setOpenCorrection(false);
             setForceNewAttempt(true);
@@ -232,7 +234,7 @@ export default function ExerciseDetailClient({
                   attempts={attemptsHistory}
                   rowBgClass="bg-white"
                   showPending
-                  onViewCorrection={parseVariantId(exercise.id).variant ? undefined : () => { setForceNewAttempt(false); setOpenCorrection(true); setStarted(true); }}
+                  onViewCorrection={isVariant ? undefined : () => { setForceNewAttempt(false); setOpenCorrection(true); setStarted(true); }}
                 />
               </div>
             </div>

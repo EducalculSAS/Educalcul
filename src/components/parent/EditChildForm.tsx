@@ -55,6 +55,7 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
   const [twoFACode, setTwoFACode] = useState("");
   const [sendingTwoFACode, setSendingTwoFACode] = useState(false);
   const [twoFACooldown, setTwoFACooldown] = useState(0);
+  const [twoFASent, setTwoFASent] = useState(false);
   const [togglingTwoFA, setTogglingTwoFA] = useState(false);
   const [twoFAError, setTwoFAError] = useState<string | null>(null);
 
@@ -162,6 +163,7 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Impossible d'envoyer le code.");
       setTwoFACooldown(60);
+      setTwoFASent(true);
     } catch (err: unknown) {
       setTwoFAError(errMessage(err) || "Une erreur est survenue.");
     } finally {
@@ -172,6 +174,7 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
   const startTwoFAFlow = () => {
     setTwoFAStep("code");
     setTwoFACode("");
+    setTwoFASent(false);
     setTwoFAError(null);
     sendTwoFACode();
   };
@@ -421,7 +424,9 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
               ) : (
                 <div className="space-y-3">
                   <p className="text-sm text-gray-600">
-                    Un code à 6 chiffres a été envoyé à votre adresse email (parent). Saisissez-le pour {twoFAEnabled ? "désactiver" : "activer"} la 2FA de {formData.firstName}.
+                    {twoFASent
+                      ? `Un code à 6 chiffres a été envoyé à votre adresse email (parent). Saisissez-le pour ${twoFAEnabled ? "désactiver" : "activer"} la 2FA de ${formData.firstName}.`
+                      : sendingTwoFACode ? "Envoi du code à votre adresse email…" : "Aucun code n'a été envoyé."}
                   </p>
                   {twoFAError && (
                     <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-red-50 text-red-700">

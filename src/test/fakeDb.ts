@@ -22,6 +22,8 @@ export class FakeDb {
     let wantSingle = false;
     let returning = false;
     let limitN: number | null = null;
+    /** Colonnes d'un `upsert` qui ignore les doublons. */
+    let ignore: string[] | null = null;
 
     const run = (): Result => {
       const all = this.rows(table);
@@ -31,6 +33,7 @@ export class FakeDb {
         const items = Array.isArray(payload) ? payload : [payload as Row];
         const out: Row[] = [];
         for (const item of items) {
+          if (ignore && all.some((r) => ignore!.every((c) => r[c] === item[c]))) continue;
           const col = this.unique[table];
           if (col && all.some((r) => r[col] === item[col])) {
             if (op === "upsert") { Object.assign(all.find((r) => r[col] === item[col])!, item); continue; }
@@ -56,7 +59,7 @@ export class FakeDb {
     const q: Record<string, unknown> = {
       select: () => { if (op !== "select") returning = true; return q; },
       insert: (p: Row | Row[]) => { op = "insert"; payload = p; return q; },
-      upsert: (p: Row | Row[]) => { op = "upsert"; payload = p; return q; },
+      upsert: (p: Row | Row[], o?: { onConflict?: string; ignoreDuplicates?: boolean }) => { op = "upsert"; payload = p; ignore = o?.ignoreDuplicates ? o.onConflict?.split(",") ?? null : null; return q; },
       update: (p: Row) => { op = "update"; payload = p; return q; },
       delete: () => { op = "delete"; return q; },
       eq: (c: string, v: unknown) => { filters.push((r) => r[c] === v); return q; },

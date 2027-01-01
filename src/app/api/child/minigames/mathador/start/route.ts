@@ -7,7 +7,7 @@ import { rateLimitWithBackoff, RATE_LIMITS } from "@/lib/rateLimitAdvanced";
 import { checkMinigames } from "@/lib/access/quota";
 import { generateMathadorPuzzle, mathadorPuzzleSignature } from "@/lib/minigames/mathador";
 
-import { alreadyCompletedToday, closeOpenSessions } from "@/lib/minigames/oncePerDay";
+import { alreadyCompletedToday, closeOpenSessions, openSessionToday } from "@/lib/minigames/oncePerDay";
 
 const RECENT_TIRAGES_TO_AVOID = 15;
 import { gradeLevelToMinigameCode } from "@/lib/minigames/levels";
@@ -48,6 +48,12 @@ export async function POST(req: Request) {
     // récemment" (RECENT_TIRAGES_TO_AVOID) en rejouant en boucle.
     if (await alreadyCompletedToday(user.id, "mathador")) {
       return NextResponse.json({ error: "Tu as déjà fait Mathador aujourd'hui, reviens demain !" }, { status: 400 });
+    }
+
+    const open = await openSessionToday(user.id, "mathador");
+    if (open) {
+      const { numbers, target } = open.content_json as { numbers: number[]; target: number };
+      return NextResponse.json({ sessionId: open.id, numbers, target, startedAt: open.created_at, levelCode: gradeLevelToMinigameCode(gradeLevel), remaining: access.remaining });
     }
 
     // Évite de retirer un tirage déjà joué récemment par ce même enfant —

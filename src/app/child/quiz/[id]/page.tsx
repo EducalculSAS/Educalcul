@@ -87,7 +87,10 @@ export default async function QuizDetailPage({
   }
 
   // « Rattraper » : le même contenu avec d'autres nombres, dans le lecteur habituel, en un seul essai.
-  const open = quiz && authUser.role === "child" && (await searchParams).variante ? await openVariant(authUser.id, "quiz", quizId) : null;
+  const wanted = !!quiz && authUser.role === "child" && !!(await searchParams).variante;
+  const open = wanted ? await openVariant(authUser.id, "quiz", quizId) : null;
+  // Chance déjà utilisée (rechargement après la variante) : retour à la page, pas à la copie d'origine sous « ?lire=1 ».
+  if (wanted && !open) redirect(`/child/quiz/${quizId}`);
   if (quiz && open) {
     const variant = stripAnswers({ ...quiz, id: variantId(quizId), title: `${quiz.title} (autres nombres)`, content_json: open.content, max_attempts: 1 });
     return <QuizDetailClient key="variante" quizId={quizId} initialQuiz={variant as unknown as QuizDetail} initialAttemptsHistory={[]} initialAlreadyCompleted={false} />;
