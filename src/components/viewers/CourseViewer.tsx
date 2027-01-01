@@ -192,7 +192,6 @@ export default function CourseViewer({ course, onComplete, onBack, embedded = fa
   // eslint-disable-next-line react-hooks/exhaustive-deps -- seuls les champs listés comptent ; l'objet entier change d'identité sans que le contenu change
   }), [course.title, course.level, chapters, currentChapterIndex, currentLessonIndex]);
 
-  const [isRendering] = useState(false);
 
   // Ce que l'élève a fait dans les leçons : gardé dans une ref (aucun re-rendu du cours), enregistré peu après.
   const [progressLoaded, setProgressLoaded] = useState(false);
@@ -212,8 +211,6 @@ export default function CourseViewer({ course, onComplete, onBack, embedded = fa
   const wasCompletedRef = useRef(false);
   const canSaveRef = useRef(false);
   const userIdRef = useRef<string | null>(null);
-  // Défilement à retrouver dans la leçon reprise.
-  const resumeScrollRef = useRef<{ lesson: string; y: number } | undefined>(undefined);
   // Le temps passé onglet caché ne compte pas.
   useLeaveSave(() => saveRef.current(), () => { sessionStartRef.current = Date.now(); });
   const previewKey = coursePreviewKey(courseId, course.title);
@@ -376,7 +373,6 @@ export default function CourseViewer({ course, onComplete, onBack, embedded = fa
   useEffect(() => {
     const restore = (p: SavedProgress["progress"] | undefined) => {
       if (p?.lessonState) memoryRef.current = p.lessonState;
-      resumeScrollRef.current = p?.lessonState?.scroll as typeof resumeScrollRef.current;
       if (p?.lessonsCompleted?.length) setCompletedLessons(new Set(p.lessonsCompleted));
       const ci = Math.min(p?.lastChapterIndex ?? 0, Math.max(0, chapters.length - 1));
       setCurrentChapterIndex(ci);
@@ -419,15 +415,6 @@ export default function CourseViewer({ course, onComplete, onBack, embedded = fa
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    const at = resumeScrollRef.current;
-    if (!progressLoaded || !at || at.lesson !== currentLesson?.id) return;
-    // Après les formules et les étapes découvertes, qui changent la hauteur.
-    const t = setTimeout(() => mainScrollRef.current?.scrollTo({ top: at.y }), 350);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à la reprise
-  }, [progressLoaded]);
 
   // Position enregistrée à l'ouverture puis à chaque changement de leçon ou de chapitre (jamais avant que la position
   // déjà enregistrée soit relue, sinon elle serait écrasée par la leçon 1).
@@ -741,10 +728,7 @@ export default function CourseViewer({ course, onComplete, onBack, embedded = fa
         </div>
 
         {/* Content Viewer */}
-        <div ref={mainScrollRef} onScroll={(e) => {
-          // Noté sans envoi : il part avec le prochain enregistrement (leçon suivante, départ de la page).
-          if (progressLoaded && currentLesson) memoryRef.current.scroll = { lesson: currentLesson.id, y: Math.round(e.currentTarget.scrollTop) };
-        }} className={`flex-1 overflow-y-auto overscroll-contain bg-white scroll-smooth transition-opacity duration-300 ${isRendering ? 'opacity-0' : 'opacity-100'}`}>
+        <div ref={mainScrollRef} className="flex-1 overflow-y-auto overscroll-contain bg-white">
           <div
             className="max-w-5xl mx-auto px-4 pt-3 pb-28 md:px-8 md:py-10 transition-[padding-bottom] duration-200"
             style={mathKeyboardOpen ? { paddingBottom: "380px" } : undefined}
