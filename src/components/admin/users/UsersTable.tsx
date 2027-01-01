@@ -80,14 +80,6 @@ export default function UsersTable({
               </div>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              <GlassMenu
-                label={`Actions de ${name}`}
-                size="md"
-                items={[
-                  { label: "Exporter", icon: Download, onSelect: () => onExport(user) },
-                  !self && { label: "Supprimer", icon: Trash2, danger: true, onSelect: () => onDelete(user) },
-                ]}
-              />
               <GlassIconButton icon={Eye} color="navy" onClick={() => router.push(`/admin/users/detail?id=${user.id}`)} aria-label={`Voir le profil de ${name}`} />
               {!self && (
                 <GlassIconButton
@@ -97,6 +89,14 @@ export default function UsersTable({
                   aria-label={`${user.status === "inactive" ? "Réactiver" : "Bannir"} ${name}`}
                 />
               )}
+              <GlassMenu
+                label={`Actions de ${name}`}
+                size="md"
+                items={[
+                  { label: "Exporter", icon: Download, onSelect: () => onExport(user) },
+                  !self && { label: "Supprimer", icon: Trash2, danger: true, onSelect: () => onDelete(user) },
+                ]}
+              />
             </div>
           </li>
         );
