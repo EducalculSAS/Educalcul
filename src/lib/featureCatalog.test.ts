@@ -10,9 +10,11 @@ describe("catalogue des fonctionnalités", () => {
   });
 
   it("chaque page et chaque API couverte existe dans l'application", () => {
+    // Les jeux de grille partagent les dossiers « [game] ».
+    const exists = (path: string) => [path, path.replace(/minigames\/(fil|temples|parcelles)/, "minigames/[game]")].some((p) => existsSync(join(process.cwd(), "src/app", p)));
     for (const f of FEATURES) {
-      for (const p of f.pages ?? []) expect(existsSync(join(process.cwd(), "src/app", p.replace(/\/$/, ""))), `${f.key} → ${p}`).toBe(true);
-      for (const a of f.apis ?? []) expect(existsSync(join(process.cwd(), "src/app", a.prefix)), `${f.key} → ${a.prefix}`).toBe(true);
+      for (const p of f.pages ?? []) expect(exists(p.replace(/\/$/, "")), `${f.key} → ${p}`).toBe(true);
+      for (const a of f.apis ?? []) expect(exists(a.prefix), `${f.key} → ${a.prefix}`).toBe(true);
     }
   });
 

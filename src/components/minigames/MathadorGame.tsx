@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Flag, Send, Undo2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { useToast } from "@/components/Toast";
+import { checkBadges } from "@/components/minigames/checkBadges";
 import { GAME_BY_KEY, scoreLabel, shareText } from "@/lib/minigames/catalog";
 import { GAME_CARD, GameFrame, GameIntro, GameResult, TimerPill, useElapsed } from "@/components/minigames/GameShell";
 
@@ -117,19 +118,6 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
     setSelectedA(null); setSelectedOp(null); setHint(null);
   };
 
-  const checkBadges = async () => {
-    try {
-      const { supabase } = await import("@/lib/supabaseClient");
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
-      await fetch("/api/child/check-badges", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ authId: session.user.id }),
-      });
-    } catch { /* un badge manqué ici est rattrapé à la prochaine visite de « Mes trophées » */ }
-  };
-
   // Abandonner supprime la partie en cours : elle ne compte ni dans la limite du jour ni au classement.
   const abandon = async () => {
     if (!sessionId) return;
@@ -173,7 +161,7 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
           tone={result.valid ? "win" : "neutral"}
           title={coup ? "Coup Mathador" : result.valid ? "Cible atteinte" : "Cible manquée"}
           subtitle={coup ? "Les quatre opérations dans la même solution." : result.valid ? "Bien joué. Une solution avec plus d'opérations différentes rapporte davantage." : result.reason || "La cible n'a pas été atteinte."}
-          score={scoreLabel(game, result.score)}
+          score={scoreLabel(result.score)}
           durationSeconds={result.durationSeconds}
           streak={streak}
           share={shareText(game, { date: day, score: result.score, durationSeconds: result.durationSeconds, streak })}

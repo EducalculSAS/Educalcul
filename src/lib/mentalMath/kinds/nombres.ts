@@ -7,6 +7,27 @@ const nonZero = (rand: () => number, max: number) => between(rand, 1, max) * (ra
 
 /** Décimaux, fractions, pourcentages, relatifs, puissances. */
 export const NOMBRES = {
+  sequence: {
+    label: (_, max) => `Suites logiques (pas jusqu'à ${max})`,
+    range: [2, 25],
+    make: (min, max, rand) => {
+      const step = between(rand, min, max), start = between(rand, 1, 3 * max);
+      // Les motifs se compliquent avec la classe : pas croissant puis doublement à partir d'un pas de 10.
+      const type = pick(rand, max >= 10 ? ["plus", "moins", "croissant", "fois"] : ["plus", "moins"]);
+      const terms = Array.from({ length: 5 }, (_, n) =>
+        type === "plus" ? start + n * step
+          : type === "moins" ? start + (4 - n) * step
+            : type === "croissant" ? start + step * n + (n * (n - 1)) / 2
+              : (1 + (start % 5)) * 2 ** n);
+      const why: string = {
+        plus: `On ajoute ${step} à chaque fois.`,
+        moins: `On enlève ${step} à chaque fois.`,
+        croissant: `On ajoute ${step}, puis ${step + 1}, puis ${step + 2}…`,
+        fois: "On multiplie par 2 à chaque fois.",
+      }[type]!;
+      return calc(`${terms.slice(0, 4).map(num).join(" ; ")} ; ?`, terms[4], why, "Continue la suite");
+    },
+  },
   decimals: {
     label: (_, max) => `Additionner et soustraire des décimaux jusqu'à ${max}`,
     range: [1, 1000],

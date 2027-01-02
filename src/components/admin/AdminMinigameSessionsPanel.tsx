@@ -3,7 +3,8 @@
 import { getLevelLabel } from "@/lib/constants";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/Toast";
-import { Trash2, Sigma, Calculator, Clock, PuzzleIcon, TrendingUp, Languages } from "lucide-react";
+import { Trash2, Clock } from "lucide-react";
+import { GAMES, type GameKey } from "@/lib/minigames/catalog";
 import { authHeaders } from "@/lib/authHeaders";
 import LoaderDots from "@/components/LoaderDots";
 import GlassButton from "@/components/ui/GlassButton";
@@ -16,7 +17,7 @@ type Session = {
   game_type: string;
   childName: string;
   grade_level: string;
-  content_json: { numbers?: number[]; target?: number | string; palierCode?: string; questionCount?: number } | null;
+  content_json: { numbers?: number[]; target?: number | string; puzzle?: { size: number } } | null;
   answer_json: unknown;
   score: number;
   max_score: number | null;
@@ -43,14 +44,14 @@ function formatDuration(seconds: number | null) {
   return m > 0 ? `${m}m ${s}s` : `${s}s`;
 }
 
-type SessionGameType = "mathador" | "calcul_mental" | "enigmes" | "suites" | "langues";
+type SessionGameType = GameKey;
 
-const GAME_TYPES: SessionGameType[] = ["mathador", "calcul_mental", "enigmes", "suites", "langues"];
+const GAME_TYPES: SessionGameType[] = GAMES.map((g) => g.gameType);
 type GameList = { sessions: Session[]; total: number };
 
 export default function AdminMinigameSessionsPanel() {
   const toast = useToast();
-  const [gameType, setGameType] = useState<SessionGameType>("mathador");
+  const [gameType, setGameType] = useState<SessionGameType>(GAME_TYPES[0]);
   // Une liste par jeu : changer d'onglet est immédiat et une réponse tardive ne peut écrire que dans son propre jeu.
   const [lists, setLists] = useState<Partial<Record<SessionGameType, GameList>>>({});
   const [loadingMore, setLoadingMore] = useState(false);
@@ -103,13 +104,7 @@ export default function AdminMinigameSessionsPanel() {
       <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
         <GlassSegmentedControl
           size="sm"
-          options={[
-            { id: "mathador", label: <span className="flex items-center gap-1.5"><Sigma className="w-3.5 h-3.5" /> Mathador</span> },
-            { id: "calcul_mental", label: <span className="flex items-center gap-1.5"><Calculator className="w-3.5 h-3.5" /> Calcul mental</span> },
-            { id: "enigmes", label: <span className="flex items-center gap-1.5"><PuzzleIcon className="w-3.5 h-3.5" /> Énigmes</span> },
-            { id: "suites", label: <span className="flex items-center gap-1.5"><TrendingUp className="w-3.5 h-3.5" /> Suites</span> },
-            { id: "langues", label: <span className="flex items-center gap-1.5"><Languages className="w-3.5 h-3.5" /> Langues</span> },
-          ]}
+          options={GAMES.map((g) => ({ id: g.gameType, label: g.short }))}
           value={gameType}
           onChange={(v) => changeGame(v as SessionGameType)}
         />
@@ -136,12 +131,7 @@ export default function AdminMinigameSessionsPanel() {
                 <td className="px-4 py-2 font-medium text-[var(--greek-blue)]">{s.childName}</td>
                 <td className="px-4 py-2 text-gray-500">{s.grade_level ? getLevelLabel(s.grade_level) : "—"}</td>
                 <td className="px-4 py-2 text-gray-500 font-mono text-xs">
-                  {/* Formaté selon le game_type RÉEL de la ligne, pas l'onglet
-                      actif, une ligne mal étiquetée resterait lisible plutôt
-                      que de mentir sous les colonnes du mauvais jeu. */}
-                  {s.game_type === "mathador"
-                    ? `${(s.content_json?.numbers || []).join(" · ")} → ${s.content_json?.target ?? "?"}`
-                    : `palier ${s.content_json?.palierCode ?? "?"} · ${s.content_json?.questionCount ?? "?"} questions`}
+                  {s.game_type === "mathador" ? `${(s.content_json?.numbers || []).join(" · ")} → ${s.content_json?.target ?? "?"}` : `grille ${s.content_json?.puzzle?.size ?? "?"}×${s.content_json?.puzzle?.size ?? "?"}`}
                 </td>
                 <td className="px-4 py-2 font-bold text-[var(--greek-gold)]">
                   {s.score}{s.max_score ? ` / ${s.max_score}` : ""}

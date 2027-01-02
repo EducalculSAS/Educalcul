@@ -1,5 +1,6 @@
 "use client";
 
+import { GAME_LABELS } from "@/lib/minigames/catalog";
 import { formatEuros } from "@/lib/seo/pricing";
 import GlassMenu from "@/components/ui/GlassMenu";
 import GlassRadio from "@/components/ui/GlassRadio";
@@ -34,13 +35,6 @@ const roleBadge = (r: string) => {
 const inputCls = "w-full px-3 py-2 border border-[rgba(197,161,72,0.25)] rounded-xl focus:ring-2 focus:ring-[var(--greek-blue)] focus:border-transparent outline-none text-sm bg-white";
 const labelCls = "block text-xs font-semibold text-gray-600 mb-1";
 
-const MINIGAME_LABEL: Record<string, string> = {
-  mathador: "Mathador",
-  calcul_mental: "Calcul mental",
-  enigmes: "Énigmes",
-  suites: "Suites",
-  langues: "Maths en langues",
-};
 const MINIGAME_STATUS_LABEL: Record<string, string> = {
   in_progress: "En cours",
   completed: "Terminée",
@@ -612,7 +606,7 @@ export default function AdminUserDetailClient({
                       {minigame_sessions.map((s) => (
                         <div key={s.id} className="flex items-center justify-between gap-2 p-2.5 bg-gray-50 rounded-xl border border-[rgba(197,161,72,0.25)] text-sm">
                           <div className="min-w-0">
-                            <p className="font-semibold text-gray-700 truncate">{MINIGAME_LABEL[s.game_type] || s.game_type}</p>
+                            <p className="font-semibold text-gray-700 truncate">{GAME_LABELS[s.game_type] || s.game_type}</p>
                             <p className="text-xs text-gray-400">
                               {new Date(s.completed_at || s.created_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" })}
                               {" · "}{formatMinigameDuration(s.duration_seconds)}

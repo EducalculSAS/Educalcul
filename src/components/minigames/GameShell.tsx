@@ -1,7 +1,5 @@
 "use client";
 
-import CrossMark from "@/components/ui/CrossMark";
-import CheckMark from "@/components/ui/CheckMark";
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Clock, Play, Share2 } from "lucide-react";
@@ -11,10 +9,8 @@ import StreakFlame from "@/components/StreakFlame";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { useToast } from "@/components/Toast";
-import { renderLatexInHTML } from "@/lib/katexLoader";
 import MinigamesLeaderboard from "@/components/minigames/MinigamesLeaderboard";
 import { GAMES, formatClock, formatCountdown, formatDuration, secondsToNextSheet, type GameInfo } from "@/lib/minigames/catalog";
-import type { CorrectionLine } from "@/lib/minigames/correction";
 
 export const GAME_CARD = "bg-white rounded-[20px] p-6 shadow-sm border border-[rgba(197,161,72,0.25)]";
 
@@ -103,7 +99,7 @@ export function GameIntro({ game, streak, facts, onStart, starting, error, resum
   );
 }
 
-/** « Nouvelle fiche dans 5 h 12 min », tenu à jour. */
+/** « Nouvelle grille dans 5 h 12 min », tenu à jour. */
 export function NextSheetCountdown({ className = "" }: { className?: string }) {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
@@ -115,7 +111,7 @@ export function NextSheetCountdown({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 ${className}`}>
       <Clock className="w-4 h-4 text-[var(--greek-gold)] shrink-0" aria-hidden="true" />
-      {left === null ? "Nouvelle fiche chaque jour" : `Nouvelle fiche dans ${formatCountdown(left)}`}
+      {left === null ? "Nouvelle grille chaque jour" : `Nouvelle grille dans ${formatCountdown(left)}`}
     </span>
   );
 }
@@ -145,7 +141,7 @@ function StatTile({ value, label }: { value: ReactNode; label: string }) {
   );
 }
 
-/** Écran de fin : score, temps, série, partage, prochaine fiche, puis ce que le jeu ajoute (correction) et le classement. */
+/** Écran de fin : score, temps, série, partage, prochaine grille, puis ce que le jeu ajoute (solution) et le classement. */
 export function GameResult({ game, title, subtitle, score, durationSeconds, streak, share, tone = "win", children }: {
   game: GameInfo; title: string; subtitle?: string; score: string; durationSeconds: number | null; streak: number; share: string;
   tone?: "win" | "neutral"; children?: ReactNode;
@@ -177,7 +173,7 @@ export function GameResult({ game, title, subtitle, score, durationSeconds, stre
         <ul className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {others.map((g) => (
             <li key={g.gameType}>
-              <Link href={`/child/minigames/${g.slug}`} className="flex flex-col items-center gap-1 rounded-2xl border border-[rgba(197,161,72,0.25)] px-2 py-3 text-center hover:border-[var(--greek-gold)] transition-colors">
+              <Link href={`/child/minigames/${g.gameType}`} className="flex flex-col items-center gap-1 rounded-2xl border border-[rgba(197,161,72,0.25)] px-2 py-3 text-center hover:border-[var(--greek-gold)] transition-colors">
                 <Emblem3D kind={g.emblem} size={44} float={false} />
                 <span className="text-xs font-bold text-[var(--greek-blue)]">{g.short}</span>
               </Link>
@@ -185,45 +181,6 @@ export function GameResult({ game, title, subtitle, score, durationSeconds, stre
           ))}
         </ul>
       </div>
-    </div>
-  );
-}
-
-/** Correction d'une fiche : question, réponse de l'élève, bonne réponse. */
-export function CorrectionList({ lines }: { lines: CorrectionLine[] }) {
-  if (!lines.length) return null;
-  return (
-    <div className={GAME_CARD}>
-      <h3 className="text-sm font-bold text-[var(--greek-blue)] mb-3">Correction</h3>
-      <ol className="space-y-3">
-        {lines.map((l) => (
-          <li key={l.index} className={`rounded-2xl border p-4 ${l.correct ? "border-green-200 bg-green-50/60" : "border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40"}`}>
-            <div className="flex items-start gap-3">
-              <span className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-white ${l.correct ? "bg-green-600" : "bg-gray-400"}`} aria-label={l.correct ? "Juste" : "À revoir"}>
-                {l.correct ? <CheckMark tone="success" className="w-4 h-4" /> : <CrossMark className="w-4 h-4" />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-sm font-semibold text-[var(--greek-blue)] [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: renderLatexInHTML(l.prompt) }} />
-                <p className="text-sm text-gray-600 mt-1">
-                  {l.given === null ? "Question passée" : <>Ta réponse : <strong className={l.correct ? "text-green-700" : "text-gray-800"}>{String(l.given)}</strong></>}
-                  {!l.correct && <> · Bonne réponse : <strong className="text-green-700">{String(l.expected)}</strong></>}
-                </p>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-/** Points de progression : un par question, plein quand elle est passée. */
-export function ProgressDots({ total, current }: { total: number; current: number }) {
-  return (
-    <div className="flex items-center justify-center gap-2" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current + 1} aria-label={`Question ${current + 1} sur ${total}`}>
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`h-2 rounded-full transition-all duration-300 ${i < current ? "w-6 bg-[var(--greek-gold)]" : i === current ? "w-10 bg-[var(--greek-blue)]" : "w-6 bg-[rgba(15,30,58,0.12)]"}`} />
-      ))}
     </div>
   );
 }

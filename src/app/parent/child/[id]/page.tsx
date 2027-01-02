@@ -1,4 +1,5 @@
 import { averagePercent, FINISHED_ATTEMPT } from "@/lib/scorePercent";
+import { GAME_LABELS } from "@/lib/minigames/catalog";
 import { redirect } from "next/navigation";
 import { getLevelLabel } from "@/lib/constants";
 import { one } from "@/lib/relations";
@@ -23,13 +24,6 @@ interface ActivityItem {
   status?: "success" | "failure" | "completed";
 }
 
-const MINIGAME_LABEL: Record<string, string> = {
-  mathador: "Mathador",
-  calcul_mental: "Calcul mental",
-  enigmes: "Énigmes",
-  suites: "Suites",
-  langues: "Maths en langues",
-};
 
 export default async function ChildReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: childId } = await params;
@@ -103,7 +97,7 @@ export default async function ChildReportPage({ params }: { params: Promise<{ id
   (minigameSessions || []).forEach((m) => {
     const pct = m.max_score > 0 ? (m.score / m.max_score) * 100 : 0;
     allActivities.push({
-      id: m.id, type: "Mini-jeu", title: MINIGAME_LABEL[m.game_type] || m.game_type, date: m.completed_at,
+      id: m.id, type: "Mini-jeu", title: GAME_LABELS[m.game_type] || m.game_type, date: m.completed_at,
       score: m.max_score != null ? `${m.score}/${m.max_score}` : undefined,
       status: m.max_score > 0 ? (pct >= 50 ? "success" : "failure") : "completed",
     });

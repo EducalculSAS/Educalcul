@@ -1,26 +1,52 @@
 import type { EmblemKind } from "@/components/Emblem3D";
 import { parisDay } from "@/lib/parisDate";
+import type { PuzzleKey } from "./puzzles";
 
-export type GameKey = "mathador" | "calcul_mental" | "enigmes" | "suites" | "langues";
+export type GameKey = "mathador" | PuzzleKey;
 
 export interface GameInfo {
+  /** Aussi le segment d'URL : /child/minigames/<gameType>. */
   gameType: GameKey;
-  /** Segment d'URL : /child/minigames/<slug>. */
-  slug: string;
   label: string;
   /** Libellé court (onglets du classement). */
   short: string;
   emblem: EmblemKind;
   pitch: string;
   rules: string[];
-  /** Unité du score dans les phrases (« 4 bonnes réponses », « 9 points »). */
-  unit: "answers" | "points";
 }
 
 /** Tout ce qui décrit un mini-jeu à l'écran : une seule source pour le catalogue, l'écran de jeu, le classement et l'admin. */
 export const GAMES: GameInfo[] = [
   {
-    gameType: "mathador", slug: "mathador", label: "Mathador", short: "Mathador", emblem: "target", unit: "points",
+    gameType: "fil", label: "Le Fil d'Ariane", short: "Fil", emblem: "compass",
+    pitch: "Un seul trait pour traverser tout le labyrinthe.",
+    rules: [
+      "Glisse ton doigt depuis le plus petit calcul.",
+      "Passe par toutes les cases, sans croiser ton fil.",
+      "Les calculs se visitent du plus petit au plus grand.",
+      "Reviens en arrière pour défaire.",
+    ],
+  },
+  {
+    gameType: "temples", label: "Les Temples", short: "Temples", emblem: "blocks",
+    pitch: "Des chiffres à placer, des opérations à respecter.",
+    rules: [
+      "Chaque ligne et chaque colonne contient chaque chiffre une seule fois.",
+      "Dans un temple, les chiffres donnent le résultat avec l'opération écrite.",
+      "Touche une case pour faire défiler les chiffres (ou tape au clavier).",
+    ],
+  },
+  {
+    gameType: "parcelles", label: "Les Parcelles", short: "Parcelles", emblem: "puzzle",
+    pitch: "Partage tout le terrain en rectangles.",
+    rules: [
+      "Chaque rectangle contient un seul nombre.",
+      "Son nombre de cases vaut le résultat du calcul.",
+      "Glisse d'un coin à l'autre pour tracer, touche un rectangle pour l'effacer.",
+    ],
+  },
+  {
+    gameType: "mathador", label: "Mathador", short: "Mathador", emblem: "target",
     pitch: "Cinq nombres, une cible : trouve le compte juste.",
     rules: [
       "Choisis un nombre, une opération, puis un second nombre.",
@@ -29,52 +55,15 @@ export const GAMES: GameInfo[] = [
       "Les quatre opérations dans la même solution, c'est le coup Mathador : 13 points.",
     ],
   },
-  {
-    gameType: "calcul_mental", slug: "calcul-mental", label: "Calcul mental", short: "Calcul", emblem: "calculator", unit: "answers",
-    pitch: "Des calculs à faire de tête, adaptés à ta classe.",
-    rules: [
-      "Une question à la fois : écris le résultat et valide.",
-      "Pas de brouillon ni de calculatrice, tout se passe dans ta tête.",
-      "Tu peux passer une question, elle ne rapporte rien.",
-      "La correction complète s'affiche à la fin.",
-    ],
-  },
-  {
-    gameType: "enigmes", slug: "enigmes", label: "Énigmes", short: "Énigmes", emblem: "puzzle", unit: "answers",
-    pitch: "Des énigmes de logique : à toi de déduire.",
-    rules: [
-      "Lis bien l'énoncé : chaque mot compte.",
-      "Réponds par un mot ou un nombre. Majuscules et accents ne changent rien.",
-      "Tu peux passer une énigme, elle ne rapporte rien.",
-      "La correction complète s'affiche à la fin.",
-    ],
-  },
-  {
-    gameType: "suites", slug: "suites", label: "Suites", short: "Suites", emblem: "stairs", unit: "answers",
-    pitch: "Trouve la règle, puis le terme suivant.",
-    rules: [
-      "Observe les premiers termes et cherche comment on passe de l'un au suivant.",
-      "Écris le terme demandé et valide.",
-      "Tu peux passer une suite, elle ne rapporte rien.",
-      "La correction complète s'affiche à la fin.",
-    ],
-  },
-  {
-    gameType: "langues", slug: "langues", label: "Maths en langues", short: "Langues", emblem: "globe", unit: "answers",
-    pitch: "Des maths en anglais, en allemand ou en espagnol.",
-    rules: [
-      "L'énoncé est dans une langue étrangère, qui change chaque jour.",
-      "La réponse est toujours un nombre.",
-      "Tu peux passer une question, elle ne rapporte rien.",
-      "La correction complète s'affiche à la fin.",
-    ],
-  },
 ];
 
-export const GAME_BY_KEY: Record<GameKey, GameInfo> = Object.fromEntries(GAMES.map((g) => [g.gameType, g])) as Record<GameKey, GameInfo>;
+/** Nom d'un jeu dans l'historique : les anciens jeux y restent. */
+export const GAME_LABELS: Record<string, string> = {
+  fil: "Le Fil d'Ariane", temples: "Les Temples", parcelles: "Les Parcelles", mathador: "Mathador",
+  calcul_mental: "Calcul mental", enigmes: "Énigmes", suites: "Suites", langues: "Maths en langues",
+};
 
-/** Jeu annoncé mais pas encore jouable. */
-export const UPCOMING_GAME = { label: "Scratch et Python", emblem: "blocks" as EmblemKind, pitch: "Des défis de programmation. Bientôt disponible." };
+export const GAME_BY_KEY: Record<GameKey, GameInfo> = Object.fromEntries(GAMES.map((g) => [g.gameType, g])) as Record<GameKey, GameInfo>;
 
 /** « 1 min 12 s », « 48 s ». */
 export function formatDuration(seconds: number | null | undefined): string | null {
@@ -90,22 +79,19 @@ export function formatClock(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function scoreLabel(game: GameInfo, score: number, max?: number | null): string {
-  if (game.unit === "points") return `${score} point${score > 1 ? "s" : ""}`;
-  return max ? `${score} / ${max}` : `${score} bonne${score > 1 ? "s" : ""} réponse${score > 1 ? "s" : ""}`;
-}
+export const scoreLabel = (score: number) => `${score} point${score > 1 ? "s" : ""}`;
 
-/** Résultat à partager : une ligne de carrés (vert = juste, gris = raté) comme les jeux quotidiens, sans rien dévoiler de la fiche. */
-export function shareText(game: GameInfo, opts: { date: string; score: number; max?: number | null; marks?: boolean[]; durationSeconds?: number | null; streak?: number }): string {
+/** Résultat à partager, sans rien dévoiler de la grille. */
+export function shareText(game: GameInfo, opts: { date: string; score: number; durationSeconds?: number | null; streak?: number }): string {
   const [y, m, d] = opts.date.split("-");
-  const lines = [`Educalcul · ${game.label} du ${d}/${m}/${y}`];
-  if (opts.marks?.length) lines.push(opts.marks.map((ok) => (ok ? "🟩" : "⬜")).join(""));
   const time = formatDuration(opts.durationSeconds);
-  lines.push(`${scoreLabel(game, opts.score, opts.max)}${time ? ` en ${time}` : ""}${opts.streak && opts.streak > 1 ? ` · série de ${opts.streak} jours` : ""}`);
-  return lines.join("\n");
+  return [
+    `Educalcul · ${game.label} du ${d}/${m}/${y}`,
+    `${scoreLabel(opts.score)}${time ? ` en ${time}` : ""}${opts.streak && opts.streak > 1 ? ` · série de ${opts.streak} jours` : ""}`,
+  ].join("\n");
 }
 
-/** Secondes avant la prochaine fiche : elle change à minuit, heure de Paris (parisDay), comme côté serveur. */
+/** Secondes avant la prochaine grille : elle change à minuit, heure de Paris (parisDay), comme côté serveur. */
 export function secondsToNextSheet(now: Date = new Date()): number {
   const today = parisDay(now);
   // Première seconde (à la minute près) qui tombe le lendemain à Paris, changements d'heure compris.

@@ -2488,6 +2488,7 @@ html[data-theme="dark"] .course-callout.course-callout-method strong { color: #c
    Règles NON layered : elles passent avant les utilitaires Tailwind.
    ══════════════════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] {
+  --puzzle-wall: #8fa4d6;
   --greek-gold-text: #c5a148;
   color-scheme: dark;
   --dm-page: #0a1020;

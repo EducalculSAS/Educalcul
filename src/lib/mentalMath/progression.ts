@@ -4,13 +4,13 @@ import { kindOf, type KindId, type Skill } from "./kinds";
 type Row = [KindId, number, number];
 
 const DEFAULTS: Record<string, Row[]> = {
-  cp: [["add", 1, 5], ["complement", 0, 5], ["add", 1, 10], ["complement", 0, 10], ["sub", 0, 10], ["double", 1, 10], ["half", 2, 20], ["add", 1, 20]],
-  ce1: [["add", 5, 50], ["sub", 1, 50], ["complement", 0, 100], ["double", 5, 50], ["half", 2, 100], ["addNear", 10, 90], ["tables", 2, 5], ["tables", 10, 10]],
-  ce2: [["add", 20, 500], ["sub", 20, 500], ["complement", 0, 1000], ["tables", 2, 9], ["tens", 2, 100], ["division", 2, 9], ["timesOne", 11, 49], ["times25", 2, 20]],
-  cm1: [["tables", 2, 10], ["division", 2, 10], ["tens", 2, 1000], ["timesOne", 11, 99], ["fractionOf", 2, 12], ["decimals", 1, 20], ["hole", 10, 200]],
-  cm2: [["tables", 6, 12], ["decimals", 1, 100], ["decimalTimes", 1, 20], ["decimalTens", 1, 100], ["priorities", 2, 10], ["fractionOf", 2, 20], ["percent", 20, 200]],
-  "6eme": [["decimals", 1, 200], ["decimalTimes", 1, 50], ["decimalTens", 1, 500], ["division", 2, 12], ["fractionOf", 2, 25], ["percent", 20, 400], ["priorities", 2, 20], ["hole", 10, 500]],
-  "5eme": [["tables", 2, 12], ["priorities", 2, 25], ["relativeAdd", 2, 20], ["substitute", 2, 10], ["fractionOf", 2, 30], ["percent", 20, 600]],
+  cp: [["add", 1, 5], ["complement", 0, 5], ["add", 1, 10], ["complement", 0, 10], ["sub", 0, 10], ["double", 1, 10], ["half", 2, 20], ["add", 1, 20], ["sequence", 2, 2]],
+  ce1: [["add", 5, 50], ["sub", 1, 50], ["complement", 0, 100], ["double", 5, 50], ["half", 2, 100], ["addNear", 10, 90], ["tables", 2, 5], ["tables", 10, 10], ["sequence", 2, 5]],
+  ce2: [["add", 20, 500], ["sub", 20, 500], ["complement", 0, 1000], ["tables", 2, 9], ["tens", 2, 100], ["division", 2, 9], ["timesOne", 11, 49], ["times25", 2, 20], ["sequence", 2, 9]],
+  cm1: [["tables", 2, 10], ["division", 2, 10], ["tens", 2, 1000], ["timesOne", 11, 99], ["fractionOf", 2, 12], ["decimals", 1, 20], ["hole", 10, 200], ["sequence", 3, 12]],
+  cm2: [["tables", 6, 12], ["decimals", 1, 100], ["decimalTimes", 1, 20], ["decimalTens", 1, 100], ["priorities", 2, 10], ["fractionOf", 2, 20], ["percent", 20, 200], ["sequence", 4, 15]],
+  "6eme": [["decimals", 1, 200], ["decimalTimes", 1, 50], ["decimalTens", 1, 500], ["division", 2, 12], ["fractionOf", 2, 25], ["percent", 20, 400], ["priorities", 2, 20], ["hole", 10, 500], ["sequence", 5, 20]],
+  "5eme": [["tables", 2, 12], ["priorities", 2, 25], ["relativeAdd", 2, 20], ["substitute", 2, 10], ["fractionOf", 2, 30], ["percent", 20, 600], ["sequence", 6, 25]],
   "4eme": [["relativeAdd", 2, 50], ["relativeMul", 2, 12], ["squares", 2, 12], ["roots", 2, 12], ["powers", 2, 6], ["powerRules", 1, 3], ["develop", 2, 9], ["equationSimple", 2, 20], ["equation", 2, 10]],
   "3eme": [["squares", 2, 15], ["gcd", 2, 12], ["developDouble", 1, 4], ["identityExpand", 1, 5], ["identityFactor", 1, 5], ["factorCommon", 2, 9], ["equationBoth", 2, 10]],
   "2nde": [["powerRules", 1, 4], ["roots", 2, 20], ["developDouble", 1, 5], ["identityExpand", 1, 9], ["identityFactor", 1, 9], ["factorTrinomial", 2, 9], ["equationBoth", 2, 15]],

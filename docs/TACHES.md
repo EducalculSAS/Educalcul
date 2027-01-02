@@ -4,7 +4,6 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 
 ## Plus tard, quand Ruben le dit
 - **IA** : Mistral `mistral-5-nano`, sans modèle de secours, jamais essayé avec la vraie clé. Limites du compte (20 000 jetons/min, 0,83 requête/s) trop basses dès quelques élèves en même temps.
-- **Mini-jeux vides** (sauf Mathador) : IA en panne jusque-là. Au redémarrage, créer d'abord les fiches du jour (165 à faire, 300 s par passage).
 - **Mode sombre** : petits défauts, à voir avec Ruben.
 
 ## À décider par Ruben
@@ -51,7 +50,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Automatismes : bloc du tableau de bord, menu ☰ élève et enregistrement des réglages admin jamais essayés avec un vrai compte.
 - Erreurs React #418 de novembre-décembre sur `/` : une cause corrigée (année du pied de page), le reste non expliqué ; surveiller Admin > Erreurs.
 - Nouveaux parcours d'e-mail : confirmation à l'inscription, lien expiré, Google sur un compte jamais confirmé (le mot de passe posé par un tiers doit disparaître), mot de passe oublié d'un enfant par pseudo.
-- Espaces testés à l'écran avec des comptes de test ; pas essayés : Calia avec la vraie IA, mini-jeux autres que Mathador.
+- Espaces testés à l'écran avec des comptes de test ; pas essayés : Calia avec la vraie IA, mini-jeux de grille jamais joués par un vrai élève.
 - « Exercice depuis une photo » : une vraie photo, jamais essayée avec la vraie IA.
 - **Stripe (mode test)** : achat, changement de formule, résiliation, fin de période, renouvellement et rétractation vérifiés. Reste : carte refusée, essai de 7 jours, inscription Google payante. Le site et le webhook doivent utiliser le même compte Stripe. Pour ouvrir : clés réelles et webhook créé en mode réel.
 - Arrivée des e-mails sur une vraie boîte ; connexion Google.

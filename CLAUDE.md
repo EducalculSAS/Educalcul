@@ -84,7 +84,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 - Droits réglables : `lib/access/` (règles, calcul pur `openContent.ts`, repris par l'aperçu admin, préréglages, résumé). Admin > Abonnements : `components/admin/subscriptions/` (un dossier par onglet), états d'un abonnement `lib/subscriberStatus.ts`.
 - TVA non applicable : ne pas créer de taux de TVA dans Stripe.
 
-**E-mails** : `lib/mailer.ts` (Gmail, environ 500 par jour), `emailTemplates.ts`, `docs/EMAILS.md`. Crons : `api/cron/daily-morning` (ménage, passage de classe, e-mails) et `daily-evening` (alertes, fiches des mini-jeux).
+**E-mails** : `lib/mailer.ts` (Gmail, environ 500 par jour), `emailTemplates.ts`, `docs/EMAILS.md`. Crons : `api/cron/daily-morning` (ménage, passage de classe, e-mails) et `daily-evening` (alertes aux parents).
 
 **Contenus** (cours, exercices, quiz)
 - Catalogue élève : `lib/childCatalog*.ts`, `levelAccess.ts`. Niveaux : valeurs de `lib/constants.ts` (`3eme`, jamais « 3ème ») ; toute écriture passe par `normalizeLevelValue`. Seul `status` compte (`is_published` n'est pas lu).
@@ -104,7 +104,7 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 **Parent** : `app/parent/*`, bulletin `lib/bulletin.ts`, lien de suivi `app/suivi/[token]`, alertes `parentAlerts.ts`.
 **Automatismes** (calcul mental par classe, sans IA ; le mini-jeu « Calcul mental » est autre chose) : `/automatismes` (public, ancien `/calcul-mental` redirigé) et `/child/automatismes`, calculs `lib/mentalMath/*` (`kinds/` = fabriques de questions, `progression.ts` = compétences et bornes par classe), écrans `components/mentalMath`.
 Réglages admin > Automatismes (`app_settings`, clé `mental_math`), fonction coupable `mental_math`.
-**Mini-jeux** : `lib/minigames/*`, `api/child/minigames`, `components/minigames`. Fiches du jour créées par l'IA, sauf Mathador (calculé).
+**Mini-jeux** : `lib/minigames/*`, `api/child/minigames`, `components/minigames`. Tout est calculé, sans IA : trois jeux de grille (`puzzles/` : Fil d'Ariane, Temples, Parcelles, même grille pour tous par jour et par cycle, déroulé commun `PuzzleGame`) et Mathador. Réglages admin : `app_settings`, clé `minigames`.
 **Forum** : `api/forum`, `components/forum`, filtre `lib/forumFilter.ts`.
 **Support** : `api/support` ; la priorité vient de la formule, jamais du navigateur.
 **IA** : Mistral `mistral-5-nano`, sans secours (`lib/ai/models.ts`), appels `lib/llm.ts` et `llmCore.ts`. Calia : `api/child/ai-tutor`, `api/calia/*`, garde-fou « ne donne pas la réponse » `lib/calia/answerGuard.ts`. Admin : la seule génération par IA est « Exercice depuis une photo » (`api/admin/exercise-photo`, `lib/ai/exerciseFromPhoto.ts`, Anthropic, `ANTHROPIC_API_KEY`), toujours en brouillon ; ne pas remettre les autres.

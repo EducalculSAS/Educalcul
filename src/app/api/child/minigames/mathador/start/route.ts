@@ -10,7 +10,6 @@ import { generateMathadorPuzzle, mathadorPuzzleSignature } from "@/lib/minigames
 import { alreadyCompletedToday, closeOpenSessions, openSessionToday } from "@/lib/minigames/oncePerDay";
 
 const RECENT_TIRAGES_TO_AVOID = 15;
-import { gradeLevelToMinigameCode } from "@/lib/minigames/levels";
 
 /** Démarre une partie de Mathador : vérifie la limite quotidienne, tire un
  * tirage garanti solvable, crée la session en base. La cible max atteignable
@@ -53,7 +52,7 @@ export async function POST(req: Request) {
     const open = await openSessionToday(user.id, "mathador");
     if (open) {
       const { numbers, target } = open.content_json as { numbers: number[]; target: number };
-      return NextResponse.json({ sessionId: open.id, numbers, target, startedAt: open.created_at, levelCode: gradeLevelToMinigameCode(gradeLevel), remaining: access.remaining });
+      return NextResponse.json({ sessionId: open.id, numbers, target, startedAt: open.created_at, remaining: access.remaining });
     }
 
     // Évite de retirer un tirage déjà joué récemment par ce même enfant —
@@ -96,7 +95,7 @@ export async function POST(req: Request) {
       sessionId: session.id,
       numbers: puzzle.numbers,
       target: puzzle.target,
-      levelCode: gradeLevelToMinigameCode(gradeLevel),
+     
       remaining: access.remaining,
     });
   } catch (err: unknown) {

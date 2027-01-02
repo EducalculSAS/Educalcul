@@ -1,14 +1,10 @@
 import { supabaseAdmin } from "@/lib/supabaseClient";
-import { gradeLevelToPalier, palierToGradeLevels } from "@/lib/minigames/levels";
-import { isMinigameType } from "@/lib/minigames/gameTypes";
 
 export type LeaderboardPeriod = "week" | "all";
 
 /** Classement agrégé sur minigame_sessions par la fonction SQL
  * minigame_leaderboard (index partiel sur les parties terminées).
- * Les jeux "à paliers" (calcul mental, énigmes, suites, langues) comparent
- * par PALIER (plusieurs grade_level partagent le même palier de difficulté)
- * — Mathador reste comparé par grade_level exact (pas de notion de palier). */
+ * Entre élèves de la même classe. */
 export async function loadLeaderboard(userId: number, gameType: string, period: LeaderboardPeriod) {
   const since = period === "week" ? new Date(Date.now() - 7 * 86_400_000).toISOString() : null;
 
@@ -19,12 +15,7 @@ export async function loadLeaderboard(userId: number, gameType: string, period: 
     .maybeSingle();
   if (!me_row) return null;
 
-  const peerLevels = (() => {
-    if (!isMinigameType(gameType)) return [me_row.grade_level];
-    const palierCode = gradeLevelToPalier(me_row.grade_level);
-    const levels = palierCode ? palierToGradeLevels(palierCode) : [me_row.grade_level];
-    return levels.length ? levels : [me_row.grade_level];
-  })().filter(Boolean) as string[];
+  const peerLevels = [me_row.grade_level].filter(Boolean) as string[];
 
   // Agrégat fait par la base (voir la fonction SQL minigame_leaderboard) :
   // avant, toutes les parties étaient téléchargées puis additionnées ici —

@@ -14,7 +14,6 @@ export interface PlanRules {
   exams: boolean;
   reviews_per_day: number;
   minigames_per_day: number;
-  minigames_full_sheet: boolean;
   calia_messages_per_day: number;
   calia_classe_turns_per_day: number;
   ai_corrections_per_day: number;
@@ -35,7 +34,6 @@ export const FREE_RULES: PlanRules = {
   exams: false,
   reviews_per_day: -1,
   minigames_per_day: 1,
-  minigames_full_sheet: false,
   calia_messages_per_day: 5,
   calia_classe_turns_per_day: 0,
   ai_corrections_per_day: -1,
@@ -66,7 +64,6 @@ export const ADMIN_RULES: PlanRules = {
   exams: true,
   reviews_per_day: -1,
   minigames_per_day: -1,
-  minigames_full_sheet: true,
   calia_messages_per_day: -1,
   calia_classe_turns_per_day: -1,
   ai_corrections_per_day: -1,
@@ -92,7 +89,6 @@ export const RULE_FIELDS: RuleField[] = [
   { key: "exams", group: "jeux", label: "Sujets d'examen", kind: "flag" },
   { key: "reviews_per_day", group: "jeux", label: "Questions à revoir par jour", kind: "count" },
   { key: "minigames_per_day", group: "jeux", label: "Mini-jeux par jour", kind: "count" },
-  { key: "minigames_full_sheet", group: "jeux", label: "Fiches de mini-jeux complètes", kind: "flag" },
   { key: "calia_messages_per_day", group: "calia", label: "Questions à Calia par jour", kind: "count" },
   { key: "calia_classe_turns_per_day", group: "calia", label: "Calia en classe : échanges par jour", kind: "count" },
   { key: "ai_corrections_per_day", group: "calia", label: "Corrections par l'IA par jour", kind: "count" },
@@ -140,7 +136,6 @@ function paidRules(f: Record<string, unknown>): PlanRules {
     ...ADMIN_RULES,
     difficulty_max: normalizeDifficulty(typeof f.access_level_exercises === "string" ? f.access_level_exercises : "facile"),
     minigames_per_day: number(f.minigames_daily_limit, 3),
-    minigames_full_sheet: f.minigames_premium_content === true,
     calia_messages_per_day: f.ai_access === "unlimited" ? -1 : f.ai_access === "limited" ? number(f.ai_daily_limit, 0) : 0,
     calia_classe_turns_per_day: f.calia_classe ? -1 : 0,
     max_children: number(f.max_children, 1),

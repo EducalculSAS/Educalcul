@@ -37,38 +37,6 @@ export function scanFindingsSchema(): JsonSchemaContract {
   };
 }
 
-/** Fiche quotidienne d'un mini-jeu "à paliers" (calcul mental, énigmes,
- * suites, langues) : questions courtes à réponse numérique OU texte unique
- * selon le jeu, voir src/lib/minigames/gameTypes.ts qui pilote `answerType`
- * et construit le prompt. */
-export function dailySheetQuestionsSchema(count: number, answerType: "number" | "text"): JsonSchemaContract {
-  return {
-    name: "educalcul_daily_minigame_sheet",
-    description: `Fiche de ${count} questions courtes, réponse ${answerType === "number" ? "numérique" : "texte"} unique.`,
-    schema: {
-      type: "object",
-      properties: {
-        questions: {
-          type: "array",
-          minItems: count,
-          maxItems: count,
-          items: {
-            type: "object",
-            properties: {
-              prompt: { type: "string", minLength: 1, maxLength: 300 },
-              answer: answerType === "number" ? { type: "number" } : { type: "string", minLength: 1, maxLength: 60 },
-            },
-            required: ["prompt", "answer"],
-            ...noExtra,
-          },
-        },
-      },
-      required: ["questions"],
-      ...noExtra,
-    },
-  };
-}
-
 /** Un tour de "Calia en classe" (prof vocal) : ce qu'elle dit + au plus une
  * action de mise en scène (surligner/faire défiler/pointer/écrire au
  * tableau). Les blocs de leçon compilés n'ont pas d'id stable (voir

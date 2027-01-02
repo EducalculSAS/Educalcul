@@ -41,7 +41,7 @@ export function describeRules(r: PlanRules): string[] {
     r.difficulty_max === "difficile" ? "Toutes les difficultés." : `Difficulté jusqu'à « ${DIFFICULTY_LABELS[r.difficulty_max]} ».`,
     r.exams ? "Sujets d'examen ouverts." : "Pas de sujets d'examen.",
     daily(r.reviews_per_day, "question à revoir", "Révisions illimitées.", "Pas de révisions.", "questions à revoir"),
-    `${daily(r.minigames_per_day, "mini-jeu", "Mini-jeux illimités.", "Pas de mini-jeux.", "mini-jeux")}${r.minigames_per_day === 0 ? "" : r.minigames_full_sheet ? " Fiches complètes." : " Fiches raccourcies."}`,
+    `${daily(r.minigames_per_day, "mini-jeu", "Mini-jeux illimités.", "Pas de mini-jeux.", "mini-jeux")}`,
     daily(r.calia_messages_per_day, "question à Calia", "Questions à Calia illimitées.", "Pas de questions à Calia.", "questions à Calia"),
     daily(r.calia_classe_turns_per_day, "échange en classe avec Calia", "Calia en classe sans limite.", "Pas de Calia en classe.", "échanges en classe avec Calia"),
     daily(r.ai_corrections_per_day, "correction par l'IA", "Corrections par l'IA illimitées.", "Pas de correction par l'IA.", "corrections par l'IA"),

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   Award, Bell, BookOpen, Bot, Brain, Calculator, Calendar, CalendarClock, ClipboardCheck, Construction, CreditCard,
-  Download, Gamepad2, Gift, GraduationCap, Languages, LifeBuoy, ListOrdered, Mail, Medal, MessageCircle,
+  Download, Gamepad2, Gift, GraduationCap, Grid3x3, LifeBuoy, Shapes, Waypoints, Mail, Medal, MessageCircle,
   MessagesSquare, PenLine, Puzzle, RotateCcw, Search, Sparkles, ToggleRight, Trophy, UserCog, UserPlus, UserRound,
   UserRoundPlus, Volume2, Zap, type LucideIcon,
 } from "lucide-react";
@@ -18,7 +18,7 @@ import { relativeTime } from "@/lib/relativeTime";
 
 const ICONS: Record<string, LucideIcon> = {
   Award, Bell, BookOpen, Bot, Brain, Calculator, Calendar, CalendarClock, ClipboardCheck, Construction, CreditCard,
-  Download, Gamepad2, Gift, GraduationCap, Languages, LifeBuoy, ListOrdered, Mail, Medal, MessageCircle,
+  Download, Gamepad2, Gift, GraduationCap, Grid3x3, LifeBuoy, Shapes, Waypoints, Mail, Medal, MessageCircle,
   MessagesSquare, PenLine, Puzzle, Sparkles, Trophy, UserCog, UserPlus, UserRound, UserRoundPlus, Volume2, Zap,
 };
 
