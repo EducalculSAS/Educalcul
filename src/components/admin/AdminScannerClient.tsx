@@ -1,5 +1,6 @@
 "use client";
 
+import { CrossMarkIcon } from "@/components/ui/CrossMark";
 import Emblem3D from "@/components/Emblem3D";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark, { CheckMarkIcon } from "@/components/ui/CheckMark";
@@ -8,7 +9,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Play,
   Download,
-  XCircle,
   AlertTriangle,
   Trash2,
   Ban,
@@ -456,7 +456,7 @@ export default function AdminScannerClient({ initialRuns }: { initialRuns: Run[]
                                   />
                                 )}
                                 <GlassIconButton
-                                  icon={XCircle}
+                                  icon={CrossMarkIcon}
                                   color="gray"
                                   size="sm"
                                   onClick={() => setFindingStatus(selectedRun.id, f.id, "ignored")}

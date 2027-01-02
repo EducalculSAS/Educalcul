@@ -1,7 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import { CrossMarkIcon } from "@/components/ui/CrossMark";
 import Emblem3D from "@/components/Emblem3D";
-import { XCircle, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Image as ImageIcon, Loader2 } from "lucide-react";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { getLevelLabel, SCHOOL_LEVELS } from "@/lib/constants";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -221,7 +222,7 @@ export default function CourseEditorModal(props: CourseEditorModalProps) {
                         className="w-full h-full object-cover"
                       />
                       <GlassIconButton
-                        icon={XCircle}
+                        icon={CrossMarkIcon}
                         onClick={() =>
                           setFormData((prev) => ({
                             ...prev,

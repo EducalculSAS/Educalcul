@@ -1,7 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import { CrossMarkIcon } from "@/components/ui/CrossMark";
 import Emblem3D from "@/components/Emblem3D";
-import { XCircle, ImageIcon, Loader2 } from "lucide-react";
+import { ImageIcon, Loader2 } from "lucide-react";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import CourseSelect from "@/components/admin/CourseSelect";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -110,7 +111,7 @@ export default function ExerciseEditorModal(props: ExerciseEditorModalProps) {
                       <img src={formData.thumbnail_url} alt="Aperçu" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = "/placeholder-exercise.png"; }} />
                       <div className="absolute top-1.5 right-1.5">
                         <GlassIconButton
-                          icon={XCircle}
+                          icon={CrossMarkIcon}
                           onClick={() => setFormData({ ...formData, thumbnail_url: "" })}
                           color="red"
                           size="sm"

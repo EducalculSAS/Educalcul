@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { checkAnswer } from "@/lib/mentalMath/check";
-import { makeQuestion, type Difficulty, type Skill } from "@/lib/mentalMath/kinds";
+import { drawQuestion } from "@/lib/mentalMath/draw";
+import type { Difficulty, Skill } from "@/lib/mentalMath/kinds";
 import type { Question } from "@/lib/mentalMath/base";
 import type { PolyVerdict } from "@/lib/mentalMath/polynomial";
 
@@ -26,6 +27,8 @@ const START = { question: null as Question | null, verdict: null as PolyVerdict 
 export function useSession(skill: Skill, level: string, difficulty: Difficulty, chrono: boolean) {
   const [state, setState] = useState(START);
   const [now, setNow] = useState(0);
+  // Les questions déjà posées, gardées d'une partie à l'autre : « Rejouer » n'en redonne pas.
+  const seen = useRef(new Set<string>());
   const key = `calcul-mental:${level}:${skill.id}:${difficulty}:${chrono ? "chrono" : "serie"}`;
   const best = useSyncExternalStore(subscribe, () => readBest(key), () => 0);
 
@@ -35,10 +38,14 @@ export function useSession(skill: Skill, level: string, difficulty: Difficulty, 
   const start = () => {
     const t = Date.now();
     setNow(t);
-    setState({ ...START, question: makeQuestion(skill, difficulty), endsAt: chrono ? t + CHRONO_SECONDS * 1000 : 0 });
+    setState({ ...START, question: drawQuestion(skill, difficulty, seen.current), endsAt: chrono ? t + CHRONO_SECONDS * 1000 : 0 });
   };
   const reset = () => setState(START);
-  const next = useCallback(() => setState((s) => ({ ...s, verdict: null, round: s.round + 1, question: makeQuestion(skill, difficulty) })), [skill, difficulty]);
+  const next = useCallback(() => {
+    // Tiré hors de la mise à jour : React peut la jouer deux fois.
+    const question = drawQuestion(skill, difficulty, seen.current);
+    setState((s) => ({ ...s, verdict: null, round: s.round + 1, question }));
+  }, [skill, difficulty]);
 
   const submit = (answer: string) => {
     const { question, verdict } = state;

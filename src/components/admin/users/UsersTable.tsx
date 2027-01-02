@@ -1,7 +1,8 @@
 "use client";
 
+import CrossMark from "@/components/ui/CrossMark";
 import { useRouter } from "next/navigation";
-import { Baby, Ban, CircleCheck, Download, Eye, Loader2, MapPin, Shield, Trash2, User as UserIcon, XCircle } from "lucide-react";
+import { Baby, Ban, CircleCheck, Download, Eye, Loader2, MapPin, Shield, Trash2, User as UserIcon } from "lucide-react";
 import Link from "@/components/AppLink";
 import AvatarWithBorder from "@/components/AvatarWithBorder";
 import CheckMark from "@/components/ui/CheckMark";
@@ -18,7 +19,7 @@ const roleBadge = (role: string) => {
 
 const statusBadge = (status: string) => {
   if (status === "active") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700"><CheckMark className="w-3 h-3" />Actif</span>;
-  if (status === "inactive") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700"><XCircle className="w-3 h-3" />Inactif</span>;
+  if (status === "inactive") return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700"><CrossMark className="w-3 h-3" />Inactif</span>;
   return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700"><Loader2 className="w-3 h-3" />En attente</span>;
 };
 

@@ -1,8 +1,9 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- extrait d'un composant qui affiche des images à adresse libre */
+import { CrossMarkIcon } from "@/components/ui/CrossMark";
 import Emblem3D from "@/components/Emblem3D";
 import { quizThumbnailSrc } from "@/lib/quizThumbnail";
-import { XCircle, ImageIcon, Eye, Loader2 } from "lucide-react";
+import { ImageIcon, Eye, Loader2 } from "lucide-react";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import CourseSelect from "@/components/admin/CourseSelect";
 import GlassIconButton from "@/components/ui/GlassIconButton";
@@ -108,7 +109,7 @@ export default function QuizEditorModal(props: QuizEditorModalProps) {
                     />
                     <div className="absolute top-1.5 right-1.5">
                       <GlassIconButton
-                        icon={XCircle}
+                        icon={CrossMarkIcon}
                         size="sm"
                         color="red"
                         onClick={() => setFormData({ ...formData, thumbnail_filename: "" })}

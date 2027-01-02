@@ -1,9 +1,10 @@
 "use client";
 
+import CrossMark from "@/components/ui/CrossMark";
 import CheckMark from "@/components/ui/CheckMark";
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Clock, Play, Share2, X } from "lucide-react";
+import { ArrowLeft, Clock, Play, Share2 } from "lucide-react";
 import Link from "@/components/AppLink";
 import Emblem3D from "@/components/Emblem3D";
 import StreakFlame from "@/components/StreakFlame";
@@ -199,7 +200,7 @@ export function CorrectionList({ lines }: { lines: CorrectionLine[] }) {
           <li key={l.index} className={`rounded-2xl border p-4 ${l.correct ? "border-green-200 bg-green-50/60" : "border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40"}`}>
             <div className="flex items-start gap-3">
               <span className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-white ${l.correct ? "bg-green-600" : "bg-gray-400"}`} aria-label={l.correct ? "Juste" : "À revoir"}>
-                {l.correct ? <CheckMark tone="success" className="w-4 h-4" /> : <X className="w-4 h-4" />}
+                {l.correct ? <CheckMark tone="success" className="w-4 h-4" /> : <CrossMark className="w-4 h-4" />}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-semibold text-[var(--greek-blue)] [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: renderLatexInHTML(l.prompt) }} />

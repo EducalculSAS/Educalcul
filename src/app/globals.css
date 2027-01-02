@@ -3602,7 +3602,9 @@ html[data-theme="dark"] .progress-pct {
 }
 
 /* ── Coche affichée (composant CheckMark) : le symbole seul, sans carré autour ── */
-:where(.check-mark) { width: 1rem; height: 1rem; }
+:where(.check-mark, .cross-mark) { width: 1rem; height: 1rem; }
+.cross-mark { display: inline-flex; flex-shrink: 0; vertical-align: -0.15em; }
+.cross-mark > svg { width: 100%; height: 100%; }
 .check-mark { display: inline-flex; flex-shrink: 0; vertical-align: -0.15em; color: #a8842c; }
 .check-mark > svg { width: 100%; height: 100%; }
 .check-mark:not(.is-checked) { opacity: 0.22; }

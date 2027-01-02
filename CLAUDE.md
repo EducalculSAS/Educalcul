@@ -10,6 +10,7 @@
   - jamais de `<button>` écrit à la main, sauf en-tête dépliable, ligne de liste et case de calendrier ;
   - boutons voisins : ils fusionnent seulement côte à côte ; dans un menu, mettre `data-glass-alone` sur le conteneur ;
   - `CheckMark` pour toute coche : le symbole seul, jamais dans un carré ou un rond ;
+  - `CrossMark` pour toute croix, au même trait : jamais `XCircle` ni de rond autour (`GlassCloseButton` et `GlassIconButton icon={X}` le font déjà) ;
   - verre liquide : passer par ces composants (moteur dans `src/components/liquid-glass`, chargé par `ui/LiquidGlass.tsx`). Au repos, les boutons sont en CSS ; le moteur ne prend un bouton qu'au survol ou au toucher (`useArmed`), pour que rien ne change ni ne se fige au rechargement. Garder les deux versions identiques. Ne jamais couper le verre parce qu'une page se fige : c'est la page qu'il faut alléger (ce filet avait privé Ruben du verre pendant 7 jours) ;
   - `PageHero` (en-tête des pages élève/parent, avec `emblem`), `AvatarWithBorder` (avatars), `StreakFlame` (flamme) ;
   - `Emblem3D` pour toute illustration (rubriques, titres de section, écrans vides) : les icônes plates `lucide` sont réservées aux boutons et aux petits repères dans le texte ;

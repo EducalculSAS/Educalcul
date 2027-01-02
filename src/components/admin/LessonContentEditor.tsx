@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import { CrossMarkIcon } from "@/components/ui/CrossMark";
 import CodeModeSwitch from "./CodeModeSwitch";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -14,7 +15,6 @@ import {
   PencilLine,
   Type,
   Upload,
-  XCircle,
   Sparkles,
   Shapes,
 } from "lucide-react";
@@ -217,7 +217,7 @@ export default function LessonContentEditor({
                       className="w-full h-32 object-cover rounded-lg border border-[rgba(197,161,72,0.25)]"
                     />
                     <GlassIconButton
-                      icon={XCircle}
+                      icon={CrossMarkIcon}
                       onClick={() => updateBlock(block.id, { image_url: "" })}
                       color="red"
                       size="sm"

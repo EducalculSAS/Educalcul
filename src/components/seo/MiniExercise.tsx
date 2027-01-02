@@ -1,9 +1,10 @@
 "use client";
 
+import CrossMark from "@/components/ui/CrossMark";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import { useState } from "react";
-import { XCircle } from "lucide-react";
+
 import { renderContentText } from "@/lib/katexLoader";
 import GlassButton from "@/components/ui/GlassButton";
 import SignupButton from "@/components/public/SignupButton";
@@ -33,7 +34,7 @@ export default function MiniExercise({ exercise, signupsOpen = true }: { exercis
         {picked !== null && (
           <div className={`mt-4 rounded-2xl p-4 border ${correct ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"}`}>
             <p className={`font-bold flex items-center gap-2 ${correct ? "text-green-800" : "text-amber-800"}`}>
-              {correct ? <CheckMark tone="success" className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
+              {correct ? <CheckMark tone="success" className="w-5 h-5" /> : <CrossMark className="w-5 h-5" />}
               {correct ? "Bonne réponse" : <span>Pas tout à fait : la bonne réponse est <span dangerouslySetInnerHTML={{ __html: renderContentText(exercise.answer) }} />.</span>}
             </p>
             <p className="text-sm text-gray-700 mt-1" dangerouslySetInnerHTML={{ __html: renderContentText(exercise.explanation) }} />

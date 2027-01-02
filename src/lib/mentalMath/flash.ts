@@ -1,5 +1,6 @@
 import { between, type Rand } from "./base";
-import { makeQuestion, type KindId } from "./kinds";
+import { drawQuestion } from "./draw";
+import type { KindId } from "./kinds";
 
 /** Les questions de l'accueil : une notion différente à chaque tour. */
 const ROUNDS: { kind: KindId; min: number; max: number }[] = [
@@ -11,8 +12,8 @@ const ROUNDS: { kind: KindId; min: number; max: number }[] = [
   { kind: "complement", min: 5, max: 100 },
 ];
 
-export function flashRound(turn: number, rand: Rand = Math.random) {
-  const question = makeQuestion(ROUNDS[turn % ROUNDS.length], 3, rand);
+export function flashRound(turn: number, seen: Set<string>, rand: Rand = Math.random) {
+  const question = drawQuestion(ROUNDS[turn % ROUNDS.length], 3, seen, rand);
   const value = "decimal" in question ? (question.value as number) : 0;
   const choices = [value];
   for (const gap of [1, -1, 10, -10, 2, -2]) {

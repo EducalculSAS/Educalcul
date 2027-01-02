@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Circle, CircleDot, ListChecks, Play, RotateCcw } from "lucide-react";
+import { ListChecks, Play, RotateCcw, type LucideIcon } from "lucide-react";
+import { CheckMarkIcon } from "@/components/ui/CheckMark";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassMenu from "@/components/ui/GlassMenu";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
@@ -11,6 +12,9 @@ import { useSession } from "./useSession";
 import { DIFFICULTIES, skillLabel, type Difficulty } from "@/lib/mentalMath/kinds";
 import { SHORT_LEVELS } from "@/lib/mentalMath/progression";
 import type { LevelSkills } from "@/lib/mentalMath/settings";
+
+/** La place de la coche, vide : les libellés restent alignés. */
+const NoMark = (() => <span aria-hidden="true" className="w-[17px] shrink-0" />) as unknown as LucideIcon;
 
 /** L'entraînement : classe, compétence, difficulté, libre ou chrono. `start` : la classe montrée en arrivant. */
 export default function Trainer({ levels, start }: { levels: LevelSkills[]; start: string }) {
@@ -38,7 +42,7 @@ export default function Trainer({ levels, start }: { levels: LevelSkills[]; star
           wide
           label="Choisir la compétence"
           button={{ icon: ListChecks, text: "Compétence", variant: "outline" }}
-          items={skills.map((s) => ({ label: skillLabel(s), icon: s.id === skill.id ? CircleDot : Circle, onSelect: () => setSkillId(s.id) }))}
+          items={skills.map((s) => ({ label: skillLabel(s), icon: s.id === skill.id ? CheckMarkIcon : NoMark, onSelect: () => setSkillId(s.id) }))}
         />
         <p className="text-center font-bold text-[var(--greek-blue)]"><TexText>{skillLabel(skill)}</TexText></p>
         <div className="flex flex-wrap justify-center gap-3 max-w-full">

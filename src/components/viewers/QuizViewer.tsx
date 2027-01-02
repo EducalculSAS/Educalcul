@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import CrossMark from "@/components/ui/CrossMark";
 import { gradedTotal, ungradedCount, ungradedNote } from "@/lib/ungraded";
 import GlassChoice, { type GlassTone } from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
@@ -9,7 +10,7 @@ import AnswerFeedback from "@/components/viewers/AnswerFeedback";
 import LoaderDots from "@/components/LoaderDots";
 import ViewerCloseButton from "@/components/viewers/ViewerCloseButton";
 import { useState, useEffect, useRef } from "react";
-import { XCircle, ArrowRight, ArrowLeft, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
+import { ArrowRight, ArrowLeft, Type, HelpCircle, Clock, AlertTriangle, RotateCcw } from "lucide-react";
 import CodeEditor from "@/components/viewers/CodeEditor";
 import { isCodeQuestion } from "@/lib/codeEditing";
 import { MULTIPLE_HINT } from "@/lib/multipleChoice";
@@ -806,7 +807,7 @@ export default function QuizViewer({ quiz, onComplete, onBack, embedded = false,
                       missed = currentQuestion.type === "multiple_choice" && !isSelected;
                     } else if (isSelected && !isCorrectOption) {
                       tone = "wrong";
-                      icon = <XCircle className="w-5 h-5 text-red-500" />;
+                      icon = <CrossMark className="w-5 h-5 text-red-500" />;
                     } else {
                       tone = "dim";
                     }

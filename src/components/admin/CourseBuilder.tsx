@@ -1,6 +1,7 @@
 ﻿"use client";
 /* eslint-disable @next/next/no-img-element -- images à adresse libre ou data: saisies par l'admin (miniatures, aperçus, énoncés) : next/image ne peut pas les optimiser */
 
+import { CrossMarkIcon } from "@/components/ui/CrossMark";
 import { plainMath } from "@/lib/plainMath";
 import { useState, useEffect } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
@@ -10,7 +11,7 @@ import type { CodeLanguage } from "@/lib/codeLanguages";
 import CodeModeSwitch from "./CodeModeSwitch";
 import SingleBlockEditor from "./SingleBlockEditor";
 import { deriveLegacyFields } from "@/lib/lessonBlocks";
-import { Plus, Trash2, GripVertical, ChevronUp, ChevronDown, ChevronRight, FileText, Video, Upload, XCircle } from "lucide-react";
+import { Plus, Trash2, GripVertical, ChevronUp, ChevronDown, ChevronRight, FileText, Video, Upload } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { errMessage } from "@/lib/safeError";
@@ -539,7 +540,7 @@ export default function CourseBuilder({ initialContent, onChange }: CourseBuilde
                                     className="w-full h-32 object-cover rounded-lg border border-[rgba(197,161,72,0.25)]"
                                   />
                                   <GlassIconButton
-                                    icon={XCircle}
+                                    icon={CrossMarkIcon}
                                     onClick={() => updateLesson(chapter.id, lesson.id, { image_url: "" })}
                                     color="red"
                                     size="sm"

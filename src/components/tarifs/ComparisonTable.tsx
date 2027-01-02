@@ -1,7 +1,8 @@
 "use client";
 
+import CrossMark from "@/components/ui/CrossMark";
 import { useState } from "react";
-import { X } from "lucide-react";
+
 import CheckMark from "@/components/ui/CheckMark";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { FEATURE_ROWS, featureValue, intervalLabel } from "@/lib/planFeatures";
@@ -132,7 +133,7 @@ export default function ComparisonTable({
                       )
                     ) : (
                       <div className="flex justify-center">
-                        <X
+                        <CrossMark
                           className="w-4 h-4 text-gray-200"
                           aria-label="Non inclus"
                         />

@@ -1,10 +1,11 @@
 "use client";
 
+import CrossMark from "@/components/ui/CrossMark";
 import GlassChoice from "@/components/ui/GlassChoice";
 import CheckMark from "@/components/ui/CheckMark";
 import GlassCheckbox from "@/components/ui/GlassCheckbox";
 import { useMemo, useRef, useState } from "react";
-import { AlertTriangle, FileSpreadsheet, XCircle } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import { checkExercise, htmlToPlain, parseQuickEntry, type AuthoringBlock, type AuthoringIssue, type AuthoringPage } from "@/lib/contentAuthoring";
@@ -178,7 +179,7 @@ export function CheckPanel({ pages, onJump, onClose }: CheckPanelProps) {
                     <li key={i}>
                       <GlassChoice
                         onClick={() => block && onJump(pages[issue.pageIndex].id, block.id)} tone={issue.severity === "error" ? "wrong" : "soft"} shape="row" className="w-full flex gap-3 items-start px-4 py-2.5 text-sm">
-                        {issue.severity === "error" ? <XCircle size={16} className="text-red-600 mt-0.5 flex-shrink-0" /> : <AlertTriangle size={16} className="text-amber-600 mt-0.5 flex-shrink-0" />}
+                        {issue.severity === "error" ? <CrossMark size={16} className="text-red-600 mt-0.5 flex-shrink-0" /> : <AlertTriangle size={16} className="text-amber-600 mt-0.5 flex-shrink-0" />}
                         <span>
                           <span className="font-semibold">{issue.pageTitle || `Page ${issue.pageIndex + 1}`} › {issue.blockTitle}</span>
                           <br />

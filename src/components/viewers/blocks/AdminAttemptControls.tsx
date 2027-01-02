@@ -1,9 +1,10 @@
 "use client";
+import CrossMark from "@/components/ui/CrossMark";
 import CheckMark from "@/components/ui/CheckMark";
 import { useState } from "react";
 import type { AnswerValue } from "@/types/answers";
 import GlassButton from "@/components/ui/GlassButton";
-import { XCircle } from "lucide-react";
+
 
 /** Zone commentaire + édition de réponse affichée sous une question, en revue
  * admin uniquement (`adminMode` fourni par le parent). Composant local pour
@@ -49,7 +50,7 @@ export function AdminAttemptControls<T = AnswerValue>({
             <CheckMark className="w-3.5 h-3.5" /> Compter juste
           </GlassButton>
           <GlassButton size="sm" variant="outline" onClick={() => adminMode.onVerdict?.(itemKey, false)} disabled={adminMode.saving}>
-            <XCircle className="w-3.5 h-3.5 text-red-600" /> Compter fausse
+            <CrossMark className="w-3.5 h-3.5 text-red-600" /> Compter fausse
           </GlassButton>
         </div>
       )}

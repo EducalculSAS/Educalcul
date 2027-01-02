@@ -20,7 +20,7 @@ describe("LaTeX du calcul mental", () => {
   });
   it("propose quatre réponses distinctes dont la bonne", () => {
     for (let turn = 0; turn < 60; turn++) {
-      const { question, choices } = flashRound(turn);
+      const { question, choices } = flashRound(turn, new Set());
       expect(new Set(choices).size).toBe(4);
       expect(choices).toContain(question.value);
     }

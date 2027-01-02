@@ -1,6 +1,7 @@
 "use client";
 
-import { X, ArrowRight, Sparkles } from "lucide-react";
+import CrossMark from "@/components/ui/CrossMark";
+import { ArrowRight, Sparkles } from "lucide-react";
 import CheckMark from "@/components/ui/CheckMark";
 import GlassDialog from "@/components/ui/GlassDialog";
 import SignupButton from "@/components/public/SignupButton";
@@ -40,7 +41,7 @@ export default function PlanDialog({ plan, onClose, signupsOpen }: { plan: Plan;
           const { label, included } = featureValue(row.key, plan);
           return (
             <li key={row.key} className="flex items-center gap-3">
-              {included ? <CheckMark className="w-3.5 h-3.5 flex-shrink-0" aria-label="Inclus" /> : <X className="w-3.5 h-3.5 flex-shrink-0 text-gray-300" aria-label="Non inclus" />}
+              {included ? <CheckMark className="w-3.5 h-3.5 flex-shrink-0" aria-label="Inclus" /> : <CrossMark className="w-3.5 h-3.5 flex-shrink-0 text-gray-300" aria-label="Non inclus" />}
               <span className={`text-sm flex-1 ${included ? "text-[var(--text-dark)]" : "text-gray-400"}`}>{row.label}</span>
               {included && label !== "Inclus" && <span className="text-xs font-semibold text-[var(--greek-gold-text)]">{label}</span>}
             </li>

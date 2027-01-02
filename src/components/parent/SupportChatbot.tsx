@@ -1,10 +1,11 @@
 "use client";
 
+import CrossMark from "@/components/ui/CrossMark";
 import { CALIA_OPTICS, LiquidLayer } from "@/components/ui/LiquidGlass";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabaseClient";
-import { Send, RotateCcw, X } from "lucide-react";
+import { Send, RotateCcw } from "lucide-react";
 import GlassCloseButton from "@/components/ui/GlassCloseButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import GlassButton from "@/components/ui/GlassButton";
@@ -62,7 +63,7 @@ export default function SupportChatbot() {
         <button onClick={() => setOpen((v) => !v)} aria-label="Ouvrir Calia"
           data-glass-host="" data-glass-alone="" className="liquid-glass-btn calia-glass calia-glass-ring relative isolate w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center">
           <LiquidLayer eager tint={0.84} optics={CALIA_OPTICS} />
-          {open ? <X className="w-6 h-6" style={{ color: "rgba(240,237,232,0.85)" }} /> : (
+          {open ? <CrossMark className="w-6 h-6" style={{ color: "rgba(240,237,232,0.85)" }} /> : (
             <Image src="/logoAI.png" alt="Calia" width={30} height={30} className="object-contain w-6 h-6 md:w-[30px] md:h-[30px]" />
           )}
         </button>

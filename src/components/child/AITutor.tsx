@@ -1,10 +1,11 @@
 ﻿"use client";
 
+import CrossMark from "@/components/ui/CrossMark";
 import { CALIA_OPTICS, LiquidLayer } from "@/components/ui/LiquidGlass";
 import { getSpeechRecognitionCtor, type SpeechRecognitionLike } from "@/types/speech";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useAITutor } from "@/contexts/AITutorContext";
-import { Send, X, Minus, RotateCcw, Lock, Mic, MicOff } from "lucide-react";
+import { Send, Minus, RotateCcw, Lock, Mic, MicOff } from "lucide-react";
 import Image from "next/image";
 import { useSubscription, aiRemaining } from "@/lib/useSubscription";
 import dynamic from "next/dynamic";
@@ -400,7 +401,7 @@ export default function AITutor() {
           </span>
         )}
         {open ? (
-          <X className="w-6 h-6" style={{ color: "rgba(240,237,232,0.8)" }} />
+          <CrossMark className="w-6 h-6" style={{ color: "rgba(240,237,232,0.8)" }} />
         ) : (
           <>
             <Image src="/logoAI.png" alt="Calia" width={30} height={30} className="object-contain w-6 h-6 md:w-[30px] md:h-[30px]" />

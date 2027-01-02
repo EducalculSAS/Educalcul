@@ -1,8 +1,9 @@
+import CrossMark from "@/components/ui/CrossMark";
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
 import { redirect } from "next/navigation";
 import { one } from "@/lib/relations";
-import { ArrowLeft, XCircle, Clock, Eye } from "lucide-react";
+import { ArrowLeft, Clock, Eye } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import Link from "@/components/AppLink";
 import { getServerUser } from "@/lib/supabase/server";
@@ -59,7 +60,7 @@ export default async function ExerciseHistoryPage() {
                   ) : pending ? (
                     <Clock className="w-6 h-6 text-amber-500 shrink-0" />
                   ) : (
-                    <XCircle className="w-6 h-6 text-red-400 shrink-0" />
+                    <CrossMark className="w-6 h-6 text-red-400 shrink-0" />
                   )}
                   <div className="min-w-0">
                     <div className="font-bold text-[var(--text-dark)] line-clamp-2">

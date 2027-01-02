@@ -1,7 +1,8 @@
+import CrossMark from "@/components/ui/CrossMark";
 import CheckMark from "@/components/ui/CheckMark";
 import { plainMath } from "@/lib/plainMath";
 import Image from "next/image";
-import { Play, Lock, XCircle, Clock } from "lucide-react";
+import { Play, Lock, Clock } from "lucide-react";
 import MathText from "@/components/MathText";
 import GlassButton from "@/components/ui/GlassButton";
 import { DIFFICULTY_LABELS, DIFFICULTY_TONES, normalizeDifficulty } from "@/lib/difficultyLevels";
@@ -47,7 +48,7 @@ export default function ContentCard({
         ) : null}
         {isDone && progress && (
           <div className={`absolute top-4 left-4 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${isPassed ? "bg-green-500 text-white" : isPending ? "bg-amber-100 text-amber-800" : "bg-red-500 text-white"}`}>
-            {isPassed ? <CheckMark className="w-3 h-3" /> : isPending ? <Clock className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+            {isPassed ? <CheckMark className="w-3 h-3" /> : isPending ? <Clock className="w-3 h-3" /> : <CrossMark className="w-3 h-3" />}
             {isRecovered ? "Rattrapé" : isPassed ? `Réussi ${progress.score}%` : isPending ? "En attente de correction" : `Échoué ${progress.score}%`}
             {progress.attempts > 0 && ` · ${progress.attempts} tentative${progress.attempts > 1 ? "s" : ""}`}
           </div>

@@ -1,9 +1,10 @@
+import CrossMark from "@/components/ui/CrossMark";
 import CheckMark from "@/components/ui/CheckMark";
 import Emblem3D from "@/components/Emblem3D";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, XCircle } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GlassButton from "@/components/ui/GlassButton";
@@ -134,10 +135,10 @@ export default async function CaliaPage() {
             </FadeInSection>
             <FadeInSection delayMs={100} className="border-t-2 border-red-600 pt-5">
               <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mb-4 flex items-center gap-2" style={{ color: "var(--greek-blue)" }}>
-                <XCircle className="w-5 h-5 text-red-600" aria-hidden="true" /> Calia ne va pas…
+                <CrossMark className="w-5 h-5 text-red-600" aria-hidden="true" /> Calia ne va pas…
               </h3>
               <ul className="space-y-2.5">
-                {DOES_NOT.map((d) => <li key={d} className="flex items-start gap-2.5 text-sm" style={{ color: "var(--text-muted)" }}><XCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-600" aria-hidden="true" />{d}</li>)}
+                {DOES_NOT.map((d) => <li key={d} className="flex items-start gap-2.5 text-sm" style={{ color: "var(--text-muted)" }}><CrossMark className="w-4 h-4 mt-0.5 shrink-0 text-red-600" aria-hidden="true" />{d}</li>)}
               </ul>
             </FadeInSection>
           </div>

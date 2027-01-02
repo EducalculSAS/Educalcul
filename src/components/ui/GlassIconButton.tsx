@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import LoaderDots from "@/components/LoaderDots";
 import Link from "@/components/AppLink";
-import { type LucideIcon } from "lucide-react";
+import { X, type LucideIcon } from "lucide-react";
+import CrossMark, { CrossMarkIcon } from "@/components/ui/CrossMark";
 import { LiquidLayer } from "@/components/ui/LiquidGlass";
 import { splitPositionClasses } from "@/lib/splitPositionClasses";
 
@@ -41,6 +42,17 @@ interface GlassIconButtonProps {
   "aria-label": string;
 }
 
+/** Couleur d'une croix : elle est seule, sans rond ni fond autour. */
+const CROSS_COLORS: Record<GlassIconButtonColor, string> = {
+  navy: "text-[var(--greek-blue)]",
+  gold: "text-[var(--greek-gold)]",
+  gray: "text-[var(--greek-blue)]",
+  orange: "text-[#ea580c]",
+  red: "text-[#dc2626]",
+  green: "text-[#16a34a]",
+  white: "text-white",
+};
+
 /** Bouton icône rond « verre liquide » — brique de GlassCloseButton (icône X figée) et de toute action icône seule du site.
  * Même verre que GlassButton (voir LiquidGlass.tsx) ; seule la couleur change. */
 export default function GlassIconButton({
@@ -56,27 +68,31 @@ export default function GlassIconButton({
   "aria-label": ariaLabel,
 }: GlassIconButtonProps) {
   const isDisabled = disabled || loading;
+  const cross = Icon === X || Icon === CrossMarkIcon;
   const sizeClasses = size === "sm" ? "w-7 h-7" : "w-9 h-9";
   const iconSize = size === "sm" ? "w-3.5 h-3.5" : "w-4 h-4";
   const disabledClass = isDisabled ? "opacity-40 pointer-events-none" : "cursor-pointer";
   // Les classes de position vont sur le <span> englobant : voir splitPositionClasses.ts.
   const { position: positionClasses, rest: restClassName } = splitPositionClasses(className);
-  const combinedClassName = `glass-icon-btn liquid-glass-btn is-${color} relative isolate select-none rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${sizeClasses} ${COLOR_VARIANTS[color]} ${disabledClass} ${restClassName}`;
+  const combinedClassName = cross
+    ? `relative before:absolute before:-inset-1.5 select-none inline-flex items-center justify-center shrink-0 transition-[opacity,scale] hover:opacity-70 active:scale-90 ${sizeClasses} ${CROSS_COLORS[color]} ${disabledClass} ${restClassName}`
+    : `glass-icon-btn liquid-glass-btn is-${color} relative isolate select-none rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${sizeClasses} ${COLOR_VARIANTS[color]} ${disabledClass} ${restClassName}`;
 
-  const glass = ownGlass ?? (color === "white" ? <LiquidLayer tint={0.14} optics={WHITE_OPTICS} /> : <LiquidLayer material="tinted" />);
+  const symbol = loading ? <LoaderDots /> : cross ? <CrossMark className={iconSize} /> : <Icon className={iconSize} strokeWidth={2.25} />;
+  const glass = cross ? null : ownGlass ?? (color === "white" ? <LiquidLayer tint={0.14} optics={WHITE_OPTICS} /> : <LiquidLayer material="tinted" />);
 
   return (
     <span className={`liquid-glass-wrap inline-block ${positionClasses}`}>
       {href && !isDisabled ? (
         <Link
           href={href}
-          data-glass-host=""
+          data-glass-host={cross ? undefined : ""}
           aria-label={ariaLabel}
           title={ariaLabel}
           className={combinedClassName}
         >
           {glass}
-          {loading ? <LoaderDots /> : <Icon className={iconSize} strokeWidth={2.25} />}
+          {symbol}
         </Link>
       ) : (
         <button
@@ -84,13 +100,13 @@ export default function GlassIconButton({
           onClick={isDisabled ? undefined : onClick}
           disabled={isDisabled}
           aria-disabled={isDisabled}
-          data-glass-host=""
+          data-glass-host={cross ? undefined : ""}
           aria-label={ariaLabel}
           title={ariaLabel}
           className={combinedClassName}
         >
           {glass}
-          {loading ? <LoaderDots /> : <Icon className={iconSize} strokeWidth={2.25} />}
+          {symbol}
         </button>
       )}
     </span>
