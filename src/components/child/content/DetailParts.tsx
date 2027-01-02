@@ -76,18 +76,18 @@ export function ContentHero({ emblem, image, badge, title }: { emblem: EmblemKin
   return (
     <div className="relative min-h-56 md:min-h-80 bg-[var(--greek-blue)] overflow-hidden flex flex-col justify-end text-white">
       {image ? (
+        // La couverture porte déjà du texte : le titre va dessous, jamais par-dessus.
         // eslint-disable-next-line @next/next/no-img-element -- adresse libre saisie par l'admin : next/image ne peut pas l'optimiser
-        <img src={image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <img src={image} alt="" className="w-full aspect-video max-h-[26rem] object-cover" />
       ) : (
-        <div className="absolute inset-0 opacity-10 pattern-grid-lg" />
+        <>
+          <div className="absolute inset-0 opacity-10 pattern-grid-lg" />
+          <div className="relative flex-1 flex items-center justify-center pt-6">
+            <Emblem3D kind={emblem} size={104} onDark />
+          </div>
+        </>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-      {!image && (
-        <div className="relative flex-1 flex items-center justify-center pt-6">
-          <Emblem3D kind={emblem} size={104} onDark />
-        </div>
-      )}
-      <div className={`relative p-6 md:p-8 ${image ? "pt-24" : "pt-3 md:pt-3"}`}>
+      <div className={`relative p-6 md:p-8 ${image ? "" : "pt-3 md:pt-3"}`}>
         <div className="inline-block px-3 py-1 bg-[var(--greek-gold)] text-[var(--greek-blue)] text-xs font-bold rounded-full mb-3 shadow-md">
           <MathText text={badge} />
         </div>

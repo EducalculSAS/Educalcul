@@ -1,4 +1,5 @@
 "use client";
+import { quizThumbnailSrc } from "@/lib/quizThumbnail";
 
 import CheckMark from "@/components/ui/CheckMark";
 import MathText from "@/components/MathText";
@@ -30,7 +31,7 @@ import { useAITutor } from "@/contexts/AITutorContext";
  * (aperçu admin transmis via une ligne content_previews, cf. la page
  * serveur). */
 /** Quiz tel que chargé par la page serveur : ce que lit le lecteur, plus quelques champs d'affichage. */
-export type QuizDetail = QuizViewerProps["quiz"] & { difficulty_level?: string; estimated_time?: number | null; max_attempts?: number | null; courses?: { title?: string } | null };
+export type QuizDetail = QuizViewerProps["quiz"] & { difficulty_level?: string; estimated_time?: number | null; max_attempts?: number | null; courses?: { title?: string; thumbnail_url?: string | null } | null; thumbnail_filename?: string | null };
 
 export default function QuizDetailClient({
   quizId,
@@ -117,7 +118,7 @@ export default function QuizDetailClient({
         ref={contentRef}
         className={`bg-white rounded-[20px] shadow-lg border-2 ${difficultyBorderClass(quiz.difficulty_level)} overflow-hidden`}
       >
-        <ContentHero emblem="quiz" badge={quiz.courses?.title || "Évaluation"} title={quiz.title} />
+        <ContentHero emblem="quiz" image={quizThumbnailSrc(quiz.thumbnail_filename) ?? quiz.courses?.thumbnail_url} badge={quiz.courses?.title || "Évaluation"} title={quiz.title} />
 
         <div className="p-5 sm:p-8">
           <div className="flex flex-col md:flex-row gap-8">

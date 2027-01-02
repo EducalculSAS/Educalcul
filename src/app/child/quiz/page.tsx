@@ -56,7 +56,7 @@ export default async function ChildQuizPage({
       time_limit_minutes, min_score_percent, status, type,
       difficulty_level, level, max_attempts, grading_type,
       estimated_time, created_at, updated_at, display_order,
-      courses (title, chapter_order)`,
+      courses (title, chapter_order, thumbnail_url)`,
     {
       courseId: filterCourseId ?? null,
       folderIds: scope.folderIds,

@@ -29,7 +29,7 @@ import { FullscreenViewer, useReaderOpen, DetailBackButton, ContentHero, StartAt
 import { useAITutor } from "@/contexts/AITutorContext";
 
 /** Exercice tel que chargé par la page serveur : ce que lit le lecteur, plus quelques champs d'affichage (certains viennent d'anciennes versions). */
-export type ExerciseDetail = ExerciseViewerProps["exercise"] & { question?: string | null; course_title?: string; estimated_time?: number | null };
+export type ExerciseDetail = ExerciseViewerProps["exercise"] & { question?: string | null; course_title?: string; estimated_time?: number | null; thumbnail_url?: string | null };
 
 /** Page de détail exercice : le contenu (déjà purgé des réponses côté
  * serveur) et l'historique de tentatives arrivent en props quand id !==
@@ -154,7 +154,7 @@ export default function ExerciseDetailClient({
         ref={contentRef}
         className={`bg-white rounded-[20px] shadow-lg border-2 ${difficultyBorderClass(exercise.difficulty_level)} overflow-hidden`}
       >
-        <ContentHero emblem="pencil" badge={exercise.courses?.title || "Mathématiques"} title={exercise.title} />
+        <ContentHero emblem="pencil" image={exercise.thumbnail_url || (exercise.courses as { thumbnail_url?: string | null } | undefined)?.thumbnail_url} badge={exercise.courses?.title || "Mathématiques"} title={exercise.title} />
 
         <div className="p-5 sm:p-8">
           <div className="flex flex-col md:flex-row gap-8">

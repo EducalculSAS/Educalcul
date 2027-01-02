@@ -41,6 +41,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Jamais essayé à l'écran : les corrections d'avant la mise en production (2FA sur les pages parent et élève, suppression d'un compte abonné, rétractation, impayé qui passe au gratuit).
 
 ## Contenus
+- Couvertures : 84 cours en ont une ; les autres (primaire surtout) n'ont pas de motif à leur niveau.
 - Rattrapage impossible faute de contenu similaire (l'élève est renvoyé au cours) : 27 exercices publiés (dont 26 sans cours) et 11 quiz publiés (dont 8 sans cours).
 - Cours de 3ème sans étapes `.course-steps` : 1662, 1664, 1667, 1674, 1678, 1680, 1697.
 - Exercices de 4ème sans cours : 28, dont 26 publiés (bilans, relatifs, puissances, simulation, réciproque de Pythagore).

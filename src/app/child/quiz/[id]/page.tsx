@@ -62,7 +62,7 @@ export default async function QuizDetailPage({
   const [{ data: quizData, error }, { data: attemptRow }] = await Promise.all([
     supabaseAdmin
       .from("quizzes")
-      .select(`*, courses (title), quiz_folders (name, color)`)
+      .select(`*, courses (title, thumbnail_url), quiz_folders (name, color)`)
       .eq("id", quizId)
       .maybeSingle(),
     supabaseAdmin

@@ -10,7 +10,7 @@ import { useFolderNavigation, type CatalogFolder } from "@/components/child/cont
 
 interface ExerciseRow {
   id: string; folder_id: number | null; course_id?: string | number | null; title: string; description?: string; question?: string;
-  difficulty_level?: string; thumbnail_url?: string; courses?: { title?: string };
+  difficulty_level?: string; thumbnail_url?: string; courses?: { title?: string; thumbnail_url?: string | null };
 }
 
 /** Navigation par dossiers + grille d'exercices : tout le jeu de données
@@ -47,7 +47,7 @@ export default function ExercisesCatalog({
       title={exercise.title}
       courseTitle={exercise.courses?.title}
       description={exercise.description || exercise.question || "Entraîne-toi sur ce sujet."}
-      thumbnailSrc={exercise.thumbnail_url}
+      thumbnailSrc={exercise.thumbnail_url || exercise.courses?.thumbnail_url || undefined}
       thumbnailBgClass="bg-[var(--greek-cream)]"
       difficultyLevel={exercise.difficulty_level}
       progress={exerciseProgress[exercise.id]}

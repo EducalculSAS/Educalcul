@@ -11,7 +11,7 @@ import { useFolderNavigation, type CatalogFolder } from "@/components/child/cont
 
 interface QuizRow {
   id: string; folder_id: number | null; course_id?: string | number | null; title: string; description?: string;
-  thumbnail_filename?: string; difficulty_level?: string; courses?: { title?: string };
+  thumbnail_filename?: string; difficulty_level?: string; courses?: { title?: string; thumbnail_url?: string | null };
 }
 
 /** Navigation par dossiers + grille de quiz : même recette que
@@ -44,7 +44,7 @@ export default function QuizCatalog({
       title={quiz.title}
       courseTitle={quiz.courses?.title}
       description={quiz.description || "Relève ce défi pour prouver tes compétences."}
-      thumbnailSrc={quizThumbnailSrc(quiz.thumbnail_filename)}
+      thumbnailSrc={quizThumbnailSrc(quiz.thumbnail_filename) ?? quiz.courses?.thumbnail_url ?? undefined}
       thumbnailBgClass="bg-[var(--greek-blue)]/10"
       difficultyLevel={quiz.difficulty_level}
       progress={quizProgress[quiz.id]}

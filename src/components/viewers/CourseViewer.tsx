@@ -532,7 +532,7 @@ export default function CourseViewer({ course, onComplete, onBack, embedded = fa
         <div className="container mx-auto px-3 py-4 md:px-4 md:py-6 max-w-5xl">
           <div className="bg-white rounded-[20px] shadow-lg border-2 border-[rgba(197,161,72,0.25)] overflow-hidden">
             {/* Thumbnail header — same as preview */}
-            <div className="relative h-64 md:h-80 bg-gray-100">
+            <div className="relative aspect-video max-h-[26rem] w-full bg-gray-100">
               {course.thumbnail_url ? (
                 <img src={course.thumbnail_url} alt={plainMath(course.title)} className="w-full h-full object-cover" />
               ) : (

@@ -58,7 +58,7 @@ export default async function ChildExercisesPage({
   // Pas de content_json : il n'est chargé qu'à l'ouverture d'un exercice.
   const allExercisesRaw = await loadPublishedCatalog(
     "exercises",
-    `id, title, description, question, difficulty_level, thumbnail_url, folder_id, course_id, display_order, courses (title, chapter_order)`,
+    `id, title, description, question, difficulty_level, thumbnail_url, folder_id, course_id, display_order, courses (title, chapter_order, thumbnail_url)`,
     {
       courseId: filterCourseId ?? null,
       folderIds: scope.folderIds,
