@@ -75,7 +75,7 @@ export default function AdminSidebar({ adminLevel = "super" }: { adminLevel?: st
     { name: "Quiz", href: "/admin/quizzes", icon: Trophy },
     { name: "Clavier", href: "/admin/clavier", icon: Keyboard },
     { name: "Mini-jeux", href: "/admin/minigames", icon: Gamepad2 },
-    { name: "Calcul mental", href: "/admin/calcul-mental", icon: Sigma },
+    { name: "Automatismes", href: "/admin/automatismes", icon: Sigma },
     { name: "Rapports", href: "/admin/reports", icon: FileText },
     { name: "Forum", href: "/admin/forum", icon: MessageSquare },
     { name: "Emails", href: "/admin/emails", icon: Mail },

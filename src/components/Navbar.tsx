@@ -16,7 +16,7 @@ import { useEscapeKey } from "@/lib/useEscapeKey";
 import SignupButton from "@/components/public/SignupButton";
 import { LiquidSleep } from "@/components/ui/LiquidGlass";
 import GlassIconButton from "@/components/ui/GlassIconButton";
-import { Menu, X } from "lucide-react";
+import { Calculator, Menu, X } from "lucide-react";
 
 /** Menu public, par groupes, dans l'ordre d'une visite. Le pied de page suit le même ordre (Footer.tsx). */
 const PUBLIC_MENU: { title: string; links: { href: string; label: string }[] }[] = [
@@ -65,6 +65,15 @@ function DropdownLink({
       className="!text-sm font-semibold min-h-[44px]"
     >
       {children}
+    </GlassButton>
+  );
+}
+
+/** Les automatismes, mis en avant en tête des menus public et élève. */
+function FeaturedLink({ href, onClick }: { href: string; onClick: () => void }) {
+  return (
+    <GlassButton href={href} onClick={onClick} variant="gold" size="sm" fullWidth className="!text-sm font-bold min-h-[48px]">
+      <Calculator className="w-4 h-4" aria-hidden="true" /> Automatismes
     </GlassButton>
   );
 }
@@ -251,6 +260,7 @@ export default function Navbar() {
           {(!user || !isAppPage) && (
             // Menu public rangé dans l'ordre d'une visite : découvrir le produit, puis qui nous sommes, puis l'aide.
             <div className="flex flex-col p-4 gap-4">
+              {features.isOn("mental_math") && <FeaturedLink href="/automatismes" onClick={() => setIsOpen(false)} />}
               {PUBLIC_MENU.map((group) => (
                 <div key={group.title} className="flex flex-col gap-2">
                   <p className="px-1 text-xs font-bold text-center font-[family-name:var(--font-display)]" style={{ color: "rgba(197,161,72,0.8)" }}>
@@ -312,6 +322,7 @@ export default function Navbar() {
                 <DropdownLink href={getDashboardLink()} onClick={() => setIsOpen(false)}>
                   Tableau de bord
                 </DropdownLink>
+                {userRole === "child" && features.isOn("mental_math") && <FeaturedLink href="/child/automatismes" onClick={() => setIsOpen(false)} />}
                 {userRole === "parent" && (
                   <>
                     <DropdownLink href="/parent/children" onClick={() => setIsOpen(false)}>
@@ -349,11 +360,6 @@ export default function Navbar() {
                     {features.isOn("quizzes") && (
                       <DropdownLink href="/child/quiz" onClick={() => setIsOpen(false)}>
                         Quiz
-                      </DropdownLink>
-                    )}
-                    {features.isOn("mental_math") && (
-                      <DropdownLink href="/child/calcul-mental" onClick={() => setIsOpen(false)}>
-                        Calcul mental
                       </DropdownLink>
                     )}
                     {features.isOn("revisions") && (

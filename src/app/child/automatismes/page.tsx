@@ -4,7 +4,7 @@ import ChildMentalMath from "@/components/mentalMath/ChildMentalMath";
 import { getServerUser } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabaseClient";
 import { loadMentalMathSettings } from "@/lib/mentalMath/settingsStore";
-import { enabledThemes } from "@/lib/mentalMath/settings";
+import { activeLevels, startLevel } from "@/lib/mentalMath/settings";
 
 export default async function ChildMentalMathPage() {
   const user = await getServerUser();
@@ -15,22 +15,22 @@ export default async function ChildMentalMathPage() {
     loadMentalMathSettings(),
     supabaseAdmin.from("users").select("grade_level").eq("id", user.id).maybeSingle(),
   ]);
-  const themes = enabledThemes(settings);
+  const levels = activeLevels(settings);
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)] pb-12">
       <PageHero
         back={{ href: "/child/dashboard", label: "Tableau de bord" }}
         emblem="calculator"
-        title="Calcul mental"
+        title="Automatismes"
         badge="Entraînement"
-        subtitle="Les tables, les nombres à connaître et des calculs corrigés tout de suite."
+        subtitle="Le calcul mental de ta classe, les tables et les nombres à connaître."
         width="4xl"
       />
       <div className="container mx-auto max-w-4xl px-4">
         <ChildMentalMath
-          themes={themes}
-          recommended={themes.filter((id) => settings.themes[id].levels.includes(data?.grade_level ?? ""))}
+          levels={levels}
+          start={startLevel(levels, data?.grade_level)}
           tableMax={settings.tableMax}
         />
       </div>

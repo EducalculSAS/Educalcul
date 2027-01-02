@@ -29,11 +29,14 @@ export default function GlassMenu({
   button,
   size = "sm",
   side,
+  wide = false,
 }: {
   /** Lu par les lecteurs d'écran, ex. « Actions de Fractions ». */
   label: string;
   items: (GlassMenuItem | false | null | undefined)[];
-  button?: { icon: LucideIcon; text: string };
+  button?: { icon: LucideIcon; text: string; variant?: "navy" | "outline" };
+  /** Libellés longs : panneau plus large, texte à la ligne, liste qui défile. */
+  wide?: boolean;
   /** Taille du « … », pour l'accorder aux boutons voisins. */
   size?: "sm" | "md";
   side?: "top" | "bottom";
@@ -75,10 +78,10 @@ export default function GlassMenu({
       <GlassPopover
         open={open}
         side={side}
-        className="z-[60] w-60"
+        className={`z-[60] ${wide ? "w-80 max-w-[calc(100vw-2rem)]" : "w-60"}`}
         trigger={(glass) =>
           button ? (
-            <GlassButton size="sm" variant="navy" glass={glass} onClick={toggle}>
+            <GlassButton size="sm" variant={button.variant ?? "navy"} glass={glass} onClick={toggle}>
               <button.icon size={18} aria-hidden="true" />
               {/* Dans une balise : le verre efface le texte avec l'icône à l'ouverture. */}
               <span>{button.text}</span>
@@ -92,7 +95,7 @@ export default function GlassMenu({
           <span className="text-sm font-bold text-[var(--greek-blue)]">{button?.text ?? "Actions"}</span>
           <GlassCloseButton size="sm" onClick={() => setOpen(false)} aria-label="Fermer le menu" />
         </div>
-        <div role="menu" aria-label={label} className="p-1.5 text-left">
+        <div role="menu" aria-label={label} className={`p-1.5 text-left ${wide ? "max-h-[50dvh] overflow-y-auto overscroll-contain" : ""}`}>
           {shown.map((item, i) => (
             <button
               key={item.label}
@@ -103,7 +106,7 @@ export default function GlassMenu({
                 if (!item.keepOpen) setOpen(false);
                 item.onSelect();
               }}
-              className={`glass-menu-item ${item.danger ? "is-danger" : ""} ${item.danger && i > 0 ? "mt-1" : ""}`}
+              className={`glass-menu-item ${wide ? "!whitespace-normal" : ""} ${item.danger ? "is-danger" : ""} ${item.danger && i > 0 ? "mt-1" : ""}`}
             >
               <item.icon size={17} aria-hidden="true" className="shrink-0" />
               {item.label}

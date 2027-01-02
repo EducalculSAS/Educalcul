@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import GlassChoice from "@/components/ui/GlassChoice";
+import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import PrintButton from "./PrintButton";
 import TableColumn from "./TableColumn";
 import { range } from "@/lib/mentalMath/numbers";
@@ -20,11 +20,14 @@ export default function TablesGrid({ max }: { max: number }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-1.5 justify-center">
-        <GlassChoice tone={table === 0 ? "on" : "idle"} onClick={() => setTable(0)} className="px-3 py-1.5 text-sm font-semibold">Toute la grille</GlassChoice>
-        {range(2, max).map((n) => (
-          <GlassChoice key={n} lite tone={table === n ? "on" : "idle"} onClick={() => setTable(n)} aria-label={`Table de ${n}`} className="min-w-[2.5rem] px-2 py-1.5 text-sm font-semibold">{n}</GlassChoice>
-        ))}
+      <div className="flex justify-center">
+        <GlassSegmentedControl
+          size="sm"
+          className="max-w-full"
+          options={[{ id: "0", label: "Toute la grille" }, ...range(2, max).map((n) => ({ id: String(n), label: String(n) }))]}
+          value={String(table)}
+          onChange={(id) => setTable(Number(id))}
+        />
       </div>
 
       {table ? <TableColumn n={table} max={max} /> : (

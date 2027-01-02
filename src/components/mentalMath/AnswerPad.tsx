@@ -3,7 +3,7 @@
 import { Delete } from "lucide-react";
 import GlassChoice from "@/components/ui/GlassChoice";
 
-const NUMBER_KEYS = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "−", "0"];
+const NUMBER_KEYS = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "−", "0", ","];
 const ALGEBRA_KEYS = ["7", "8", "9", "x", "4", "5", "6", "x²", "1", "2", "3", "+", "(", "0", ")", "−"];
 
 /** Clavier affiché sous la question : chiffres, moins et « x² » sous le pouce, sans clavier du téléphone. */

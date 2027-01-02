@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Calculator, ExternalLink, Save } from "lucide-react";
+import { Calculator, ExternalLink, RotateCcw, Save } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import Emblem3D, { type EmblemKind } from "@/components/Emblem3D";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import { useToast } from "@/components/Toast";
-import ThemeSettings from "./ThemeSettings";
+import LevelSettings from "./LevelSettings";
+import GlassMenu from "@/components/ui/GlassMenu";
 import PageTextSettings from "./PageTextSettings";
-import { TABLE_MAX, TABLE_MIN, type MentalMathSettings } from "@/lib/mentalMath/settings";
+import { normalizeSettings, TABLE_MAX, TABLE_MIN, type MentalMathSettings } from "@/lib/mentalMath/settings";
 import { range } from "@/lib/mentalMath/numbers";
 
 function Card({ emblem, title, subtitle, children }: { emblem: EmblemKind; title: string; subtitle: string; children: ReactNode }) {
@@ -54,15 +55,21 @@ export default function AdminMentalMathClient({ initialSettings }: { initialSett
     <div className="space-y-6">
       <AdminPageHeader
         icon={Calculator}
-        title="Calcul mental"
-        subtitle="Thèmes, classes, tables et textes des pages publiques. Pour tout couper : Fonctionnalités."
+        title="Automatismes"
+        subtitle="Calcul mental classe par classe, tables et textes des pages publiques. Pour tout couper : Fonctionnalités."
         actions={<>
-          <GlassButton variant="outline" size="sm" href="/calcul-mental" external><ExternalLink className="w-4 h-4" /> Voir la page</GlassButton>
           {saveButton}
+          <GlassMenu
+            label="Autres actions"
+            items={[
+              { label: "Voir la page", icon: ExternalLink, onSelect: () => window.open("/automatismes", "_blank", "noopener") },
+              { label: "Classes par défaut", icon: RotateCcw, onSelect: () => setSettings({ ...settings, levels: normalizeSettings(null).levels }) },
+            ]}
+          />
         </>}
       />
-      <Card emblem="target" title="Thèmes d'entraînement" subtitle="Les classes cochées voient le thème en premier ; les autres élèves y ont aussi accès.">
-        <ThemeSettings themes={settings.themes} onChange={(themes) => setSettings({ ...settings, themes })} />
+      <Card emblem="target" title="Compétences par classe" subtitle="Dans l'ordre d'apprentissage. Les changements comptent après « Enregistrer ».">
+        <LevelSettings levels={settings.levels} onChange={(levels) => setSettings({ ...settings, levels })} />
       </Card>
       <Card emblem="book" title="Tables de multiplication" subtitle="Plus grande table affichée.">
         <GlassSegmentedControl

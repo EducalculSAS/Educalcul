@@ -4,16 +4,16 @@ export type PageKey = (typeof PAGE_KEYS)[number];
 export interface PageText { title: string; intro: string; faq: { q: string; a: string }[] }
 
 export const PAGE_PATHS: Record<PageKey, string> = {
-  index: "/calcul-mental",
-  tables: "/calcul-mental/tables",
-  carres: "/calcul-mental/carres",
-  cubes: "/calcul-mental/cubes",
-  premiers: "/calcul-mental/nombres-premiers",
-  entrainement: "/calcul-mental/entrainement",
+  index: "/automatismes",
+  tables: "/automatismes/tables",
+  carres: "/automatismes/carres",
+  cubes: "/automatismes/cubes",
+  premiers: "/automatismes/nombres-premiers",
+  entrainement: "/automatismes/entrainement",
 };
 
 export const PAGE_NAMES: Record<PageKey, string> = {
-  index: "Calcul mental",
+  index: "Automatismes",
   tables: "Tables de multiplication",
   carres: "Carrés",
   cubes: "Cubes",
@@ -23,8 +23,8 @@ export const PAGE_NAMES: Record<PageKey, string> = {
 
 export const DEFAULT_PAGE_TEXTS: Record<PageKey, PageText> = {
   index: {
-    title: "Calcul mental en ligne, gratuit",
-    intro: "Les tables de multiplication, les carrés, les cubes, les nombres premiers et des exercices corrigés tout de suite. Sans compte, du CP à la Terminale.",
+    title: "Automatismes\u00a0: calcul mental en ligne, gratuit",
+    intro: "Le calcul mental du CP à la Terminale : les tables de multiplication, les carrés, les cubes, les nombres premiers et des exercices corrigés tout de suite. Sans compte.",
     faq: [
       { q: "Le calcul mental est-il vraiment gratuit ?", a: "Oui. Les tables, les listes et l'entraînement sont ouverts à tous, sans compte et sans limite de questions." },
       { q: "Combien de temps s'entraîner chaque jour ?", a: "Cinq à dix minutes régulières valent mieux qu'une longue séance par semaine : la mémoire se renforce à chaque retour." },
@@ -68,8 +68,8 @@ export const DEFAULT_PAGE_TEXTS: Record<PageKey, PageText> = {
     ],
   },
   entrainement: {
-    title: "Exercices de calcul mental corrigés",
-    intro: "Choisissez un thème et un niveau. Chaque réponse est corrigée aussitôt, avec une explication en cas d'erreur. Le mode chrono propose une minute pour en réussir le plus possible.",
+    title: "Automatismes\u00a0: exercices de calcul mental corrigés",
+    intro: "Choisissez votre classe et une compétence, du CP à la Terminale. Chaque réponse est corrigée aussitôt, avec une explication en cas d'erreur. Le mode chrono propose une minute pour en réussir le plus possible.",
     faq: [
       { q: "La correction est-elle fiable ?", a: "Oui : les questions et les réponses sont calculées par le programme, sans intelligence artificielle." },
       { q: "Comment taper un carré ou un nombre négatif ?", a: "Le clavier affiché sous la question a une touche moins et une touche x². Au clavier d'ordinateur, x^2 fonctionne aussi." },

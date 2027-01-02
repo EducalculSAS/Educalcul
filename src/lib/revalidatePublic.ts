@@ -10,8 +10,8 @@ export const PUBLIC_PAGES = [
   "/", "/tarifs", "/offres", "/a-propos", "/faq", "/programmes",
   // Boutons d'inscription (drapeau `signups`).
   "/methode-pedagogique", "/calia-tuteur-ia-maths", "/sitemap.xml", "/programmes/[niveau]",
-  "/calcul-mental", "/calcul-mental/tables", "/calcul-mental/tables/[n]", "/calcul-mental/carres", "/calcul-mental/cubes",
-  "/calcul-mental/nombres-premiers", "/calcul-mental/entrainement",
+  "/automatismes", "/automatismes/tables", "/automatismes/tables/[n]", "/automatismes/carres", "/automatismes/cubes",
+  "/automatismes/nombres-premiers", "/automatismes/entrainement",
 ] as const;
 
 export function revalidatePublicPages(): void {

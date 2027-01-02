@@ -7,7 +7,7 @@ import Trainer from "./Trainer";
 import TablesGrid from "./TablesGrid";
 import PrimeTester from "./PrimeTester";
 import { PowersList, PrimeGrid } from "./NumberLists";
-import type { ThemeId } from "@/lib/mentalMath/themes";
+import type { LevelSkills } from "@/lib/mentalMath/settings";
 
 const TABS = [
   { id: "train", label: "S'entraîner" },
@@ -27,12 +27,12 @@ function Card({ emblem, title, children }: { emblem: EmblemKind; title: string; 
   );
 }
 
-export default function ChildMentalMath({ themes, recommended, tableMax }: { themes: ThemeId[]; recommended: ThemeId[]; tableMax: number }) {
+export default function ChildMentalMath({ levels, start, tableMax }: { levels: LevelSkills[]; start: string; tableMax: number }) {
   const [tab, setTab] = useState("train");
   return (
     <div className="space-y-6">
       <div className="flex justify-center"><GlassSegmentedControl size="sm" options={TABS} value={tab} onChange={setTab} /></div>
-      {tab === "train" && <Card emblem="target" title="S'entraîner"><Trainer themes={themes} recommended={recommended} /></Card>}
+      {tab === "train" && <Card emblem="target" title="S'entraîner"><Trainer levels={levels} start={start} /></Card>}
       {tab === "tables" && <Card emblem="book" title="Tables de multiplication"><TablesGrid max={tableMax} /></Card>}
       {tab === "powers" && (
         <>

@@ -1,6 +1,6 @@
-import PublicShell, { mentalMathMetadata } from "@/components/mentalMath/PublicShell";
+import PublicShell, { mentalMathMetadata, TEXT_LINK } from "@/components/mentalMath/PublicShell";
 import TablesGrid from "@/components/mentalMath/TablesGrid";
-import GlassButton from "@/components/ui/GlassButton";
+import Link from "next/link";
 import { PublicSection } from "@/components/public/PublicPage";
 import { loadMentalMathSettings } from "@/lib/mentalMath/settingsStore";
 import { PAGE_NAMES, PAGE_PATHS } from "@/lib/mentalMath/pageTexts";
@@ -20,9 +20,9 @@ export default async function TablesPage() {
         <TablesGrid max={tableMax} />
       </PublicSection>
       <PublicSection tight title="Une page par table" intro="Chaque table écrite en entier, avec une astuce pour la retenir et les divisions qui vont avec.">
-        <nav aria-label="Tables de multiplication" className="flex flex-wrap justify-center gap-2">
+        <nav aria-label="Tables de multiplication" className="grid grid-cols-3 sm:grid-cols-5 gap-2 max-w-2xl mx-auto text-center">
           {range(2, tableMax).map((n) => (
-            <GlassButton key={n} href={`${PAGE_PATHS.tables}/${n}`} variant="outline" size="sm">Table de {n}</GlassButton>
+            <Link key={n} href={`${PAGE_PATHS.tables}/${n}`} className={TEXT_LINK}>Table de {n}</Link>
           ))}
         </nav>
         <p className="max-w-3xl mx-auto text-sm leading-relaxed text-gray-600 mt-8">

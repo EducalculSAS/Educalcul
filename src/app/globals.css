@@ -3647,11 +3647,15 @@ html[data-theme="dark"] [data-glass-highlight] { background-color: #254f93; }
 html[data-theme="dark"] .glass-menu-item { color: var(--dm-ink); }
 html[data-theme="dark"] .glass-menu-item:is(:hover, :focus-visible) { background: rgba(255, 255, 255, 0.09); }
 html[data-theme="dark"] .glass-menu-item.is-danger { color: #f87171; }
-/* Posés sur du texte, ces panneaux doivent rester lisibles : fond plein. */
-.menu-from-button.glass-panel { background: #fcfaf4; }
-html[data-theme="dark"] .menu-from-button.glass-panel { background: #111a2e; }
+/* Verre : on devine ce qu'il y a dessous, le flou garde le texte lisible. Même dosage que la version du moteur, ci-dessous. */
+.menu-from-button.glass-panel { background: rgba(252, 250, 244, 0.68); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); }
+html[data-theme="dark"] .menu-from-button.glass-panel { background: rgba(17, 26, 44, 0.68); }
+@media (prefers-reduced-transparency: reduce) {
+  .menu-from-button.glass-panel { background: #fcfaf4; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html[data-theme="dark"] .menu-from-button.glass-panel { background: #111a2e; }
+}
 /* Panneau qui sort de son bouton (GlassPopover) : couleurs lues par le moteur de verre. */
-.glass-popover-root { --glass-card-tint: #fcfaf4; --glass-card-cover: 0.9; }
+.glass-popover-root { --glass-card-tint: #fcfaf4; --glass-card-cover: 0.64; }
 .glass-popover-root.on-dark { --glass-control-tint: #ffffff; --glass-control-cover: 0.14; }
 /* Teintes foncées mais transparentes : à l'œil, la couleur de la version CSS, et le verre laisse voir ce qu'il y a dessous comme la cloche. */
 .glass-popover-root:not(.on-dark) .glass-icon-btn { --glass-control-tint: #8a8ea2; --glass-control-cover: 0.3; }
@@ -3660,7 +3664,7 @@ html[data-theme="dark"] .glass-popover-root:not(.on-dark) .glass-icon-btn { --gl
 html[data-theme="dark"] .glass-popover-root .liquid-glass-btn.is-navy:not(.glass-icon-btn) { --glass-control-tint: #2a5aa6; }
 /* Verre en place : le fond CSS du mode sombre (!important plus haut) s'efface, sinon le bouton reste visible derrière son menu ouvert. */
 html[data-theme="dark"] .glass-popover-root .liquid-glass-btn[data-variant][data-glass-ready]:not([data-custom]) { background-color: transparent !important; border-color: transparent !important; }
-html[data-theme="dark"] .glass-popover-root { --glass-card-tint: #111a2c; --glass-card-cover: 0.92; }
+html[data-theme="dark"] .glass-popover-root { --glass-card-tint: #111a2c; --glass-card-cover: 0.68; }
 /* Fond réel d'une fenêtre dessinée par le moteur, pour les boutons posés dessus. */
 [data-glass-surface] { --glass-surface: #fcfaf4; }
 html[data-theme="dark"] [data-glass-surface] { --glass-surface: #111a2c; }

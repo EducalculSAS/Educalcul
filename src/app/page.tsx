@@ -14,6 +14,7 @@ import HomePricingGrid from "@/components/home/HomePricingGrid";
 import CaliaHover from "@/components/home/CaliaHover";
 import CaliaChatPreview from "@/components/home/CaliaChatPreview";
 import GlassButton from "@/components/ui/GlassButton";
+import AutomatismesSection from "@/components/public/AutomatismesSection";
 import SignupButton from "@/components/public/SignupButton";
 import { fetchFeatureOpen, fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 import ParentDashboardPreview from "@/components/home/ParentDashboardPreview";
@@ -164,6 +165,8 @@ export default async function Home() {
         </Reveal>
       </section>
 
+      {mentalOpen && <AutomatismesSection />}
+
       {/* ════════════════════════════════════════════════════════
           GRAND ÉNONCÉ
       ════════════════════════════════════════════════════════ */}
@@ -214,11 +217,6 @@ export default async function Home() {
                     </Link>
                   ))}
                 </nav>
-                {mentalOpen && (
-                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                    À essayer sans compte : le <Link href="/calcul-mental" className="font-semibold underline" style={{ color: "var(--greek-gold-text)" }}>calcul mental</Link>, tables et exercices corrigés.
-                  </p>
-                )}
                 <div>
                   <GlassButton href="/programmes" variant="navy" size="sm">
                     <BookOpen className="w-4 h-4" /> Voir tous les programmes

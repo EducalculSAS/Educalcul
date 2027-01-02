@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import CheckMark from "@/components/ui/CheckMark";
 import AnswerPad from "./AnswerPad";
-import type { Question } from "@/lib/mentalMath/questions";
+import type { Question } from "@/lib/mentalMath/base";
 import type { PolyVerdict } from "@/lib/mentalMath/polynomial";
 
 const RETRY: Partial<Record<PolyVerdict, string>> = {

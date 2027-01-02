@@ -61,6 +61,10 @@ const nextConfig: NextConfig = {
       { source: "/apprendre-les-maths", destination: "/programmes", permanent: true },
       { source: "/about", destination: "/a-propos", permanent: true },
       { source: "/calia", destination: "/calia-tuteur-ia-maths", permanent: true },
+      // « Calcul mental » est devenu « Automatismes » après sa mise en ligne.
+      { source: "/calcul-mental/:path*", destination: "/automatismes/:path*", permanent: true },
+      { source: "/child/calcul-mental", destination: "/child/automatismes", permanent: true },
+      { source: "/admin/calcul-mental", destination: "/admin/automatismes", permanent: true },
     ];
   },
 

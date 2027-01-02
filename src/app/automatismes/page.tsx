@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Emblem3D, { type EmblemKind } from "@/components/Emblem3D";
 import PublicShell, { mentalMathMetadata } from "@/components/mentalMath/PublicShell";
+import LevelList from "@/components/mentalMath/LevelList";
+import { activeLevels } from "@/lib/mentalMath/settings";
 import { PublicSection } from "@/components/public/PublicPage";
 import { loadMentalMathSettings } from "@/lib/mentalMath/settingsStore";
 import { PAGE_KEYS, PAGE_NAMES, PAGE_PATHS, type PageKey } from "@/lib/mentalMath/pageTexts";
@@ -14,7 +16,8 @@ export async function generateMetadata() {
 const EMBLEMS: Record<Exclude<PageKey, "index">, EmblemKind> = { tables: "book", carres: "puzzle", cubes: "stairs", premiers: "star", entrainement: "target" };
 
 export default async function MentalMathHome() {
-  const { pages } = await loadMentalMathSettings();
+  const settings = await loadMentalMathSettings();
+  const { pages } = settings;
   return (
     <PublicShell text={pages.index} path={PAGE_PATHS.index} learningType="Fiches et exercices">
       <PublicSection title="Choisis ton sujet">
@@ -27,6 +30,9 @@ export default async function MentalMathHome() {
             </Link>
           ))}
         </div>
+      </PublicSection>
+      <PublicSection tight title="Ce qu'on travaille, classe par classe" intro="Le calcul mental avance petit à petit, du CP à la Terminale.">
+        <LevelList levels={activeLevels(settings)} />
       </PublicSection>
       <PublicSection tight title="Pourquoi s'entraîner de tête ?">
         <p className="max-w-3xl mx-auto text-sm leading-relaxed text-gray-600">

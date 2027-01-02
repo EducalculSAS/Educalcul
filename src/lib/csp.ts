@@ -53,9 +53,9 @@ export function strictCsp(nonce: string): string {
 }
 
 /** Pages publiques SANS figure ni calcul à l'exécution : pas d'`unsafe-eval`. /offres (démo des lecteurs) n'en fait pas partie. */
-const NO_EVAL_EXACT = new Set(["/", "/tarifs", "/faq", "/contact", "/a-propos", "/methode-pedagogique", "/programmes", "/calia-tuteur-ia-maths", "/calcul-mental", "/mentions-legales", "/politique-confidentialite", "/cgu", "/cgv"]);
+const NO_EVAL_EXACT = new Set(["/", "/tarifs", "/faq", "/contact", "/a-propos", "/methode-pedagogique", "/programmes", "/calia-tuteur-ia-maths", "/automatismes", "/mentions-legales", "/politique-confidentialite", "/cgu", "/cgv"]);
 // Les pages /auth/* gardent unsafe-eval : le navigateur y a signalé un usage d'eval (bibliothèque de connexion), mesuré par test.
-const NO_EVAL_PREFIXES = ["/programmes/", "/calcul-mental/"] as const;
+const NO_EVAL_PREFIXES = ["/programmes/", "/automatismes/"] as const;
 
 export function allowsEval(pathname: string): boolean {
   return !(NO_EVAL_EXACT.has(pathname) || NO_EVAL_PREFIXES.some((p) => pathname.startsWith(p)));

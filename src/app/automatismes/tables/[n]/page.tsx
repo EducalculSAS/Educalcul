@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import PublicShell, { mentalMathMetadata } from "@/components/mentalMath/PublicShell";
+import PublicShell, { mentalMathMetadata, TEXT_LINK } from "@/components/mentalMath/PublicShell";
 import TableColumn from "@/components/mentalMath/TableColumn";
 import PrintButton from "@/components/mentalMath/PrintButton";
 import GlassButton from "@/components/ui/GlassButton";
@@ -50,10 +51,10 @@ export default async function OneTablePage({ params }: Props) {
             {range(2, 10).map((k) => <li key={k}>{n * k} ÷ {n} = {k}</li>)}
           </ul>
         </div>
-        <div className="flex flex-wrap justify-center gap-2 mt-8">
-          {n > 2 && <GlassButton href={`${PAGE_PATHS.tables}/${n - 1}`} variant="outline" size="sm">Table de {n - 1}</GlassButton>}
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 mt-8">
+          {n > 2 && <Link href={`${PAGE_PATHS.tables}/${n - 1}`} className={TEXT_LINK}>Table de {n - 1}</Link>}
           <GlassButton href={PAGE_PATHS.entrainement} variant="navy" size="sm">S&apos;entraîner</GlassButton>
-          {n < tableMax && <GlassButton href={`${PAGE_PATHS.tables}/${n + 1}`} variant="outline" size="sm">Table de {n + 1}</GlassButton>}
+          {n < tableMax && <Link href={`${PAGE_PATHS.tables}/${n + 1}`} className={TEXT_LINK}>Table de {n + 1}</Link>}
         </div>
       </PublicSection>
     </PublicShell>

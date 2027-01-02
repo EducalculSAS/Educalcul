@@ -79,8 +79,8 @@ export const FEATURES: FeatureDef[] = [
     pages: ["/child/examens"], apis: [{ prefix: "/api/child/exam-plan" }] },
 
   { key: "mental_math", group: "learning", icon: "Calculator", audience: "tous",
-    label: "Espace calcul mental", description: "Tables, listes et entraînement : pages publiques et espace élève.",
-    pages: ["/child/calcul-mental", "/calcul-mental"] },
+    label: "Automatismes", description: "Calcul mental par classe, tables et listes : pages publiques et espace élève.",
+    pages: ["/child/automatismes", "/automatismes"] },
 
   // ── Mini-jeux ─────────────────────────────────────────────────
   {

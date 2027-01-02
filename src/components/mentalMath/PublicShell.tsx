@@ -3,13 +3,15 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import GlassButton from "@/components/ui/GlassButton";
+import Link from "next/link";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import SeoFaq from "@/components/seo/SeoFaq";
 import { PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
 import { ORG_REF, SITE_URL } from "@/lib/seo/site";
 import { socialMeta } from "@/lib/seo/meta";
 import { PAGE_KEYS, PAGE_NAMES, PAGE_PATHS, type PageText } from "@/lib/mentalMath/pageTexts";
+
+export const TEXT_LINK = "text-sm font-semibold underline text-[var(--greek-blue)]";
 
 export function mentalMathMetadata({ title, intro }: { title: string; intro: string }, path: string): Metadata {
   const full = `${title} | Educalcul`;
@@ -21,7 +23,7 @@ export function mentalMathMetadata({ title, intro }: { title: string; intro: str
 export default function PublicShell({ text, path, crumbs = [], learningType, children }: {
   text: PageText;
   path: string;
-  /** Après « Accueil › Calcul mental ». */
+  /** Après « Accueil › Automatismes ». */
   crumbs?: Crumb[];
   /** Nature de la ressource pour les moteurs (« Fiche de référence », « Exercices »…). */
   learningType: string;
@@ -54,9 +56,9 @@ export default function PublicShell({ text, path, crumbs = [], learningType, chi
               <SeoFaq items={text.faq} />
             </div>
           )}
-          <nav aria-label="Calcul mental" className="flex flex-wrap justify-center gap-2">
+          <nav aria-label="Automatismes" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             {PAGE_KEYS.filter((k) => PAGE_PATHS[k] !== path).map((k) => (
-              <GlassButton key={k} href={PAGE_PATHS[k]} variant="outline" size="sm">{PAGE_NAMES[k]}</GlassButton>
+              <Link key={k} href={PAGE_PATHS[k]} className={TEXT_LINK}>{PAGE_NAMES[k]}</Link>
             ))}
           </nav>
         </PublicSection>

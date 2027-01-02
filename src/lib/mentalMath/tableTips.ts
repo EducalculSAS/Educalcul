@@ -1,4 +1,4 @@
-/** Une astuce propre à chaque table, pour les pages /calcul-mental/tables/[n]. */
+/** Une astuce propre à chaque table, pour les pages /automatismes/tables/[n]. */
 export const TABLE_TIPS: Record<number, string> = {
   2: "Multiplier par 2, c'est prendre le double : on ajoute le nombre à lui-même. Tous les résultats sont pairs.",
   3: "La somme des chiffres d'un multiple de 3 est elle-même un multiple de 3 : 3 × 14 = 42, et 4 + 2 = 6.",

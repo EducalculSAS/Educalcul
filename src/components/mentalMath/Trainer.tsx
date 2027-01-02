@@ -1,86 +1,87 @@
 "use client";
 
 import { useState } from "react";
-import { Play, RotateCcw } from "lucide-react";
-import GlassChoice from "@/components/ui/GlassChoice";
+import { Circle, CircleDot, ListChecks, Play, RotateCcw } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
+import GlassMenu from "@/components/ui/GlassMenu";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import QuestionCard from "./QuestionCard";
 import { useSession } from "./useSession";
-import { DIFFICULTIES, type Difficulty } from "@/lib/mentalMath/questions";
-import { THEMES, type ThemeId } from "@/lib/mentalMath/themes";
+import { DIFFICULTIES, skillLabel, type Difficulty } from "@/lib/mentalMath/kinds";
+import { SHORT_LEVELS } from "@/lib/mentalMath/progression";
+import type { LevelSkills } from "@/lib/mentalMath/settings";
 
-/** L'entraînement : thème, niveau, libre ou chrono. `recommended` : les thèmes de la classe de l'élève, montrés d'abord. */
-export default function Trainer({ themes, recommended = [] }: { themes: ThemeId[]; recommended?: ThemeId[] }) {
-  const mine = themes.filter((t) => recommended.includes(t));
-  const others = themes.filter((t) => !recommended.includes(t));
-  const [theme, setTheme] = useState<ThemeId>(mine[0] ?? themes[0]);
+/** L'entraînement : classe, compétence, difficulté, libre ou chrono. `start` : la classe montrée en arrivant. */
+export default function Trainer({ levels, start }: { levels: LevelSkills[]; start: string }) {
+  const [level, setLevel] = useState(start);
+  const [skillId, setSkillId] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>(1);
   const [mode, setMode] = useState("libre");
   const chrono = mode === "chrono";
-  const session = useSession(theme, difficulty, chrono);
+  const skills = levels.find((l) => l.level === level)?.skills ?? [];
+  const skill = skills.find((s) => s.id === skillId) ?? skills[0];
 
-  if (!themes.length) return <p className="text-center text-sm text-gray-500">L&apos;entraînement revient bientôt.</p>;
-
-  const chips = (title: string | null, list: ThemeId[]) => list.length > 0 && (
-    <div>
-      {title && <p className="text-sm text-gray-500 mb-2">{title}</p>}
-      <div className="flex flex-wrap gap-2">
-        {list.map((id) => (
-          <GlassChoice key={id} tone={theme === id ? "on" : "idle"} aria-pressed={theme === id} onClick={() => { setTheme(id); session.reset(); }} className="px-4 py-2 text-sm font-semibold">
-            {THEMES[id].label}
-          </GlassChoice>
-        ))}
-      </div>
-    </div>
-  );
-
+  if (!skill) return <p className="text-center text-sm text-gray-500">L&apos;entraînement revient bientôt.</p>;
+  // La clé repart de zéro à chaque changement de réglage.
   return (
     <div className="space-y-6">
-      <div className="space-y-4">
-        {mine.length > 0 ? <>{chips("Pour ta classe", mine)}{chips("Les autres thèmes", others)}</> : chips(null, others)}
-        <div className="flex flex-wrap gap-3">
+      <div className="space-y-3 flex flex-col items-center">
+        <GlassSegmentedControl
+          size="sm"
+          className="max-w-full"
+          options={levels.map((l) => ({ id: l.level, label: SHORT_LEVELS[l.level] }))}
+          value={level}
+          onChange={(id) => { setLevel(id); setSkillId(""); }}
+        />
+        <GlassMenu
+          wide
+          label="Choisir la compétence"
+          button={{ icon: ListChecks, text: "Compétence", variant: "outline" }}
+          items={skills.map((s) => ({ label: skillLabel(s), icon: s.id === skill.id ? CircleDot : Circle, onSelect: () => setSkillId(s.id) }))}
+        />
+        <p className="text-center font-bold text-[var(--greek-blue)]">{skillLabel(skill)}</p>
+        <div className="flex flex-wrap justify-center gap-3 max-w-full">
           <GlassSegmentedControl
             size="sm"
             options={DIFFICULTIES.map((d) => ({ id: String(d.id), label: d.label }))}
             value={String(difficulty)}
-            onChange={(id) => { setDifficulty(Number(id) as Difficulty); session.reset(); }}
+            onChange={(id) => setDifficulty(Number(id) as Difficulty)}
           />
-          <GlassSegmentedControl
-            size="sm"
-            options={[{ id: "libre", label: "Libre" }, { id: "chrono", label: "Chrono 1 min" }]}
-            value={mode}
-            onChange={(id) => { setMode(id); session.reset(); }}
-          />
+          <GlassSegmentedControl size="sm" options={[{ id: "libre", label: "Libre" }, { id: "chrono", label: "Chrono 1 min" }]} value={mode} onChange={setMode} />
         </div>
       </div>
+      <Series key={`${level}:${skill.id}:${difficulty}:${mode}`} level={level} skill={skill} difficulty={difficulty} chrono={chrono} />
+    </div>
+  );
+}
 
-      <div className="bg-white rounded-[20px] p-6 shadow-sm border border-[rgba(197,161,72,0.25)] max-w-xl mx-auto">
-        <dl className="grid grid-cols-3 gap-2 text-center mb-5">
-          {[
-            { label: "Score", value: `${session.score} / ${session.total}` },
-            chrono ? { label: "Temps", value: `${session.timeLeft} s` } : { label: "Série", value: session.streak },
-            { label: chrono ? "Record" : "Meilleure série", value: session.best },
-          ].map((s) => (
-            <div key={s.label}>
-              <dt className="text-xs text-gray-500 font-semibold">{s.label}</dt>
-              <dd className="text-xl font-bold text-[var(--greek-blue)] tabular-nums">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {session.question && !session.over ? (
-          <QuestionCard key={session.round} question={session.question} verdict={session.verdict} onSubmit={session.submit} onNext={session.next} />
-        ) : (
-          <div className="text-center space-y-3">
-            {session.over && <p className="text-lg font-bold text-[var(--greek-blue)]">Temps écoulé : {session.score} bonne{session.score > 1 ? "s" : ""} réponse{session.score > 1 ? "s" : ""}.</p>}
-            <p className="text-sm text-gray-500">{THEMES[theme].description} Par exemple : {THEMES[theme].example}.</p>
-            <GlassButton onClick={session.start} variant="navy">
-              {session.over ? <><RotateCcw className="w-4 h-4" /> Rejouer</> : <><Play className="w-4 h-4" /> Commencer</>}
-            </GlassButton>
+function Series({ level, skill, difficulty, chrono }: { level: string; skill: LevelSkills["skills"][number]; difficulty: Difficulty; chrono: boolean }) {
+  const session = useSession(skill, level, difficulty, chrono);
+  return (
+    <div className="bg-white rounded-[20px] p-6 shadow-sm border border-[rgba(197,161,72,0.25)] max-w-xl mx-auto">
+      <dl className="grid grid-cols-3 gap-2 text-center mb-5">
+        {[
+          { label: "Score", value: `${session.score} / ${session.total}` },
+          chrono ? { label: "Temps", value: `${session.timeLeft} s` } : { label: "Série", value: session.streak },
+          { label: chrono ? "Record" : "Meilleure série", value: session.best },
+        ].map((s) => (
+          <div key={s.label}>
+            <dt className="text-xs text-gray-500 font-semibold">{s.label}</dt>
+            <dd className="text-xl font-bold text-[var(--greek-blue)] tabular-nums">{s.value}</dd>
           </div>
-        )}
-      </div>
+        ))}
+      </dl>
+
+      {session.question && !session.over ? (
+        <QuestionCard key={session.round} question={session.question} verdict={session.verdict} onSubmit={session.submit} onNext={session.next} />
+      ) : (
+        <div className="text-center space-y-3">
+          {session.over && <p className="text-lg font-bold text-[var(--greek-blue)]">Temps écoulé : {session.score} bonne{session.score > 1 ? "s" : ""} réponse{session.score > 1 ? "s" : ""}.</p>}
+          <GlassButton onClick={session.start} variant="navy">
+            {session.over ? <><RotateCcw className="w-4 h-4" /> Rejouer</> : <><Play className="w-4 h-4" /> Commencer</>}
+          </GlassButton>
+        </div>
+      )}
     </div>
   );
 }

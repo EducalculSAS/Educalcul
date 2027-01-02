@@ -100,7 +100,8 @@ Next.js App Router (React, Tailwind v4) dans `src/`, Supabase (base, comptes), S
 **Élève** : `app/child/*` ; parcours `lib/learningPath.ts`, révisions `srs.ts` et `reviewSession.ts`, statistiques `studentStats.ts`.
 **Temps passé** : signal des lecteurs (`viewers/useStudyTime`) → `api/child/study-time` → table `study_time` ; calculs `lib/studyTime.ts`, lecture `studyTimeStore.ts`.
 **Parent** : `app/parent/*`, bulletin `lib/bulletin.ts`, lien de suivi `app/suivi/[token]`, alertes `parentAlerts.ts`.
-**Calcul mental** (espace libre, sans IA, à ne pas confondre avec le mini-jeu) : `/calcul-mental` (public) et `/child/calcul-mental`, calculs `lib/mentalMath/*`, écrans `components/mentalMath`. Réglages admin > Calcul mental (`app_settings`, clé `mental_math`), fonction coupable `mental_math`.
+**Automatismes** (calcul mental par classe, sans IA ; le mini-jeu « Calcul mental » est autre chose) : `/automatismes` (public, ancien `/calcul-mental` redirigé) et `/child/automatismes`, calculs `lib/mentalMath/*` (`kinds/` = fabriques de questions, `progression.ts` = compétences et bornes par classe), écrans `components/mentalMath`.
+Réglages admin > Automatismes (`app_settings`, clé `mental_math`), fonction coupable `mental_math`.
 **Mini-jeux** : `lib/minigames/*`, `api/child/minigames`, `components/minigames`. Fiches du jour créées par l'IA, sauf Mathador (calculé).
 **Forum** : `api/forum`, `components/forum`, filtre `lib/forumFilter.ts`.
 **Support** : `api/support` ; la priorité vient de la formule, jamais du navigateur.

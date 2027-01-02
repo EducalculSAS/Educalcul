@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { checkAnswer, makeQuestion, type Difficulty, type Question } from "@/lib/mentalMath/questions";
-import type { ThemeId } from "@/lib/mentalMath/themes";
+import { checkAnswer } from "@/lib/mentalMath/check";
+import { makeQuestion, type Difficulty, type Skill } from "@/lib/mentalMath/kinds";
+import type { Question } from "@/lib/mentalMath/base";
 import type { PolyVerdict } from "@/lib/mentalMath/polynomial";
 
 export const CHRONO_SECONDS = 60;
@@ -22,10 +23,10 @@ function saveBest(key: string, value: number) {
 const START = { question: null as Question | null, verdict: null as PolyVerdict | null, score: 0, total: 0, streak: 0, endsAt: 0, round: 0 };
 
 /** Une série de questions : score, suite de bonnes réponses, record gardé sur l'appareil, minute de chrono. */
-export function useSession(theme: ThemeId, difficulty: Difficulty, chrono: boolean) {
+export function useSession(skill: Skill, level: string, difficulty: Difficulty, chrono: boolean) {
   const [state, setState] = useState(START);
   const [now, setNow] = useState(0);
-  const key = `calcul-mental:${theme}:${difficulty}:${chrono ? "chrono" : "serie"}`;
+  const key = `calcul-mental:${level}:${skill.id}:${difficulty}:${chrono ? "chrono" : "serie"}`;
   const best = useSyncExternalStore(subscribe, () => readBest(key), () => 0);
 
   const timeLeft = state.endsAt ? Math.max(0, Math.ceil((state.endsAt - now) / 1000)) : CHRONO_SECONDS;
@@ -34,10 +35,10 @@ export function useSession(theme: ThemeId, difficulty: Difficulty, chrono: boole
   const start = () => {
     const t = Date.now();
     setNow(t);
-    setState({ ...START, question: makeQuestion(theme, difficulty), endsAt: chrono ? t + CHRONO_SECONDS * 1000 : 0 });
+    setState({ ...START, question: makeQuestion(skill, difficulty), endsAt: chrono ? t + CHRONO_SECONDS * 1000 : 0 });
   };
   const reset = () => setState(START);
-  const next = useCallback(() => setState((s) => ({ ...s, verdict: null, round: s.round + 1, question: makeQuestion(theme, difficulty) })), [theme, difficulty]);
+  const next = useCallback(() => setState((s) => ({ ...s, verdict: null, round: s.round + 1, question: makeQuestion(skill, difficulty) })), [skill, difficulty]);
 
   const submit = (answer: string) => {
     const { question, verdict } = state;

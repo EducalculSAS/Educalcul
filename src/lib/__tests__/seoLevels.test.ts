@@ -45,7 +45,7 @@ describe("pages publiques par niveau", () => {
     expect(new Set(urls).size).toBe(urls.length);
     for (const l of LEVEL_PAGES) expect(urls).toContain(`https://educalcul.com/programmes/${l.slug}`);
     expect(urls).toContain("https://educalcul.com/calia-tuteur-ia-maths");
-    expect(urls).toContain("https://educalcul.com/calcul-mental/tables/20");
+    expect(urls).toContain("https://educalcul.com/automatismes/tables/20");
     expect(urls.some((u) => u.includes("/auth/inscription"))).toBe(false); // inscriptions coupées
     // le sitemap ne liste que des pages indexables : la page de connexion est en noindex
     expect(urls.some((u) => u.includes("/auth/connexion"))).toBe(false);
