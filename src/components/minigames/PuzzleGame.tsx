@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import PlayControls, { ClearControl } from "@/components/minigames/boards/PlayControls";
 import PuzzleBoard, { emptyAnswer, isFull, type Answer } from "@/components/minigames/boards/PuzzleBoard";
 import { GAME_CARD, GameFrame, GameIntro, GameResult, TimerPill, useElapsed } from "@/components/minigames/GameShell";
+import { RulesButton } from "@/components/minigames/GameRules";
 import { checkBadges } from "@/components/minigames/checkBadges";
 import { GAME_BY_KEY, scoreLabel, shareText } from "@/lib/minigames/catalog";
 import { checkPuzzle, type Puzzle, type PuzzleKey } from "@/lib/minigames/puzzles";
@@ -156,7 +157,9 @@ export default function PuzzleGame({ gameType, day, initialStreak, initialResult
         <p className={`mb-4 text-center text-sm ${error || wrong ? "font-semibold text-red-600" : "text-gray-600"}`} role="status">
           {error ?? (wrong ? "Presque : quelque chose ne va pas encore." : hintText ?? game.rules[0])}
         </p>
-        <ClearControl disabled={!answer.some(Boolean)} onClear={() => { setError(null); replace(emptyAnswer(gameType, session.puzzle)); }} />
+        <ClearControl disabled={!answer.some(Boolean)} onClear={() => { setError(null); replace(emptyAnswer(gameType, session.puzzle)); }}>
+          <RulesButton game={game} />
+        </ClearControl>
         <div onPointerDownCapture={() => { newAction.current = true; }} onKeyDownCapture={() => { newAction.current = true; }}>
           <PuzzleBoard game={gameType} puzzle={session.puzzle} value={answer} onChange={change} />
         </div>

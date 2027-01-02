@@ -4,9 +4,10 @@ import { Lightbulb, Trash2, Undo2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 
 /** Comme sur les jeux LinkedIn : « Tout effacer » en haut de la grille… */
-export function ClearControl({ disabled, onClear }: { disabled: boolean; onClear: () => void }) {
+export function ClearControl({ disabled, onClear, children }: { disabled: boolean; onClear: () => void; children?: React.ReactNode }) {
   return (
-    <div className="mx-auto mb-2 flex w-full max-w-[420px] justify-end">
+    <div className="mx-auto mb-2 flex w-full max-w-[420px] items-center justify-between">
+      {children}
       <GlassButton onClick={onClear} variant="ghost" size="sm" disabled={disabled}>
         <Trash2 className="w-4 h-4" /> Tout effacer
       </GlassButton>

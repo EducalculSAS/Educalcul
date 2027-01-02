@@ -6,6 +6,7 @@ import Tex from "@/components/mentalMath/Tex";
 import { Flag, Send, Undo2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { useToast } from "@/components/Toast";
+import { RulesButton } from "@/components/minigames/GameRules";
 import { checkBadges } from "@/components/minigames/checkBadges";
 import { GAME_BY_KEY, scoreLabel, shareText } from "@/lib/minigames/catalog";
 import { GAME_CARD, GameFrame, GameIntro, GameResult, TimerPill, useElapsed } from "@/components/minigames/GameShell";
@@ -275,7 +276,8 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
         </div>
       </div>
 
-      <div className="mt-4 text-center">
+      <div className="mt-4 flex justify-center gap-3">
+        <RulesButton game={game} />
         <GlassButton onClick={abandon} variant="ghost" size="sm" disabled={submitting}>
           <Flag className="w-4 h-4" /> Abandonner cette partie
         </GlassButton>

@@ -1,31 +1,25 @@
+import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/home/Reveal";
-import Emblem3D from "@/components/Emblem3D";
+import SectionTitle from "@/components/home/SectionTitle";
 import GlassButton from "@/components/ui/GlassButton";
-import FlashQuiz from "@/components/public/FlashQuiz";
-import { PAGE_NAMES, PAGE_PATHS } from "@/lib/mentalMath/pageTexts";
+import AutomatismesPreview from "@/components/public/AutomatismesPreview";
+import { PAGE_PATHS } from "@/lib/mentalMath/pageTexts";
 
-const LINKS = ["entrainement", "tables", "carres", "cubes", "premiers"] as const;
-
-/** Accueil : les automatismes (calcul mental), avec une question à jouer sur place. */
+/** Accueil : les automatismes, gratuits, avec un aperçu à essayer sur place. */
 export default function AutomatismesSection() {
   return (
-    <section className="px-6 pt-24 md:pt-32" style={{ background: "var(--greek-cream)" }} aria-labelledby="automatismes-titre">
-      <Reveal className="max-w-3xl mx-auto text-center">
-        <div className="flex justify-center"><Emblem3D kind="calculator" size={72} /></div>
-        <h2 id="automatismes-titre" className="mt-4 font-[family-name:var(--font-display)] font-bold leading-tight" style={{ color: "var(--greek-blue)", fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)" }}>
-          Automatismes : <span style={{ color: "var(--greek-gold-text)" }}>à toi de jouer</span>
-        </h2>
+    <section id="automatismes" className="scroll-mt-20 px-6 py-20 md:py-28" style={{ background: "#fff" }} aria-labelledby="automatismes-titre">
+      <SectionTitle id="automatismes-titre" eyebrow="Gratuit, sans inscription" title="Les automatismes, à essayer tout de suite">
+        Calcul mental, tables, carrés, cubes et nombres premiers : tout est ouvert à tous, sans créer de compte.
+      </SectionTitle>
+      <Reveal y={36} scale={0.95} className="mx-auto max-w-xl">
+        <AutomatismesPreview />
       </Reveal>
-      <Reveal y={36} scale={0.95} delay={0.1} className="max-w-xl mx-auto mt-8">
-        <FlashQuiz />
-      </Reveal>
-      <nav aria-label="Automatismes" data-glass-alone className="mt-6 flex flex-wrap justify-center gap-3">
-        {LINKS.map((k) => (
-          <GlassButton key={k} href={PAGE_PATHS[k]} size="sm" variant={k === "entrainement" ? "navy" : "outline"}>
-            {PAGE_NAMES[k]}
-          </GlassButton>
-        ))}
-      </nav>
+      <div className="mt-8 flex justify-center">
+        <GlassButton href={PAGE_PATHS.index} variant="navy" className="!px-10 !py-4 !text-base font-bold">
+          Voir tous les automatismes <ArrowRight className="w-5 h-5" />
+        </GlassButton>
+      </div>
     </section>
   );
 }

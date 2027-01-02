@@ -1,23 +1,20 @@
 import CheckMark from "@/components/ui/CheckMark";
-import Emblem3D from "@/components/Emblem3D";
 import type { Metadata } from "next";
-import { LEVEL_PAGES } from "@/lib/seo/levels";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { ArrowRight, LogIn, BookOpen, Sparkles, GraduationCap } from "lucide-react";
+import { ArrowRight, LogIn } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import ScrollArrow from "@/components/home/ScrollArrow";
 import Reveal, { RevealGroup, RevealItem } from "@/components/home/Reveal";
 import FaqAccordionItem from "@/components/tarifs/TarifsFaqItem";
 import HomePricingGrid from "@/components/home/HomePricingGrid";
-import CaliaHover from "@/components/home/CaliaHover";
-import CaliaChatPreview from "@/components/home/CaliaChatPreview";
 import GlassButton from "@/components/ui/GlassButton";
 import AutomatismesSection from "@/components/public/AutomatismesSection";
 import SignupButton from "@/components/public/SignupButton";
 import { fetchFeatureOpen, fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
-import ParentDashboardPreview from "@/components/home/ParentDashboardPreview";
+import FeatureRows from "@/components/home/FeatureRows";
+import SectionTitle from "@/components/home/SectionTitle";
 import StepsSection from "@/components/home/StepsSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import { fetchReviewsForHomepage } from "@/lib/manualReviews";
@@ -82,7 +79,7 @@ export default async function Home() {
   return (
     <div className="flex flex-col min-h-screen" style={{ background: "var(--greek-blue)" }}>
       <Navbar />
-      <ScrollArrow />
+      {!mentalOpen && <ScrollArrow />}
       <main className="flex flex-col flex-1">
 
       {/* ════════════════════════════════════════════════════════
@@ -140,191 +137,50 @@ export default async function Home() {
             </GlassButton>
           </div>
 
-          <p className="text-sm italic mt-10 hero-rise hero-rise-5" style={{ color: "rgba(197,161,72,0.85)", fontFamily: "Georgia, serif" }}>
+          {mentalOpen && (
+            <a href="#automatismes" className="hero-rise hero-rise-4 mt-6 text-sm font-semibold underline underline-offset-4" style={{ color: "#f0ede8" }}>
+              Automatismes gratuits, sans inscription ↓
+            </a>
+          )}
+
+          <p className="text-sm italic mt-6 hero-rise hero-rise-5" style={{ color: "rgba(197,161,72,0.85)", fontFamily: "Georgia, serif" }}>
             Educalcul, par amour des mathématiques.
           </p>
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════
-          BANDEAU DE PREUVE, faits vérifiables, pas de chiffres inventés
-      ════════════════════════════════════════════════════════ */}
-      <section className="py-6 px-6" style={{ background: "var(--greek-cream)", borderBottom: "1px solid var(--greek-border)" }}>
-        <Reveal y={12} className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--greek-blue)" }}>
-            <GraduationCap className="w-4 h-4" style={{ color: "var(--greek-gold)" }} /> Du CP à la Terminale
-          </div>
-          <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: "var(--greek-blue)" }}>
-            <Sparkles className="w-4 h-4" style={{ color: "var(--greek-gold)" }} /> Tuteur IA qui guide sans répondre
-          </div>
-          <div className="w-px h-5 hidden sm:block" style={{ background: "var(--greek-border)" }} />
-          <div className="flex items-center gap-3 text-sm font-semibold max-sm:justify-center max-sm:text-center" style={{ color: "var(--greek-blue)" }}>
-            <span className="shrink-0"><Emblem3D kind="book" size={40} float={false} /></span>
-            Cours construits à partir des programmes officiels
-          </div>
-        </Reveal>
-      </section>
-
       {mentalOpen && <AutomatismesSection />}
 
-      {/* ════════════════════════════════════════════════════════
-          GRAND ÉNONCÉ
-      ════════════════════════════════════════════════════════ */}
-      <section className="pt-44 pb-36 px-6" style={{ background: "var(--greek-cream)" }}>
-        <Reveal className="max-w-4xl mx-auto text-center" y={44} scale={0.94} duration={1}>
-          <blockquote
-            className="font-[family-name:var(--font-display)] font-bold leading-[1.15]"
-            style={{ fontSize: "clamp(2rem, 4.2vw, 3.4rem)" }}
-          >
-            <span style={{ color: "var(--greek-blue)" }}>Comprendre, s&apos;entraîner,</span>
-            <br />
-            <span className="text-gradient-gold-dark">savoir où l&apos;on en est.</span>
-          </blockquote>
-          <p className="mt-8 text-base leading-relaxed max-w-xl mx-auto" style={{ color: "var(--text-muted)" }}>
-            Educalcul tient en trois choses : un cours clair par notion, des exercices corrigés tout de suite, et un suivi que les parents peuvent lire.
-          </p>
-        </Reveal>
-      </section>
+      <FeatureRows />
 
-      {/* ════════════════════════════════════════════════════════
-          VITRINE DES FONCTIONNALITÉS, rangées alternées
-      ════════════════════════════════════════════════════════ */}
-      <section className="pb-8 px-6" style={{ background: "var(--greek-cream)" }}>
-        <div className="max-w-5xl mx-auto flex flex-col gap-28 md:gap-36">
-          {/* Rangée A — Cours */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
-            <Reveal y={36} scale={0.96}>
-              <div className="text-sm font-semibold mb-3 flex items-center gap-2" style={{ color: "var(--greek-gold-text)" }}>
-                1 · Cours et exercices
-              </div>
-              <h2 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-4" style={{ color: "var(--greek-blue)", fontSize: "clamp(1.6rem, 2.6vw, 2.2rem)", letterSpacing: "-0.01em" }}>
-                Le programme officiel,<br />chapitre par chapitre
-              </h2>
-              <p className="text-base leading-relaxed max-w-md" style={{ color: "var(--text-muted)" }}>
-                Cours structurés, exercices progressifs, corrections détaillées, construits chapitre par chapitre sur le programme officiel, du CP à la Terminale.
-              </p>
-            </Reveal>
-            <Reveal y={36} scale={0.95} delay={0.1} className="rounded-3xl p-5 sm:p-8 md:min-h-[280px] transition-transform duration-500 hover:-translate-y-1" style={{ background: "#fff", border: "1px solid var(--greek-border)" }}>
-              <div className="h-full flex flex-col justify-center gap-4">
-                <p className="font-[family-name:var(--font-display)] font-bold text-lg" style={{ color: "var(--greek-blue)" }}>Le programme de chaque niveau</p>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                  Les notions au programme, les compétences travaillées et un exercice à essayer, classe par classe, d&apos;après les textes officiels.
-                </p>
-                <nav aria-label="Programmes par niveau" className="flex flex-wrap gap-2">
-                  {LEVEL_PAGES.map((l) => (
-                    <Link key={l.slug} href={`/programmes/${l.slug}`} className="px-3 py-1.5 rounded-full text-xs font-bold transition-colors hover:bg-[rgba(197,161,72,0.18)]" style={{ background: "rgba(197,161,72,0.08)", border: "1px solid rgba(197,161,72,0.25)", color: "var(--greek-blue)" }}>
-                      {l.short}
-                    </Link>
-                  ))}
-                </nav>
-                <div>
-                  <GlassButton href="/programmes" variant="navy" size="sm">
-                    <BookOpen className="w-4 h-4" /> Voir tous les programmes
-                  </GlassButton>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Rangée B — Calia */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
-            <Reveal y={36} scale={0.95} delay={0.1} className="order-2 md:order-1 rounded-3xl p-5 sm:p-8 md:min-h-[280px] relative overflow-visible transition-transform duration-500 hover:-translate-y-1" style={{ background: "var(--greek-blue)" }}>
-              <div className="relative z-10 h-full flex flex-col justify-center gap-4">
-                <CaliaHover />
-
-                <CaliaChatPreview />
-
-                <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold w-fit" style={{ color: "var(--greek-gold)" }}>
-                  <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: "var(--greek-gold)" }} />
-                  Disponible le soir et le week-end
-                </div>
-              </div>
-            </Reveal>
-            <Reveal y={36} scale={0.95} className="order-1 md:order-2">
-              <div className="text-sm font-semibold mb-3 flex items-center gap-2" style={{ color: "var(--greek-gold-text)" }}>
-                2 · IA pédagogique
-              </div>
-              <h2 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-4" style={{ color: "var(--greek-blue)", fontSize: "clamp(1.6rem, 2.6vw, 2.2rem)", letterSpacing: "-0.01em" }}>
-                Un tuteur IA qui pose<br />les bonnes questions
-              </h2>
-              <p className="text-base leading-relaxed max-w-md" style={{ color: "var(--text-muted)" }}>
-                Jamais la réponse tout de suite : Calia repère où ça bloque et guide l&apos;élève jusqu&apos;au déclic, avec la méthode socratique.
-              </p>
-              <div className="mt-6">
-                <GlassButton href="/calia-tuteur-ia-maths" variant="outline" size="sm">
-                  Tout savoir sur Calia <ArrowRight className="w-4 h-4" />
-                </GlassButton>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Rangée C — Suivi Parents */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
-            <Reveal y={36} scale={0.96}>
-              <div className="text-sm font-semibold mb-3 flex items-center gap-2" style={{ color: "var(--greek-gold-text)" }}>
-                3 · Suivi parents
-              </div>
-              <h2 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-4" style={{ color: "var(--greek-blue)", fontSize: "clamp(1.6rem, 2.6vw, 2.2rem)", letterSpacing: "-0.01em" }}>
-                Vous voyez<br />où en est votre enfant
-              </h2>
-              <p className="text-base leading-relaxed max-w-md" style={{ color: "var(--text-muted)" }}>
-                Progression par chapitre, objectifs et séries, alerte quand il décroche : un tableau de bord par enfant, et un bulletin à imprimer.
-              </p>
-            </Reveal>
-            <Reveal y={36} scale={0.95} delay={0.1}>
-              <ParentDashboardPreview />
-            </Reveal>
-          </div>
-        </div>
-      </section>
+      <StepsSection />
 
       {/* ════════════════════════════════════════════════════════
           APERÇU TARIFS
       ════════════════════════════════════════════════════════ */}
       {plans.length > 0 && (
-        <section className="pt-28 pb-16 px-6" style={{ background: "var(--greek-cream)" }}>
+        <section className="py-20 md:py-28 px-6" style={{ background: "var(--greek-cream)" }}>
           <div className="max-w-5xl mx-auto">
-            <Reveal className="text-center mb-14" y={20}>
-              <p className="text-sm font-semibold mb-2" style={{ color: "var(--greek-gold-text)" }}>Tarifs</p>
-              <h2 className="font-[family-name:var(--font-display)] font-bold" style={{ color: "var(--greek-blue)", fontSize: "clamp(1.6rem, 2.8vw, 2.4rem)", letterSpacing: "-0.01em" }}>
-                Une formule pour chaque famille
-              </h2>
-            </Reveal>
+            <SectionTitle eyebrow="Tarifs" title="Une formule pour chaque famille" />
             <HomePricingGrid plans={plans} periods={pricingCfg.periods} layout={pricingCfg.layout} popularAuto={pricingCfg.popularAuto} />
             <Reveal y={12} delay={0.2} className="text-center mt-10">
               <Link href="/tarifs" className="text-sm font-bold underline underline-offset-4" style={{ color: "var(--greek-blue)" }}>
                 Comparer toutes les formules
               </Link>
             </Reveal>
+            <Reveal y={16} className="mt-12 flex justify-center">
+              <TestimonialsSection reviews={tpReviews} ratingOverride={ratingOverride} compact />
+            </Reveal>
           </div>
         </section>
       )}
 
       {/* ════════════════════════════════════════════════════════
-          TRUSTPILOT, badge compact uniquement
-      ════════════════════════════════════════════════════════ */}
-      <section className="pb-24 px-6" style={{ background: "var(--greek-cream)" }}>
-        <Reveal y={16} className="max-w-5xl mx-auto flex justify-center">
-          <TestimonialsSection reviews={tpReviews} ratingOverride={ratingOverride} compact />
-        </Reveal>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════
-          COMMENT ÇA MARCHE
-      ════════════════════════════════════════════════════════ */}
-      <StepsSection />
-
-      {/* ════════════════════════════════════════════════════════
           QUESTIONS FRÉQUENTES
       ════════════════════════════════════════════════════════ */}
-      <section className="pt-24 pb-36 px-6" style={{ background: "var(--greek-cream)" }}>
+      <section className="py-20 md:py-28 px-6" style={{ background: "var(--greek-cream)" }}>
         <div className="max-w-3xl mx-auto">
-          <Reveal className="text-center mb-10" y={20}>
-            <p className="text-sm font-semibold mb-2" style={{ color: "var(--greek-gold-text)" }}>Questions fréquentes</p>
-            <h2 className="font-[family-name:var(--font-display)] font-bold" style={{ color: "var(--greek-blue)", fontSize: "clamp(1.6rem, 2.8vw, 2.4rem)", letterSpacing: "-0.01em" }}>
-              Questions fréquentes
-            </h2>
-          </Reveal>
+          <SectionTitle eyebrow="Avant de commencer" title="Questions fréquentes" />
           <RevealGroup className="flex flex-col gap-3" stagger={0.08}>
             {MINI_FAQ.map((f) => (
               <RevealItem key={f.q}>
@@ -343,7 +199,7 @@ export default async function Home() {
       {/* ════════════════════════════════════════════════════════
           CTA FINAL
       ════════════════════════════════════════════════════════ */}
-      <section className="relative py-36 px-6 overflow-hidden" style={{ background: "var(--greek-blue)" }}>
+      <section className="relative py-24 md:py-32 px-6 overflow-hidden" style={{ background: "var(--greek-blue)" }}>
         <Reveal className="relative z-10 text-center max-w-2xl mx-auto" y={36} scale={0.95}>
           <h2
             className={`font-[family-name:var(--font-display)] font-bold leading-[1.1] ${signupsOpen ? "mb-6" : "mb-10"}`}

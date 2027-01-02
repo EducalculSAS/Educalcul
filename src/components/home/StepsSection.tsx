@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import SectionTitle from "@/components/home/SectionTitle";
 
 const STEPS = [
   { num: "01", title: "Créez votre espace", desc: "Le parent crée son compte, puis le profil de chaque enfant." },
@@ -30,17 +31,9 @@ export default function StepsSection() {
   }, []);
 
   return (
-    <section className="py-12 md:py-24 px-6" style={{ background: "var(--greek-cream)" }}>
+    <section className="py-20 md:py-28 px-6" style={{ background: "#fff" }}>
       <div className="max-w-5xl mx-auto" ref={sectionRef}>
-        <div
-          className="mb-14"
-          style={{ opacity: triggered ? 1 : 0, transform: triggered ? "translateY(0)" : "translateY(20px)", transition: "opacity 0.5s ease, transform 0.5s ease" }}
-        >
-          <p className="text-sm font-semibold mb-3" style={{ color: "var(--greek-gold-text)" }}>Comment ça marche</p>
-          <h2 className="font-[family-name:var(--font-display)] font-bold" style={{ color: "var(--greek-blue)", fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}>
-            Quatre étapes pour commencer.
-          </h2>
-        </div>
+        <SectionTitle eyebrow="Comment ça marche" title="Quatre étapes pour commencer" />
 
         {/* Desktop: timeline horizontale */}
         <div className="hidden md:grid md:grid-cols-4 gap-0 relative">
@@ -69,7 +62,7 @@ export default function StepsSection() {
               <div
                 className="w-14 h-14 rounded-full flex items-center justify-center mb-5 relative z-10 font-[family-name:var(--font-display)] font-bold text-lg"
                 style={{
-                  background: "var(--greek-cream)",
+                  background: "#fff",
                   border: "2px solid var(--greek-border)",
                   color: "var(--greek-gold-text)",
                   transition: "background 250ms ease, border-color 250ms ease, transform 250ms ease, box-shadow 250ms ease",
@@ -84,7 +77,7 @@ export default function StepsSection() {
                 }}
                 onMouseLeave={(e) => {
                   const el = e.currentTarget;
-                  el.style.background = "var(--greek-cream)";
+                  el.style.background = "#fff";
                   el.style.borderColor = "var(--greek-border)";
                   el.style.transform = "scale(1)";
                   el.style.boxShadow = "none";
@@ -125,7 +118,7 @@ export default function StepsSection() {
             >
               <div
                 className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-[family-name:var(--font-display)] font-bold text-sm relative z-10"
-                style={{ background: "var(--greek-cream)", color: "var(--greek-gold-text)", border: "2px solid var(--greek-border)", minWidth: 40 }}
+                style={{ background: "#fff", color: "var(--greek-gold-text)", border: "2px solid var(--greek-border)", minWidth: 40 }}
               >
                 {s.num}
               </div>

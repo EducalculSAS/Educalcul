@@ -1,5 +1,6 @@
 "use client";
 
+import { GameRules } from "@/components/minigames/GameRules";
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Clock, Play, Share2 } from "lucide-react";
@@ -81,14 +82,7 @@ export function GameIntro({ game, streak, facts, onStart, starting, error, resum
 
       <div className="text-left rounded-2xl bg-[var(--greek-cream)]/50 border border-[rgba(197,161,72,0.25)] p-4 mb-6">
         <h3 className="text-sm font-bold text-[var(--greek-blue)] mb-2">Comment jouer</h3>
-        <ol className="space-y-2">
-          {game.rules.map((r, i) => (
-            <li key={r} className="flex gap-3 text-sm text-gray-700">
-              <span className="w-6 h-6 shrink-0 rounded-full bg-[var(--greek-blue)] text-white text-xs font-bold flex items-center justify-center">{i + 1}</span>
-              <span>{r}</span>
-            </li>
-          ))}
-        </ol>
+        <GameRules game={game} />
       </div>
 
       {error && <p className="mb-4 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
