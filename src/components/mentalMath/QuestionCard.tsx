@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import CheckMark from "@/components/ui/CheckMark";
 import AnswerPad from "./AnswerPad";
+import Tex, { TexText } from "./Tex";
 import type { Question } from "@/lib/mentalMath/base";
 import type { PolyVerdict } from "@/lib/mentalMath/polynomial";
 
@@ -37,7 +38,7 @@ export default function QuestionCard({ question, verdict, onSubmit, onNext }: {
     >
       <div className="text-center">
         <p className="text-sm text-gray-500">{question.ask}</p>
-        <p className="text-3xl sm:text-4xl font-bold text-[var(--greek-blue)] break-words">{question.prompt}</p>
+        <p className="text-3xl sm:text-4xl font-bold text-[var(--greek-blue)] break-words"><Tex>{question.prompt}</Tex></p>
       </div>
       <input
         ref={input}
@@ -49,14 +50,14 @@ export default function QuestionCard({ question, verdict, onSubmit, onNext }: {
         spellCheck={false}
         aria-label="Ta réponse"
         placeholder="Ta réponse"
-        className="block w-full max-w-xs mx-auto rounded-xl px-4 py-3 text-center text-2xl font-bold"
+        className="block w-full max-w-xs mx-auto rounded-xl px-4 py-3 text-center text-2xl font-bold [font-family:KaTeX_Main,serif]"
       />
       <div aria-live="polite" className="min-h-[3rem] text-center text-sm">
         {verdict === "right" && <p className="font-bold text-green-600 flex items-center justify-center gap-2"><CheckMark className="w-5 h-5" /> Bonne réponse</p>}
         {verdict === "wrong" && (
           <>
-            <p className="font-bold text-red-600">Réponse attendue : {question.solution}</p>
-            <p className="text-gray-600 mt-1">{question.explanation}</p>
+            <p className="font-bold text-red-600">Réponse attendue : <Tex>{question.solution}</Tex></p>
+            <p className="text-gray-600 mt-1"><TexText>{question.explanation}</TexText></p>
           </>
         )}
         {verdict && RETRY[verdict] && <p className="font-semibold text-[var(--greek-bronze)]">{RETRY[verdict]}</p>}

@@ -119,7 +119,8 @@ export function replayHover(host: Element | null | undefined) {
 
 const Asleep = createContext({ closed: false, solid: false });
 /** Zone fermée mais gardée dans la page (menu ☰) : son verre n'est ni créé ni dessiné tant qu'elle n'est pas ouverte.
- * Son fond est plein : rien à déformer derrière les boutons, le verre teinté (bien moins coûteux) suffit. */
+ * Son fond est plein : rien à déformer derrière les boutons, le verre teinté (bien moins coûteux) suffit.
+ * Ses boutons ne suivent pas le doigt (`pull`) : tirés de côté, ils étaient coupés ; le menu ne fait que défiler. */
 export function LiquidSleep({ asleep, children }: { asleep: boolean; children: ReactNode }) {
   const [closed, setClosed] = useState(asleep);
   if (!asleep && closed) setClosed(false);
@@ -144,7 +145,7 @@ export function LiquidLayer({ eager = false, ...props }: GlassLayerProps & { eag
   useEffect(() => { if (shown) replayHover(probe.current?.parentElement); }, [shown]);
   return (
     <>
-      {shown && (solid ? <loaded.Layer material="tinted" /> : <loaded.Layer {...props} />)}
+      {shown && (solid ? <loaded.Layer material="tinted" pull={false} /> : <loaded.Layer {...props} />)}
       <span ref={probe} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" />
     </>
   );

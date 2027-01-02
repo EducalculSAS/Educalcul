@@ -1,32 +1,31 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import Emblem3D from "@/components/Emblem3D";
 import Reveal from "@/components/home/Reveal";
+import Emblem3D from "@/components/Emblem3D";
 import GlassButton from "@/components/ui/GlassButton";
+import FlashQuiz from "@/components/public/FlashQuiz";
+import { PAGE_NAMES, PAGE_PATHS } from "@/lib/mentalMath/pageTexts";
 
-/** Accueil : les automatismes (calcul mental), haut dans la page. */
+const LINKS = ["entrainement", "tables", "carres", "cubes", "premiers"] as const;
+
+/** Accueil : les automatismes (calcul mental), avec une question à jouer sur place. */
 export default function AutomatismesSection() {
   return (
-    <section className="px-6 py-20" style={{ background: "var(--greek-blue)" }} aria-labelledby="automatismes-titre">
-      <Reveal className="max-w-3xl mx-auto flex flex-col items-center text-center">
-        <Emblem3D kind="calculator" size={88} />
-        <p className="mt-4 text-sm font-bold" style={{ color: "var(--greek-gold)" }}>Gratuit, sans compte</p>
-        <h2 id="automatismes-titre" className="mt-2 font-[family-name:var(--font-display)] font-bold text-3xl sm:text-4xl" style={{ color: "#f0ede8" }}>
-          Les automatismes, du CP à la Terminale
+    <section className="px-6 pt-24 md:pt-32" style={{ background: "var(--greek-cream)" }} aria-labelledby="automatismes-titre">
+      <Reveal className="max-w-3xl mx-auto text-center">
+        <div className="flex justify-center"><Emblem3D kind="calculator" size={72} /></div>
+        <h2 id="automatismes-titre" className="mt-4 font-[family-name:var(--font-display)] font-bold leading-tight" style={{ color: "var(--greek-blue)", fontSize: "clamp(1.8rem, 3.5vw, 2.6rem)" }}>
+          Automatismes : <span style={{ color: "var(--greek-gold-text)" }}>à toi de jouer</span>
         </h2>
-        <p className="mt-4 text-base leading-relaxed" style={{ color: "rgba(240,237,232,0.7)" }}>
-          Le calcul mental de chaque classe, ajouté petit à petit : compléments à 10, tables, relatifs, puissances,
-          identités remarquables, dérivées. Chaque réponse est corrigée aussitôt.
-        </p>
-        <div className="mt-8">
-          <GlassButton href="/automatismes/entrainement" variant="gold" className="font-bold">
-            S&apos;entraîner maintenant <ArrowRight className="w-4 h-4" />
-          </GlassButton>
-        </div>
-        <Link href="/automatismes" className="mt-5 text-sm font-semibold underline" style={{ color: "rgba(240,237,232,0.85)" }}>
-          Voir le programme par classe et les tables
-        </Link>
       </Reveal>
+      <Reveal y={36} scale={0.95} delay={0.1} className="max-w-xl mx-auto mt-8">
+        <FlashQuiz />
+      </Reveal>
+      <nav aria-label="Automatismes" data-glass-alone className="mt-6 flex flex-wrap justify-center gap-3">
+        {LINKS.map((k) => (
+          <GlassButton key={k} href={PAGE_PATHS[k]} size="sm" variant={k === "entrainement" ? "navy" : "outline"}>
+            {PAGE_NAMES[k]}
+          </GlassButton>
+        ))}
+      </nav>
     </section>
   );
 }

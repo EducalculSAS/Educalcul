@@ -44,7 +44,7 @@ export function HeroRows({ rows }: { rows: { icon: ReactNode; text: ReactNode }[
 export function PublicHero({ eyebrow, title, highlight, intro, actions, aside, centered = false }: {
   /** En-tête centré, l'aperçu passant sous les boutons (pages Méthode et À propos). */
   centered?: boolean;
-  eyebrow: ReactNode;
+  eyebrow?: ReactNode;
   /** Première ligne du titre (blanc). */
   title: ReactNode;
   /** Seconde ligne du titre, en doré. */
@@ -70,7 +70,7 @@ export function PublicHero({ eyebrow, title, highlight, intro, actions, aside, c
       <div className="relative container mx-auto px-6 max-w-5xl">
         <div className={`grid grid-cols-1 ${aside && !centered ? "md:grid-cols-2" : ""} gap-12 items-center`}>
           <div className={centered ? "text-center max-w-2xl mx-auto" : "max-md:text-center"}>
-            <p className="text-sm font-semibold mb-5" style={{ color: "rgba(197,161,72,0.85)" }}>{eyebrow}</p>
+            {eyebrow && <div className="text-sm font-semibold mb-5" style={{ color: "rgba(197,161,72,0.85)" }}>{eyebrow}</div>}
             <h1 className="font-[family-name:var(--font-display)] font-bold leading-tight mb-6 text-white" style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)" }}>
               {title}
               {highlight && <><br /><span style={{ color: "var(--greek-gold)" }}>{highlight}</span></>}

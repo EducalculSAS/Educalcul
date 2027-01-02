@@ -6,6 +6,7 @@ import GlassButton from "@/components/ui/GlassButton";
 import GlassMenu from "@/components/ui/GlassMenu";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import QuestionCard from "./QuestionCard";
+import { TexText } from "./Tex";
 import { useSession } from "./useSession";
 import { DIFFICULTIES, skillLabel, type Difficulty } from "@/lib/mentalMath/kinds";
 import { SHORT_LEVELS } from "@/lib/mentalMath/progression";
@@ -39,7 +40,7 @@ export default function Trainer({ levels, start }: { levels: LevelSkills[]; star
           button={{ icon: ListChecks, text: "Compétence", variant: "outline" }}
           items={skills.map((s) => ({ label: skillLabel(s), icon: s.id === skill.id ? CircleDot : Circle, onSelect: () => setSkillId(s.id) }))}
         />
-        <p className="text-center font-bold text-[var(--greek-blue)]">{skillLabel(skill)}</p>
+        <p className="text-center font-bold text-[var(--greek-blue)]"><TexText>{skillLabel(skill)}</TexText></p>
         <div className="flex flex-wrap justify-center gap-3 max-w-full">
           <GlassSegmentedControl
             size="sm"
@@ -67,7 +68,7 @@ function Series({ level, skill, difficulty, chrono }: { level: string; skill: Le
         ].map((s) => (
           <div key={s.label}>
             <dt className="text-xs text-gray-500 font-semibold">{s.label}</dt>
-            <dd className="text-xl font-bold text-[var(--greek-blue)] tabular-nums">{s.value}</dd>
+            <dd className="text-xl font-bold text-[var(--greek-blue)] [font-family:KaTeX_Main,serif]">{s.value}</dd>
           </div>
         ))}
       </dl>

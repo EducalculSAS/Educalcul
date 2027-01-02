@@ -3,7 +3,7 @@
 import { useFeatures } from "@/lib/useFeatures";
 import Link from "@/components/AppLink";
 import Image from "next/image";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { Fragment, useState, useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { loadSupabase, useSupabaseWhenSession } from "@/lib/supabaseLazy";
 import { getMyProfile, PROFILE_UPDATED } from "@/lib/updateMyProfile";
@@ -242,7 +242,7 @@ export default function Navbar() {
           // Menu fermé : hors de la tabulation et des lecteurs d'écran (sinon 11 liens invisibles à traverser au clavier).
           inert={!isOpen}
           aria-hidden={!isOpen}
-          className={`absolute top-[64px] right-0 w-full sm:w-72 flex flex-col z-[1040] transition-[scale,opacity] duration-300 ease-in-out origin-top overflow-y-auto overscroll-contain max-h-[calc(100dvh-64px)] border border-white/10 ${isOpen ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0 pointer-events-none"}`}
+          className={`absolute top-[64px] right-0 w-full sm:w-72 flex flex-col z-[1040] transition-[scale,opacity] duration-300 ease-in-out origin-top overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain max-h-[calc(100dvh-64px)] border border-white/10 ${isOpen ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0 pointer-events-none"}`}
           style={{
             // Fond plein (pas de flou/transparence) — cohérent avec le
             // bandeau navbar lui-même, plutôt qu'un panneau translucide qui
@@ -260,14 +260,16 @@ export default function Navbar() {
           {(!user || !isAppPage) && (
             // Menu public rangé dans l'ordre d'une visite : découvrir le produit, puis qui nous sommes, puis l'aide.
             <div className="flex flex-col p-4 gap-4">
-              {features.isOn("mental_math") && <FeaturedLink href="/automatismes" onClick={() => setIsOpen(false)} />}
               {PUBLIC_MENU.map((group) => (
                 <div key={group.title} className="flex flex-col gap-2">
                   <p className="px-1 text-xs font-bold text-center font-[family-name:var(--font-display)]" style={{ color: "rgba(197,161,72,0.8)" }}>
                     {group.title}
                   </p>
                   {group.links.map((l) => (
-                    <DropdownLink key={l.href} href={l.href} onClick={() => setIsOpen(false)}>{l.label}</DropdownLink>
+                    <Fragment key={l.href}>
+                      {l.href === "/contact" && features.isOn("mental_math") && <FeaturedLink href="/automatismes" onClick={() => setIsOpen(false)} />}
+                      <DropdownLink href={l.href} onClick={() => setIsOpen(false)}>{l.label}</DropdownLink>
+                    </Fragment>
                   ))}
                 </div>
               ))}

@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
-import Link from "next/link";
+import GlassButton from "@/components/ui/GlassButton";
+import { TexText } from "./Tex";
 import Breadcrumbs, { type Crumb } from "@/components/seo/Breadcrumbs";
 import SeoFaq from "@/components/seo/SeoFaq";
 import { PublicHero, PublicPage, PublicSection } from "@/components/public/PublicPage";
@@ -47,20 +48,28 @@ export default function PublicShell({ text, path, crumbs = [], learningType, chi
       <Breadcrumbs hidden items={[{ name: "Accueil", href: "/" }, { name: PAGE_NAMES.index, href: PAGE_PATHS.index }, ...crumbs]} />
       <Navbar />
       <main className="flex-grow pt-[64px]">
-        <PublicHero centered eyebrow="Gratuit, sans compte" title={text.title} intro={text.intro} />
+        <PublicHero
+          centered
+          title={text.title}
+          intro={<TexText>{text.intro}</TexText>}
+          eyebrow={
+            <nav aria-label="Automatismes" data-glass-alone className="flex flex-wrap justify-center gap-2">
+              {PAGE_KEYS.map((k) => (
+                <GlassButton key={k} href={PAGE_PATHS[k]} size="sm" variant={PAGE_PATHS[k] === path ? "gold" : "light"} aria-current={PAGE_PATHS[k] === path ? "page" : undefined}>
+                  {PAGE_NAMES[k]}
+                </GlassButton>
+              ))}
+            </nav>
+          }
+        />
         {children}
         <PublicSection tight>
           {text.faq.length > 0 && (
-            <div className="max-w-3xl mx-auto mb-10">
+            <div className="max-w-3xl mx-auto">
               <h2 className="text-xl font-bold text-[var(--greek-blue)] text-center mb-4">Questions fréquentes</h2>
               <SeoFaq items={text.faq} />
             </div>
           )}
-          <nav aria-label="Automatismes" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-            {PAGE_KEYS.filter((k) => PAGE_PATHS[k] !== path).map((k) => (
-              <Link key={k} href={PAGE_PATHS[k]} className={TEXT_LINK}>{PAGE_NAMES[k]}</Link>
-            ))}
-          </nav>
         </PublicSection>
       </main>
       <Footer />

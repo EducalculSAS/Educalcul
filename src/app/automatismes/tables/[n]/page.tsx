@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PublicShell, { mentalMathMetadata, TEXT_LINK } from "@/components/mentalMath/PublicShell";
 import TableColumn from "@/components/mentalMath/TableColumn";
+import Tex, { TexText } from "@/components/mentalMath/Tex";
 import PrintButton from "@/components/mentalMath/PrintButton";
 import GlassButton from "@/components/ui/GlassButton";
 import { PublicSection } from "@/components/public/PublicPage";
@@ -41,14 +42,13 @@ export default async function OneTablePage({ params }: Props) {
       </PublicSection>
       <PublicSection tight title={`Retenir la table de ${n}`}>
         <div className="max-w-2xl mx-auto space-y-4 text-sm leading-relaxed text-gray-600">
-          <p>{page.tip}</p>
+          <p><TexText>{page.tip}</TexText></p>
           <p>
-            De {n} × 1 à {n} × 10, les résultats vont de {n} en {n} et {endings.length === 10 ? "ont chacun un dernier chiffre différent" : `se terminent par ${endings.join(", ")}`}.
-            Le carré de la table est {n} × {n} = {n * n}.
+            <TexText>{`De ${n} × 1 à ${n} × 10, les résultats vont de ${n} en ${n} et ${endings.length === 10 ? "ont chacun un dernier chiffre différent" : `se terminent par ${endings.join(", ")}`}. Le carré de la table est ${n} × ${n} = ${n * n}.`}</TexText>
           </p>
           <h2 className="text-xl font-bold text-[var(--greek-blue)]">Les divisions qui vont avec</h2>
           <ul className="grid grid-cols-2 sm:grid-cols-3 gap-1 tabular-nums">
-            {range(2, 10).map((k) => <li key={k}>{n * k} ÷ {n} = {k}</li>)}
+            {range(2, 10).map((k) => <li key={k}><Tex>{`${n * k} ÷ ${n} = ${k}`}</Tex></li>)}
           </ul>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 mt-8">

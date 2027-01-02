@@ -4,6 +4,7 @@ import { useState } from "react";
 import GlassSegmentedControl from "@/components/ui/GlassSegmentedControl";
 import PrintButton from "./PrintButton";
 import TableColumn from "./TableColumn";
+import Tex from "./Tex";
 import { range } from "@/lib/mentalMath/numbers";
 
 /** La grille des produits : on touche ou survole une case, sa ligne et sa colonne s'allument. Ou bien une table seule. */
@@ -33,10 +34,10 @@ export default function TablesGrid({ max }: { max: number }) {
       {table ? <TableColumn n={table} max={max} /> : (
         <>
           <p aria-live="polite" className="text-center text-xl font-bold text-[var(--greek-blue)] tabular-nums">
-            {cell ? `${cell.r} × ${cell.c} = ${cell.r * cell.c}` : "Touche une case"}
+            {cell ? <Tex>{`${cell.r} × ${cell.c} = ${cell.r * cell.c}`}</Tex> : "Touche une case"}
           </p>
           <div className="print-sheet overflow-x-auto overflow-y-hidden">
-            <table className="mx-auto border-separate border-spacing-0 border-l border-t border-[rgba(197,161,72,0.35)] text-center tabular-nums text-xs sm:text-sm text-gray-800" onMouseLeave={() => setCell(null)}>
+            <table className="mx-auto border-separate border-spacing-0 border-l border-t border-[rgba(197,161,72,0.35)] text-center [font-family:KaTeX_Main,serif] text-xs sm:text-sm text-gray-800" onMouseLeave={() => setCell(null)}>
               <caption className="sr-only">Table de multiplication de 1 à {max}</caption>
               <thead>
                 <tr>

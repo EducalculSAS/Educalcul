@@ -9,7 +9,6 @@ export default function AutomatismesBanner() {
       <Emblem3D kind="calculator" size={64} />
       <div className="flex-1">
         <h2 className="text-xl font-bold text-[var(--greek-blue)]">Automatismes</h2>
-        <p className="text-sm text-gray-500">Quelques minutes de calcul mental de ta classe, corrigé tout de suite.</p>
       </div>
       <GlassButton href="/child/automatismes" variant="navy">
         <Play className="w-4 h-4" /> S&apos;entraîner

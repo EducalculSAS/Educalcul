@@ -23,8 +23,6 @@ export default async function ChildMentalMathPage() {
         back={{ href: "/child/dashboard", label: "Tableau de bord" }}
         emblem="calculator"
         title="Automatismes"
-        badge="Entraînement"
-        subtitle="Le calcul mental de ta classe, les tables et les nombres à connaître."
         width="4xl"
       />
       <div className="container mx-auto max-w-4xl px-4">

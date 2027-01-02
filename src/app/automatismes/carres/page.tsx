@@ -1,4 +1,5 @@
 import PublicShell, { mentalMathMetadata } from "@/components/mentalMath/PublicShell";
+import { TexText } from "@/components/mentalMath/Tex";
 import PrintButton from "@/components/mentalMath/PrintButton";
 import { PowersList } from "@/components/mentalMath/NumberLists";
 import { PublicSection } from "@/components/public/PublicPage";
@@ -21,8 +22,8 @@ export default async function SquaresPage() {
       </PublicSection>
       <PublicSection tight title="Des carrés aux racines carrées">
         <div className="max-w-3xl mx-auto space-y-3 text-sm leading-relaxed text-gray-600">
-          <p>La liste se lit dans les deux sens : 13² = 169, donc la racine carrée de 169 est 13. C&apos;est ce qui permet de conclure un calcul avec le théorème de Pythagore sans calculatrice.</p>
-          <p>Pour un nombre qui finit par 5, une astuce : on multiplie le nombre de dizaines par le suivant, puis on écrit 25. Pour 35², 3 × 4 = 12, donc 1 225.</p>
+          <p><TexText>La liste se lit dans les deux sens : 13² = 169, donc √169 = 13. C’est ce qui permet de conclure un calcul avec le théorème de Pythagore sans calculatrice.</TexText></p>
+          <p><TexText>Pour un nombre qui finit par 5, une astuce : on multiplie le nombre de dizaines par le suivant, puis on écrit 25. Pour 35², 3 × 4 = 12, donc 1 225.</TexText></p>
         </div>
       </PublicSection>
     </PublicShell>
