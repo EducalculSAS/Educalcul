@@ -1,7 +1,10 @@
 import { MetadataRoute } from "next";
 import { LEVEL_PAGES, LEVEL_PAGES_UPDATED } from "@/lib/seo/levels";
 import { SEO_UPDATED } from "@/lib/seo/site";
-import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
+import { fetchFeatureOpen, fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
+import { loadMentalMathSettings } from "@/lib/mentalMath/settingsStore";
+import { PAGE_PATHS } from "@/lib/mentalMath/pageTexts";
+import { range } from "@/lib/mentalMath/numbers";
 
 const BASE = "https://educalcul.com";
 
@@ -30,13 +33,20 @@ export const revalidate = 21600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Inscriptions coupées : la page d'inscription n'a rien à faire dans les moteurs de recherche.
-  const signupsOpen = await fetchSignupsOpen();
+  const [signupsOpen, mentalOpen, { tableMax }] = await Promise.all([fetchSignupsOpen(), fetchFeatureOpen("mental_math"), loadMentalMathSettings()]);
+  const mentalPaths = mentalOpen ? [...Object.values(PAGE_PATHS), ...range(2, tableMax).map((n) => `${PAGE_PATHS.tables}/${n}`)] : [];
   return [
     ...PAGES.filter((p) => signupsOpen || p.path !== "/auth/inscription").map((p) => ({
       url: `${BASE}${p.path}`,
       ...(p.updated ? { lastModified: new Date(`${p.updated}T00:00:00Z`) } : {}),
       changeFrequency: p.changeFrequency,
       priority: p.priority,
+    })),
+    ...mentalPaths.map((path) => ({
+      url: `${BASE}${path}`,
+      lastModified: new Date("2027-01-02T00:00:00Z"),
+      changeFrequency: "monthly" as const,
+      priority: path === PAGE_PATHS.index ? 0.8 : 0.6,
     })),
     ...LEVEL_PAGES.map((l) => ({
       url: `${BASE}/programmes/${l.slug}`,

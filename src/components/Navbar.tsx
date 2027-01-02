@@ -351,6 +351,11 @@ export default function Navbar() {
                         Quiz
                       </DropdownLink>
                     )}
+                    {features.isOn("mental_math") && (
+                      <DropdownLink href="/child/calcul-mental" onClick={() => setIsOpen(false)}>
+                        Calcul mental
+                      </DropdownLink>
+                    )}
                     {features.isOn("revisions") && (
                       <DropdownLink href="/child/revisions" onClick={() => setIsOpen(false)}>
                         À revoir

@@ -46,6 +46,7 @@ Mémoire de travail : on retire une ligne dès qu'elle est corrigée et vérifi�
 - Sujets d'examen : les 4 exercices de brevet (20570 à 20573) sont prêts mais en brouillon ; la page Examens reste vide tant qu'ils ne sont pas publiés.
 
 ## À tester en réel
+- Calcul mental : tuile élève, menu ☰ et enregistrement des réglages admin jamais essayés avec un vrai compte.
 - Erreurs React #418 de novembre-décembre sur `/` : une cause corrigée (année du pied de page), le reste non expliqué ; surveiller Admin > Erreurs.
 - Nouveaux parcours d'e-mail : confirmation à l'inscription, lien expiré, Google sur un compte jamais confirmé (le mot de passe posé par un tiers doit disparaître), mot de passe oublié d'un enfant par pseudo.
 - Espaces testés à l'écran avec des comptes de test ; pas essayés : Calia avec la vraie IA, mini-jeux autres que Mathador.

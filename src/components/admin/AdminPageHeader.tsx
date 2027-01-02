@@ -15,7 +15,7 @@ const SERVER_SAFE_ICONS: Record<ServerSafeAdminIcon, LucideIcon> = {
 /** Emblème en relief associé à l'icône de chaque page (les pages continuent de passer leur icône Lucide). */
 const EMBLEM_FOR_ICON: Record<string, EmblemKind> = {
   BarChart2: "target", ChartNoAxesColumn: "target", RotateCcwClock: "clock", BookOpen: "book", Bug: "alert", Calendar: "calendar", CreditCard: "card", Crown: "crown",
-  FileText: "book", GraduationCap: "cap", Keyboard: "calculator", Mail: "mail", Scale: "shield", ShieldCheck: "shield",
+  FileText: "book", GraduationCap: "cap", Keyboard: "calculator", Calculator: "calculator", Mail: "mail", Scale: "shield", ShieldCheck: "shield",
   Shield: "shield", Star: "star", ToggleRight: "puzzle", Users: "family", History: "clock", MessageSquare: "chat",
   ScanSearch: "sparkles", Gamepad2: "gamepad", Trash: "inbox",
 };

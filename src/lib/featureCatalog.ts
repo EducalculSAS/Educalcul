@@ -78,6 +78,10 @@ export const FEATURES: FeatureDef[] = [
     label: "Examens", description: "Parcours de révision avant un contrôle ou un examen.",
     pages: ["/child/examens"], apis: [{ prefix: "/api/child/exam-plan" }] },
 
+  { key: "mental_math", group: "learning", icon: "Calculator", audience: "tous",
+    label: "Espace calcul mental", description: "Tables, listes et entraînement : pages publiques et espace élève.",
+    pages: ["/child/calcul-mental", "/calcul-mental"] },
+
   // ── Mini-jeux ─────────────────────────────────────────────────
   {
     key: "minigames", group: "games", icon: "Gamepad2", audience: "élèves",

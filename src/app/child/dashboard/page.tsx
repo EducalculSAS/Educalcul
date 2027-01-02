@@ -166,6 +166,7 @@ export default async function ChildDashboard() {
           {on("exercises") && <DashboardTile href="/child/exercises" emblem="pencil" label="Exercices" desc="Entraîne-toi et progresse" action="S'entraîner" />}
           {on("quizzes") && <DashboardTile href="/child/quiz" emblem="quiz" label="Quiz" desc="Teste tes connaissances" action="Jouer" />}
           {on("minigames") && <DashboardTile href="/child/minigames" emblem="gamepad" label="Mini-jeux" desc="Défie-toi et grimpe au classement" action="Jouer" />}
+          {on("mental_math") && <DashboardTile href="/child/calcul-mental" emblem="calculator" label="Calcul mental" desc="Tables et calculs corrigés tout de suite" action="S'entraîner" />}
           {on("revisions") && <DashboardTile href="/child/revisions" emblem="clock" label="À revoir" desc={dueReviews > 0 ? `${dueReviews} question${dueReviews > 1 ? "s" : ""} à revoir aujourd'hui` : "Retravaille tes erreurs au bon moment"} action="Réviser" />}
           {on("exams") && <DashboardTile href="/child/examens" emblem="cap" label="Examens" desc={examDays !== null && examDays >= 0 ? `J-${examDays} : ton parcours de révision` : "Prépare un contrôle ou un examen"} action="Préparer" />}
           {on("forum") && <DashboardTile href="/child/forum" emblem="chat" label="Forum" desc="Pose tes questions" action="Y aller" />}

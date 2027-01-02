@@ -3810,3 +3810,12 @@ html[data-theme="dark"] .glass-choice.is-wrong { --c-bg: rgba(239, 68, 68, 0.18)
 .glass-slot.is-ko { background-color: rgba(220, 38, 38, 0.15); border-color: #dc2626; }
 .glass-slot.is-figure.is-ok { background-color: #dcfce7; }
 .glass-slot.is-figure.is-ko { background-color: #fee2e2; }
+
+/* ═══ Impression d'une table ou d'une liste (calcul mental) : seul le bloc .print-sheet sort. */
+@media print {
+  html:has(.print-sheet):not([data-shield]) body *:not(:has(.print-sheet)):not(.print-sheet):not(.print-sheet *) { display: none !important; }
+  html:has(.print-sheet):not([data-shield]),
+  html:has(.print-sheet):not([data-shield]) body,
+  html:has(.print-sheet):not([data-shield]) body :has(.print-sheet) { background: #fff !important; box-shadow: none !important; border: 0 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+  html:has(.print-sheet):not([data-shield]) .print-sheet { overflow: visible; }
+}

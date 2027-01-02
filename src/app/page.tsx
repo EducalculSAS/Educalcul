@@ -15,7 +15,7 @@ import CaliaHover from "@/components/home/CaliaHover";
 import CaliaChatPreview from "@/components/home/CaliaChatPreview";
 import GlassButton from "@/components/ui/GlassButton";
 import SignupButton from "@/components/public/SignupButton";
-import { fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
+import { fetchFeatureOpen, fetchSignupsOpen } from "@/components/public/fetchSignupsOpen";
 import ParentDashboardPreview from "@/components/home/ParentDashboardPreview";
 import StepsSection from "@/components/home/StepsSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
@@ -65,12 +65,13 @@ const MINI_FAQ = [
 ];
 
 export default async function Home() {
-  const [tpReviews, ratingOverride, allPlans, { data: pricingRow }, signupsOpen] = await Promise.all([
+  const [tpReviews, ratingOverride, allPlans, { data: pricingRow }, signupsOpen, mentalOpen] = await Promise.all([
     fetchReviewsForHomepage(),
     fetchReviewRatingOverride(),
     fetchActivePlans(),
     supabaseAdmin.from("app_settings").select("value").eq("key", "pricing_config").maybeSingle(),
     fetchSignupsOpen(),
+    fetchFeatureOpen("mental_math"),
   ]);
   // Mêmes réglages que la page Tarifs (admin > Abonnements) : périodes, présentation par formule, fiche « Populaire ».
   const pricingCfg = normalizePricingConfig(pricingRow?.value);
@@ -213,6 +214,11 @@ export default async function Home() {
                     </Link>
                   ))}
                 </nav>
+                {mentalOpen && (
+                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                    À essayer sans compte : le <Link href="/calcul-mental" className="font-semibold underline" style={{ color: "var(--greek-gold-text)" }}>calcul mental</Link>, tables et exercices corrigés.
+                  </p>
+                )}
                 <div>
                   <GlassButton href="/programmes" variant="navy" size="sm">
                     <BookOpen className="w-4 h-4" /> Voir tous les programmes

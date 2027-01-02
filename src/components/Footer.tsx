@@ -12,6 +12,7 @@ const NAV_COLS = [
       { label: "Offres", href: "/offres" },
       { label: "Calia", href: "/calia-tuteur-ia-maths" },
       { label: "Programmes", href: "/programmes" },
+      { label: "Calcul mental", href: "/calcul-mental" },
       { label: "Tarifs", href: "/tarifs" },
       { label: "Méthode pédagogique", href: "/methode-pedagogique" },
       { label: "À propos", href: "/a-propos" },
@@ -39,7 +40,8 @@ const NAV_COLS = [
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const signupsOpen = useFeatures().isOn("signups");
+  const { isOn } = useFeatures();
+  const signupsOpen = isOn("signups");
 
   return (
     <footer style={{ background: "var(--greek-blue)" }} className="text-white mt-auto">
@@ -71,6 +73,7 @@ export default function Footer() {
               {/* Des liens simples : 14 boutons de verre noyaient le bas de page. */}
               <ul>
                 {col.links
+                  .filter((l) => l.href !== "/calcul-mental" || isOn("mental_math"))
                   .map((l) => (l.href === "/auth/inscription" && !signupsOpen ? { label: "Inscriptions bientôt", href: "/contact" } : l))
                   .map((l) => (
                   <li key={l.href}>

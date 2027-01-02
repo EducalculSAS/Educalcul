@@ -25,6 +25,7 @@ export function GET() {
     `- [Calia, le tuteur IA](${SITE_URL}/calia-tuteur-ia-maths) : comment Calia aide l'élève, ce qu'elle fait et ne fait pas`,
     `- [Méthode pédagogique](${SITE_URL}/methode-pedagogique) : comprendre, s'entraîner, retenir, se situer`,
     `- [Programmes](${SITE_URL}/programmes) : le programme de maths de chaque niveau`,
+    `- [Calcul mental](${SITE_URL}/calcul-mental) : tables de multiplication, carrés, cubes, nombres premiers et exercices corrigés, gratuits et sans compte`,
     `- [Tarifs](${SITE_URL}/tarifs) : les formules Gratuit (Découverte), Solo et Family et leur contenu`,
     `- [À propos](${SITE_URL}/a-propos) : qui a créé Educalcul et pourquoi`,
     `- [FAQ](${SITE_URL}/faq) : questions fréquentes`,
