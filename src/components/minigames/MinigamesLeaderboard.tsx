@@ -54,7 +54,6 @@ export default function MinigamesLeaderboard({ gameType, selectable = false, ini
         <Emblem3D kind="trophy" size={28} float={false} />
         <h2 className="text-xl font-bold text-[var(--greek-blue)]">Classement</h2>
       </div>
-      <p className="text-sm text-gray-500 mb-4">Entre élèves de ton niveau. Les points de toutes tes parties s&apos;additionnent.</p>
 
       <div className="flex flex-col gap-3 mb-4">
         {selectable && (
@@ -73,7 +72,7 @@ export default function MinigamesLeaderboard({ gameType, selectable = false, ini
       ) : !data || data.leaderboard.length === 0 ? (
         <div className="text-center py-6">
           <Emblem3D kind="flag" size={72} />
-          <p className="text-sm text-gray-600 mt-2">Personne n&apos;a encore joué sur cette période. Prends la première place.</p>
+          <p className="text-sm text-gray-600 mt-2">Personne n&apos;a encore joué.</p>
         </div>
       ) : (
         <ol className="space-y-1.5">

@@ -219,7 +219,7 @@ function SubscriptionPageContent({
         emblem="crown"
         title={isNewSignup ? "Choisir une formule" : "Mon abonnement"}
         badge="Formule"
-        subtitle={isNewSignup ? "Finalisez votre inscription en choisissant une formule." : "Gérez votre formule et accédez à vos factures."}
+        subtitle={isNewSignup ? "Choisissez une formule pour finir votre inscription." : undefined}
       />
 
       <div className="container mx-auto px-4 pb-12 max-w-6xl">

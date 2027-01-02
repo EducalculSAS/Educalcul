@@ -6,8 +6,8 @@ import { getServerUser } from "@/lib/supabase/server";
 import ForumApp from "./ForumApp";
 
 const COPY = {
-  child: { badge: "Élèves", subtitle: "Pose tes questions, aide les autres et partage tes astuces." },
-  parent: { badge: "Parents", subtitle: "Entraide, conseils et suivi de la scolarité de vos enfants." },
+  child: { badge: "Élèves" },
+  parent: { badge: "Parents" },
 } as const;
 
 export type PageSearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -20,7 +20,7 @@ export default async function ForumPage({ role, searchParams }: { role: "child" 
   const copy = COPY[role];
   return (
     <div className="w-full min-h-screen bg-[var(--greek-cream)]">
-      <PageHero back={{ href: `/${role}/dashboard`, label: "Tableau de bord" }} emblem="chat" title="Le forum" badge={copy.badge} subtitle={copy.subtitle} />
+      <PageHero back={{ href: `/${role}/dashboard`, label: "Tableau de bord" }} emblem="chat" title="Le forum" badge={copy.badge} />
       <div className="px-4 pb-16 max-w-6xl mx-auto">
         <Suspense fallback={null}>
           <ForumApp role={role} initial={initial} />

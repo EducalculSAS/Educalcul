@@ -80,7 +80,8 @@ export default async function Home() {
     <div className="flex flex-col min-h-screen" style={{ background: "var(--greek-blue)" }}>
       <Navbar />
       {!mentalOpen && <ScrollArrow />}
-      <main className="flex flex-col flex-1">
+      {/* Fond beige partout : « bg-white » des cartes reprend la couleur de la page. */}
+      <main className="home-cream flex flex-col flex-1">
 
       {/* ════════════════════════════════════════════════════════
           HERO
@@ -180,7 +181,7 @@ export default async function Home() {
       ════════════════════════════════════════════════════════ */}
       <section className="py-20 md:py-28 px-6" style={{ background: "var(--greek-cream)" }}>
         <div className="max-w-3xl mx-auto">
-          <SectionTitle eyebrow="Avant de commencer" title="Questions fréquentes" />
+          <SectionTitle eyebrow="FAQ" title="Questions fréquentes" />
           <RevealGroup className="flex flex-col gap-3" stagger={0.08}>
             {MINI_FAQ.map((f) => (
               <RevealItem key={f.q}>

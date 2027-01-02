@@ -28,7 +28,6 @@ export default async function QuizHistoryPage() {
         emblem="quiz"
         title="Mes tentatives"
         badge="Historique"
-        subtitle="Tes 200 dernières tentatives, avec leur correction."
         width="4xl"
         top={
           <GlassButton href="/child/quiz" variant="light" size="sm">

@@ -44,7 +44,6 @@ export default async function ExamensPage() {
         emblem="cap"
         title={info.label}
         badge="Préparation"
-        subtitle="Un parcours en 4 semaines construit avec ton programme, tes erreurs et des sujets d'entraînement."
         width="4xl"
         actions={plan && !plan.past ? (
           <div className="bg-white/10 rounded-2xl px-6 py-4 text-center border border-[rgba(197,161,72,0.25)]">
@@ -99,7 +98,6 @@ export default async function ExamensPage() {
 
         <section className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-6">
           <h2 className="text-lg font-bold text-[var(--greek-blue)] mb-1">Sujets d&apos;entraînement</h2>
-          <p className="text-sm text-gray-500 mb-4">Des exercices de la forme de l&apos;examen, corrigés pas à pas.</p>
           {!access.rules.exams ? (
             <CatalogEmptyState emblem="lock" title="Sujets d'examen">Les sujets d&apos;examen font partie des formules Solo et Family.</CatalogEmptyState>
           ) : (practice ?? []).length === 0 ? (

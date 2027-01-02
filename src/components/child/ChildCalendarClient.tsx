@@ -21,7 +21,6 @@ export default function ChildCalendarClient({
         emblem="calendar"
         title="Mon calendrier"
         badge="Élève"
-        subtitle="Tes contrôles, devoirs, révisions et vacances. Clique sur un jour pour voir ce qui est prévu."
         back={{ href: "/child/dashboard", label: "Tableau de bord" }}
       />
       <div className="container mx-auto max-w-7xl px-4">

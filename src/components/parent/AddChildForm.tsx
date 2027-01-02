@@ -101,7 +101,7 @@ export default function AddChildForm() {
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)]">
-      <PageHero emblem="family" title="Ajouter un enfant" badge="Gestion" subtitle="Créez un profil pour suivre sa progression" back={{ href: "/parent/children", label: "Mes enfants" }} width="4xl" />
+      <PageHero emblem="family" title="Ajouter un enfant" badge="Gestion" back={{ href: "/parent/children", label: "Mes enfants" }} width="4xl" />
     <div className="container mx-auto px-4 pb-12 max-w-4xl">
 
       <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] overflow-hidden p-8">

@@ -24,7 +24,6 @@ export default async function ManageChildrenPage() {
         emblem="family"
         title="Mes enfants"
         badge="Gestion"
-        subtitle="Gérez les profils et les accès de vos enfants."
         actions={
           !canAddChild ? undefined : limit.canAdd ? (
             <GlassButton href="/parent/add-child" variant="gold">

@@ -165,14 +165,14 @@ export default async function ChildDashboard() {
 
         {/* Navigation */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-8">
-          {on("courses") && <DashboardTile href="/child/cours" emblem="book" label="Mes cours" desc="Découvre de nouvelles leçons" action="Commencer" />}
-          {on("exercises") && <DashboardTile href="/child/exercises" emblem="pencil" label="Exercices" desc="Entraîne-toi et progresse" action="S'entraîner" />}
-          {on("quizzes") && <DashboardTile href="/child/quiz" emblem="quiz" label="Quiz" desc="Teste tes connaissances" action="Jouer" />}
-          {on("minigames") && <DashboardTile href="/child/minigames" emblem="gamepad" label="Mini-jeux" desc="Défie-toi et grimpe au classement" action="Jouer" />}
-          {on("revisions") && <DashboardTile href="/child/revisions" emblem="clock" label="À revoir" desc={dueReviews > 0 ? `${dueReviews} question${dueReviews > 1 ? "s" : ""} à revoir aujourd'hui` : "Retravaille tes erreurs au bon moment"} action="Réviser" />}
-          {on("exams") && <DashboardTile href="/child/examens" emblem="cap" label="Examens" desc={examDays !== null && examDays >= 0 ? `J-${examDays} : ton parcours de révision` : "Prépare un contrôle ou un examen"} action="Préparer" />}
-          {on("forum") && <DashboardTile href="/child/forum" emblem="chat" label="Forum" desc="Pose tes questions" action="Y aller" />}
-          {on("badges") && <DashboardTile href="/child/badges" emblem="trophy" label="Trophées" desc="Badges, contours et titres" action="Voir" />}
+          {on("courses") && <DashboardTile href="/child/cours" emblem="book" label="Mes cours" action="Commencer" />}
+          {on("exercises") && <DashboardTile href="/child/exercises" emblem="pencil" label="Exercices" action="S'entraîner" />}
+          {on("quizzes") && <DashboardTile href="/child/quiz" emblem="quiz" label="Quiz" action="Jouer" />}
+          {on("minigames") && <DashboardTile href="/child/minigames" emblem="gamepad" label="Mini-jeux" action="Jouer" />}
+          {on("revisions") && <DashboardTile href="/child/revisions" emblem="clock" label="À revoir" desc={dueReviews > 0 ? `${dueReviews} question${dueReviews > 1 ? "s" : ""} à revoir aujourd'hui` : undefined} action="Réviser" />}
+          {on("exams") && <DashboardTile href="/child/examens" emblem="cap" label="Examens" desc={examDays !== null && examDays >= 0 ? `J-${examDays} : ton parcours de révision` : undefined} action="Préparer" />}
+          {on("forum") && <DashboardTile href="/child/forum" emblem="chat" label="Forum" action="Y aller" />}
+          {on("badges") && <DashboardTile href="/child/badges" emblem="trophy" label="Trophées" action="Voir" />}
         </div>
 
         <GoalCard
@@ -192,7 +192,6 @@ export default async function ChildDashboard() {
               <Emblem3D kind="compass" size={28} float={false} />
               <h2 className="text-xl font-bold text-[var(--greek-blue)]">Ton parcours</h2>
             </div>
-            <p className="text-sm text-gray-500 mb-4">Choisi pour toi d&apos;après ton test de départ, tes erreurs et le programme.</p>
             <ol className="space-y-3">
               {path.map((step, i) => (
                 <li key={step.courseId} className="flex items-center gap-3 sm:gap-4 rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 p-3 sm:p-4">

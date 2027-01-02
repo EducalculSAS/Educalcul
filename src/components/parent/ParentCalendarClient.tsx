@@ -50,7 +50,6 @@ export default function ParentCalendarClient({
         emblem="calendar"
         title="Calendrier scolaire"
         badge="Parent"
-        subtitle="Contrôles, devoirs, révisions et vacances de toute la famille. Cliquez sur un jour pour voir ce qui est prévu."
         back={{ href: "/parent/dashboard", label: "Tableau de bord" }}
       />
       <div className="container mx-auto max-w-7xl px-4">

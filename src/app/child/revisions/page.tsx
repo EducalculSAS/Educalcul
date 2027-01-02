@@ -46,7 +46,6 @@ export default async function RevisionsPage() {
         emblem="clock"
         title="À revoir"
         badge="Mémoire"
-        subtitle="Tes erreurs reviennent au bon moment : demain, puis dans 3, 7, 14 et 30 jours. Quand tu les réussis à chaque fois, elles quittent le carnet."
         width="4xl"
       />
 
@@ -74,7 +73,6 @@ export default async function RevisionsPage() {
             <div className="bg-white rounded-[20px] border border-[rgba(197,161,72,0.25)] shadow-sm p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold text-[var(--greek-blue)]">Séance du jour</h2>
-                <p className="text-sm text-gray-500">Huit questions au plus, courtes, corrigées tout de suite.</p>
               </div>
               <ReviewRunner dueCount={playable} quotaReached={due > 0 && playable === 0} />
             </div>

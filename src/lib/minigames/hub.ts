@@ -15,14 +15,7 @@ export interface HubGame {
 }
 
 export interface MinigamesHub {
-  day: string;
   games: HubGame[];
-  /** Jeux terminés aujourd'hui. */
-  doneToday: number;
-  weekPoints: number;
-  weekPlays: number;
-  /** Les 7 derniers jours, du plus ancien à aujourd'hui : nombre de parties terminées. */
-  last7: { day: string; plays: number }[];
   /** Plus longue série en cours, tous jeux confondus. */
   bestStreak: number;
 }
@@ -30,7 +23,6 @@ export interface MinigamesHub {
 /** Tout ce que le catalogue des mini-jeux affiche pour un élève, en deux lectures. */
 export async function loadMinigamesHub(userId: number): Promise<MinigamesHub> {
   const day = parisDay();
-  const days = Array.from({ length: 7 }, (_, i) => addDays(day, i - 6));
   const keys = GAMES.map((g) => g.gameType);
 
   const [streaks, { data: recent }] = await Promise.all([
@@ -41,20 +33,13 @@ export async function loadMinigamesHub(userId: number): Promise<MinigamesHub> {
       .eq("user_id", userId)
       .eq("status", "completed")
       // Un jour de marge : minuit à Paris tombe la veille en temps universel.
-      .gte("created_at", `${addDays(days[0], -1)}T00:00:00.000Z`)
+      .gte("created_at", `${addDays(day, -1)}T00:00:00.000Z`)
       .order("created_at", { ascending: false })
       .limit(300),
   ]);
-  const rows = (recent || []).filter((r) => days.includes(parisDay(r.created_at!)));
-
   const todayByGame = new Map<string, TodayPlay>();
-  const playsByDay = new Map<string, number>();
-  let weekPoints = 0;
-  for (const r of rows) {
-    const d = parisDay(r.created_at!);
-    playsByDay.set(d, (playsByDay.get(d) || 0) + 1);
-    weekPoints += r.score || 0;
-    if (d === day && !todayByGame.has(r.game_type)) {
+  for (const r of recent || []) {
+    if (parisDay(r.created_at!) === day && !todayByGame.has(r.game_type)) {
       todayByGame.set(r.game_type, { score: r.score || 0, maxScore: r.max_score ?? null, durationSeconds: r.duration_seconds ?? null });
     }
   }
@@ -64,17 +49,7 @@ export async function loadMinigamesHub(userId: number): Promise<MinigamesHub> {
     streak: streaks[g.gameType] || 0,
     today: todayByGame.get(g.gameType) ?? null,
   }));
-  const last7 = days.map((d) => ({ day: d, plays: playsByDay.get(d) || 0 }));
-
-  return {
-    day,
-    games,
-    doneToday: games.filter((g) => g.today).length,
-    weekPoints,
-    weekPlays: rows.length,
-    last7,
-    bestStreak: Math.max(0, ...games.map((g) => g.streak)),
-  };
+  return { games, bestStreak: Math.max(0, ...games.map((g) => g.streak)) };
 }
 
 export interface PuzzleResult { kind: "puzzle"; score: number; durationSeconds: number | null; puzzle: Puzzle; answer: unknown }

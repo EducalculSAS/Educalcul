@@ -3826,3 +3826,9 @@ html[data-theme="dark"] .glass-choice.is-wrong { --c-bg: rgba(239, 68, 68, 0.18)
   html:has(.print-sheet):not([data-shield]) body :has(.print-sheet) { background: #fff !important; box-shadow: none !important; border: 0 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
   html:has(.print-sheet):not([data-shield]) .print-sheet { overflow: visible; }
 }
+
+/* Accueil : aucun blanc, les cartes et les contrôles sont du même beige que le fond (demandé par Ruben). */
+.home-cream { --glass-light-bg: var(--greek-cream); }
+.home-cream .bg-white,
+.home-cream .family-glass,
+.home-cream .glass-segmented-track { background-color: var(--greek-cream); background-image: none; }

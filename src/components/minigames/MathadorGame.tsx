@@ -162,7 +162,7 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
           game={game}
           tone={result.valid ? "win" : "neutral"}
           title={coup ? "Coup Mathador" : result.valid ? "Cible atteinte" : "Cible manquée"}
-          subtitle={coup ? "Les quatre opérations dans la même solution." : result.valid ? "Bien joué. Une solution avec plus d'opérations différentes rapporte davantage." : result.reason || "La cible n'a pas été atteinte."}
+          subtitle={result.valid ? undefined : result.reason}
           score={scoreLabel(result.score)}
           durationSeconds={result.durationSeconds}
           streak={streak}
@@ -194,7 +194,7 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
   if (phase === "intro") {
     return (
       <GameFrame game={game} sessionId={null}>
-        <GameIntro game={game} streak={streak} facts={["Une partie par jour", "5 nombres, 1 cible", "Jusqu'à 13 points"]} onStart={startGame} resume={resume} starting={starting} error={startError} />
+        <GameIntro game={game} streak={streak} onStart={startGame} resume={resume} starting={starting} error={startError} />
       </GameFrame>
     );
   }

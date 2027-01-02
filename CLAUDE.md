@@ -20,6 +20,8 @@
   - titre de section : `<h2 className="text-xl font-bold text-[var(--greek-blue)]">` précédé d'un emblème en relief `<Emblem3D kind="…" size={28} float={false} />` (jamais une icône plate) ;
   - sous-titre : `text-sm text-gray-500`.
 - Tout doit être beau et utilisable sur téléphone ET ordinateur, en mode clair et sombre.
+- À l'écran, l'essentiel seulement (demandé par Ruben) : pas de sous-titre, d'explication ni de pastille qui n'aide pas à agir (« une fois par jour »…).
+- Les maths s'affichent en LaTeX (`components/mentalMath/Tex.tsx`). L'accueil est entièrement beige, sans blanc (`.home-cream`).
 
 ## Fluidité
 - Animations d'ouverture à 60 images/s : seulement `transform` et `opacity`. Exception : la cloche (`GlassPopover`) garde l'animation d'origine de Liquid Glass (`opening: "grow"`), ne pas la réécrire. Le menu ☰ garde son ouverture simple.

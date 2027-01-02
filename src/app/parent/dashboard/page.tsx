@@ -46,10 +46,10 @@ export default async function ParentDashboard() {
       <div className="container mx-auto max-w-6xl px-4">
         {/* Navigation */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-8">
-          <DashboardTile href="/parent/children" emblem="family" label="Mes enfants" desc="Gérez les comptes et suivez la progression." action="Gérer" />
-          {on("forum") && <DashboardTile href="/parent/forum" emblem="chat" label="Le forum" desc="Échangez avec d'autres parents et l'équipe." action="Participer" />}
-          {on("payments") && <DashboardTile href="/parent/subscription" emblem="crown" label="Abonnement" desc="Gérez votre formule et votre parrainage." action="Voir" />}
-          <DashboardTile href="/parent/profile" emblem="profile" label="Mon profil" desc="Modifiez vos informations et votre photo." action="Modifier" />
+          <DashboardTile href="/parent/children" emblem="family" label="Mes enfants" action="Gérer" />
+          {on("forum") && <DashboardTile href="/parent/forum" emblem="chat" label="Le forum" action="Participer" />}
+          {on("payments") && <DashboardTile href="/parent/subscription" emblem="crown" label="Abonnement" action="Voir" />}
+          <DashboardTile href="/parent/profile" emblem="profile" label="Mon profil" action="Modifier" />
         </div>
 
         {/* Section enfants : le suivi d'abord, c'est ce que le parent vient voir. */}

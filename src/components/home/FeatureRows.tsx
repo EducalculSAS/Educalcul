@@ -12,9 +12,7 @@ import { LEVEL_PAGES } from "@/lib/seo/levels";
 export default function FeatureRows() {
   return (
       <section className="py-20 md:py-28 px-6" style={{ background: "var(--greek-cream)" }}>
-        <SectionTitle eyebrow="Avec un compte" title="Comprendre, s'entraîner, savoir où l'on en est">
-          Un cours clair par notion, des exercices corrigés tout de suite, et un suivi que les parents peuvent lire.
-        </SectionTitle>
+        <SectionTitle eyebrow="Avec un compte" title="Comprendre, s'entraîner, savoir où l'on en est" />
         <div className="max-w-5xl mx-auto flex flex-col gap-20 md:gap-24">
           {/* Rangée A — Cours */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
@@ -29,7 +27,7 @@ export default function FeatureRows() {
                 Cours structurés, exercices progressifs, corrections détaillées, construits chapitre par chapitre sur le programme officiel, du CP à la Terminale.
               </p>
             </Reveal>
-            <Reveal y={36} scale={0.95} delay={0.1} className="rounded-3xl p-5 sm:p-8 md:min-h-[280px] transition-transform duration-500 hover:-translate-y-1" style={{ background: "#fff", border: "1px solid var(--greek-border)" }}>
+            <Reveal y={36} scale={0.95} delay={0.1} className="rounded-3xl p-5 sm:p-8 md:min-h-[280px] transition-transform duration-500 hover:-translate-y-1" style={{ background: "var(--greek-cream)", border: "1px solid var(--greek-border)" }}>
               <div className="h-full flex flex-col justify-center gap-4">
                 <p className="font-[family-name:var(--font-display)] font-bold text-lg" style={{ color: "var(--greek-blue)" }}>Le programme de chaque niveau</p>
                 <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
@@ -59,10 +57,6 @@ export default function FeatureRows() {
 
                 <CaliaChatPreview />
 
-                <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold w-fit" style={{ color: "var(--greek-gold)" }}>
-                  <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: "var(--greek-gold)" }} />
-                  Disponible le soir et le week-end
-                </div>
               </div>
             </Reveal>
             <Reveal y={36} scale={0.95} className="order-1 md:order-2">

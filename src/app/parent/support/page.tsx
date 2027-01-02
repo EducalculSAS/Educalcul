@@ -23,7 +23,6 @@ export default async function ParentSupportPage() {
         emblem="mail"
         title="Support"
         badge="Mes messages"
-        subtitle="Vos échanges avec l'équipe Educalcul."
         width="4xl"
       />
 

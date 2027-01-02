@@ -298,7 +298,7 @@ export default function EditChildForm({ initial }: { initial: InitialChild }) {
 
   return (
     <div className="min-h-screen bg-[var(--greek-cream)]">
-      <PageHero emblem="profile" title="Modifier le profil" badge="Gestion" subtitle={`Mettez à jour les informations de ${formData.firstName}`} back={{ href: "/parent/children", label: "Mes enfants" }} width="4xl" />
+      <PageHero emblem="profile" title="Modifier le profil" badge="Gestion" back={{ href: "/parent/children", label: "Mes enfants" }} width="4xl" />
     <div className="container mx-auto px-4 pb-12 max-w-4xl">
 
       <div className="bg-white rounded-[20px] shadow-sm border border-[rgba(197,161,72,0.25)] overflow-hidden p-8">

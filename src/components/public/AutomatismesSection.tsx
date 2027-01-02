@@ -8,10 +8,8 @@ import { PAGE_PATHS } from "@/lib/mentalMath/pageTexts";
 /** Accueil : les automatismes, gratuits, avec un aperçu à essayer sur place. */
 export default function AutomatismesSection() {
   return (
-    <section id="automatismes" className="scroll-mt-20 px-6 py-20 md:py-28" style={{ background: "#fff" }} aria-labelledby="automatismes-titre">
-      <SectionTitle id="automatismes-titre" eyebrow="Gratuit, sans inscription" title="Les automatismes, à essayer tout de suite">
-        Calcul mental, tables, carrés, cubes et nombres premiers : tout est ouvert à tous, sans créer de compte.
-      </SectionTitle>
+    <section id="automatismes" className="scroll-mt-20 px-6 py-20 md:py-28" style={{ background: "var(--greek-cream)" }} aria-labelledby="automatismes-titre">
+      <SectionTitle id="automatismes-titre" eyebrow="Gratuit, sans inscription" title="Automatismes" />
       <Reveal y={36} scale={0.95} className="mx-auto max-w-xl">
         <AutomatismesPreview />
       </Reveal>

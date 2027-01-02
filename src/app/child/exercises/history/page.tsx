@@ -28,7 +28,6 @@ export default async function ExerciseHistoryPage() {
         emblem="pencil"
         title="Mes tentatives"
         badge="Historique"
-        subtitle="Tes 200 dernières tentatives, avec leur correction."
         width="4xl"
         top={
           <GlassButton href="/child/exercises" variant="light" size="sm">

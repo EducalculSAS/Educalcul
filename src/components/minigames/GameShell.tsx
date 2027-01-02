@@ -11,7 +11,7 @@ import GlassButton from "@/components/ui/GlassButton";
 import GlassIconButton from "@/components/ui/GlassIconButton";
 import { useToast } from "@/components/Toast";
 import MinigamesLeaderboard from "@/components/minigames/MinigamesLeaderboard";
-import { GAMES, formatClock, formatCountdown, formatDuration, secondsToNextSheet, type GameInfo } from "@/lib/minigames/catalog";
+import { GAMES, formatClock, formatDuration, type GameInfo } from "@/lib/minigames/catalog";
 
 export const GAME_CARD = "bg-white rounded-[20px] p-6 shadow-sm border border-[rgba(197,161,72,0.25)]";
 
@@ -60,53 +60,22 @@ export function TimerPill({ seconds }: { seconds: number }) {
 }
 
 /** Écran d'avant-partie : la partie ne démarre (et ne compte) qu'au clic sur « Commencer ». */
-export function GameIntro({ game, streak, facts, onStart, starting, error, resume }: {
-  game: GameInfo; streak: number; facts: string[]; onStart: () => void; starting: boolean; error?: string | null; resume?: boolean;
+export function GameIntro({ game, streak, onStart, starting, error, resume }: {
+  game: GameInfo; streak: number; onStart: () => void; starting: boolean; error?: string | null; resume?: boolean;
 }) {
   return (
-    <div className={`${GAME_CARD} text-center`}>
-      <div className="mb-2"><Emblem3D kind={game.emblem} size={112} /></div>
-      <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--greek-blue)] mb-1">{game.label}</h2>
-      <p className="text-gray-600 mb-5">{game.pitch}</p>
-
-      <ul className="flex flex-wrap justify-center gap-2 mb-6">
-        {facts.map((f) => (
-          <li key={f} className="rounded-full bg-[var(--greek-cream)] border border-[rgba(197,161,72,0.3)] px-3 py-1 text-xs font-semibold text-[var(--greek-blue)]">{f}</li>
-        ))}
-        {streak > 0 && (
-          <li className="rounded-full bg-[var(--greek-cream)] border border-[rgba(197,161,72,0.3)] pl-1.5 pr-3 py-0.5 text-xs font-semibold text-[var(--greek-blue)] inline-flex items-center gap-1">
-            <StreakFlame size={22} animate={false} /> Série de {streak} jour{streak > 1 ? "s" : ""}
-          </li>
-        )}
-      </ul>
-
-      <div className="text-left rounded-2xl bg-[var(--greek-cream)]/50 border border-[rgba(197,161,72,0.25)] p-4 mb-6">
-        <h3 className="text-sm font-bold text-[var(--greek-blue)] mb-2">Comment jouer</h3>
-        <GameRules game={game} />
-      </div>
-
-      {error && <p className="mb-4 rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
+    <div className={`${GAME_CARD} space-y-5 text-center`}>
+      {streak > 0 && (
+        <p className="inline-flex items-center gap-1 text-sm font-bold text-[var(--greek-blue)]">
+          <StreakFlame size={24} animate={false} /> {streak} jour{streak > 1 ? "s" : ""}
+        </p>
+      )}
+      <GameRules game={game} />
+      {error && <p className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
       <GlassButton onClick={onStart} variant="navy" disabled={starting}>
         <Play className="w-4 h-4 fill-current" /> {starting ? "Préparation…" : resume ? "Reprendre" : "Commencer"}
       </GlassButton>
     </div>
-  );
-}
-
-/** « Nouvelle grille dans 5 h 12 min », tenu à jour. */
-export function NextSheetCountdown({ className = "" }: { className?: string }) {
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => setLeft(secondsToNextSheet());
-    tick();
-    const id = window.setInterval(tick, 30000);
-    return () => window.clearInterval(id);
-  }, []);
-  return (
-    <span className={`inline-flex items-center gap-1.5 ${className}`}>
-      <Clock className="w-4 h-4 text-[var(--greek-gold)] shrink-0" aria-hidden="true" />
-      {left === null ? "Nouvelle grille chaque jour" : `Nouvelle grille dans ${formatCountdown(left)}`}
-    </span>
   );
 }
 
@@ -154,7 +123,6 @@ export function GameResult({ game, title, subtitle, score, durationSeconds, stre
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <ShareButton text={share} />
-          <NextSheetCountdown className="text-sm text-gray-600" />
         </div>
       </div>
 

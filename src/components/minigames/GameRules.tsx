@@ -7,19 +7,15 @@ import GlassDialog from "@/components/ui/GlassDialog";
 import GameDemo from "@/components/minigames/GameDemo";
 import type { GameInfo } from "@/lib/minigames/catalog";
 
-/** La démonstration puis les règles en quelques lignes. */
+/** La démonstration, le but, puis les règles. */
 export function GameRules({ game }: { game: GameInfo }) {
   return (
     <div className="space-y-4">
       <GameDemo game={game.gameType} />
-      <ol className="space-y-2">
-        {game.rules.map((r, i) => (
-          <li key={r} className="flex gap-3 text-sm text-gray-700">
-            <span className="w-6 h-6 shrink-0 rounded-full bg-[var(--greek-blue)] text-white text-xs font-bold flex items-center justify-center">{i + 1}</span>
-            <span>{r}</span>
-          </li>
-        ))}
-      </ol>
+      <p className="text-center font-bold text-[var(--greek-blue)]">{game.pitch}</p>
+      <ul className="space-y-1 text-center text-sm text-gray-600">
+        {game.rules.map((r) => <li key={r}>{r}</li>)}
+      </ul>
     </div>
   );
 }

@@ -144,7 +144,7 @@ export default function PuzzleGame({ gameType, day, initialStreak, initialResult
   if (!session) {
     return (
       <GameFrame game={game} sessionId={null}>
-        <GameIntro game={game} streak={streak} facts={["Une grille par jour", "Sans limite de temps", "10 points"]} onStart={start} resume={resumable} starting={starting} error={error} />
+        <GameIntro game={game} streak={streak} onStart={start} resume={resumable} starting={starting} error={error} />
       </GameFrame>
     );
   }
@@ -154,8 +154,8 @@ export default function PuzzleGame({ gameType, day, initialStreak, initialResult
     // Pas d'abandon au retour : la grille se reprend plus tard, le temps continue.
     <GameFrame game={game} sessionId={null} right={<TimerPill seconds={elapsed} />}>
       <div className={GAME_CARD}>
-        <p className={`mb-4 text-center text-sm ${error || wrong ? "font-semibold text-red-600" : "text-gray-600"}`} role="status">
-          {error ?? (wrong ? "Presque : quelque chose ne va pas encore." : hintText ?? game.rules[0])}
+        <p className={`mb-2 min-h-5 text-center text-sm ${error || wrong ? "font-semibold text-red-600" : "text-gray-600"}`} role="status">
+          {error ?? (wrong ? "Presque : quelque chose ne va pas encore." : hintText)}
         </p>
         <ClearControl disabled={!answer.some(Boolean)} onClear={() => { setError(null); replace(emptyAnswer(gameType, session.puzzle)); }}>
           <RulesButton game={game} />

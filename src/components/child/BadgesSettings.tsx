@@ -112,7 +112,6 @@ export default function BadgesSettings({
         emblem="trophy"
         title="Mes trophées"
         badge={`${earned.length} / ${badges.length} débloqués`}
-        subtitle="Tes badges, tes contours et tes titres : débloque-les en progressant."
       />
 
       <div className="max-w-6xl mx-auto px-4 space-y-8" data-tour="badges">
