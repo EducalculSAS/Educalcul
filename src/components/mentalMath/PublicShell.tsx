@@ -52,7 +52,7 @@ export default function PublicShell({ text, path, crumbs = [], learningType, chi
           centered
           title={text.title}
           intro={<TexText>{text.intro}</TexText>}
-          eyebrow={
+          below={
             <nav aria-label="Automatismes" data-glass-alone className="flex flex-wrap justify-center gap-2">
               {PAGE_KEYS.map((k) => (
                 <GlassButton key={k} href={PAGE_PATHS[k]} size="sm" variant={PAGE_PATHS[k] === path ? "gold" : "light"} aria-current={PAGE_PATHS[k] === path ? "page" : undefined}>

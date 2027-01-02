@@ -267,8 +267,8 @@ export default function Navbar() {
                   </p>
                   {group.links.map((l) => (
                     <Fragment key={l.href}>
-                      {l.href === "/contact" && features.isOn("mental_math") && <FeaturedLink href="/automatismes" onClick={() => setIsOpen(false)} />}
                       <DropdownLink href={l.href} onClick={() => setIsOpen(false)}>{l.label}</DropdownLink>
+                      {l.href === "/contact" && features.isOn("mental_math") && <FeaturedLink href="/automatismes" onClick={() => setIsOpen(false)} />}
                     </Fragment>
                   ))}
                 </div>

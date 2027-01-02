@@ -41,7 +41,7 @@ export function HeroRows({ rows }: { rows: { icon: ReactNode; text: ReactNode }[
   );
 }
 
-export function PublicHero({ eyebrow, title, highlight, intro, actions, aside, centered = false }: {
+export function PublicHero({ eyebrow, title, highlight, intro, actions, below, aside, centered = false }: {
   /** En-tête centré, l'aperçu passant sous les boutons (pages Méthode et À propos). */
   centered?: boolean;
   eyebrow?: ReactNode;
@@ -52,6 +52,8 @@ export function PublicHero({ eyebrow, title, highlight, intro, actions, aside, c
   intro?: ReactNode;
   /** Boutons sous l'introduction. */
   actions?: ReactNode;
+  /** Liens en petits boutons sous le texte : ils restent côte à côte, même sur téléphone. */
+  below?: ReactNode;
   /** Aperçu de droite (masqué sur téléphone, comme sur les autres pages publiques). */
   aside?: ReactNode;
 }) {
@@ -78,6 +80,7 @@ export function PublicHero({ eyebrow, title, highlight, intro, actions, aside, c
             {intro && <p className="text-base leading-relaxed mb-8" style={{ color: "rgba(255,255,255,0.55)" }}>{intro}</p>}
             {/* Téléphone : boutons l'un sous l'autre, de la même largeur. */}
             {actions && <div className={`flex gap-3 flex-wrap max-sm:flex-col max-sm:max-w-xs max-sm:mx-auto max-sm:[&_.liquid-glass-wrap]:!w-full max-sm:[&_.liquid-glass-btn]:w-full ${centered ? "justify-center" : "max-md:justify-center"}`}>{actions}</div>}
+            {below}
           </div>
           {aside && <div className="hidden md:block">{aside}</div>}
         </div>
