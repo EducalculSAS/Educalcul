@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   const game = url.searchParams.get("game");
   const band = BANDS.find((b) => b.id === url.searchParams.get("band"))?.id as Band | undefined;
   if (!isPuzzleKey(game) || !band) return NextResponse.json({ error: "Jeu ou cycle inconnu." }, { status: 400 });
-  return NextResponse.json({ puzzle: dailyPuzzle(game, parisDay(), band, (await loadPuzzleSettings())[game]) });
+  return NextResponse.json({ puzzle: dailyPuzzle(game, parisDay(), band, (await loadPuzzleSettings())[game]).puzzle });
 }
 
 /** Règle la difficulté d'un jeu, ou tire une autre grille pour aujourd'hui. Les parties déjà ouvertes gardent la leur. */

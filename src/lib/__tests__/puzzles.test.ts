@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bandOf, checkPuzzle, dailyPuzzle, normalizeSettings } from "@/lib/minigames/puzzles";
+import { applyHint } from "@/lib/minigames/puzzles/hint";
+import { bandOf, checkPuzzle, dailyPuzzle, normalizeSettings, PUZZLE_KEYS } from "@/lib/minigames/puzzles";
 import { checkFil, generateFil } from "@/lib/minigames/puzzles/fil";
 import { checkParcelles, generateParcelles } from "@/lib/minigames/puzzles/parcelles";
 import { checkTemples, generateTemples } from "@/lib/minigames/puzzles/temples";
@@ -48,6 +49,16 @@ describe("jeux de grille", () => {
     const grid = () => dailyPuzzle("temples", "2027-01-02", "college", setting);
     expect(grid()).toEqual(grid());
     expect(dailyPuzzle("temples", "2027-01-02", "college", { ...setting, salt: 1 })).not.toEqual(grid());
+  });
+
+  it("les indices, même après des erreurs, mènent à une grille juste", () => {
+    for (const game of PUZZLE_KEYS) {
+      const { puzzle, solution } = dailyPuzzle(game, "2027-01-02", "college", normalizeSettings(null)[game]);
+      let answer: unknown = game === "fil" ? [(solution as number[])[0], 999] : game === "temples" ? (solution as number[]).map(() => 1) : [{ r: 0, c: 0, w: 2, h: 2 }];
+      for (let i = 0; i < 100 && !checkPuzzle(game, puzzle, answer); i++) answer = applyHint(game, solution, answer)!.answer;
+      expect(checkPuzzle(game, puzzle, answer)).toBe(true);
+    }
+    expect(applyHint("fil", undefined, [])).toBeNull();
   });
 
   it("le cycle suit la classe", () => {

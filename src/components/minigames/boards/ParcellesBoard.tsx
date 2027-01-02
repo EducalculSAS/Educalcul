@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
+import Tex from "@/components/mentalMath/Tex";
 import { rectCells, rectOk, type ParcellesPuzzle, type Rect } from "@/lib/minigames/puzzles/parcelles";
 import { BOARD, cellAt, gridStyle } from "./grid";
 
@@ -63,7 +64,7 @@ export default function ParcellesBoard({ puzzle, value, onChange }: { puzzle: Pa
       <div className="pointer-events-none absolute inset-0 grid" style={gridStyle(size)}>
         {clues.map((k) => (
           <div key={k.cell} className="flex items-center justify-center" style={{ gridColumn: (k.cell % size) + 1, gridRow: Math.floor(k.cell / size) + 1 }}>
-            <span className={`rounded-full bg-[var(--greek-blue)] px-1.5 py-1 font-bold tabular-nums text-white ${size > 6 ? "text-[11px] sm:text-sm" : "text-sm sm:text-base"}`}>{k.label}</span>
+            <span className={`whitespace-nowrap rounded-full bg-[var(--greek-blue)] px-1 py-0.5 font-bold text-white sm:px-1.5 sm:py-1 ${size > 5 ? "text-[9px] sm:text-sm" : "text-[11px] sm:text-sm"}`}><Tex>{k.label}</Tex></span>
           </div>
         ))}
       </div>

@@ -1,13 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
-import GlassButton from "@/components/ui/GlassButton";
+import PlayControls, { ClearControl } from "@/components/minigames/boards/PlayControls";
 import PuzzleBoard, { emptyAnswer, isFull, type Answer } from "@/components/minigames/boards/PuzzleBoard";
 import { GAME_CARD, GameFrame, GameIntro, GameResult, TimerPill, useElapsed } from "@/components/minigames/GameShell";
 import { checkBadges } from "@/components/minigames/checkBadges";
 import { GAME_BY_KEY, scoreLabel, shareText } from "@/lib/minigames/catalog";
 import { checkPuzzle, type Puzzle, type PuzzleKey } from "@/lib/minigames/puzzles";
+import { HINT_DELAY } from "@/lib/minigames/puzzles/hint";
 import type { PuzzleResult } from "@/lib/minigames/hub";
 
 /** Déroulé commun aux jeux de grille : la partie s'enregistre toute seule dès que la grille est juste. */
@@ -18,11 +18,22 @@ export default function PuzzleGame({ gameType, day, initialStreak, initialResult
   const [result, setResult] = useState<PuzzleResult | null>(initialResult);
   const [session, setSession] = useState<{ id: string; puzzle: Puzzle; startedAt: number } | null>(null);
   const [answer, setAnswer] = useState<Answer>([]);
+  const [history, setHistory] = useState<Answer[]>([]);
+  // Un geste entier (un trait du fil, un toucher) s'annule d'un coup.
+  const newAction = useRef(true);
+  const [hintFrom, setHintFrom] = useState(0);
+  const [hinting, setHinting] = useState(false);
+  const [hintText, setHintText] = useState<string | null>(null);
   const [streak, setStreak] = useState(initialStreak);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
   const elapsed = useElapsed(session?.startedAt ?? 0, !!session && !result);
+
+  const sinceHint = useElapsed(hintFrom, !!session && !result);
+  const hintWait = Math.max(0, HINT_DELAY - sinceHint);
+  /** Le compte à rebours repart de ce que dit le serveur. */
+  const armHint = (seconds: number) => setHintFrom(Date.now() - (HINT_DELAY - seconds) * 1000);
 
   const start = async () => {
     setStarting(true);
@@ -32,6 +43,8 @@ export default function PuzzleGame({ gameType, day, initialStreak, initialResult
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Impossible de démarrer la partie."); return; }
       setAnswer(emptyAnswer(gameType, data.puzzle));
+      setHistory([]);
+      armHint(data.hintIn);
       setSession({ id: data.sessionId, puzzle: data.puzzle, startedAt: new Date(data.startedAt).getTime() });
     } catch {
       setError("Connexion interrompue. Vérifie ta connexion puis réessaie.");
@@ -63,8 +76,49 @@ export default function PuzzleGame({ gameType, day, initialStreak, initialResult
   };
 
   const change = (next: Answer) => {
+    if (newAction.current) {
+      newAction.current = false;
+      setHistory((h) => [...h, answer]);
+    }
+    setHintText(null);
     setAnswer(next);
     if (session && checkPuzzle(gameType, session.puzzle, next)) void submit(next);
+  };
+
+  const replace = (next: Answer) => {
+    newAction.current = true;
+    change(next);
+    newAction.current = true;
+  };
+
+  const undo = () => {
+    const previous = history[history.length - 1];
+    if (!previous) return;
+    setHistory(history.slice(0, -1));
+    setHintText(null);
+    setAnswer(previous);
+  };
+
+  const hint = async () => {
+    if (!session || hinting) return;
+    setHinting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/child/minigames/${gameType}/${session.id}/hint`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answer }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || "Indice indisponible."); return; }
+      armHint(data.hintIn);
+      replace(data.answer);
+      setHintText(data.text);
+    } catch {
+      setError("Connexion interrompue : réessaie.");
+    } finally {
+      setHinting(false);
+    }
   };
 
   if (result) {
@@ -100,14 +154,19 @@ export default function PuzzleGame({ gameType, day, initialStreak, initialResult
     <GameFrame game={game} sessionId={null} right={<TimerPill seconds={elapsed} />}>
       <div className={GAME_CARD}>
         <p className={`mb-4 text-center text-sm ${error || wrong ? "font-semibold text-red-600" : "text-gray-600"}`} role="status">
-          {error ?? (wrong ? "Presque : quelque chose ne va pas encore." : game.rules[0])}
+          {error ?? (wrong ? "Presque : quelque chose ne va pas encore." : hintText ?? game.rules[0])}
         </p>
-        <PuzzleBoard game={gameType} puzzle={session.puzzle} value={answer} onChange={change} />
-        <div className="mt-4 text-center">
-          <GlassButton onClick={() => { setError(null); setAnswer(emptyAnswer(gameType, session.puzzle)); }} variant="ghost" size="sm">
-            <RotateCcw className="w-4 h-4" /> Effacer
-          </GlassButton>
+        <ClearControl disabled={!answer.some(Boolean)} onClear={() => { setError(null); replace(emptyAnswer(gameType, session.puzzle)); }} />
+        <div onPointerDownCapture={() => { newAction.current = true; }} onKeyDownCapture={() => { newAction.current = true; }}>
+          <PuzzleBoard game={gameType} puzzle={session.puzzle} value={answer} onChange={change} />
         </div>
+        <PlayControls
+          canUndo={history.length > 0}
+          hintWait={hintWait}
+          hinting={hinting}
+          onUndo={undo}
+          onHint={hint}
+        />
       </div>
     </GameFrame>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import Tex from "@/components/mentalMath/Tex";
 import type { FilPuzzle } from "@/lib/minigames/puzzles/fil";
 import { neighbours } from "@/lib/minigames/puzzles/random";
 import { BOARD, cellAt, gridStyle } from "./grid";
@@ -63,8 +64,8 @@ export default function FilBoard({ puzzle, value, onChange }: { puzzle: FilPuzzl
       <div className="pointer-events-none absolute inset-0 grid" style={gridStyle(size)}>
         {marks.map((m, i) => (
           <div key={m.cell} className="flex items-center justify-center" style={{ gridColumn: (m.cell % size) + 1, gridRow: Math.floor(m.cell / size) + 1 }}>
-            <span className={`flex aspect-square w-[82%] items-center justify-center rounded-full bg-[var(--greek-blue)] font-bold tabular-nums text-white ${size > 5 ? "text-[11px] sm:text-sm" : "text-sm sm:text-base"} ${i === 0 && !value.length ? "ring-4 ring-[var(--greek-gold)]" : ""}`}>
-              {m.label}
+            <span className={`flex h-[78%] min-w-[78%] items-center justify-center whitespace-nowrap rounded-full bg-[var(--greek-blue)] px-1 font-bold text-white ${size > 5 ? "text-[9px] sm:text-xs" : "text-[11px] sm:text-sm"} ${i === 0 && !value.length ? "ring-4 ring-[var(--greek-gold)]" : ""}`}>
+              <Tex>{m.label}</Tex>
             </span>
           </div>
         ))}

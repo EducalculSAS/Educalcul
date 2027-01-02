@@ -2,6 +2,7 @@
 
 import GlassChoice from "@/components/ui/GlassChoice";
 import { useState } from "react";
+import Tex from "@/components/mentalMath/Tex";
 import { Flag, Send, Undo2 } from "lucide-react";
 import GlassButton from "@/components/ui/GlassButton";
 import { useToast } from "@/components/Toast";
@@ -167,7 +168,7 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
           share={shareText(game, { date: day, score: result.score, durationSeconds: result.durationSeconds, streak })}
         >
           <div className={GAME_CARD}>
-            <h3 className="text-sm font-bold text-[var(--greek-blue)] mb-3">Ta solution pour {result.target}</h3>
+            <h3 className="text-sm font-bold text-[var(--greek-blue)] mb-3">Ta solution pour <Tex>{String(result.target)}</Tex></h3>
             {result.steps.length === 0 ? (
               <p className="text-sm text-gray-600">Aucun calcul enregistré.</p>
             ) : (
@@ -175,7 +176,7 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
                 {result.steps.map((s, i) => (
                   <li key={i} className="flex items-center gap-3 rounded-2xl border border-[rgba(197,161,72,0.25)] bg-[var(--greek-cream)]/40 px-4 py-2 text-[var(--greek-blue)] font-bold tabular-nums">
                     <span className="w-6 h-6 shrink-0 rounded-full bg-[var(--greek-blue)] text-white text-xs flex items-center justify-center">{i + 1}</span>
-                    {s.a} {opLabel(s.op)} {s.b} = {s.result}
+                    <Tex>{`${s.a} ${opLabel(s.op)} ${s.b} = ${s.result}`}</Tex>
                   </li>
                 ))}
               </ol>
@@ -212,7 +213,7 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
           <span className="text-xs font-semibold text-gray-500">Cible</span>
           <div className={`mx-auto mt-1 w-32 rounded-[20px] py-3 font-[family-name:var(--font-display)] text-5xl font-black tabular-nums transition-colors ${onTarget ? "bg-green-600 text-white" : "bg-[var(--greek-blue)] text-[var(--greek-gold)]"}`}
             style={{ boxShadow: onTarget ? "0 6px 0 #166534" : "0 6px 0 #060d1c" }}>
-            {target}
+            <Tex>{String(target)}</Tex>
           </div>
         </div>
 
@@ -226,7 +227,7 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
                 key={tile.id}
                 onClick={() => handleTileClick(tile)}
                 aria-pressed={on} tone={hit ? "right" : on ? "on" : "idle"} shape="tile" className="w-12 h-14 sm:w-16 sm:h-16 font-bold text-xl sm:text-2xl tabular-nums flex items-center justify-center">
-                {tile.value}
+                <Tex>{String(tile.value)}</Tex>
               </GlassChoice>
             );
           })}
@@ -243,7 +244,7 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
                 onClick={() => { setSelectedOp(op); setHint(null); }}
                 aria-pressed={on}
                 aria-label={`${name}, ${points} point${points > 1 ? "s" : ""}`} tone={on ? "on" : "idle"} className="w-14 h-14 font-bold text-2xl flex flex-col items-center justify-center leading-none">
-                <span>{label}</span>
+                <Tex>{label}</Tex>
                 <span className="text-[9px] font-semibold opacity-80 mt-0.5">{points} pt{points > 1 ? "s" : ""}</span>
               </GlassChoice>
             );
@@ -257,7 +258,7 @@ export default function MathadorGame({ day, initialStreak, initialResult, resuma
           <ol className="flex flex-wrap justify-center gap-2 mb-5">
             {steps.map((s, i) => (
               <li key={i} className="rounded-full bg-[var(--greek-cream)] border border-[rgba(197,161,72,0.3)] px-3 py-1 text-sm font-bold tabular-nums text-[var(--greek-blue)]">
-                {s.a} {opLabel(s.op)} {s.b} = {s.result}
+                <Tex>{`${s.a} ${opLabel(s.op)} ${s.b} = ${s.result}`}</Tex>
               </li>
             ))}
           </ol>

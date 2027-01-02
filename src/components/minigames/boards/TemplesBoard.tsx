@@ -1,6 +1,7 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
+import Tex from "@/components/mentalMath/Tex";
 import { cageHolds, type TemplesPuzzle } from "@/lib/minigames/puzzles/temples";
 import { BOARD, gridStyle } from "./grid";
 
@@ -45,8 +46,8 @@ export default function TemplesBoard({ puzzle, value, onChange }: { puzzle: Temp
                 borderBottom: cell >= size * (size - 1) ? undefined : other(cell + size) ? WALL : LINE,
               }}
             >
-              {cage.cells[0] === cell && <span className="absolute left-1 top-0.5 text-[11px] font-bold text-[var(--greek-gold-text)] sm:text-xs">{cage.target}{cage.op}</span>}
-              {v || ""}
+              {cage.cells[0] === cell && <span className="absolute left-1 top-0.5 text-[11px] font-bold text-[var(--greek-gold-text)] sm:text-xs"><Tex>{`${cage.target}${cage.op}`}</Tex></span>}
+              {v ? <Tex>{String(v)}</Tex> : ""}
             </div>
           );
         })}

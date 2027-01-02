@@ -46,9 +46,10 @@ export function normalizeSettings(raw: unknown): PuzzleSettings {
 
 const GENERATORS = { fil: generateFil, temples: generateTemples, parcelles: generateParcelles };
 
-export function dailyPuzzle(game: PuzzleKey, day: string, band: Band, setting: PuzzleSetting): Puzzle {
+/** La solution reste côté serveur : elle ne sert qu'aux indices. */
+export function dailyPuzzle(game: PuzzleKey, day: string, band: Band, setting: PuzzleSetting): { puzzle: Puzzle; solution: unknown } {
   const size = SIZES[game][band] + setting.difficulty;
-  return GENERATORS[game](size, band, seededRand(`${day}|${game}|${band}|${size}|${setting.salt}`)).puzzle;
+  return GENERATORS[game](size, band, seededRand(`${day}|${game}|${band}|${size}|${setting.salt}`));
 }
 
 export function checkPuzzle(game: PuzzleKey, puzzle: Puzzle, answer: unknown): boolean {
