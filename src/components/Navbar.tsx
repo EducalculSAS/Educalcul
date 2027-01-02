@@ -72,7 +72,7 @@ function DropdownLink({
 /** Les automatismes, mis en avant en tête des menus public et élève. */
 function FeaturedLink({ href, onClick }: { href: string; onClick: () => void }) {
   return (
-    <GlassButton href={href} onClick={onClick} variant="gold" size="sm" fullWidth className="!text-sm font-bold min-h-[48px]">
+    <GlassButton href={href} onClick={onClick} variant="gold" size="sm" fullWidth className="!text-sm font-bold min-h-[44px]">
       <Calculator className="w-4 h-4" aria-hidden="true" /> Automatismes
     </GlassButton>
   );
@@ -268,7 +268,7 @@ export default function Navbar() {
                   {group.links.map((l) => (
                     <Fragment key={l.href}>
                       <DropdownLink href={l.href} onClick={() => setIsOpen(false)}>{l.label}</DropdownLink>
-                      {l.href === "/contact" && features.isOn("mental_math") && <FeaturedLink href="/automatismes" onClick={() => setIsOpen(false)} />}
+                      {l.href === "/tarifs" && features.isOn("mental_math") && <FeaturedLink href="/automatismes" onClick={() => setIsOpen(false)} />}
                     </Fragment>
                   ))}
                 </div>
@@ -302,7 +302,7 @@ export default function Navbar() {
                     variant="gold"
                     fullWidth
                     size="sm"
-                    className="!text-sm font-semibold"
+                    className="!text-sm font-semibold min-h-[44px]"
                   >
                     S&apos;inscrire
                   </SignupButton>
